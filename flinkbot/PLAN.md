@@ -386,3 +386,25 @@ Anlass: Das Gratis-Tageslimit des Gemini-Schlüssels war nach den Tests leer, FL
 
 **Neue Schritte:** K32 Stufenkette bauen und in 0.5 einbauen (Verbindungstest-Knopf und Limit-Anzeige inklusive), K33 echte Limits je Modell und Anbieter messen (die Gemini-Limits stehen nur im eigenen Konto, Atze zeigt die Seite per Screenshot).
 
+## 18. Hermes und Odysseus aufs iPhone (Wunsch von Atze, 20.12.2026)
+
+**Geprüfte Wege, die nicht tragen**
+- Kostenloser Dauer-Server bei Hugging Face: laut Doku 2 Kerne und 16 GB frei, schläft nach 48 Stunden; seit Mitte 2026 berichten viele Nutzer im offiziellen Forum, dass Docker-Spaces und CPU Basic für Gratis-Konten gesperrt sind (Doku und Wirklichkeit widersprechen sich). Nicht verlässlich.
+- Andere Gratis-Server (Oracle, Google Cloud) verlangen Kreditkarte; Codespaces stoppen nach Leerlauf. Nicht 24/7 und nicht sicher 0 €.
+- Hermes direkt auf dem iPhone (Python-App wie a-Shell): ungeprüft, läuft nicht im Hintergrund, Odysseus braucht Datenbank und Server. Nicht geplant.
+
+**Der Weg, der trägt: Nachbau-Verfahren**
+Wir übernehmen nicht die Programme, sondern ihr Verhalten, und bauen es als Teile von FLINK-BOT im Browser nach. Das ist genau die Photoshop-Methode des Projekts. Das Gehirn kommt aus der Stufenkette (Abschnitt 17), dazu ein Modell direkt im iPhone 17 Pro (WebGPU vorhanden, 2 GB Probe bestanden).
+
+| Vorbild | Nachbau in FLINK-BOT | Schritt |
+|---|---|---|
+| Hermes: Skills (SKILL.md) | Fähigkeiten als gespeicherte Anleitungen, per Knopf abrufbar | K35 |
+| Hermes: Unteragenten | Teilaufgaben parallel an das Gratis-Gehirn, Ergebnisse zusammenführen | K36 |
+| Hermes: Werkzeugsuche, Programm statt Plaudern | Werkzeuge erst bei Bedarf laden; Python im Gerät (Pyodide) | K36 |
+| Odysseus: Deep Research | mehrere Suchrunden mit Quellenliste, jede Quelle umhüllt (K7) | K37 |
+| Odysseus: ChromaDB-Gedächtnis | Gedächtnis im Gerät (IndexedDB, Suche K6) | K6 |
+| Odysseus: Prüfurteil (PASS statt „lief durch“) | Beleg-Hülle (fertig im Kern) | K0 |
+| Eigenes Gehirn | kleines Modell im iPhone über WebGPU, ohne Netz und Limit | K13/K38 |
+
+Später, falls ein eigener Rechner dauerhaft läuft: dann die echten Programme dort und FLINK-BOT als Fernbedienung.
+

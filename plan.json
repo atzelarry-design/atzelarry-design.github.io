@@ -1,5 +1,5 @@
 {
- "stand": "20.12.2026 16:40",
+ "stand": "20.12.2026 16:52",
  "jetzt": "Atze: FLINK-BOT 0.5 testen (Seite neu laden, ☰ → Einstellungen → „Verbindungen testen“). Optional kostenlose Schlüssel von OpenRouter und Groq eintragen.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -384,6 +384,26 @@
     {
      "id": "K34",
      "name": "Altes iPhone 7 als Zusatz-Rechner prüfen (schwach: kein WebGPU, 2 GB; erst messen)",
+     "s": "offen"
+    },
+    {
+     "id": "K35",
+     "name": "Hermes-Nachbau: Fähigkeiten (Skills) in FLINK-BOT",
+     "s": "offen"
+    },
+    {
+     "id": "K36",
+     "name": "Hermes-Nachbau: Unteragenten und Werkzeuge bei Bedarf",
+     "s": "offen"
+    },
+    {
+     "id": "K37",
+     "name": "Odysseus-Nachbau: Gründliche Recherche mit Quellenliste",
+     "s": "offen"
+    },
+    {
+     "id": "K38",
+     "name": "Eigenes Gehirn im iPhone 17 Pro (WebGPU-Modell), erst messen",
      "s": "offen"
     }
    ]
