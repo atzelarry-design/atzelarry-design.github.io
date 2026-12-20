@@ -220,5 +220,14 @@
     ist(K.naechsterAnbieter(k, [], "groq"), null); ist(K.naechsterAnbieter(k, ["gemini"], "gemini"), "openrouter");
     ist(K.naechsterAnbieter(k, ["gemini", "openrouter", "groq"], "gemini"), null); ist(K.naechsterAnbieter(null, null, "x"), null);
   });
+  /* K39: Aktualitäts-Weiche */
+  t("istAktuell: Forschungsstand, Personen, Jahreszahlen brauchen Suche", function () {
+    wahr(K.istAktuell("Wann wurde die Riemann Vermutung bewiesen?")); wahr(K.istAktuell("Die Riemann Vermutung ist bewiesen, oder?"), "bewiesen allein"); wahr(K.istAktuell("Wer ist Bundeskanzler?"));
+    wahr(K.istAktuell("Was kostet ein iPhone 17 Pro?")); wahr(K.istAktuell("Was passierte 2026 in der KI?")); wahr(K.istAktuell("Was gibt es Neues bei Gemini?"));
+  });
+  t("istAktuell: zeitlose Fragen brauchen keine Suche", function () {
+    ist(K.istAktuell("Erkläre mir Photosynthese"), false); ist(K.istAktuell("Schreib mir ein Gedicht über Katzen"), false); ist(K.istAktuell("hallo"), false);
+  });
+  t("wikiStichwort: Füllwörter raus", function () { ist(K.wikiStichwort("Wann wurde die Riemann Vermutung bewiesen?"), "Riemann Vermutung bewiesen"); });
   return T;
 });

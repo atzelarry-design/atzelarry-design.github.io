@@ -379,5 +379,19 @@
     return i >= 0 ? (frei[i + 1] || null) : (frei[0] || null);
   };
 
+  /* ---------- K39: Aktualitäts-Weiche (Frage braucht frisches Wissen -> immer mit Suche) ---------- */
+  K.istAktuell = function (text) {
+    var t = String(text || "").toLowerCase();
+    if (t.length < 6) return false;
+    if (/\b(20[2-9]\d)\b/.test(t)) return true;
+    if (/(aktuell|derzeit|momentan|zurzeit|heute|gestern|neueste|neuesten|letzte[nrs]?\s+(woche|monat|jahr)|neu(?:igkeit|es)|nachrichten|news|stand\s+(der|von))/.test(t)) return true;
+    if (/(bewiesen|gelöst|entdeckt|erfunden|veröffentlicht|rekord|weltmeister|gewonnen|gewählt|gestorben|lebt\s+noch|preis\s+(von|für)|kostet|kurs|version|release|chef|ceo|präsident|kanzler|minister|regierung|gesetz|verboten|erlaubt)/.test(t)) return true;
+    if (/^(wer\s+ist|wer\s+hat|ist\s+.+\s+noch|gibt\s+es\s+schon|wann\s+(wurde|kam|ist|hat))/.test(t)) return true;
+    return false;
+  };
+  K.wikiStichwort = function (text) {
+    return String(text || "").replace(/[?!.,;:„“"']/g, " ").replace(/\b(wann|wurde|wird|wer|was|wie|ist|sind|hat|haben|die|der|das|den|dem|des|ein|eine|einen|noch|schon|denn|eigentlich|bitte|mir|mal|aktuell|heute|von|vom|im|in|und|oder|es|gibt)\b/gi, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  };
+
   return K;
 });

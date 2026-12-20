@@ -146,7 +146,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 
 <script src="kern.js"></script>
 <script>
-var VERSION = "0.7";
+var VERSION = "0.8";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -345,7 +345,9 @@ function frage(c, anh, bot, signal, opt){
     if(anh.daten) letzte.push({inline_data: {mime_type: anh.typ, data: anh.daten}});
     else letzte[0].text += "\n\n[Angehängte Datei " + anh.name + "]\n" + anh.text;
   }
-  var modelle = STD_MODELLE.slice(), mitSuche = lies("fb_suche2", true);
+  var letzteFrage = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", aktuell = !opt.contents && FBKern.istAktuell(letzteFrage);
+  var modelle = STD_MODELLE.slice(), mitSuche = lies("fb_suche2", true) || aktuell;
+  if(aktuell){ opt = Object.assign({}, opt, {system: (opt.system || systemText()) + "\n\nWICHTIG: Diese Frage betrifft aktuelles Wissen. Dein Gedächtnis ist veraltet. Stütze dich nur auf die Websuche von heute. Wenn die Suche nichts Sicheres liefert, sag das offen."}); bot.s = bot.s || "🌐 Mit Websuche (Frage zu aktuellem Stand)"; }
   function versuch(i, suche, letzter){
     if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
     var body = {system_instruction: {parts: [{text: opt.system || systemText()}]}, contents: contents, generationConfig: {temperature: opt.temp === undefined ? 0.7 : opt.temp}};
@@ -414,6 +416,9 @@ function ersatzFrage(c, bot, signal, opt){
   var msgs = verlauf.map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; });
   var sys = opt.system || systemText();
   var kette = EXTRA.filter(function(x){ return lies(x.sp, ""); });
+  var letzteF = (verlauf.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "";
+  var wiki = opt.contents ? Promise.resolve("") : wikiKontext(letzteF);
+  return wiki.then(function(w){ if(w){ sys += w; bot.q = (bot.q || []).concat([{u: "https://de.wikipedia.org/w/index.php?search=" + encodeURIComponent(FBKern.wikiStichwort(letzteF)), t: "Wikipedia"}]); } return naechster(0, new Error("Kein Ersatz-Gehirn eingetragen")); });
   function naechster(i, letzter){
     if(i >= kette.length) return Promise.reject(letzter);
     var x = kette[i], key = lies(x.sp, "");
@@ -434,7 +439,6 @@ function ersatzFrage(c, bot, signal, opt){
       return naechster(i + 1, e);
     });
   }
-  return naechster(0, new Error("Kein Ersatz-Gehirn eingetragen"));
 }
 function frageMitErsatz(c, anh, bot, signal, opt){
   return frage(c, anh, bot, signal, opt).catch(function(e){
@@ -518,14 +522,24 @@ function recherche(c, frageT, bot, sig){
     });
   });
 }
+function wikiKontext(frageT){
+  if(!navigator.onLine || !FBKern.istAktuell(frageT)) return Promise.resolve("");
+  var q = FBKern.wikiStichwort(frageT); if(!q) return Promise.resolve("");
+  var stopp = new Promise(function(ok){ setTimeout(function(){ ok(""); }, 6000); });
+  var hol = fetch("https://de.wikipedia.org/w/rest.php/v1/search/page?limit=2&q=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(j){
+    return Promise.all((j.pages || []).slice(0, 2).map(function(pg){ return fetch("https://de.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(pg.key)).then(function(r){ return r.json(); }).then(function(x){ return (x.title || "") + ": " + (x.extract || ""); }, function(){ return ""; }); }));
+  }).then(function(t){ t = t.filter(Boolean).join("\n\n"); return t ? "\n\nAKTUELLER WIKIPEDIA-AUSZUG (Stand heute, wichtiger als dein Gedächtnis):\n" + FBKern.umhuellen(t.slice(0, 3000), "Wikipedia") + "\n" + FBKern.FREMD_REGEL : ""; }, function(){ return ""; });
+  return Promise.race([hol, stopp]);
+}
 var LOKAL = null;
 function lokalFrage(c, bot){
   bot.s = "🧠 Gehirn im Handy lädt …"; MALT = 0; malen(bot);
   var mod = lies("fb_lokal_mod", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
   var start = LOKAL ? Promise.resolve(LOKAL) : import("./lib/web-llm-0.2.89.js").then(function(w){ return w.CreateMLCEngine(mod); }).then(function(e){ LOKAL = e; return e; });
-  return start.then(function(e){
-    bot.s = "🧠 Antwort vom Gehirn im Handy: ohne Internet und ungeprüft, Fakten können falsch sein"; MALT = 0;
-    var msgs = [{role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“"}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-6).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; }));
+  var letzteF = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", WK = "";
+  return wikiKontext(letzteF).then(function(w){ WK = w; return start; }).then(function(e){
+    bot.s = "🧠 Antwort vom Gehirn im Handy" + (WK ? " mit Wikipedia-Auszug" : ": ohne Internet und ungeprüft, Fakten können falsch sein"); MALT = 0;
+    var msgs = [{role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“" + WK}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-6).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; }));
     return e.chat.completions.create({messages: msgs, temperature: 0.4, max_tokens: 600}).then(function(r){ bot.t = (((r.choices || [])[0] || {}).message || {}).content || ""; if(!bot.t.trim()) throw new Error("leer"); });
   });
 }

@@ -44,7 +44,10 @@ const M = [
   ["Fehler: 429 wartet endlos", "if (v >= 1) return { aktion: \"naechster\", warten: 0, hinweis: \"Kontingent leer.", "if (false) return { aktion: \"naechster\", warten: 0, hinweis: \"Kontingent leer."],
   ["Fehler: Wartezeit ungedeckelt", "if (r > 60) r = 60;", ""],
   ["Fehler: 5xx nie weiter", "return v >= 1 ? { aktion: \"naechster\", warten: 0, hinweis: \"Dienst gestört.", "return false ? { aktion: \"naechster\", warten: 0, hinweis: \"Dienst gestört."],
-  ["Kette: gestrichene bleiben drin", "return (weg || []).indexOf(x) < 0; });", "return true; });"]
+  ["Kette: gestrichene bleiben drin", "return (weg || []).indexOf(x) < 0; });", "return true; });"],
+  ["Aktuell: Jahreszahl egal", "if (/\\b(20[2-9]\\d)\\b/.test(t)) return true;", ""],
+  ["Aktuell: alles ist aktuell", "if (t.length < 6) return false;", "return true;"],
+  ["Aktuell: bewiesen fehlt", "(bewiesen|gelöst|", "(gelöst|"]
 ];
 (async () => {
   let ueberlebt = 0;
