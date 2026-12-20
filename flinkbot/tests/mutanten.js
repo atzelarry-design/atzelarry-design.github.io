@@ -99,7 +99,12 @@ const M = [
   ["Rat: Ja/Nein ohne Wortgrenze", "^\\W*(ja|nein)(?![a-zäöüß])/i);", "^\\W*(ja|nein)/i);"],
   ["Rat: einig auch bei Einzelnem", "einig: n === a.length && a.length > 1,", "einig: n === a.length,"],
   ["Weiche: Einheit wird vergessen", "var eh = m[3] ? \" \" + (m[3] === \"€\"", "var eh = false ? \" \" + (m[3] === \"€\""],
-  ["Weiche: „wie viel sind“ fehlt", "|wie viel sind|wieviel sind|", "|"]
+  ["Weiche: „wie viel sind“ fehlt", "|wie viel sind|wieviel sind|", "|"],
+  ["Umbau: externe Adressen erlaubt", "if (/@import|url\\s*\\(|expression", "if (/@import|expression"],
+  ["Umbau: Stift darf verschwinden", "else if (GESCHUETZT.test(css) && /display", "else if (false && /display"],
+  ["Umbau: Verstecken ungeschützt", "if (typeof x === \"string\" && x.length <= 200 && !GESCHUETZT.test(x)) r.verstecken.push(x);", "if (typeof x === \"string\") r.verstecken.push(x);"],
+  ["Umbau: spitze Klammern bleiben", "text: x.text.replace(/[<>]/g, \"\") });", "text: x.text });"],
+  ["Umbau: Hintergrund wird Schrift", "(hg || /hintergrund/.test(k) ? \"background:\" : \"color:\")", "\"color:\""]
 ];
 (async () => {
   /* Erst die unveränderte Fassung: sind dort Tests rot, zählt jeder Mutant falsch als erkannt (so am 20.12. passiert). */

@@ -537,3 +537,12 @@ Für Aufgaben ohne bekannten oder recherchierbaren Lösungsweg. Aufruf „/erfin
 Grenze: Der Erfinder findet neue Verbindungen aus bekanntem Wissen; ob eine Idee wirklich funktioniert, zeigt erst der kleinste Test in der echten Welt.
 Tests: team.tests.js 12/12 (drei getrennte Richtungen mit hoher Kreativität, Logik-Prüfung auf der Tafel).
 
+## 28. Umbau mit dem Stift: FLINK-BOT 2.2 Beta
+
+✏️ oben in FLINK-BOT → Kreis um irgendein Element malen → Wunsch schreiben → FLINK-BOT baut sich um → „Behalten“ oder „Rückgängig“.
+- Erkennung: Mittelpunkt des Kreises, das Element, dessen Größe am besten zum Kreis passt, eindeutiger CSS-Wähler.
+- Umbau durch das Internet-Gehirn als festes JSON (Aussehen, Texte, Verstecken, „braucht Programmierung“); ohne Schlüssel einfache Regeln (größer, kleiner, fett, Farben, Hintergrund, rund, weg damit).
+- **Sicherheit (K65, Kern 0.6, 112/112 Tests, 102/102 Mutanten):** nur Aussehen und Texte, nie Programmcode; keine externen Adressen (url, @import), keine Skripte; Stift, Menü und Kopfzeile können nicht versteckt werden; jeder Umbau einzeln rückgängig, alle zurücksetzbar; Notfall: Website mit „?umbau=aus“ öffnen.
+- Wünsche, die neues Verhalten brauchen, sammelt FLINK-BOT als „Umbau-Auftrag für Claude“ (Knopf in den Einstellungen).
+Labor: gemalter Kreis um den Titel → „größer, blau, ATZES BOT“ → umgebaut und nach Neuladen erhalten; Regel-Umbau ohne Schlüssel; Rückgängig und Notfall-Schalter funktionieren.
+

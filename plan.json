@@ -1,5 +1,5 @@
 {
- "stand": "20.12.2026 18:50",
+ "stand": "20.12.2026 18:57",
  "jetzt": "Atze: FLINK-BOT 2.0 Beta testen: „/team …“ mit einer großen Aufgabe, danach ☰ → 🚀 Selbst-Update.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -529,6 +529,11 @@
     {
      "id": "K64",
      "name": "Erfinder: neue Lösungen aus bekannten Fakten, logisch geprüft (2.1)",
+     "s": "lauf"
+    },
+    {
+     "id": "K65",
+     "name": "Umbau mit dem Stift: Kreis malen, Wunsch schreiben, sicherer Selbst-Umbau (2.2)",
      "s": "lauf"
     }
    ]

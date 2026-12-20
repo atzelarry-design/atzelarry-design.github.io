@@ -78,8 +78,22 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 <header>
   <button class="ib" id="mk" onclick="seite(true)" aria-label="Menü">☰</button>
   <h1><b>FLINK</b>-BOT</h1>
+  <button class="ib" id="umbauKnopf" onclick="umbauStart()" aria-label="Umbauen mit dem Stift">✏️</button>
   <button class="ib" onclick="neuerChat()" aria-label="Neues Gespräch">＋</button>
 </header>
+<div id="umbauflaeche" style="display:none;position:fixed;inset:0;z-index:60">
+  <canvas style="position:absolute;inset:0;touch-action:none;background:rgba(0,0,0,.18)"></canvas>
+  <div style="position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none">
+    <div id="umbauhinweis" style="flex:1;background:var(--k);border:1px solid var(--a);color:var(--t);border-radius:12px;padding:10px;font-size:15px"></div>
+    <button class="ib" onclick="umbauEnde()" style="pointer-events:auto" aria-label="Stift beenden">✕</button>
+  </div>
+  <div id="umbaublatt" style="display:none;position:absolute;left:0;right:0;bottom:0;background:var(--k);border-top:1px solid var(--a);padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)">
+    <div class="kl" id="umbauziel"></div>
+    <textarea class="e" id="umbautext" rows="3" placeholder="Was soll sich hier ändern? Zum Beispiel: größer und blau, oder: weg damit"></textarea>
+    <button class="haupt" onclick="umbauLos()">✨ Umbauen</button>
+    <div id="umbaujanein" style="display:none;gap:8px;margin-top:8px"><button class="haupt" style="margin:0" onclick="umbauBehalten(true)">👍 Behalten</button><button class="haupt" style="margin:0;background:var(--k2);color:var(--t)" onclick="umbauBehalten(false)">↩️ Rückgängig</button></div>
+  </div>
+</div>
 <div id="liste"></div>
 <footer>
   <div id="anhzeile"></div>
@@ -130,6 +144,11 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <label>Fähigkeiten</label>
     <div class="kl">Im Chat mit Schrägstrich aufrufen, z. B. „/einfach Was ist Inflation?“. Eigene anlegen: „Neue Fähigkeit: Name: Anleitung“.</div>
     <div id="skilliste"></div>
+    <label>🎨 Meine Umbauten</label>
+    <div class="kl">Tippe oben auf ✏️, male einen Kreis um etwas und schreib, was sich ändern soll. FLINK-BOT ändert Aussehen und Texte selbst. Wünsche, die neue Programmierung brauchen, sammelt es für Claude. Notfall: Website mit ?umbau=aus öffnen.</div>
+    <div id="umbauliste"></div>
+    <button class="haupt" onclick="umbauAuftrag()" style="background:var(--k2);color:var(--t)">📋 Umbau-Auftrag für Claude kopieren</button>
+    <button class="haupt" onclick="umbauAlleWeg()" style="background:var(--k2);color:var(--t)">↩️ Alle Umbauten zurücksetzen</button>
     <label>👥 Team</label>
     <div class="kl">Elf Experten arbeiten in FLINK-BOT zusammen, darunter der Erfinder („/erfinde Aufgabe“). Aufruf mit „/team Aufgabe“. Eigene Experten: „Neuer Experte: Name: Aufgabe“.</div>
     <div class="zeile"><input type="checkbox" id="teamauto"><span>Große Aufgaben automatisch an das Team geben</span></div>
@@ -178,7 +197,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 <script src="selbst.js"></script>
 <script src="team.js"></script>
 <script>
-var VERSION = "2.1 Beta";
+var VERSION = "2.2 Beta";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -353,7 +372,7 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
@@ -915,6 +934,92 @@ function teamZeige(){
   $("teamliste").innerHTML = FBTeam.alle(lies("fb_experten", [])).map(function(x){ return '<div class="sk"><b>' + esc(x.icon + " " + x.name) + '</b><div class="kl">' + esc(x.rolle) + '</div>' + (x.eigen ? '<div class="zl"><button onclick="expertWeg(\'' + esc(x.id) + '\')">Entlassen</button></div>' : '') + '</div>'; }).join("");
 }
 function expertWeg(id){ if(!confirm("Experten entlassen?")) return; schreib("fb_experten", lies("fb_experten", []).filter(function(x){ return x.id !== id; })); teamZeige(); }
+/* ---------- 2.2: Umbau mit dem Stift: Kreis malen, Wunsch schreiben, FLINK-BOT baut sich um ---------- */
+var UMB = null;
+function umbauAnwenden(){
+  var aus = /[?&]umbau=aus/.test(location.search), alle = aus ? [] : lies("fb_umbau", []), st = $("umbaustil");
+  if(!st){ st = document.createElement("style"); st.id = "umbaustil"; document.head.appendChild(st); }
+  st.textContent = alle.map(function(u){ return (u.css || "") + (u.verstecken || []).map(function(v){ return v + "{display:none !important}"; }).join(""); }).join("\n") + "\n#umbauKnopf,#mk,header{visibility:visible !important;opacity:1 !important}";
+  alle.forEach(function(u){ (u.texte || []).forEach(function(x){ try{ document.querySelectorAll(x.sel).forEach(function(el){ if(!el.closest("#umbauflaeche") && el.id !== "umbauKnopf") el.textContent = x.text; }); }catch(e){} }); });
+}
+function waehler(el){
+  var teile = [];
+  while(el && el.nodeType === 1 && el !== document.body && teile.length < 5){
+    if(el.id){ teile.unshift("#" + el.id); break; }
+    var t = el.tagName.toLowerCase(), k = Array.prototype.slice.call(el.classList).filter(function(c){ return /^[a-z][\w-]*$/i.test(c) && c !== "offen" && c !== "an"; }).slice(0, 2);
+    var s = t + (k.length ? "." + k.join(".") : "");
+    var gl = el.parentNode ? Array.prototype.filter.call(el.parentNode.children, function(x){ return x.tagName === el.tagName; }) : [];
+    if(gl.length > 1 && !k.length) s += ":nth-of-type(" + (gl.indexOf(el) + 1) + ")";
+    teile.unshift(s); el = el.parentNode;
+  }
+  return teile.join(" > ");
+}
+function umbauStart(){
+  seite(false);
+  var f = $("umbauflaeche"), c = f.querySelector("canvas"); f.style.display = "block"; $("umbaublatt").style.display = "none";
+  c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+  var g = c.getContext("2d"); g.scale(devicePixelRatio, devicePixelRatio); g.lineWidth = 4; g.strokeStyle = "#ffd23f"; g.lineCap = "round";
+  var pkt = [], malt = false;
+  c.onpointerdown = function(e){ malt = true; pkt = [[e.clientX, e.clientY]]; g.clearRect(0, 0, innerWidth, innerHeight); g.beginPath(); g.moveTo(e.clientX, e.clientY); c.setPointerCapture(e.pointerId); };
+  c.onpointermove = function(e){ if(!malt) return; pkt.push([e.clientX, e.clientY]); g.lineTo(e.clientX, e.clientY); g.stroke(); };
+  c.onpointerup = function(){ malt = false; if(pkt.length < 3) return; umbauZiel(pkt); };
+  $("umbauhinweis").textContent = "Male einen Kreis um das, was sich ändern soll.";
+}
+function umbauZiel(pkt){
+  var xs = pkt.map(function(p){ return p[0]; }), ys = pkt.map(function(p){ return p[1]; }), b = {l: Math.min.apply(0, xs), r: Math.max.apply(0, xs), o: Math.min.apply(0, ys), u: Math.max.apply(0, ys)};
+  var f = $("umbauflaeche"); f.style.pointerEvents = "none";
+  var kand = document.elementsFromPoint((b.l + b.r) / 2, (b.o + b.u) / 2).filter(function(el){ return !f.contains(el) && el !== document.body && el !== document.documentElement; });
+  f.style.pointerEvents = "";
+  var flaeche = (b.r - b.l) * (b.u - b.o), ziel = null, best = 1e18;
+  kand.forEach(function(el){ var r = el.getBoundingClientRect(), a = r.width * r.height; var d = Math.abs(a - flaeche); if(a > 0 && d < best){ best = d; ziel = el; } });
+  if(!ziel){ $("umbauhinweis").textContent = "Da habe ich nichts gefunden. Male noch einmal."; return; }
+  var cs = getComputedStyle(ziel);
+  UMB = {sel: waehler(ziel), tag: ziel.tagName.toLowerCase(), text: (ziel.innerText || "").trim().slice(0, 120), stil: "Farbe " + cs.color + ", Hintergrund " + cs.backgroundColor + ", Schrift " + cs.fontSize, el: ziel};
+  ziel.style.outline = "3px dashed #ffd23f";
+  $("umbauziel").textContent = "Ausgewählt: " + (UMB.text ? "„" + UMB.text.slice(0, 50) + "“" : UMB.tag);
+  $("umbaublatt").style.display = "block"; $("umbautext").value = ""; $("umbautext").focus();
+}
+function umbauEnde(){ if(UMB && UMB.el) UMB.el.style.outline = ""; $("umbauflaeche").style.display = "none"; UMB = null; }
+function umbauLos(){
+  var k = $("umbautext").value.trim(); if(!k){ $("umbauziel").textContent = "Bitte zuerst schreiben, was sich ändern soll."; return; }
+  var ziel = UMB; $("umbauziel").textContent = "Ich baue mich um …";
+  var auftrag = "Du baust die Oberfläche der Web-App FLINK-BOT um. Der Nutzer hat ein Element eingekreist.\nCSS-Wähler: " + ziel.sel + "\nElement: <" + ziel.tag + ">, Text: „" + ziel.text + "“\nJetziges Aussehen: " + ziel.stil + "\nWUNSCH DES NUTZERS: " + k +
+    "\n\nAntworte NUR mit JSON in dieser Form: {\"css\":\"...\",\"texte\":[{\"sel\":\"...\",\"text\":\"...\"}],\"verstecken\":[\"...\"],\"claude\":\"...\"}\nRegeln: css nur Aussehen, nutze den Wähler oben und !important; keine url(), kein @import; texte nur für reinen Text; verstecken nur, wenn der Nutzer etwas weg haben will; claude nur füllen, wenn der Wunsch neues Verhalten braucht, das mit CSS und Texten nicht geht (dann kurz beschreiben, was programmiert werden muss). Leere Felder weglassen.";
+  var schl = {gemini: schluessel(), openrouter: lies("fb_key_or", "")}, regel = FBKern.umbauRegeln(k, ziel.sel);
+  var weg = (navigator.onLine && (schl.gemini || schl.openrouter)) ? FBSelbst.lehrer(auftrag, schl) : Promise.resolve(null);
+  weg.then(function(l){
+    var roh = null;
+    if(l){ var m = l.text.match(/\{[\s\S]*\}/); try{ roh = m ? JSON.parse(m[0]) : null; }catch(e){ roh = null; } }
+    if(!roh) roh = regel;
+    if(!roh){ $("umbauziel").textContent = "Das habe ich nicht verstanden. Schreib es einfacher, zum Beispiel „größer und blau“ oder „weg damit“. Ohne Internet-Gehirn kann ich nur einfache Wünsche."; return; }
+    var p = FBKern.umbauPruefen(roh);
+    p.texte = p.texte.filter(function(x){ try{ return !!document.querySelector(x.sel); }catch(e){ return false; } });
+    p.verstecken = p.verstecken.filter(function(x){ try{ return !!document.querySelector(x); }catch(e){ return false; } });
+    if(!p.css && !p.texte.length && !p.verstecken.length && !p.claude){ $("umbauziel").textContent = "Dafür habe ich keinen sicheren Umbau gefunden. " + p.fehler.join(" "); return; }
+    var eintrag = {id: "u" + Date.now(), zeit: Date.now(), kommentar: k, ziel: ziel.sel, zieltext: ziel.text.slice(0, 60), css: p.css, texte: p.texte, verstecken: p.verstecken, claude: p.claude, von: l ? l.wer : "Regeln"};
+    schreib("fb_umbau", lies("fb_umbau", []).concat([eintrag]).slice(-60)); umbauAnwenden();
+    if(ziel.el) ziel.el.style.outline = "";
+    $("umbauziel").textContent = (p.css || p.texte.length || p.verstecken.length ? "Fertig umgebaut ✓ (" + eintrag.von + ")" : "Das braucht neue Programmierung.") + (p.claude ? " Für Claude notiert: " + p.claude : "") + (p.fehler.length ? " Abgelehnt: " + p.fehler.join(" ") : "");
+    $("umbaujanein").style.display = "flex"; UMB = {letzte: eintrag.id};
+  });
+}
+function umbauBehalten(ja){
+  if(!ja && UMB && UMB.letzte){ schreib("fb_umbau", lies("fb_umbau", []).filter(function(u){ return u.id !== UMB.letzte; })); umbauAnwenden(); }
+  $("umbaujanein").style.display = "none"; umbauEnde();
+}
+function umbauZeige(){
+  var a = lies("fb_umbau", []);
+  $("umbauliste").innerHTML = a.length ? a.slice().reverse().map(function(u){ return '<div class="sk"><b>' + esc(u.kommentar.slice(0, 60)) + '</b><div class="kl">' + esc((u.zieltext ? "„" + u.zieltext + "“ · " : "") + new Date(u.zeit).toLocaleString("de-DE") + " · " + u.von + (u.claude ? " · für Claude: " + u.claude : "")) + '</div><div class="zl"><button onclick="umbauWeg(\'' + u.id + '\')">Rückgängig</button></div></div>'; }).join("") : '<div class="kl">Noch keine Umbauten.</div>';
+}
+function umbauWeg(id){ schreib("fb_umbau", lies("fb_umbau", []).filter(function(u){ return u.id !== id; })); umbauAnwenden(); umbauZeige(); }
+function umbauAlleWeg(){ if(!confirm("Alle Umbauten zurücksetzen?")) return; schreib("fb_umbau", []); umbauAnwenden(); umbauZeige(); }
+function umbauAuftrag(){
+  var a = lies("fb_umbau", []).filter(function(u){ return u.claude; });
+  var t = "Umbau-Wünsche aus FLINK-BOT " + VERSION + " (mit dem Stift eingekreist), die neue Programmierung brauchen:\n" + (a.length ? a.map(function(u, i){ return (i + 1) + ". Element „" + (u.zieltext || u.ziel) + "“ (" + u.ziel + "): " + u.kommentar + " → " + u.claude; }).join("\n") : "keine") + "\n\nBitte mit Tests einbauen.";
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ $("einstinfo").textContent = "Auftrag kopiert ✓ Jetzt bei Claude einfügen."; }); else $("einstinfo").textContent = t;
+}
+umbauAnwenden();
+
 function lernZeige(){
   var b = lies("fb_lernbuch", []), n = {korrektur: 0, fakt: 0, beispiel: 0};
   b.forEach(function(x){ n[x.a] = (n[x.a] || 0) + 1; });
@@ -955,7 +1060,7 @@ function berichtKopieren(){
     "\nGespräche: " + g + ", Nachrichten: " + n + ", Speicher belegt: " + Math.round(gr / 1024) + " KB" +
     "\nSchlüssel: Gemini " + (schluessel() ? "ja" : "nein") + ", " + EXTRA.map(function(x){ return x.name + " " + (lies(x.sp, "") ? "ja" : "nein"); }).join(", ") +
     "\nGehirn im Handy: " + (HANDY_DA ? "gespeichert (" + lies("fb_lokal_mod", "") + ")" : "keins gespeichert") + " · Sparmodus: " + (lies("fb_sparen", true) ? "an" : "aus") + " · Notfall-Schalter: " + (lies("fb_lokal", false) ? "an" : "aus") + " · WebGPU: " + (navigator.gpu ? "ja" : "nein") + " · Modus: " + lies("fb_modus", "auto") + " · Websuche: " + (lies("fb_suche2", true) ? "an" : "aus") +
-    "\nSignale: " + (Object.keys(z).map(function(k){ return k + " " + z[k]; }).join(", ") || "keine") + "\nFähigkeiten: " + skills().length + "\nMessbuch: " + messText() + "\nMesslatte: " + ((lies("fb_messlatte", null) || {}).ok === undefined ? "nicht gemessen" : lies("fb_messlatte", null).ok + " von 20") + " · Letztes Update: " + ((lies("fb_update_letzt", null) || {}).log || ["keins"]).join(" | ") + "\nLernbuch: " + lies("fb_lernbuch", []).length + " Einträge · Handy-Regeln: " + handyRegeln().name + "\nGerät: " + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1");
+    "\nSignale: " + (Object.keys(z).map(function(k){ return k + " " + z[k]; }).join(", ") || "keine") + "\nFähigkeiten: " + skills().length + "\nUmbauten: " + lies("fb_umbau", []).length + "\nMessbuch: " + messText() + "\nMesslatte: " + ((lies("fb_messlatte", null) || {}).ok === undefined ? "nicht gemessen" : lies("fb_messlatte", null).ok + " von 20") + " · Letztes Update: " + ((lies("fb_update_letzt", null) || {}).log || ["keins"]).join(" | ") + "\nLernbuch: " + lies("fb_lernbuch", []).length + " Einträge · Handy-Regeln: " + handyRegeln().name + "\nGerät: " + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1");
   if(navigator.clipboard) navigator.clipboard.writeText(info).then(function(){ $("einstinfo").textContent = "Bericht kopiert ✓ Jetzt bei Claude einfügen."; }, function(){ $("einstinfo").textContent = info; }); else $("einstinfo").textContent = info;
 }
 (function teilen(){

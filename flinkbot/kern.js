@@ -7,7 +7,7 @@
   if (typeof module === "object" && module.exports) module.exports = K; else root.FBKern = K;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var K = { version: "0.5" };
+  var K = { version: "0.6" };
 
   /* ---------- Zahlen lesen und schreiben (deutsch) ---------- */
   var ZAHL = /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/;
@@ -656,6 +656,39 @@
     if (!beste) return { antwort: "", stimmen: 0, von: a.length, einig: false, mehrheit: false };
     var n = g[beste].length;
     return { antwort: g[beste][0], stimmen: n, von: a.length, einig: n === a.length && a.length > 1, mehrheit: n * 2 > a.length };
+  };
+
+  /* ---------- K65: Umbau mit dem Stift: sichere Änderungen (nur Aussehen und Texte, nie Programmcode) ---------- */
+  var GESCHUETZT = /(#umbauknopf|#mk|#umbaublatt|#umbauflaeche|#ov_einst|(^|[\s,}>])(html|body|header)\s*(\{|$|,))/i;
+  K.umbauPruefen = function (o) {
+    var r = { css: "", texte: [], verstecken: [], claude: "", fehler: [] };
+    if (!o || typeof o !== "object") { r.fehler.push("keine Antwort"); return r; }
+    var css = String(o.css || "");
+    if (/@import|url\s*\(|expression\s*\(|javascript:|behavio(u)?r\s*:|-moz-binding|<\/?style|<script/i.test(css)) r.fehler.push("CSS enthält Verbotenes (externe Adressen oder Skripte)");
+    else if (css.length > 3000) r.fehler.push("CSS zu lang");
+    else if (GESCHUETZT.test(css) && /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])/i.test(css)) r.fehler.push("Der Stift und das Menü dürfen nicht versteckt werden");
+    else r.css = css;
+    (Array.isArray(o.texte) ? o.texte : []).slice(0, 5).forEach(function (x) {
+      if (x && typeof x.sel === "string" && x.sel.length <= 200 && typeof x.text === "string" && x.text.length <= 200 && !GESCHUETZT.test(x.sel)) r.texte.push({ sel: x.sel, text: x.text.replace(/[<>]/g, "") });
+    });
+    (Array.isArray(o.verstecken) ? o.verstecken : []).slice(0, 5).forEach(function (x) { if (typeof x === "string" && x.length <= 200 && !GESCHUETZT.test(x)) r.verstecken.push(x); else r.fehler.push("Verstecken abgelehnt: " + String(x).slice(0, 40)); });
+    r.claude = String(o.claude || "").slice(0, 600);
+    return r;
+  };
+  var FARBEN = { rot: "#e5484d", blau: "#3b82f6", grün: "#30a46c", gruen: "#30a46c", gelb: "#ffd23f", orange: "#ff8a3d", lila: "#8e4ec6", weiß: "#ffffff", weiss: "#ffffff", schwarz: "#111111", grau: "#8b8b8b", pink: "#e93d82" };
+  K.umbauRegeln = function (kommentar, sel) {
+    var k = String(kommentar || "").toLowerCase(), css = [], vs = [], s = String(sel || "");
+    if (!s) return null;
+    if (/(weg|ausblenden|verstecken|entfernen|brauche ich nicht)/.test(k)) vs.push(s);
+    if (/(viel größer|viel groesser|riesig)/.test(k)) css.push("font-size:150% !important"); else if (/(größer|groesser|größere schrift)/.test(k)) css.push("font-size:120% !important");
+    if (/(kleiner)/.test(k)) css.push("font-size:85% !important");
+    if (/(fett)/.test(k)) css.push("font-weight:700 !important");
+    var hg = /hintergrund\s+(\w+)|(\w+)er hintergrund/.exec(k), fb = null;
+    Object.keys(FARBEN).forEach(function (f) { if (new RegExp("(^|[^a-zäöüß])" + f + "(e|er|es|en)?(?![a-zäöüß])").test(k)) fb = fb || f; });
+    if (fb) css.push((hg || /hintergrund/.test(k) ? "background:" : "color:") + FARBEN[fb] + " !important");
+    if (/(^|[^a-zäöüß])(rund|runde ecken|abgerundet)(?![a-zäöüß])/.test(k)) css.push("border-radius:16px !important");
+    if (!css.length && !vs.length) return null;
+    return { css: css.length ? s + "{" + css.join(";") + "}" : "", texte: [], verstecken: vs, claude: "" };
   };
 
   return K;
