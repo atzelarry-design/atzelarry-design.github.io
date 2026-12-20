@@ -75,11 +75,11 @@
   };
 
   /* ---------- Lehrer: starkes Internet-Gehirn (Gemini oder OpenRouter), 1 Anfrage ---------- */
-  S.lehrer = async function (auftrag, schl) {
+  S.lehrer = async function (auftrag, schl, bild) {
     if (schl && schl.gemini) for (var m of ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"]) {
       try {
         var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": schl.gemini },
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: auftrag }] }], generationConfig: { temperature: 0.4 } }) });
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: auftrag }].concat(bild ? [{ inline_data: { mime_type: bild.typ, data: bild.daten } }] : []) }], generationConfig: { temperature: 0.4 } }) });
         if (r.status === 429 || r.status === 401 || r.status === 403) break;
         if (!r.ok) continue;
         var j = await r.json(), t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.text || ""; }).join("").trim();
@@ -89,8 +89,8 @@
     if (schl && schl.openrouter) {
       try {
         var h = { "Authorization": "Bearer " + schl.openrouter, "Content-Type": "application/json" };
-        var l = await (await fetch("https://openrouter.ai/api/v1/models", { headers: h })).json(), mod = (l.data || []).map(function (x) { return x.id; }).filter(function (x) { return /:free$/.test(x); })[0];
-        if (mod) { var j2 = await (await fetch("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: h, body: JSON.stringify({ model: mod, messages: [{ role: "user", content: auftrag }], temperature: 0.4 }) })).json();
+        var l = await (await fetch("https://openrouter.ai/api/v1/models", { headers: h })).json(), fr = (l.data || []).map(function (x) { return x.id; }).filter(function (x) { return /:free$/.test(x); }), sicht = bild ? fr.filter(function (x) { return /vl|vision|gemma|llama-4|pixtral|gemini/i.test(x); })[0] : null, mod = sicht || fr[0];
+        if (mod) { var j2 = await (await fetch("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: h, body: JSON.stringify({ model: mod, messages: [{ role: "user", content: sicht ? [{ type: "text", text: auftrag }, { type: "image_url", image_url: { url: "data:" + bild.typ + ";base64," + bild.daten } }] : auftrag }], temperature: 0.4 }) })).json();
           var t2 = ((((j2.choices || [])[0] || {}).message || {}).content || "").trim(); if (t2) return { text: t2, wer: "OpenRouter" }; }
       } catch (e) {}
     }

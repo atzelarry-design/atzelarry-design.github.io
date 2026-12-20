@@ -395,9 +395,9 @@
     var ok = K.umbauPruefen({ css: "header h1{color:#3b82f6}", texte: [{ sel: "header h1", text: "Mein <b>Bot</b>" }], verstecken: [".chips"] });
     ist(ok.fehler.length, 0); ist(ok.texte[0].text, "Mein bBot/b"); ist(ok.verstecken[0], ".chips");
     ist(K.umbauPruefen({ css: "body{background:url(https://boese.example/x.png)}" }).css, ""); ist(K.umbauPruefen({ css: "@import 'x';" }).css, "");
-    ist(K.umbauPruefen({ css: "#umbauKnopf{display:none}" }).css, ""); ist(K.umbauPruefen({ verstecken: ["#mk"] }).verstecken.length, 0);
-    ist(K.umbauPruefen({ texte: [{ sel: "#umbauKnopf", text: "x" }] }).texte.length, 0); ist(K.umbauPruefen(null).fehler.length, 1);
-    ist(K.umbauPruefen({ css: "#umbauKnopf{color:red}" }).css, "#umbauKnopf{color:red}", "Farbe des Stifts darf sich ändern"); ist(K.umbauPruefen({ verstecken: ["header"] }).verstecken.length, 0, "Kopfzeile mit Stift bleibt"); ist(K.umbauPruefen({ css: "header{display:none}" }).css, ""); ist(K.umbauPruefen({ texte: [{ sel: "header h1", text: "Atzes Bot" }] }).texte.length, 1, "Titel darf sich ändern");
+    ist(K.umbauPruefen({ css: "#wunschKnopf{display:none}" }).css, ""); ist(K.umbauPruefen({ verstecken: ["#mk"] }).verstecken.length, 0);
+    ist(K.umbauPruefen({ texte: [{ sel: "#wunschKnopf", text: "x" }] }).texte.length, 0); ist(K.umbauPruefen(null).fehler.length, 1);
+    ist(K.umbauPruefen({ css: "#wunschKnopf{color:red}" }).css, "#wunschKnopf{color:red}", "Farbe des Wunsch-Knopfs darf sich ändern"); ist(K.umbauPruefen({ verstecken: ["header"] }).verstecken.length, 0, "Kopfzeile mit Stift bleibt"); ist(K.umbauPruefen({ css: "header{display:none}" }).css, ""); ist(K.umbauPruefen({ texte: [{ sel: "header h1", text: "Atzes Bot" }] }).texte.length, 1, "Titel darf sich ändern");
   });
   t("umbauRegeln: einfache Wünsche ohne KI", function () {
     ist(K.umbauRegeln("Bitte größer und blau", "header h1").css, "header h1{font-size:120% !important;color:#3b82f6 !important}");

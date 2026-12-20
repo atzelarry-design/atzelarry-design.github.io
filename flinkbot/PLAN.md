@@ -546,3 +546,7 @@ Tests: team.tests.js 12/12 (drei getrennte Richtungen mit hoher Kreativität, Lo
 - Wünsche, die neues Verhalten brauchen, sammelt FLINK-BOT als „Umbau-Auftrag für Claude“ (Knopf in den Einstellungen).
 Labor: gemalter Kreis um den Titel → „größer, blau, ATZES BOT“ → umgebaut und nach Neuladen erhalten; Regel-Umbau ohne Schlüssel; Rückgängig und Notfall-Schalter funktionieren.
 
+
+### 28a. Änderung in 2.3 Beta: Stift entfernt, Screenshot-Wunsch statt Kreis
+
+Atze fand den Stift zu kompliziert. Neu: Menü ☰ → „📸 Änderungswunsch“ → Screenshot wählen → mit dem Finger markieren → Wunsch in eigenen Worten schreiben. Dann entweder „Selbst umbauen lassen“ (Gemini/OpenRouter sieht das markierte Bild plus eine Liste der sichtbaren Elemente; Ergebnis läuft durch dieselbe Sicherheitsprüfung wie vorher, nur Aussehen und Texte) oder „Bild und Wunsch an Claude schicken“ (Teilen-Menü bzw. Kopieren und Download). Ohne Internet-Gehirn gibt es keinen Selbst-Umbau aus Bildern; das wird ehrlich gesagt. Notfall bleibt `?umbau=aus`; der Menü-Knopf ist gegen Verstecken geschützt. Lab-getestet (112/112, 102/102 Mutanten, 12 Selbst-Tests), auf dem iPhone noch ungeprüft.

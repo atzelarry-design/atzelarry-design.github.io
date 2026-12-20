@@ -659,14 +659,14 @@
   };
 
   /* ---------- K65: Umbau mit dem Stift: sichere Änderungen (nur Aussehen und Texte, nie Programmcode) ---------- */
-  var GESCHUETZT = /(#umbauknopf|#mk|#umbaublatt|#umbauflaeche|#ov_einst|(^|[\s,}>])(html|body|header)\s*(\{|$|,))/i;
+  var GESCHUETZT = /(#wunschknopf|#wunsch|#mk|#ov_einst|(^|[\s,}>])(html|body|header)\s*(\{|$|,))/i;
   K.umbauPruefen = function (o) {
     var r = { css: "", texte: [], verstecken: [], claude: "", fehler: [] };
     if (!o || typeof o !== "object") { r.fehler.push("keine Antwort"); return r; }
     var css = String(o.css || "");
     if (/@import|url\s*\(|expression\s*\(|javascript:|behavio(u)?r\s*:|-moz-binding|<\/?style|<script/i.test(css)) r.fehler.push("CSS enthält Verbotenes (externe Adressen oder Skripte)");
     else if (css.length > 3000) r.fehler.push("CSS zu lang");
-    else if (GESCHUETZT.test(css) && /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])/i.test(css)) r.fehler.push("Der Stift und das Menü dürfen nicht versteckt werden");
+    else if (GESCHUETZT.test(css) && /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?![.\d])/i.test(css)) r.fehler.push("Der Wunsch-Knopf und das Menü dürfen nicht versteckt werden");
     else r.css = css;
     (Array.isArray(o.texte) ? o.texte : []).slice(0, 5).forEach(function (x) {
       if (x && typeof x.sel === "string" && x.sel.length <= 200 && typeof x.text === "string" && x.text.length <= 200 && !GESCHUETZT.test(x.sel)) r.texte.push({ sel: x.sel, text: x.text.replace(/[<>]/g, "") });
