@@ -150,6 +150,7 @@ body.einfach .pro{display:none !important}
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">🗂 Meine Werke</button>
+  <button class="gross" id="gehirneKnopf" onclick="location.href='gehirne.html'">🧠 Gehirne</button>
   <button class="gross pro" onclick="upd(true)">🚀 Selbst-Update</button>
   <button class="gross pro" id="wunschKnopf" onclick="wunsch(true)">📸 Änderungswunsch</button>
   <button class="gross" onclick="einst(true)">⚙️ Einstellungen</button>
@@ -162,8 +163,8 @@ body.einfach .pro{display:none !important}
     <label for="key">Google AI Studio Schlüssel</label>
     <div class="kl">Bleibt nur auf diesem Gerät. Derselbe Schlüssel wie in der Schaltzentrale.</div>
     <input type="password" id="key" autocomplete="off">
-    <label>Ersatz-Gehirne, kostenlos (springen ein, wenn Gemini voll ist)</label>
-    <div class="kl">Kostenlos: OpenRouter und Groq. Jeder Schlüssel bleibt nur auf diesem Gerät.</div>
+    <label>Mehr Gehirne für den Schwarm, kostenlos</label>
+    <div class="kl">Jeder Schlüssel macht den Schwarm größer und springt ein, wenn Gemini voll ist. Kostenlos: OpenRouter und Groq. Jeder Schlüssel bleibt nur auf diesem Gerät.</div>
     <label for="k_or">OpenRouter Schlüssel (kostenlos)</label><input type="password" id="k_or" autocomplete="off">
     <label for="k_groq">Groq Schlüssel (kostenlos)</label><input type="password" id="k_groq" autocomplete="off">
     <div class="pro">
@@ -202,6 +203,11 @@ body.einfach .pro{display:none !important}
     <div class="zeile"><input type="checkbox" id="teamauto"><span>Große Aufgaben automatisch an das Team geben</span></div>
     <div class="zeile"><input type="checkbox" id="rat"><span>Rat der Unabhängigen: das Handy-Gehirn antwortet bei kurzen Fragen dreimal getrennt, die Mehrheit zählt (wird vom Selbst-Update gemessen)</span></div>
     <div id="teamliste"></div>
+    <label>🐝 Schwarm</label>
+    <div class="kl">Bei schweren Fragen und Ideen denken mehrere kostenlose Gehirne gleichzeitig nach. Eines führt das Beste zusammen und prüft es. Die Bestenliste lernt aus jedem Durchgang und aus 👍 und 👎.</div>
+    <div class="zeile"><input type="checkbox" id="schwarmauto"><span>Schwarm bei schweren Fragen und Ideen einsetzen</span></div>
+    <div id="schwarmliste" class="kl"></div>
+    <button class="haupt" onclick="schwarmNeu()" style="background:var(--k2);color:var(--t)">🔄 Gehirne neu suchen</button>
     <label>📊 Messbuch</label>
     <div class="kl">Zählt mit, welches Gehirn geantwortet hat, wie schnell und wie viele Tokens das Internet-Gehirn brauchte. Beweis statt Vermutung.</div>
     <div id="messinfo" class="kl"></div>
@@ -245,8 +251,10 @@ body.einfach .pro{display:none !important}
 <script src="kern.js"></script>
 <script src="selbst.js"></script>
 <script src="team.js"></script>
+<script src="schwarm.js"></script>
+<script src="sammlung.js"></script>
 <script>
-var VERSION = "3.0 Beta";
+var VERSION = "3.1 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -438,11 +446,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", "Atze"); $("werkstatt").checked = !EINFACH; $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", "Atze"); $("werkstatt").checked = !EINFACH; $("schwarmauto").checked = lies("fb_schwarm_an", true); schwarmZeige(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); schreib("fb_name", $("name").value.trim().slice(0, 30)); EINFACH = !$("werkstatt").checked; schreib("fb_einfach", EINFACH); document.body.classList.toggle("einfach", EINFACH); zeige(); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_key", $("key").value.trim()); schreib("fb_schwarm_an", $("schwarmauto").checked); SCHWARM = null; schreib("fb_schwarm_liste", null); schreib("fb_name", $("name").value.trim().slice(0, 30)); EINFACH = !$("werkstatt").checked; schreib("fb_einfach", EINFACH); document.body.classList.toggle("einfach", EINFACH); zeige(); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -608,6 +616,7 @@ function signal(i, art, b){
   var c = CHATS[AKT]; if(!c || !c.msgs[i]) return; var m = c.msgs[i]; m.sg = m.sg || [];
   if(art === "kopiert" && navigator.clipboard) navigator.clipboard.writeText(m.t);
   if(m.sg.indexOf(art) < 0){ m.sg.push(art); schreib("fb_signale", FBKern.signalBuchen(lies("fb_signale", null), art));
+    if((art === "hoch" || art === "runter") && m.sw && !m.swb){ m.swb = art; schreib("fb_schwarm", FBSchwarm.rueckmeldung(lies("fb_schwarm", null), m.sw, art === "hoch")); }
     if((art === "hoch" || art === "kopiert") && i > 0 && c.msgs[i - 1].r === "user") schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "beispiel", f: c.msgs[i - 1].t, t: m.t}));
     if(art === "runter" && i > 0) { var cc = lies("fb_cache", {}); delete cc[norm(c.msgs[i - 1].t || "")]; schreib("fb_cache", cc); } }
   b.classList.add("an"); if(art === "kopiert") b.textContent = "Kopiert ✓";
@@ -670,12 +679,16 @@ function wikiKontext(frageT, immer){
   }).then(function(t){ t = t.filter(Boolean).join("\n\n"); return t ? "\n\nAKTUELLER WIKIPEDIA-AUSZUG (Stand heute, wichtiger als dein Gedächtnis):\n" + FBKern.umhuellen(t.slice(0, 2000), "Wikipedia") + "\n" + FBKern.FREMD_REGEL : ""; }, function(){ return ""; });
   return Promise.race([hol, stopp]);
 }
+/* Absturz-Wächter fürs Handy-Gehirn: blieb die Ladeflagge stehen, ist die App beim Laden abgestürzt. Dann nimmt FLINK-BOT ein anderes Gehirn. */
+var UMG = navigator.standalone ? "Home-Bildschirm-App" : (/iPhone|iPad/.test(navigator.userAgent) && !/Safari\//.test(navigator.userAgent)) ? "Fenster innerhalb einer App" : "Browser";
+(function(){ if(/[?&]probe=1/.test(location.search)) return; try{ var f = JSON.parse(localStorage.getItem("fb_ladeflag") || "null"); if(!f || !f.modell) return; localStorage.removeItem("fb_ladeflag"); if(Date.now() - (f.zeit || 0) > 864e5) return;
+  schreib("fb_handy_absturz", FBSammlung.absturzBuchen(lies("fb_handy_absturz", {}), f)); if(lies("fb_lokal_mod", "") === f.modell) schreib("fb_lokal_mod", ""); }catch(e){} })();
 var LOKAL = null, LOKAL_MODELLE = ["gemma-4-E2B-it-q4f16_1-MLC", "Qwen3.5-4B-q4f16_1-MLC", "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC", "Hermes-3-Llama-3.2-3B-q4f16_1-MLC", "LFM2.5-1.2B-Instruct-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", "Qwen3.5-0.8B-q4f16_1-MLC"];
 /* Gehirn im Handy automatisch nutzen, sobald ein Modell schon gespeichert ist (Atze muss nichts einschalten) */
 function lokalBereit(){
   if(LOKAL) return Promise.resolve(true);
   return import("./lib/web-llm-0.2.89.js").then(function(w){
-    var wunsch = lies("fb_lokal_mod", ""), liste = (wunsch ? [wunsch] : []).concat(LOKAL_MODELLE.filter(function(x){ return x !== wunsch; }));
+    var wunsch = lies("fb_lokal_mod", ""), abs = lies("fb_handy_absturz", {}), liste = (wunsch ? [wunsch] : []).concat(LOKAL_MODELLE.filter(function(x){ return x !== wunsch; })).filter(function(x){ return !FBSammlung.abgestuerzt(abs, x, UMG); });
     function pruef(i){ if(i >= liste.length) return false; return w.hasModelInCache(liste[i]).then(function(da){ if(da){ schreib("fb_lokal_mod", liste[i]); return true; } return pruef(i + 1); }, function(){ return pruef(i + 1); }); }
     return pruef(0);
   }, function(){ return false; });
@@ -686,8 +699,9 @@ function lokalStart(bei){
   if(!LOKAL_START){
     var mod = lies("fb_lokal_mod", "gemma-4-E2B-it-q4f16_1-MLC");
     LOKAL_START = import("./lib/web-llm-0.2.89.js").then(function(w){
+      try{ localStorage.setItem("fb_ladeflag", JSON.stringify({modell: mod, zeit: Date.now(), umgebung: UMG})); }catch(x){}
       return w.CreateMLCEngine(mod, {initProgressCallback: function(p){ if(LOKAL_BEI) LOKAL_BEI(p); }});
-    }).then(function(e){ LOKAL = e; return e; }, function(e){ LOKAL_START = null; throw e; });
+    }).then(function(e){ try{ localStorage.removeItem("fb_ladeflag"); }catch(x){} LOKAL = e; return e; }, function(e){ try{ localStorage.removeItem("fb_ladeflag"); }catch(x){} LOKAL_START = null; throw e; });
   }
   LOKAL_BEI = bei || null;
   return LOKAL_START;
@@ -778,7 +792,7 @@ function handyPruefen(){
   if(!window.caches || !navigator.gpu) return;
   caches.keys().then(function(k){ if(k.indexOf("webllm/config") < 0 || k.indexOf("webllm/model") < 0) return;
     return caches.open("webllm/config").then(function(c){ return c.keys(); }).then(function(r){
-      var urls = r.map(function(x){ return x.url; }).join(" "), wunsch = lies("fb_lokal_mod", ""), liste = (wunsch ? [wunsch] : []).concat(LOKAL_MODELLE);
+      var urls = r.map(function(x){ return x.url; }).join(" "), wunsch = lies("fb_lokal_mod", ""), abs = lies("fb_handy_absturz", {}), liste = (wunsch ? [wunsch] : []).concat(LOKAL_MODELLE).filter(function(x){ return !FBSammlung.abgestuerzt(abs, x, UMG); });
       for(var i = 0; i < liste.length; i++) if(urls.indexOf(liste[i]) >= 0){ HANDY_DA = true; if(!wunsch) schreib("fb_lokal_mod", liste[i]); return; }
     });
   }).catch(function(){});
@@ -979,7 +993,21 @@ function teamAdapter(c, sig){
   var cloudDa = navigator.onLine && !!(schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })), handyDa = (HANDY_DA || !!LOKAL) && !!navigator.gpu;
   var pf = TEAM_PFLICHT; TEAM_PFLICHT = [];
   return {pflicht: pf, online: navigator.onLine, cloudDa: cloudDa, handyDa: handyDa, eigene: lies("fb_experten", []), stil: systemText(), stopp: function(){ return sig.aborted; },
-    cloud: function(prompt, rolle, o){ var b = {t: "", q: [], stumm: true}; return frageMitErsatz(c, null, b, sig, {contents: [{role: "user", parts: [{text: prompt}]}], system: rolle, temp: 0.3, keinHandy: true}).then(function(){ if(!b.t.trim()) throw new Error("leer"); return {t: b.t, q: b.q}; }); },
+    cloud: function(prompt, rolle, o){
+      o = o || {};
+      var alt = function(){ var b = {t: "", q: [], stumm: true}; return frageMitErsatz(c, null, b, sig, {contents: [{role: "user", parts: [{text: prompt}]}], system: rolle, temp: 0.3, keinHandy: true}).then(function(){ if(!b.t.trim()) throw new Error("leer"); return {t: b.t, q: b.q}; }); };
+      if(o.suche || !schwarmDa()) return alt();
+      var wer = (String(rolle).match(/Experte „([^“]+)“/) || [])[1] || "", art = wer === "Erfinder" ? "idee" : /^(Programmierer|Gestalter)$/.test(wer) ? "code" : "wissen";
+      return schwarmListe(sig).then(function(liste){
+        var buch = lies("fb_schwarm", null), k = FBSchwarm.waehle(liste, art, buch, {}), m = /^(Schreiber|Prüfer|Dirigent)$/.test(wer) ? FBSchwarm.verschmelzer(liste, buch, {}) : (k.length ? k[(SCHW_RR++) % k.length] : null);
+        if(!m) return alt();
+        return schwarmFrage(m, rolle, prompt, o.temp === undefined ? 0.3 : o.temp, sig).then(function(t){ return {t: t, q: []}; }, function(e){
+          if(e && e.name === "AbortError") throw e;
+          var v = SCHW_VOLL.indexOf(e && e.status) >= 0; schreib("fb_schwarm", FBSchwarm.buchen(lies("fb_schwarm", null), {art: art, teilnehmer: [m.id], fehler: v ? [] : [m.id], voll: v ? [m.id] : []}));
+          return alt();
+        });
+      }, function(e){ if(e && e.name === "AbortError") throw e; return alt(); });
+    },
     handy: function(prompt, rolle, o){ o = o || {}; return lokalStart().then(function(e){ return FBSelbst.stelle(e, String(prompt).slice(-7000), {sys: rolle, werkzeug: false, maxTok: o.maxTok || 500, temp: o.temp}); }).then(function(r){ return r.text; }); },
     rechnen: function(auftrag){ if(!handyDa) return Promise.resolve(null); return lokalStart().then(function(e){ return FBSelbst.stelle(e, auftrag, {werkzeug: true, maxTok: 200}); }).then(function(r){ return r.rech ? r.text : null; }, function(){ return null; }); },
     python: pyLauf,
@@ -1167,6 +1195,98 @@ function berichtKopieren(){
   setTimeout(function(){ $("feld").value = e.roh + "\n\n"; hoehe(); $("feld").focus(); var h = e.hinweise.concat(e.warnungen.map(function(w){ return w.hinweis; })); if(h.length) alert(h.join("\n")); }, 50);
 })();
 
+/* ---------- 3.1: Schwarm – viele Gehirne, ein Kopf ---------- */
+var SCHWARM = null, SCHW_RR = 0, GEM = "https://generativelanguage.googleapis.com/v1beta/models", SCHW_VOLL = [401, 402, 403, 404, 429, 503];
+function schwarmZeichen(){ return [schluessel() ? 1 : 0].concat(EXTRA.map(function(x){ return lies(x.sp, "") ? 1 : 0; })).join(""); }
+function schwarmDa(){ return navigator.onLine && lies("fb_schwarm_an", true) && !!(schluessel() || EXTRA.some(function(x){ return (x.id === "openrouter" || x.id === "groq") && lies(x.sp, ""); })); }
+function schwarmListe(sig){
+  if(SCHWARM && Date.now() - SCHWARM.zeit < 6 * 36e5) return Promise.resolve(SCHWARM.liste);
+  var alt = lies("fb_schwarm_liste", null);
+  if(alt && alt.liste && alt.liste.length && Date.now() - alt.zeit < 6 * 36e5 && alt.sig === schwarmZeichen()){ SCHWARM = alt; return Promise.resolve(alt.liste); }
+  var mit = function(p){ return Promise.race([p, new Promise(function(ok){ setTimeout(function(){ ok(null); }, 8000); })]).catch(function(){ return null; }); }, jobs = [], gk = schluessel();
+  if(gk) jobs.push(mit(fetch(GEM + "?pageSize=200", {headers: {"x-goog-api-key": gk}, signal: sig}).then(function(r){ return r.ok ? r.json() : null; })).then(function(j){
+    var namen = j && j.models ? j.models.filter(function(m){ return (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0; }).map(function(m){ return m.name; }) : STD_MODELLE;
+    var w = FBSchwarm.auswahlGemini(namen); if(!w.length) w = FBSchwarm.auswahlGemini(STD_MODELLE);
+    return w.map(function(m){ return {anbieter: "gemini", modell: m}; });
+  }));
+  EXTRA.filter(function(x){ return (x.id === "openrouter" || x.id === "groq") && lies(x.sp, ""); }).forEach(function(x){
+    jobs.push(mit(fetch(x.base + "/models", {headers: kopf(x, lies(x.sp, "")), signal: sig}).then(function(r){ return r.ok ? r.json() : null; })).then(function(j){
+      return FBSchwarm.auswahlOffen(j && j.data ? j.data.map(function(m){ return m.id; }) : [], x.id, x.id === "openrouter" ? 4 : 3).map(function(m){ return {anbieter: x.id, modell: m}; });
+    }));
+  });
+  return Promise.all(jobs).then(function(t){
+    var l = [].concat.apply([], t).map(function(m){ m.id = m.anbieter + ":" + m.modell; return m; });
+    SCHWARM = {zeit: Date.now(), liste: l, sig: schwarmZeichen()}; if(l.length) schreib("fb_schwarm_liste", SCHWARM); return l;
+  });
+}
+function schwarmJson(r){ if(!r.ok){ var f = new Error("HTTP " + r.status); f.status = r.status; throw f; } return r.json(); }
+/* Ein Gehirn aus dem Schwarm fragen (ohne Strom, mit eigener Zeitgrenze) */
+function schwarmFrage(m, sys, prompt, temp, sig, ms){
+  var ctl = new AbortController(), uhr = setTimeout(function(){ ctl.abort(); }, ms || 60000), ab = function(){ ctl.abort(); }, p;
+  if(sig){ if(sig.aborted) ctl.abort(); else sig.addEventListener("abort", ab); }
+  var aufr = function(){ clearTimeout(uhr); if(sig) sig.removeEventListener("abort", ab); };
+  if(m.anbieter === "gemini"){
+    var gemma = /^gemma/i.test(m.modell), body = {contents: [{role: "user", parts: [{text: gemma ? sys + "\n\n" + prompt : prompt}]}], generationConfig: {temperature: temp}};
+    if(!gemma) body.system_instruction = {parts: [{text: sys}]};
+    p = fetch(GEM + "/" + encodeURIComponent(m.modell) + ":generateContent", {method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": schluessel()}, body: JSON.stringify(body), signal: ctl.signal})
+      .then(schwarmJson).then(function(j){ var k = (j.candidates || [])[0] || {}; return ((k.content || {}).parts || []).filter(function(x){ return !x.thought; }).map(function(x){ return x.text || ""; }).join(""); });
+  } else {
+    var x = EXTRA.filter(function(e){ return e.id === m.anbieter; })[0];
+    p = fetch(x.base + "/chat/completions", {method: "POST", headers: kopf(x, lies(x.sp, "")), body: JSON.stringify({model: m.modell, messages: [{role: "system", content: sys}, {role: "user", content: prompt}], temperature: temp}), signal: ctl.signal})
+      .then(schwarmJson).then(function(j){ return (((j.choices || [])[0] || {}).message || {}).content || ""; });
+  }
+  return p.then(function(t){ aufr(); t = String(t || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim(); if(!t){ var f = new Error("leere Antwort"); f.status = 0; throw f; } return t; }, function(e){
+    aufr();
+    if(sig && sig.aborted){ var a = new Error("abgebrochen"); a.name = "AbortError"; throw a; }
+    if(e && e.name === "AbortError"){ var z = new Error("zu langsam"); z.status = 0; throw z; }
+    throw e;
+  });
+}
+/* Gipfel: drei Gehirne denken gleichzeitig (oder das beste dreimal), eines führt zusammen und prüft. Erfinder: drei Denkrichtungen. */
+function schwarmLauf(c, frageT, bot, sig, erfinder){
+  var art = erfinder ? "idee" : FBSchwarm.art(frageT, FBKern, FBTeam), sys = systemText();
+  bot.s = erfinder ? "🐝💡 Der Erfinder-Schwarm sammelt sich …" : "🐝 Der Schwarm sammelt sich …"; MALT = 0; malen(bot);
+  return schwarmListe(sig).then(function(liste){
+    var buch = lies("fb_schwarm", null), gew = FBSchwarm.waehle(liste, art, buch, {});
+    if(!gew.length){ var f0 = new Error("Kein Schwarm-Gehirn frei"); f0.schwarm = true; throw f0; }
+    var modus = FBSchwarm.modus(gew, buch, art), rufe = modus === "selbst" ? [0, 1, 2].map(function(i){ return {m: gew[0], i: i}; }) : gew.map(function(m, i){ return {m: m, i: i}; });
+    var temps = erfinder ? [0.9, 0.9, 0.9] : modus === "selbst" ? [0.4, 0.75, 1.0] : [0.6, 0.6, 0.6];
+    bot.s = (erfinder ? "🐝💡 " : "🐝 ") + (modus === "selbst" ? FBSchwarm.kurzname(gew[0].id) + " denkt " + rufe.length + "-mal getrennt" : rufe.length + " Gehirne denken gleichzeitig") + (erfinder ? " in drei Richtungen" : "") + " …"; MALT = 0; malen(bot);
+    return Promise.all(rufe.map(function(r){
+      return schwarmFrage(r.m, sys, erfinder ? FBSchwarm.erfinderAuftrag(frageT, r.i) : frageT, temps[r.i], sig).then(function(t){ return {m: r.m, t: t}; }, function(e){ if(e && e.name === "AbortError") throw e; return {m: r.m, e: e}; });
+    })).then(function(res){
+      var gut = res.filter(function(x){ return x.t; }), teil = res.map(function(x){ return x.m.id; }), hatGut = function(id){ return gut.some(function(g){ return g.m.id === id; }); };
+      var voll = res.filter(function(x){ return x.e && SCHW_VOLL.indexOf(x.e.status) >= 0 && !hatGut(x.m.id); }).map(function(x){ return x.m.id; });
+      var fehl = res.filter(function(x){ return x.e && voll.indexOf(x.m.id) < 0 && !hatGut(x.m.id); }).map(function(x){ return x.m.id; });
+      if(!gut.length){ schreib("fb_schwarm", FBSchwarm.buchen(buch, {art: art, teilnehmer: teil, fehler: fehl, voll: voll})); var f1 = new Error("Schwarm ohne Antwort"); f1.schwarm = true; throw f1; }
+      if(gut.length === 1 && !erfinder){
+        bot.t = gut[0].t; bot.br = "schwarm"; bot.sw = {art: art, beste: [gut[0].m.id]}; bot.s = "🐝 Nur " + FBSchwarm.kurzname(gut[0].m.id) + " hat geantwortet (die anderen waren voll)";
+        schreib("fb_schwarm", FBSchwarm.buchen(buch, {art: art, teilnehmer: teil, beste: [gut[0].m.id], fehler: fehl, voll: voll})); return;
+      }
+      var reihe = FBSchwarm.mischen(gut), agg = FBSchwarm.verschmelzer(liste, buch, {ohne: voll}), aggOk = false, aggVoll = false;
+      var auftrag = FBSchwarm.verschmelzAuftrag(frageT, reihe.map(function(x){ return x.t; }), {umhuellen: FBKern.umhuellen, erfinder: !!erfinder}) + "\n\n" + FBKern.FREMD_REGEL;
+      bot.s = (erfinder ? "🐝💡 " : "🐝 ") + gut.length + " Vorschläge da · " + (agg ? FBSchwarm.kurzname(agg.id) : "Gemini") + " führt zusammen und prüft …"; MALT = 0; malen(bot);
+      return (agg ? schwarmFrage(agg, sys, auftrag, 0.3, sig, 90000).then(function(t){ aggOk = true; return t; }, function(e){ if(e && e.name === "AbortError") throw e; aggVoll = SCHW_VOLL.indexOf(e && e.status) >= 0; return null; }) : Promise.resolve(null)).then(function(t){
+        if(t) return t;
+        var b = {t: "", q: [], stumm: true};
+        return frageMitErsatz(c, null, b, sig, {contents: [{role: "user", parts: [{text: auftrag}]}], system: sys, temp: 0.3, keinHandy: true}).then(function(){ return b.t || null; }, function(e){ if(e && e.name === "AbortError") throw e; return null; });
+      }).then(function(t){
+        var u = t ? FBSchwarm.urteilLesen(t, reihe.length) : {text: reihe[0].t, beste: []}, beste = u.beste.map(function(i){ return reihe[i].m.id; });
+        var namen = gut.map(function(x){ return FBSchwarm.kurzname(x.m.id); }).filter(function(x, i, a){ return a.indexOf(x) === i; });
+        bot.t = u.text; bot.br = "schwarm"; bot.sw = {art: art, agg: aggOk ? agg.id : null, beste: beste};
+        bot.s = (erfinder ? "🐝💡 Erfinder-Schwarm: " : "🐝 Schwarm: ") + (namen.length === 1 ? gut.length + "× " + namen[0] : namen.join(" · ")) + (aggOk ? " → zusammengeführt von " + FBSchwarm.kurzname(agg.id) : t ? " → zusammengeführt" : " (Zusammenführen ging nicht, bester Vorschlag)");
+        schreib("fb_schwarm", FBSchwarm.buchen(buch, {art: art, teilnehmer: teil, beste: beste, fehler: fehl, voll: voll.concat(aggVoll ? [agg.id] : []), agg: agg ? agg.id : null, aggOk: aggOk}));
+      });
+    });
+  });
+}
+function schwarmZeige(){
+  var el = $("schwarmliste"); if(!el) return;
+  var l = (SCHWARM && SCHWARM.liste) || ((lies("fb_schwarm_liste", null) || {}).liste) || [];
+  if(!l.length){ el.textContent = "Noch keine Gehirne gefunden. Der Schwarm sucht sie bei der ersten schweren Frage."; return; }
+  el.innerHTML = FBSchwarm.uebersicht(l, lies("fb_schwarm", null)).map(function(x){ return esc(x.name) + " · " + esc(x.anbieter) + ": " + x.n + " Einsätze, " + x.w + "× unter den Besten" + (x.f ? ", " + x.f + " Ausfälle" : "") + (x.pause ? " · ⏸ macht Pause" : ""); }).join("<br>");
+}
+function schwarmNeu(){ SCHWARM = null; schreib("fb_schwarm_liste", null); $("schwarmliste").textContent = "Suche …"; schwarmListe().then(schwarmZeige, schwarmZeige); }
 /* ---------- Gründlich prüfen (Entwurf -> Prüfer -> Endfassung) ---------- */
 function schwer(t){
   var modus = lies("fb_modus", "auto");
@@ -1257,10 +1377,16 @@ function sendenKlick(){
   $("feld").value = ""; hoehe(); zeige(); MALT = 0; malen(bot);
   LAUF = new AbortController(); $("senden").textContent = "■"; $("senden").classList.add("stopp"); var T0 = Date.now();
   var sig = LAUF.signal;
-  var nurText = sm ? (sm[2] || t) : t, lauf;
+  var nurText = sm ? (sm[2] || t) : t, lauf, istSchwarm = false;
+  var schwarmIdee = !sm && !anh && !link && !treffer && EINFACH && FBTeam.ideeAufgabe(t) && schwarmDa();
+  var schwarmSchwer = !sm && !anh && !link && !treffer && !schwarmIdee && schwarmDa() && schwer(t) && FBKern.aufgabenArt(t) !== "aktuell" && !(lies("fb_team_auto", true) && FBTeam.grosseAufgabe(t));
   if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
   else if(istTief) lauf = tiefRecherche(c, nurText, bot, sig);
+  else if(schwarmIdee || schwarmSchwer){ istSchwarm = true; lauf = schwarmLauf(c, nurText, bot, sig, schwarmIdee).then(function(){
+      if(ersteFrage && bot.t.length > 3) cacheLeg(t, bot);
+      if(!schwarmIdee && FBKern.aufgabenArt(nurText) === "wissen") lehrerLernen(nurText, bot.t);
+    }, function(e){ if(e && e.name === "AbortError") throw e; bot.t = ""; bot.sw = null; bot.br = ""; bot.s = "🐝 Der Schwarm ist gerade voll, ein einzelnes Gehirn antwortet …"; MALT = 0; malen(bot); return frageMitErsatz(c, null, bot, sig); }); }
   else if(istTeam || (!sm && !anh && lies("fb_team_auto", true) && (FBTeam.grosseAufgabe(t) || (EINFACH && FBTeam.ideeAufgabe(t) && (TEAM_PFLICHT = ["erfinder"]))) && ((HANDY_DA || LOKAL) || (navigator.onLine && (schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })))))) { istTeam = true; lauf = teamLauf(c, nurText, bot, sig); }
   else {
     var art = FBKern.aufgabenArt(nurText, !!anh), plan = FBKern.stufenplan(art, {handy: HANDY_DA || !!LOKAL, sparen: lies("fb_sparen", true), offline: !navigator.onLine});
@@ -1281,7 +1407,7 @@ function sendenKlick(){
       if(istStark && NOCHMAL && !bot.f && bot.t){ schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "korrektur", f: NOCHMAL.frage, t: "Falsch war: »" + String(NOCHMAL.falsch).slice(0, 140) + "«. Richtig laut starkem Gehirn: " + bot.t.slice(0, 330)})); bot.h = "📒 Gelernt: Das Handy-Gehirn kennt jetzt die richtige Antwort."; NOCHMAL = null; }
     });
   }
-  lauf.then(function(){ if(istRech || istTief || istTeam || treffer || bot.vh) return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
+  lauf.then(function(){ if(istRech || istTief || istTeam || treffer || bot.vh || bot.br === "schwarm") return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
     if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; var fz = lies("fb_fehlerzahl", {}), fk = String(e && e.status || 0); fz[fk] = (fz[fk] || 0) + 1; schreib("fb_fehlerzahl", fz); bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
   }).then(function(){

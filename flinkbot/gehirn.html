@@ -63,6 +63,7 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <button id="kopie">Ergebnis kopieren</button>
 <div class="box" id="bericht"></div>
 <script src="kern.js"></script>
+<script src="sammlung.js"></script>
 <script type="module">
 const $ = (i) => document.getElementById(i);
 const R = { seite: "gehirn v1", zeit: new Date().toLocaleString("de-DE"), geraet: navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1"), webgpu: !!navigator.gpu };
@@ -75,6 +76,7 @@ let ABSTURZ = null;
 try { ABSTURZ = JSON.parse(localStorage.getItem("fb_ladeflag") || "null"); localStorage.removeItem("fb_ladeflag"); } catch (e) {}
 if (ABSTURZ && Date.now() - ABSTURZ.zeit < 864e5) {
   R.absturz = "Beim Laden von " + ABSTURZ.modell + " (" + ABSTURZ.umgebung + ") ist die Seite abgestürzt";
+  try { localStorage.setItem("fb_handy_absturz", JSON.stringify(window.FBSammlung.absturzBuchen(JSON.parse(localStorage.getItem("fb_handy_absturz") || "{}"), ABSTURZ))); } catch (e) {}
   try { localStorage.setItem("fb_absturz_n", String((+localStorage.getItem("fb_absturz_n") || 0) + 1)); } catch (e) {}
 }
 bericht();
@@ -89,49 +91,23 @@ async function passt() {
 $("mod").onchange = passt; passt();
 (function () {
   const h = [];
-  if (R.absturz) h.push("⚠️ Beim letzten Mal ist die Seite beim Laden abgestürzt. Das passiert, wenn der Arbeitsspeicher nicht reicht, besonders in einem Fenster innerhalb einer App und bei eingeschaltetem Stromsparmodus. Öffne FLINK-BOT über sein Symbol auf dem Home-Bildschirm und tippe dort auf die Kachel „Handy-Gehirn“, schalte den Stromsparmodus aus und schließ andere Apps. Oder wähle unten ein kleineres Modell.");
-  else if (IMAPP) h.push("ℹ️ Diese Seite läuft gerade in einem Fenster innerhalb einer App. Große Modelle stürzen dort oft ab. Besser: FLINK-BOT über sein Symbol auf dem Home-Bildschirm öffnen und die Kachel „Handy-Gehirn“ tippen.");
+  if (R.absturz) h.push("⚠️ Beim letzten Mal ist die Seite beim Laden abgestürzt. Das passiert, wenn der Arbeitsspeicher nicht reicht, besonders in einem Fenster innerhalb einer App und bei eingeschaltetem Stromsparmodus. Öffne FLINK-BOT über sein Symbol auf dem Home-Bildschirm, schalte den Stromsparmodus aus und schließ andere Apps. Oder wähle unten ein kleineres Modell. Zum Herunterladen in Etappen: ☰ → 🧠 Gehirne.");
+  else if (IMAPP) h.push("ℹ️ Diese Seite läuft gerade in einem Fenster innerhalb einer App. Große Modelle stürzen dort oft ab. Besser: FLINK-BOT über sein Symbol auf dem Home-Bildschirm öffnen, dann ☰ → 🧠 Gehirne.");
   if (h.length) { const d = document.createElement("div"); d.className = "box"; d.style.cssText = "border:2px solid #ffb454;margin:10px 0"; d.textContent = h.join("\n\n"); $("passt").parentNode.insertBefore(d, $("passt")); }
 })();
 $("nutzen").onclick = () => { localStorage.setItem("fb_lokal_mod", JSON.stringify(R.modell)); localStorage.setItem("fb_lokal", JSON.stringify(true)); $("nutzinfo").textContent = "Fertig ✓ FLINK-BOT nutzt jetzt " + R.modell + " als letzte Stufe."; };
 $("weg").onclick = async () => { const m = $("mod").value; if (!confirm("Modell " + m + " vom Handy löschen? Es kann jederzeit neu geladen werden.")) return;
   try { webllm = webllm || await import("./lib/web-llm-0.2.89.js"); await webllm.deleteModelAllInfoInCache(m); $("nutzinfo").textContent = "Gelöscht ✓"; passt(); } catch (e) { $("nutzinfo").textContent = "Löschen ging nicht: " + String(e.message || e).slice(0, 150); } };
 
-/* Stückweises Herunterladen: ein Stück nach dem anderen, mit Wiederholung; bereits geladene Stücke bleiben im Handy */
-const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+/* Stückweises Herunterladen: gemeinsamer Lader der Gehirn-Sammlung (sammlung.js), lädt auch die kleinen Begleitdateien */
 async function vorladen(mod, anzeige) {
   webllm = webllm || await import("./lib/web-llm-0.2.89.js");
-  const rec = webllm.prebuiltAppConfig.model_list.find((m) => m.model_id === mod);
-  if (!rec) throw new Error("Modell nicht gefunden");
-  let basis = rec.model; if (!/\/resolve\//.test(basis)) basis = basis.replace(/\/?$/, "/") + "resolve/main/"; else basis = basis.replace(/\/?$/, "/");
-  const cache = await caches.open("webllm/model");
-  const holen = async (url, versuche) => {
-    for (let v = 1; v <= versuche; v++) {
-      try {
-        if (navigator.onLine === false) { anzeige("Keine Verbindung. Warte auf Internet …"); await warte(3000); }
-        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 120000);
-        const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error("HTTP " + r.status);
-        const b = await r.arrayBuffer(); clearTimeout(t);
-        await cache.put(new Request(url), new Response(b, { headers: { "content-type": r.headers.get("content-type") || "application/octet-stream" } }));
-        return b.byteLength;
-      } catch (e) { if (v === versuche) throw e; anzeige("Stück hakt (Versuch " + v + "). Ich probiere es gleich nochmal …"); await warte(Math.min(15000, 1500 * v)); }
-    }
-  };
-  const jurl = basis + "tensor-cache.json";
-  let jr = await cache.match(new Request(jurl));
-  if (!jr) { await holen(jurl, 8); jr = await cache.match(new Request(jurl)); }
-  const liste = (await jr.json()).records;
-  const urls = []; liste.forEach((x) => { const u = new URL(x.dataPath, basis).href; if (urls.indexOf(u) < 0) urls.push(u); });
-  const gesamt = liste.reduce((a, x) => a + (x.nbytes || 0), 0) || 1;
-  let fertig = 0, mb = 0;
-  for (let i = 0; i < urls.length; i++) {
-    if (await cache.match(new Request(urls[i]))) { fertig++; continue; }
-    const n = await holen(urls[i], 12); fertig++; mb += n;
-    anzeige("Stück " + fertig + " von " + urls.length + " geladen (" + Math.round(mb / 1048576) + " MB neu).");
-    $("balken").style.width = Math.round(fertig / urls.length * 100) + "%";
-  }
+  const r = await window.FBSammlung.laden(webllm, mod, (p) => {
+    if (p.text) anzeige(p.text); else if (p.bytes) anzeige("Stück " + p.stueck + " von " + p.von + " · " + Math.round(p.bytes / 1048576) + " MB");
+    if (typeof p.anteil === "number") $("balken").style.width = Math.round(p.anteil * 100) + "%";
+  });
   $("balken").style.width = "100%";
-  return urls.length;
+  return r.stuecke;
 }
 $("vor").onclick = async () => {
   $("vor").disabled = true; $("laden").disabled = true; const mod = $("mod").value;

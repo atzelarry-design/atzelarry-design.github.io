@@ -33,9 +33,13 @@ iframe{position:absolute;left:-9999px;width:390px;height:800px;border:0}
 <script src="kern.js"></script>
 <script src="selbst.js"></script>
 <script src="team.js"></script>
+<script src="schwarm.js"></script>
+<script src="sammlung.js"></script>
 <script src="tests/kern.tests.js"></script>
 <script src="tests/selbst.tests.js"></script>
 <script src="tests/team.tests.js"></script>
+<script src="tests/schwarm.tests.js"></script>
+<script src="tests/sammlung.tests.js"></script>
 <script>
 (function(){
 'use strict';
@@ -75,9 +79,10 @@ async function lauf(){
   gr=gruppe('2. Selbst-Update und Lernen');await liste(gr,window.FBSelbstTests||[]);zaehle(gr.ende());
   // 3 Team
   gr=gruppe('3. Team und Erfinder');await liste(gr,window.FBTeamTests||[]);zaehle(gr.ende());
+  gr=gruppe('3b. Schwarm und Handy-Gehirne');await liste(gr,(window.FBSchwarmTests||[]).concat(window.FBSammlungTests||[]));zaehle(gr.ende());
   // 4 Dateien
   gr=gruppe('4. Alle Dateien erreichbar');
-  var dat=['index.html','kern.js','selbst.js','team.js','sw.js','manifest.json','icon-180.png','gehirn.html','selbsttest.html','geraetetest.html','gesamttest.html','stand.html','stand.json','lib/web-llm-0.2.89.js','lib/web-llm-0.2.89.sha256'];
+  var dat=['index.html','kern.js','selbst.js','team.js','schwarm.js','sammlung.js','sw.js','manifest.json','icon-180.png','gehirn.html','gehirne.html','selbsttest.html','geraetetest.html','gesamttest.html','stand.html','stand.json','lib/web-llm-0.2.89.js','lib/web-llm-0.2.89.sha256'];
   var buf={};
   for(var d=0;d<dat.length;d++){try{var r=await holen(dat[d]);if(r.ok){buf[dat[d]]=await r.arrayBuffer();gr.zeile('ok',dat[d]+' ('+Math.round(buf[dat[d]].byteLength/1024)+' KB)');}else gr.zeile('bad',dat[d]+' antwortet '+r.status);}catch(e){gr.zeile('bad',dat[d]+' nicht ladbar');}}
   try{var soll=new TextDecoder().decode(buf['lib/web-llm-0.2.89.sha256']).trim().split(/\s+/)[0],ist=await hex(buf['lib/web-llm-0.2.89.js']);gr.zeile(soll===ist?'ok':'bad','Handy-KI-Programm ist unverändert (Prüfsumme)'+(soll===ist?'':' – ABWEICHUNG'));}catch(e){gr.zeile('bad','Prüfsumme nicht prüfbar');}
@@ -102,6 +107,8 @@ async function lauf(){
     p('Standardwissen über dich ist vorhanden',typeof w.STANDARD_MERK==='string'&&w.STANDARD_MERK.length>100);
     w.wunsch(true);p('Änderungswunsch öffnet sich',w.getComputedStyle(dok.getElementById('wunsch')).display==='block');w.wunsch(false);p('…und schließt sich wieder',w.getComputedStyle(dok.getElementById('wunsch')).display==='none');
     p('Kern, Selbst-Update und Team in der App geladen',!!w.FBKern&&!!w.FBSelbst&&!!w.FBTeam);
+    p('Schwarm und Gehirn-Sammlung in der App geladen',!!w.FBSchwarm&&!!w.FBSammlung&&typeof w.schwarmLauf==='function');
+    p('Menüpunkt 🧠 Gehirne sichtbar',!!dok.getElementById('gehirneKnopf')&&w.getComputedStyle(dok.getElementById('gehirneKnopf')).display!=='none');
     p('Rechner in der App: 15 Prozent von 80 Euro',!!w.FBKern&&/12/.test((w.FBKern.weiche('Wie viel sind 15 Prozent von 80 Euro?',new Date())||{}).antwort||''));
     p('Sicherheitsfilter sperrt fremde Adressen im Umbau',w.FBKern.umbauPruefen({css:'body{background:url(https://x.example/a.png)}'}).css==='');
     p('Menü-Knopf lässt sich nicht verstecken',w.FBKern.umbauPruefen({verstecken:['#wunschKnopf']}).verstecken.length===0);

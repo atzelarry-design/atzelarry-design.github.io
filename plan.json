@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 20:35",
- "jetzt": "Atze: FLINK-BOT über das Home-Bildschirm-Symbol öffnen, Kachel „Handy-Gehirn“, Gemma laden, Prüfsatz starten, Zahl schicken.",
+ "stand": "20.12.2026 22:20",
+ "jetzt": "Atze: FLINK-BOT über das Home-Bildschirm-Symbol öffnen, neu laden bis „Version 3.1 Beta“. Dann ☰ → 🧠 Gehirne → Gemma herunterladen (in Etappen). Danach eine schwere Frage oder „Ich habe eine Idee: …“ stellen und den Screenshot der Antwort schicken.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -555,6 +555,51 @@
      "id": "K69",
      "name": "Absturz-Wächter für das Handy-Gehirn",
      "s": "lauf"
+    },
+    {
+     "id": "K70",
+     "name": "Einfach-Modus 3.0: drei Startknöpfe, wenig Einstellungen, Atze-Profil, UMSETZEN/LÖSEN",
+     "s": "lauf"
+    },
+    {
+     "id": "K71",
+     "name": "Schwarm 3.1: drei Gratis-Gehirne denken gleichzeitig, eines führt zusammen und prüft (Mixture-of-Agents)",
+     "s": "lauf"
+    },
+    {
+     "id": "K72",
+     "name": "Selbst-Rat statt Mischung, wenn ein Gehirn messbar klar besser ist (Self-MoA)",
+     "s": "lauf"
+    },
+    {
+     "id": "K73",
+     "name": "Bestenliste lernt aus Urteilen, Ausfällen und 👍/👎; Pausen bei Tageslimit",
+     "s": "lauf"
+    },
+    {
+     "id": "K74",
+     "name": "Erfinder-Schwarm: drei Denkrichtungen auf drei verschiedenen Gehirnen",
+     "s": "lauf"
+    },
+    {
+     "id": "K75",
+     "name": "Team verteilt seine Arbeit auf den Schwarm",
+     "s": "lauf"
+    },
+    {
+     "id": "K76",
+     "name": "Gehirn-Sammlung: alle Handy-Gehirne in Etappen, Fortsetzen, ohne Internet startklar",
+     "s": "lauf"
+    },
+    {
+     "id": "K77",
+     "name": "Absturz-Schutz: Handy nimmt automatisch das beste Gehirn, das nicht abstürzt",
+     "s": "lauf"
+    },
+    {
+     "id": "K78",
+     "name": "Handy-Schwarm ohne Internet (Gehirne nacheinander laden) – erst nach iPhone-Prüfung",
+     "s": "offen"
     }
    ]
   },
