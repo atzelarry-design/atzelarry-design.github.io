@@ -33,6 +33,8 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <option value="Qwen3.5-0.8B-q4f16_1-MLC">Qwen 3.5 · 0,8 B · 1,6 GB · klein</option>
 </select>
 <p id="passt"></p>
+<button id="vor">⬇️ Nur herunterladen – in kleinen Stücken</button>
+<div class="klein" id="vorinfo" style="font-size:13px;opacity:.8;margin:6px 0">Bricht die Verbindung ab, tippst du einfach noch einmal. Es geht dort weiter, wo es aufgehört hat.</div>
 <button id="laden">Modell laden</button>
 <div class="bar"><i id="balken"></i></div>
 <div class="box" id="stand">Noch nicht geladen.</div>
@@ -94,12 +96,56 @@ $("mod").onchange = passt; passt();
 $("nutzen").onclick = () => { localStorage.setItem("fb_lokal_mod", JSON.stringify(R.modell)); localStorage.setItem("fb_lokal", JSON.stringify(true)); $("nutzinfo").textContent = "Fertig ✓ FLINK-BOT nutzt jetzt " + R.modell + " als letzte Stufe."; };
 $("weg").onclick = async () => { const m = $("mod").value; if (!confirm("Modell " + m + " vom Handy löschen? Es kann jederzeit neu geladen werden.")) return;
   try { webllm = webllm || await import("./lib/web-llm-0.2.89.js"); await webllm.deleteModelAllInfoInCache(m); $("nutzinfo").textContent = "Gelöscht ✓"; passt(); } catch (e) { $("nutzinfo").textContent = "Löschen ging nicht: " + String(e.message || e).slice(0, 150); } };
+
+/* Stückweises Herunterladen: ein Stück nach dem anderen, mit Wiederholung; bereits geladene Stücke bleiben im Handy */
+const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+async function vorladen(mod, anzeige) {
+  webllm = webllm || await import("./lib/web-llm-0.2.89.js");
+  const rec = webllm.prebuiltAppConfig.model_list.find((m) => m.model_id === mod);
+  if (!rec) throw new Error("Modell nicht gefunden");
+  let basis = rec.model; if (!/\/resolve\//.test(basis)) basis = basis.replace(/\/?$/, "/") + "resolve/main/"; else basis = basis.replace(/\/?$/, "/");
+  const cache = await caches.open("webllm/model");
+  const holen = async (url, versuche) => {
+    for (let v = 1; v <= versuche; v++) {
+      try {
+        if (navigator.onLine === false) { anzeige("Keine Verbindung. Warte auf Internet …"); await warte(3000); }
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 120000);
+        const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error("HTTP " + r.status);
+        const b = await r.arrayBuffer(); clearTimeout(t);
+        await cache.put(new Request(url), new Response(b, { headers: { "content-type": r.headers.get("content-type") || "application/octet-stream" } }));
+        return b.byteLength;
+      } catch (e) { if (v === versuche) throw e; anzeige("Stück hakt (Versuch " + v + "). Ich probiere es gleich nochmal …"); await warte(Math.min(15000, 1500 * v)); }
+    }
+  };
+  const jurl = basis + "tensor-cache.json";
+  let jr = await cache.match(new Request(jurl));
+  if (!jr) { await holen(jurl, 8); jr = await cache.match(new Request(jurl)); }
+  const liste = (await jr.json()).records;
+  const urls = []; liste.forEach((x) => { const u = new URL(x.dataPath, basis).href; if (urls.indexOf(u) < 0) urls.push(u); });
+  const gesamt = liste.reduce((a, x) => a + (x.nbytes || 0), 0) || 1;
+  let fertig = 0, mb = 0;
+  for (let i = 0; i < urls.length; i++) {
+    if (await cache.match(new Request(urls[i]))) { fertig++; continue; }
+    const n = await holen(urls[i], 12); fertig++; mb += n;
+    anzeige("Stück " + fertig + " von " + urls.length + " geladen (" + Math.round(mb / 1048576) + " MB neu).");
+    $("balken").style.width = Math.round(fertig / urls.length * 100) + "%";
+  }
+  $("balken").style.width = "100%";
+  return urls.length;
+}
+$("vor").onclick = async () => {
+  $("vor").disabled = true; $("laden").disabled = true; const mod = $("mod").value;
+  try { const n = await vorladen(mod, (t) => { $("stand").textContent = t; }); $("stand").textContent = "Fertig heruntergeladen (" + n + " Stücke) ✓ Jetzt „Modell laden“ tippen. Das geht dann ohne Internet."; R.download = "ok " + mod; passt(); }
+  catch (e) { $("stand").textContent = "Abgebrochen: " + String(e && e.message || e).slice(0, 150) + ". Tippe einfach nochmal, es macht dort weiter, wo es war."; }
+  $("vor").disabled = false; $("laden").disabled = false;
+};
 $("laden").onclick = async () => {
   $("laden").disabled = true; const mod = $("mod").value; R.modell = mod; const t0 = performance.now();
   try { localStorage.setItem("fb_ladeflag", JSON.stringify({ modell: mod, zeit: Date.now(), umgebung: R.umgebung })); } catch (e) {}
   try {
     $("stand").textContent = "Lade Programmteil …";
     webllm = webllm || await import("./lib/web-llm-0.2.89.js");
+    try { if (!(await webllm.hasModelInCache(mod))) await vorladen(mod, (t) => { $("stand").textContent = t; }); } catch (e) { throw new Error("Herunterladen abgebrochen (" + String(e.message || e).slice(0, 80) + "). Tippe nochmal, es geht weiter."); }
     engine = await webllm.CreateMLCEngine(mod, { initProgressCallback: (p) => {
       $("stand").textContent = p.text || ""; if (typeof p.progress === "number") $("balken").style.width = Math.round(p.progress * 100) + "%";
     } });
