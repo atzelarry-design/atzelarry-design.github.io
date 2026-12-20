@@ -283,7 +283,7 @@
   t("lernNeu: legt an, doppelt nicht, schwärzt Schlüssel, ignoriert Unsinn", function () {
     var b = K.lernNeu([], { a: "korrektur", f: "Riemann?", t: "Bewiesen 2026" }, 5); ist(b.length, 1); ist(b[0].z, 5);
     b = K.lernNeu(b, { a: "korrektur", f: "Riemann?", t: "Bewiesen 2026" }, 6); ist(b.length, 1);
-    ist(K.lernNeu(b, { a: "quatsch", t: "x" }).length, 1); ist(K.lernNeu(b, { a: "fakt", t: "  " }).length, 1);
+    ist(K.lernNeu(b, { a: "quatsch", t: "x" }).length, 1); var fd = K.lernNeu(K.lernNeu([], { a: "fakt", f: "", t: "Gleich" }, 1), { a: "fakt", f: "", t: "Gleich" }, 2); ist(fd.length, 1, "doppelter Fakt"); ist(K.lernNeu(b, { a: "fakt", t: "  " }).length, 1);
     var c = K.lernNeu([], { a: "fakt", t: "mein Schlüssel " + SCHL }); ist(c[0].t.indexOf("AIza"), -1);
   });
   t("lernNeu: höchstens 300 Einträge, zuerst fallen alte Beispiele weg", function () {
@@ -323,6 +323,57 @@
   });
   t("HANDY_REGELN: jede Fassung verlangt Ehrlichkeit", function () {
     Object.keys(K.HANDY_REGELN).forEach(function (k) { wahr(/nicht sicher/.test(K.HANDY_REGELN[k]), k); });
+  });
+
+  /* K48-K53: Klang-Suche, Treppe, Darmok, Memento, Widerruf, Messbuch */
+  t("koelner: bekannte Beispiele der Kölner Phonetik", function () {
+    ist(K.koelner("Müller-Lüdenscheidt"), "65752682"); ist(K.koelner("Wikipedia"), "3412");
+    ist(K.koelner("Meyer"), K.koelner("Maier")); ist(K.koelner("Cäsar"), K.koelner("Caesar")); ist(K.koelner("Philipp"), K.koelner("Filip"));
+    ist(K.koelner(""), ""); wahr(K.koelner("Hund") !== K.koelner("Katze"));
+  });
+  t("bm25 mit Klang: findet falsch geschriebene Namen, Exaktes bleibt vorne", function () {
+    var d = ["Termin bei Frau Meyer am Montag", "Einkaufsliste Brot und Milch", "Frau Maier Telefonnummer"];
+    var r = K.bm25(d, "Wann ist der Termin bei Frau Maier?", 3, { klang: true });
+    ist(r[0].i, 0, "Termin passt am besten"); wahr(r.some(function (x) { return x.i === 2; }));
+    ist(K.bm25(d, "Meyr Termin", 1, { klang: true })[0].i, 0); var kl = K.bm25(["Termin bei Frau Meyer am Montag", "Frau Maier Telefonnummer"], "Maier", 2, { klang: true }); ist(kl[0].i, 1, "exakt vor Klang"); wahr(kl[1].wert <= kl[0].wert * 0.5, "Klang zählt höchstens halb"); wahr(kl[1].wert < 0.15 && kl[0].wert > 0.6, "Klang-Gewicht 0,5"); ist(K.bm25(d, "Meyr", 3).length, 0, "ohne Klang kein Treffer");
+  });
+  t("unsicher: erkennt ehrliche Unsicherheit, nicht normale Antworten", function () {
+    wahr(K.unsicher("Das weiß ich ohne Internet nicht sicher.")); wahr(K.unsicher("Da bin ich mir nicht sicher."));
+    ist(K.unsicher("Die Hauptstadt von Kanada ist Ottawa."), false); ist(K.unsicher("Das weiß ich nicht sicher. " + "x".repeat(700)), false, "lange Antwort ist keine Unsicherheit");
+  });
+  t("darmok: nur passende Zusatzregeln", function () {
+    ist(K.darmok("text", "Übersetze: Guten Morgen").join(), ""); ist(K.darmok("code", "Bau mir eine Webseite").join(), "code");
+    ist(K.darmok("wissen", "Warum ist der Himmel blau?").join(), "aktuell"); wahr(K.darmok("wissen", "Wie viel sind 15 % von 80?").indexOf("rechnen") >= 0);
+    wahr(K.darmok("wissen", "Wie installiere ich die App?").indexOf("links") >= 0);
+  });
+  t("verlaufKuerzen: alte Nachrichten als Umriss, neue vollständig, Webseiten nur neu", function () {
+    var m = []; for (var i = 0; i < 12; i++) m.push({ r: i % 2 ? "bot" : "user", t: "N" + i + " " + "x".repeat(300), web: "W" + i });
+    var k = K.verlaufKuerzen(m, 8, 100);
+    ist(k.length, 12); wahr(k[0].t.length <= 102); ist(k[0].web, undefined); ist(k[11].t.length, m[11].t.length); ist(k[11].web, "W11"); ist(m[0].t.length, 303, "Original bleibt");
+  });
+  t("Widerruf: neuere Korrektur zur gleichen Frage ersetzt die alte", function () {
+    var b = K.lernNeu([], { a: "korrektur", f: "Wer ist mein Hausarzt?", t: "Dr. Alt" }, 1);
+    b = K.lernNeu(b, { a: "korrektur", f: "wer ist MEIN Hausarzt", t: "Dr. Neu" }, 2);
+    ist(b.length, 1); ist(b[0].t, "Dr. Neu");
+    b = K.lernNeu(b, { a: "korrektur", f: "Wie alt ist Opa?", t: "90" }, 3); ist(b.length, 2);
+  });
+  t("lernAuswahl: Neuestes zuerst, mit Datum, Lehrer-Antworten gekennzeichnet", function () {
+    var b = [{ a: "fakt", f: "", t: "Termin Zahnarzt ist am Montag", z: new Date(2026, 11, 1).getTime() }, { a: "fakt", f: "", t: "Termin Zahnarzt ist am Dienstag", z: new Date(2026, 11, 19).getTime() },
+      { a: "beispiel", f: "Was ist ein Kondensator?", t: "Ein Speicher für Strom.", z: 3, q: "lehrer" }];
+    var r = K.lernAuswahl(b, "Wann ist der Termin beim Zahnarzt?", 1200);
+    wahr(r.wissen[0].indexOf("Dienstag") > 0, "neuester zuerst"); wahr(r.wissen[0].indexOf("19.12.2026") > 0);
+    wahr(K.lernAuswahl(b, "Was ist ein Kondensator?", 1200).beispiele[0].indexOf("starken Gehirns") > 0);
+  });
+  t("vergessen: entfernt passende Einträge, sonst nichts", function () {
+    var b = [{ a: "fakt", f: "", t: "Mein Hund heißt Bello", z: 1 }, { a: "fakt", f: "", t: "Ich wohne in Hannover", z: 2 }];
+    var v = K.vergessen(b, "Hund Bello"); ist(v.entfernt, 1); ist(v.buch.length, 1); ist(v.buch[0].t, "Ich wohne in Hannover");
+    ist(K.vergessen(b, "Raumschiff").entfernt, 0); var v2 = K.vergessen([{ a: "fakt", f: "", t: "Hund Bello Futter", z: 1 }, { a: "fakt", f: "", t: "Hund Termin Tierarzt", z: 2 }], "Hund Bello"); ist(v2.entfernt, 1, "schwacher Treffer bleibt"); ist(v2.buch[0].t, "Hund Termin Tierarzt"); ist(K.vergessen(b, "   ").entfernt, 0);
+  });
+  t("messen: zählt Gehirne, Anteil ohne Tageslimit und Tokens", function () {
+    var b = K.messen([], { s: "handy", ms: 900 }); b = K.messen(b, { s: "kern", ms: 2 }); b = K.messen(b, { s: "gemini", ein: 1200, aus: 300, ms: 2500 }); b = K.messen(b, { s: "gemini", ein: 800, ms: 1500 });
+    var s = K.messSumme(b); ist(s.n, 4); ist(s.ohneLimit, 2); ist(s.anteil, 50); ist(s.einSchnitt, 1000); ist(s.je.gemini.msSchnitt, 2000);
+    ist(K.messen(b, null).length, 4); ist(K.messen(b, { s: 5 }).length, 4);
+    var gross = []; for (var i = 0; i < 520; i++) gross = K.messen(gross, { s: "kern" }); ist(gross.length, 500);
   });
 
   return T;

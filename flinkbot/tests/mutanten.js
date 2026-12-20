@@ -76,7 +76,23 @@ const M = [
   ["Ausdruck: Zahl ohne Rechnung zählt", "|| !/[+\\-*\\/^%]/.test(z.replace(/^\\s*-/, \"\"))) continue;", ") continue;"],
   ["Prüfen: jede Zahl zählt", "return gleich(a[a.length - 1]) || (a.length <= 2 && a.some(gleich));", "return a.some(gleich);"],
   ["Prüfen: Brüche nicht verstanden", "if (s.indexOf(\"/\") > 0) { var p = s.split(\"/\"); w = parseFloat(p[0]) / parseFloat(p[1]); } else w = parseFloat(s);", "w = parseFloat(s);"],
-  ["Prüfen: Text ohne Zahl immer richtig", "return rt.length > 0 && String(antwort || \"\").toLowerCase().indexOf(rt) >= 0; }", "return true; }"]
+  ["Prüfen: Text ohne Zahl immer richtig", "return rt.length > 0 && String(antwort || \"\").toLowerCase().indexOf(rt) >= 0; }", "return true; }"],
+  ["Klang: Doppelte nicht zusammengefasst", "for (var k = 0; k < c.length; k++) if (c[k] !== r[r.length - 1]) r += c[k];", "r = c;"],
+  ["Klang: Nullen bleiben", "return r.charAt(0) + r.slice(1).replace(/0/g, \"\");", "return r;"],
+  ["Klang: P vor H falsch", "else if (ch === \"P\") z = nach === \"H\" ? \"3\" : \"1\";", "else if (ch === \"P\") z = \"1\";"],
+  ["Klang: Suche zählt Klang voll", "wert[x.i] = Math.max(wert[x.i] || 0, x.wert * 0.5);", "wert[x.i] = (wert[x.i] || 0) + x.wert * 2;"],
+  ["Klang: nie benutzt", "if (!opt || !opt.klang) return bm25Grund(doks, anfrage, n);", "return bm25Grund(doks, anfrage, n);"],
+  ["Treppe: lange Antwort gilt als unsicher", "return t.length < 600 && /(weiß", "return /(weiß"],
+  ["Darmok: Code-Regel fehlt", "if (art === \"code\" || /(webseite", "if (false && /(webseite"],
+  ["Darmok: Wissen ohne Aktuell-Regel", "if (art === \"aktuell\" || art === \"wissen\" || K.istAktuell(t)) r.push(\"aktuell\");", "if (art === \"aktuell\") r.push(\"aktuell\");"],
+  ["Memento: alles voll", "if (i >= grenze) return x;", "return x;"],
+  ["Memento: Webseite bleibt alt dabei", "&& k !== \"web\") y[k] = x[k];", ") y[k] = x[k];"],
+  ["Widerruf: alte Korrektur bleibt", "if (schl) b = b.filter(", "if (false) b = b.filter("],
+  ["Auswahl: Älteres zuerst", ".sort(function (a, c) { return (c.z || 0) - (a.z || 0); })", ".sort(function (a, c) { return (a.z || 0) - (c.z || 0); })"],
+  ["Auswahl: Lehrer nicht gekennzeichnet", "(x.q === \"lehrer\" ? \"Antwort des starken Gehirns: \" : \"Gute Antwort: \")", "\"Gute Antwort: \""],
+  ["Vergessen: alles weg", "if (x.wert >= r[0].wert * 0.5) weg[x.i] = 1;", "weg[x.i] = 1;"],
+  ["Messbuch: Handy zählt als Limit", "K.OHNE_LIMIT = [\"kern\", \"speicher\", \"handy\"];", "K.OHNE_LIMIT = [\"kern\", \"speicher\"];"],
+  ["Messbuch: kein Deckel", "return b.length > 500 ? b.slice(b.length - 500) : b;", "return b;"]
 ];
 (async () => {
   /* Erst die unveränderte Fassung: sind dort Tests rot, zählt jeder Mutant falsch als erkannt (so am 20.12. passiert). */

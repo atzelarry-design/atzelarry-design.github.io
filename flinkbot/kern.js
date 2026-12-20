@@ -7,7 +7,7 @@
   if (typeof module === "object" && module.exports) module.exports = K; else root.FBKern = K;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var K = { version: "0.3" };
+  var K = { version: "0.4" };
 
   /* ---------- Zahlen lesen und schreiben (deutsch) ---------- */
   var ZAHL = /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/;
@@ -471,19 +471,6 @@
     while (b.length > 300) { var i = -1; for (var k = 0; k < b.length; k++) if (b[k].a === "beispiel") { i = k; break; } b.splice(i >= 0 ? i : 0, 1); }
     return b;
   };
-  K.lernAuswahl = function (buch, frage, budget) {
-    var b = Array.isArray(buch) ? buch : [], max = budget || 1200, wissen = [], beispiele = [], laenge = 0;
-    var fk = b.filter(function (x) { return x.a !== "beispiel"; }), bs = b.filter(function (x) { return x.a === "beispiel"; });
-    K.bm25(fk.map(function (x) { return x.f + " " + x.t; }), frage, 4).forEach(function (r) {
-      var x = fk[r.i], z = (x.a === "korrektur" ? "Korrektur des Nutzers" + (x.f ? " zu »" + x.f.slice(0, 80) + "«" : "") + ": " : "Fakt vom Nutzer: ") + x.t;
-      if (laenge + z.length <= max) { wissen.push(z); laenge += z.length; }
-    });
-    K.bm25(bs.map(function (x) { return x.f; }), frage, 2).forEach(function (r) {
-      var x = bs[r.i], z = "Frage: " + x.f + "\nGute Antwort: " + x.t;
-      if (laenge + z.length <= max) { beispiele.push(z); laenge += z.length; }
-    });
-    return { wissen: wissen, beispiele: beispiele };
-  };
   /* Kontext-Packer: kürzt zuerst, was am wenigsten wichtig ist, damit nichts über das Fenster des Modells läuft */
   K.packen = function (teile, budget) {
     var t = (teile || []).map(function (x, i) { return { name: x.name, text: String(x.text || ""), prio: x.prio || 0, min: x.min || 0, i: i }; });
@@ -535,6 +522,122 @@
     standard: "Du bist FLINK-BOT, ein hilfreicher Assistent. Antworte immer auf Deutsch, klar, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“",
     kurz: "Du bist FLINK-BOT. Antworte auf Deutsch in höchstens drei kurzen Sätzen. Das Wichtigste zuerst. Erfinde nie Fakten, Zahlen oder Namen; sag bei Unsicherheit „Das weiß ich nicht sicher“. Zum aktuellen Stand von Forschung und Nachrichten sagst du: „Das weiß ich ohne Internet nicht sicher.“ Steht ein exaktes Rechenergebnis dabei, übernimm es genau.",
     schritte: "Du bist FLINK-BOT. Antworte auf Deutsch. Denke kurz Schritt für Schritt und nenne am Ende in einem eigenen Satz das Ergebnis. Erfinde nie Fakten; sag bei Unsicherheit „Das weiß ich nicht sicher“. Zum aktuellen Stand von Forschung und Nachrichten sagst du: „Das weiß ich ohne Internet nicht sicher.“ Steht ein exaktes Rechenergebnis dabei, übernimm es genau."
+  };
+
+  /* ---------- K49: Klang-Suche (Kölner Phonetik): findet auch falsch geschriebene oder falsch diktierte Wörter ---------- */
+  K.koelner = function (wort) {
+    var w = String(wort || "").toUpperCase().replace(/Ä/g, "A").replace(/Ö/g, "O").replace(/Ü/g, "U").replace(/ß/g, "S").replace(/[^A-Z]/g, "");
+    if (!w) return "";
+    var c = "";
+    for (var i = 0; i < w.length; i++) {
+      var ch = w[i], vor = i > 0 ? w[i - 1] : "", nach = i + 1 < w.length ? w[i + 1] : "", z = "";
+      if ("AEIJOUY".indexOf(ch) >= 0) z = "0";
+      else if (ch === "H") z = "-";
+      else if (ch === "B") z = "1";
+      else if (ch === "P") z = nach === "H" ? "3" : "1";
+      else if (ch === "D" || ch === "T") z = (nach && "CSZ".indexOf(nach) >= 0) ? "8" : "2";
+      else if ("FVW".indexOf(ch) >= 0) z = "3";
+      else if ("GKQ".indexOf(ch) >= 0) z = "4";
+      else if (ch === "C") {
+        if (i === 0) z = (nach && "AHKLOQRUX".indexOf(nach) >= 0) ? "4" : "8";
+        else z = (vor && "SZ".indexOf(vor) >= 0) ? "8" : ((nach && "AHKOQUX".indexOf(nach) >= 0) ? "4" : "8");
+      }
+      else if (ch === "X") z = (vor && "CKQ".indexOf(vor) >= 0) ? "8" : "48";
+      else if (ch === "L") z = "5";
+      else if (ch === "M" || ch === "N") z = "6";
+      else if (ch === "R") z = "7";
+      else if (ch === "S" || ch === "Z") z = "8";
+      c += z;
+    }
+    var r = "";
+    for (var k = 0; k < c.length; k++) if (c[k] !== r[r.length - 1]) r += c[k];
+    r = r.replace(/-/g, "");
+    return r.charAt(0) + r.slice(1).replace(/0/g, "");
+  };
+  var bm25Grund = K.bm25;
+  K.bm25 = function (doks, anfrage, n, opt) {
+    if (!opt || !opt.klang) return bm25Grund(doks, anfrage, n);
+    var mitKlang = function (s) { var w = K.woerter(s); return w.join(" ") + " " + w.filter(function (x) { return x.length >= 3 && !/^\d+$/.test(x); }).map(function (x) { return "klang" + K.koelner(x); }).join(" "); };
+    var exakt = bm25Grund(doks, anfrage, doks ? doks.length : 0), klang = bm25Grund((doks || []).map(mitKlang), mitKlang(anfrage), doks ? doks.length : 0), wert = {};
+    exakt.forEach(function (x) { wert[x.i] = x.wert; });
+    klang.forEach(function (x) { wert[x.i] = Math.max(wert[x.i] || 0, x.wert * 0.5); });
+    return Object.keys(wert).map(function (i) { return { i: +i, wert: wert[i] }; }).sort(function (a, b) { return b.wert - a.wert || a.i - b.i; }).slice(0, n || 3);
+  };
+  /* ---------- K50: Treppe: merkt, wenn das kleine Gehirn unsicher ist ---------- */
+  K.unsicher = function (text) {
+    var t = String(text || "");
+    return t.length < 600 && /(weiß ich (ohne internet )?nicht( sicher)?|weiss ich (ohne internet )?nicht|bin (ich )?(mir )?nicht sicher|kann ich (dir )?nicht sicher|habe ich keine (sicheren |aktuellen )?informationen|weiß ich leider nicht|kenne ich nicht)/i.test(t);
+  };
+  /* ---------- K51: Darmok-Prinzip: nur die Regeln mitschicken, die zur Frage passen ---------- */
+  K.darmok = function (art, text) {
+    var t = String(text || ""), r = [];
+    if (art === "aktuell" || art === "wissen" || K.istAktuell(t)) r.push("aktuell");
+    if (K.rechenFrage(t) || /(logik|rätsel|raetsel|beweis|wahrscheinlich|statistik)/i.test(t)) r.push("rechnen");
+    if (art === "code" || /(webseite|website|html|programm|skript|python|javascript|app bauen|code)/i.test(t)) r.push("code");
+    if (/(wie (mache|kann|geht|finde|stelle|installier|öffne|lade|richte)|anleitung|schritt|einstell|installier|öffne|herunterlad|download|link|konto|anmeld)/i.test(t)) r.push("links");
+    return r;
+  };
+  /* ---------- K52: Memento-Prinzip: alte Gesprächsteile nur als Umriss mitschicken ---------- */
+  K.verlaufKuerzen = function (msgs, voll, umriss) {
+    var m = Array.isArray(msgs) ? msgs : [], v = voll || 8, u = umriss || 200, grenze = m.length - v;
+    return m.map(function (x, i) {
+      if (i >= grenze) return x;
+      var y = {}; for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k) && k !== "web") y[k] = x[k];
+      var t = String(x.t || ""); y.t = t.length > u ? t.slice(0, u) + " …" : t;
+      return y;
+    });
+  };
+  /* ---------- K53: Widerrufsschutz und „Vergiss“ ---------- */
+  var lernNeuGrund = K.lernNeu;
+  K.lernNeu = function (buch, eintrag, jetzt) {
+    var b = Array.isArray(buch) ? buch : [];
+    if (eintrag && eintrag.a === "korrektur" && eintrag.f) {
+      var schl = K.woerter(eintrag.f).join(" ");
+      if (schl) b = b.filter(function (x) { return !(x && x.a === "korrektur" && K.woerter(x.f).join(" ") === schl); });
+    }
+    var neu = lernNeuGrund(b, eintrag, jetzt);
+    if (eintrag && eintrag.q && neu.length) { var l = neu[neu.length - 1]; if (l.t === String(eintrag.t || "").replace(SCHLUESSEL_MUSTER, "[SCHLÜSSEL ENTFERNT]").slice(0, eintrag.a === "beispiel" ? 800 : 500)) l.q = String(eintrag.q).slice(0, 20); }
+    return neu;
+  };
+  K.vergessen = function (buch, stichwort) {
+    var b = Array.isArray(buch) ? buch : [];
+    if (!K.woerter(stichwort).length) return { buch: b, entfernt: 0 };
+    var r = K.bm25(b.map(function (x) { return (x.f || "") + " " + x.t; }), stichwort, b.length, { klang: true });
+    if (!r.length) return { buch: b, entfernt: 0 };
+    var weg = {}; r.forEach(function (x) { if (x.wert >= r[0].wert * 0.5) weg[x.i] = 1; });
+    return { buch: b.filter(function (x, i) { return !weg[i]; }), entfernt: Object.keys(weg).length };
+  };
+  K.lernAuswahl = function (buch, frage, budget) {
+    var b = Array.isArray(buch) ? buch : [], max = budget || 1200, wissen = [], beispiele = [], laenge = 0;
+    var datum = function (z) { var d = new Date(z || 0); return d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear(); };
+    var fk = b.filter(function (x) { return x.a !== "beispiel"; }), bs = b.filter(function (x) { return x.a === "beispiel"; });
+    K.bm25(fk.map(function (x) { return x.f + " " + x.t; }), frage, 4, { klang: true }).map(function (r) { return fk[r.i]; })
+      .sort(function (a, c) { return (c.z || 0) - (a.z || 0); }).forEach(function (x) {
+        var z = (x.a === "korrektur" ? "Korrektur des Nutzers vom " + datum(x.z) + (x.f ? " zu »" + x.f.slice(0, 80) + "«" : "") + ": " : "Fakt vom Nutzer (" + datum(x.z) + "): ") + x.t;
+        if (laenge + z.length <= max) { wissen.push(z); laenge += z.length; }
+      });
+    K.bm25(bs.map(function (x) { return x.f; }), frage, 2, { klang: true }).forEach(function (r) {
+      var x = bs[r.i], z = "Frage: " + x.f + "\n" + (x.q === "lehrer" ? "Antwort des starken Gehirns: " : "Gute Antwort: ") + x.t;
+      if (laenge + z.length <= max) { beispiele.push(z); laenge += z.length; }
+    });
+    return { wissen: wissen, beispiele: beispiele };
+  };
+  /* ---------- K48: Messbuch: welches Gehirn hat geantwortet, wie viele Tokens, wie schnell ---------- */
+  K.OHNE_LIMIT = ["kern", "speicher", "handy"];
+  K.messen = function (buch, e) {
+    var b = (Array.isArray(buch) ? buch : []).slice();
+    if (!e || typeof e.s !== "string") return b;
+    b.push({ s: e.s.slice(0, 20), ein: Math.max(0, Math.round(Number(e.ein) || 0)), aus: Math.max(0, Math.round(Number(e.aus) || 0)), ms: Math.max(0, Math.round(Number(e.ms) || 0)), z: e.z || Date.now() });
+    return b.length > 500 ? b.slice(b.length - 500) : b;
+  };
+  K.messSumme = function (buch) {
+    var b = Array.isArray(buch) ? buch : [], je = {}, ohne = 0, ein = 0, einN = 0;
+    b.forEach(function (x) {
+      var g = je[x.s] || (je[x.s] = { n: 0, ms: 0 }); g.n++; g.ms += x.ms;
+      if (K.OHNE_LIMIT.indexOf(x.s) >= 0) ohne++; else if (x.ein > 0) { ein += x.ein; einN++; }
+    });
+    Object.keys(je).forEach(function (k) { je[k].msSchnitt = Math.round(je[k].ms / je[k].n); });
+    return { n: b.length, ohneLimit: ohne, anteil: b.length ? Math.round(100 * ohne / b.length) : 0, einSchnitt: einN ? Math.round(ein / einN) : 0, je: je };
   };
 
   return K;

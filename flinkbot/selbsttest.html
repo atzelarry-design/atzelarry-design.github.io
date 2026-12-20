@@ -52,7 +52,10 @@ async function lauf(){
     out.appendChild(d);
   }
   FBKern.lueckenLeeren();
-  sum.textContent=ok+' von '+T.length+' Tests bestanden'+(bad?' · '+bad+' FEHLER':'');
+  var rot=0,R=T.slice().reverse();
+  for(var k=0;k<R.length;k++){ try{FBKern.lueckenLeeren();await R[k].fn();}catch(e){rot++;} }
+  FBKern.lueckenLeeren();
+  sum.textContent=ok+' von '+T.length+' Tests bestanden'+(bad?' · '+bad+' FEHLER':'')+' · Reihenfolge-Probe '+(rot?rot+' Fehler':'bestanden');
   window.__st={ok:ok,bad:bad,n:T.length};
 }
 go.addEventListener('click',function(){lauf();});

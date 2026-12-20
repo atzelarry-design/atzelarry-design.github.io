@@ -48,7 +48,7 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <button id="satz" disabled>Prüfsatz starten</button>
 <div class="box" id="satzaus"></div>
 <h2>5. Selbst-Training (ohne Internet-Limit)</h2>
-<p>Das Handy-Gehirn probiert fünf Arbeitsweisen aus, darunter eine, die es selbst aus seinen Fehlern verbessert. Jede wird streng gemessen. Übernommen wird nur, was auch bei neuen Prüffragen mindestens so gut ist wie vorher. Dazu kommen echte deutsche Matheaufgaben aus Hugging Face (Mathbench-German, MIT-Lizenz). Dauert etwa 10 bis 15 Minuten, am besten am Ladekabel.</p>
+<p>Das Handy-Gehirn probiert fünf Arbeitsweisen aus. Die fünfte schreibt ein Lehrer aus den Fehlern: das Internet-Gehirn, wenn ein Schlüssel eingetragen ist (1 Anfrage), sonst das Handy selbst. Jede wird streng gemessen. Übernommen wird nur, was auch bei neuen Prüffragen mindestens so gut ist wie vorher. Dazu kommen echte deutsche Matheaufgaben aus Hugging Face (Mathbench-German, MIT-Lizenz). Dauert etwa 10 bis 15 Minuten, am besten am Ladekabel.</p>
 <button id="trainieren" disabled>Selbst-Training starten</button>
 <button id="trainstopp" style="background:#555">Anhalten</button>
 <div class="box" id="trainaus"></div>
@@ -178,6 +178,31 @@ async function mathe() {
   localStorage.setItem("fb_mathbench_v1", JSON.stringify(zeilen));
   return zeilen;
 }
+/* Lehrer-Modus: ein starkes Internet-Gehirn verbessert die Anweisungen (1 Anfrage). Der Drive-Test zeigte: sehr kleine Modelle verbessern sich selbst kaum. */
+function liesSp(k) { try { return JSON.parse(localStorage.getItem(k) || "null") || ""; } catch (e) { return ""; } }
+async function lehrerFragen(auftrag) {
+  const gk = liesSp("fb_key") || liesSp("rt_key");
+  if (gk) for (const m of ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"]) {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": gk },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: auftrag }] }], generationConfig: { temperature: 0.4 } }) });
+      if (r.status === 429 || r.status === 401 || r.status === 403) break;
+      if (!r.ok) continue;
+      const j = await r.json(), t = (((j.candidates || [])[0] || {}).content || {}).parts;
+      const text = (t || []).map((p) => p.text || "").join("").trim(); if (text) return { text, wer: "Gemini" };
+    } catch (e) {}
+  }
+  const ok = liesSp("fb_key_or");
+  if (ok) {
+    try {
+      const h = { "Authorization": "Bearer " + ok, "Content-Type": "application/json" };
+      const l = await (await fetch("https://openrouter.ai/api/v1/models", { headers: h })).json(), mod = ((l.data || []).map((x) => x.id).filter((x) => /:free$/.test(x)))[0];
+      if (mod) { const j = await (await fetch("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: h, body: JSON.stringify({ model: mod, messages: [{ role: "user", content: auftrag }], temperature: 0.4 }) })).json();
+        const text = ((((j.choices || [])[0] || {}).message || {}).content || "").trim(); if (text) return { text, wer: "OpenRouter" }; }
+    } catch (e) {}
+  }
+  return null;
+}
 let STOPP = false;
 $("trainstopp").onclick = () => { STOPP = true; try { engine && engine.interruptGenerate(); } catch (e) {} };
 async function lauf(variante, satz, zeile) {
@@ -207,12 +232,15 @@ $("trainieren").onclick = async () => {
     const best = V.slice().sort((a, b) => b.ueben - a.ueben)[0];
     $("trainaus").textContent = zeile() + "\nDas Gehirn verbessert seine eigenen Anweisungen aus " + best.fehler.length + " Fehlern …";
     try {
-      const r = await engine.chat.completions.create({ temperature: 0.4, max_tokens: 260, messages: [{ role: "system", content: "Du verbesserst Anweisungen für einen kleinen deutschen KI-Assistenten im Handy." },
-        { role: "user", content: "Aktuelle Anweisungen:\n" + best.text + "\n\nDiese Aufgaben hat er damit falsch gelöst:\n- " + best.fehler.slice(0, 5).join("\n- ") + "\n\nSchreibe verbesserte Anweisungen in höchstens 6 Sätzen auf Deutsch, die diese Fehler vermeiden. Die Ehrlichkeitsregel („Das weiß ich nicht sicher“) muss bleiben. Antworte nur mit den verbesserten Anweisungen." }] });
-      let neu = putz((r.choices[0].message || {}).content || "").trim();
+      const auftrag = "Aktuelle Anweisungen für einen kleinen deutschen KI-Assistenten im Handy:\n" + best.text + "\n\nDiese Aufgaben hat er damit falsch gelöst:\n- " + best.fehler.slice(0, 5).join("\n- ") + "\n\nSchreibe verbesserte Anweisungen in höchstens 6 Sätzen auf Deutsch, die diese Fehler vermeiden. Die Ehrlichkeitsregel („Das weiß ich nicht sicher“) muss bleiben. Antworte nur mit den verbesserten Anweisungen.";
+      let neu = "", wer = "Handy selbst";
+      const lehrer = await lehrerFragen(auftrag);
+      if (lehrer) { neu = putz(lehrer.text); wer = lehrer.wer; }
+      else { const r = await engine.chat.completions.create({ temperature: 0.4, max_tokens: 260, messages: [{ role: "user", content: auftrag }] }); neu = putz((r.choices[0].message || {}).content || "").trim(); }
+      log.push("Lehrer für die Verbesserung: " + wer);
       if (neu.length >= 80 && neu.length <= 1200) {
         if (!/nicht sicher/.test(neu)) neu += " Bei Unsicherheit sagst du: „Das weiß ich nicht sicher.“";
-        const v = { name: "Selbst verbessert", text: neu, werkzeug: best.werkzeug }; const rr = await lauf(v, UEBEN, zeile); v.ueben = rr.ok; V.push(v); log.push(v.name + ": " + rr.ok + " von " + UEBEN.length);
+        const v = { name: wer === "Handy selbst" ? "Selbst verbessert" : "Vom Lehrer (" + wer + ") verbessert", text: neu, werkzeug: best.werkzeug }; const rr = await lauf(v, UEBEN, zeile); v.ueben = rr.ok; V.push(v); log.push(v.name + ": " + rr.ok + " von " + UEBEN.length);
       } else log.push("Selbst-Verbesserung lieferte nichts Brauchbares.");
     } catch (e) { log.push("Selbst-Verbesserung ging nicht."); }
   }

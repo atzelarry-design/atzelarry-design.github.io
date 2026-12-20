@@ -469,3 +469,22 @@ Prüfung: Kern 0.3 mit 97/97 Tests und 74/74 Mutanten (Mutantenprüfung bricht j
 
 **Weitere Feststellung:** Atzes Screenshot zeigt iPhone 17 Pro mit iOS 26.1, der Gerätetest meldete „iOS 18.7“. Safari meldet Webseiten also nicht die echte Version; der Gerätetest sagt das jetzt dazu.
 
+## 24. FLINK-BOT 1.1 Beta: Drive-Ideen im Prüfstand-Verfahren eingebaut (20.12.2026, Abend)
+
+Quelle: Atzes eingefügte Drive-Auswertung (8 Konzepte, 3 bewusst verworfen). Übernommen nach dem Grundsatz „Gewinn belegen statt vermuten“:
+
+| Drive-Idee | Umsetzung in 1.1 | Beleg |
+|---|---|---|
+| Treppe + Kompetenz-Destillation | Handy antwortet zuerst; sagt es ehrlich „weiß ich nicht sicher“, fragt FLINK-BOT automatisch das Internet-Gehirn. Antworten des Internet-Gehirns kommen als „Antwort des starken Gehirns“ ins Lernbuch, das Handy kann sie danach ohne Netz. 👎 auf eine Handy-Antwort zeigt „Internet-Gehirn fragen und daraus lernen“ (Falsch/Richtig als Gegenbeispiel). Befehl „/stark“. | Labor: unsichere Handy-Antwort → Internet-Antwort → offline danach richtig |
+| Lehrer statt Selbst-Verbesserung (Drive: 0,5B-Modell verbesserte sich selbst nicht) | Selbst-Training lässt die Anweisungen vom Internet-Gehirn verbessern (1 Anfrage), nur ohne Schlüssel vom Handy selbst; Holdout-Prüfung bleibt | Labor: Lehrer Gemini, Übernahme nur bei Holdout ≥ Standard |
+| Darmok (Aufklappen statt Vollstopfen) | Internet-Gehirn bekommt nur die Regeln, die zur Frage passen | gemessen: Übersetzungsfrage 1.416 statt 2.362 Zeichen Regeln (−40 %) |
+| Memento / Fresh Context | Ältere Gesprächsteile gehen nur als 300-Zeichen-Umriss mit, die letzten 8 vollständig | Labor: älteste Nachricht 302 statt 916 Zeichen |
+| Klang-Suche (Kölner Phonetik) | Lernbuch, Vergessen und Erinnerung finden auch falsch geschriebene oder diktierte Wörter (Meyer = Maier) | Testfälle der Kölner Phonetik (Müller-Lüdenscheidt 65752682, Wikipedia 3412) |
+| Widerrufsschutz | Neuere Korrektur zur gleichen Frage ersetzt die alte; Neuestes zuerst, mit Datum; „Vergiss: Stichwort“ | Tests |
+| Anti-Test-Theater: Rotationstest | tests/rotation.js und Reihenfolge-Probe im Selbsttest; Mutantenprüfung bricht bei roten Grundtests ab | 6 Reihenfolgen × 106 Tests bestanden; 90/90 Mutanten |
+| Silver Blaze (leere Antwort = Fehler) | war schon da (Beleg-Hülle, „Leere Antwort“ bei Gemini) | – |
+| Messbuch (eigener Prüfstand im Alltag) | zählt je Antwort: welches Gehirn, Dauer, echte Eingabe-/Ausgabe-Tokens (aus Gemini- und OpenAI-Antworten) | sichtbar in Einstellungen und im Bericht |
+
+Bewusst nicht gebaut (Drive hat es widerlegt): Selbst-Debatte im selben Modell, zwei Handys per Mikrofon, Geheimschrift als Token-Sparer. Matroschka-Kürzel (Re-Pair) für Anweisungen: erst messen, wenn das Messbuch echte Token-Zahlen hat (K55).
+Sparmodus-Änderung: der Prüfer läuft nicht mehr allein wegen langer Nachrichten (spart 2 Anfragen bei langen Texten).
+
