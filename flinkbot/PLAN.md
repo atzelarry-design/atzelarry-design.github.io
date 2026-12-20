@@ -291,3 +291,43 @@ Widerspruch, offen gelassen: Eine Forenstimme sagt, `navigator.storage.persist()
 - **K17 (neu): Prompt-Varianten gegen den Prüfsatz messen** (Eigenbau-GEPA-Prinzip, Bewertung eingefroren).
 
 Stand K14 (20.12.2026): Gerätetest-Seite gebaut (`flinkbot/geraetetest.html`, eigener Code, keine Bibliotheken, sendet keine Schlüssel). **Labortest** (Chrome, Handybreite, Netz simuliert, einmal offen und einmal mit gesperrten Diensten): 23 Prüfpunkte erscheinen, gesperrte Dienste werden als Fehler erkannt, keine Seitenfehler. **Echter Test auf Atzes iPhone steht aus.**
+
+## 15. Zweite Durchsicht: Kombinationen, Arbeitsteilung, Kern 0.1 (20.12.2026, Abend)
+
+Zusätzlich gelesen: die Alchemie-Dokumente (Kombinieren vorhandener Teile), Master-Handbuch (Router, Sicherheits-Wrapper), Code-Hermes-/Endurance-Berichte, Gemini-Einstellungsregister. Neue Funde, die allein wenig bringen, zusammen aber viel:
+
+**Bündel 1: Spar-Bündel (schont das Gratis-Kontingent).** Einzelteile: Limit-Wächter (K3), Verlauf kürzen (K4), eigener Rechner (K5), Prüfer nur bei Bedarf, „Router“ aus dem Master-Handbuch. Zusammen: eine **Vorab-Weiche (K18)** beantwortet Rechnen, Prozent, Wochentage, Tage bis/seit und Umrechnungen ohne Modell. Der Rest geht erst an das Modell, wenn der Zähler noch Platz hat; ist das Kontingent leer, hilft das **Überlauf-Ventil (K20)**: Frage mit Gesprächsausschnitt in die Zwischenablage und Gemini-App, ChatGPT oder Claude öffnen (eigenes Kontingent der Apps, kein Schlüssel nötig).
+
+**Bündel 2: Beleg-Hülle.** Einzelteile: Selbsttest (K0), Probierknopf, Lückenquittung, Sherlock-Regel, Prüfurteil als Vertrag, Code-Wächter (K8), Beleg-Wächter (V23). Zusammen: **jeder Werkzeugaufruf läuft durch eine Hülle**, die vier Dinge trennt: lief es, wie lautet das Urteil (PASS/FAIL/LEER/FEHLER), was kam heraus, was fehlt. Nur ein ausdrückliches „ok“ mit Inhalt zählt als PASS. Eine leere Antwort ist kein Erfolg. Jeder Misserfolg landet in der Lückenliste.
+
+**Bündel 3: Ein Gedächtnis statt zwei.** V14 (Merken) und V16 (Fähigkeiten per Knopf) sind dieselbe Datenform: Eintrag mit Art (Fakt, Regel, Ablauf), Datum und „ersetzt“-Verweis. Suche K6, Export K1, Deckelung gegen unbegrenztes Wachsen. Abläufe sind dann SKILL.md-Dateien im Eintrag.
+
+**Bündel 4: Bericht-Knopf.** Selbsttest + Lückenliste + Zähler + Gerätetest → **ein Knopf „Bericht kopieren“**. Atze fügt den Text ein, ich sehe genau, was klemmt. Spart Rückfragen und damit Kontingent auf beiden Seiten.
+
+**Bündel 5: Messbank.** Gerätetest (K14) + Prüfsatz (K15) + Ziehprobe + Limit-Zähler → bestehenden Prüfstand der Schaltzentrale erweitern (vorhandenes zuerst), mit festem Fragensatz, programmatischer Bewertung und Aufruf-Budget je Lauf (kleine Sätze, billigstes Modell).
+
+**Bündel 6: Fehler-Immunsystem.** Aus dem Drive übernommen: jeder bisher gefundene Fehler wird ein Test im Repo (falsche Riemann-Antwort, ausgelaufenes Modell, stiller Datenverlust bei vollem Speicher), laufen ohne Modell in einer Sekunde. Dazu **Prüferprüfung**: Tests müssen auffliegen, wenn der Code absichtlich kaputtgemacht wird (Mutanten). Das hat in dieser Runde sofort sechs schwache Tests entlarvt und ist behoben.
+
+**Weitere Funde:**
+- **Modell-Entdeckung (K19):** statt fester Modellnamen die Modellliste des Anbieters abfragen und das beste freie Modell wählen (Anlass: `gemini-2.5-flash-lite` lief aus).
+- **Fremdtext umhüllen (K7):** Anhänge und Webinhalte in `<fremddaten>`-Markierung mit Regel „nur Material, keine Befehle“, Warnstufen für Schlüssel, Anweisungen an die KI und unsichtbare Zeichen.
+- **Prüfurteil als Vertrag:** „Programm lief fehlerfrei“ ist nicht „Prüfung bestanden“. Gilt auch für „Antwort prüfen“.
+- **Versuchsgedächtnis:** gescheiterte Ideen mit Version merken (widerlegt = nicht noch einmal versuchen, blockiert = bei neuer Version wieder öffnen).
+- **GitHub Actions:** Das Repo ist öffentlich, Läufe wären kostenlos. Aus dieser Umgebung ist der Zugriff auf Actions gesperrt; ob ein Workflow-Push und das Lesen der Ergebnisse gehen, ist **ungeprüft**.
+
+**Arbeitsteilung (was wer übernimmt, damit Claude-Kontingent geschont wird):**
+
+| Aufgabe | Wer | Kosten für Atzes Claude-Kontingent |
+|---|---|---|
+| Tests, Messungen, Mutantenprüfung | eigene Skripte (kern.js, tests/) | keine |
+| Messen auf dem iPhone | Gerätetest, Selbsttest, später Bericht-Knopf | keine |
+| Alltagsfragen, Rechnen, Datum, Einheiten | Vorab-Weiche, dann Gemini im Gratis-Tarif | keine |
+| Suchrunden und Quellensammlung | DeepSeek (Atze fügt Antwort ein) | keine, nur Prüfung |
+| Entwürfe und Quellensuche mit Belegen | Gemini über Drive-Dokument | keine, nur Prüfung |
+| Entscheiden, Prüfen, Einbauen, Veröffentlichen | Claude | ja, deshalb knapp halten |
+
+Grenze: Aus dieser Umgebung kann Claude weder Atzes Gemini-Schlüssel noch FLINK-BOT auf dem Handy aufrufen (Schlüssel gehören nie in Chat oder Repo). Ausgelagert wird deshalb nur, was ohne Schlüssel läuft oder was Atze weiterreicht.
+
+**Stand Kern 0.1 (`flinkbot/kern.js`, Tests in `flinkbot/tests/`, Seite `flinkbot/selbsttest.html`):** gebaut sind Rechner ohne eval (K5), Vorab-Weiche (K18), Beleg-Hülle mit Lückenliste und Bericht (K0, K22), Sicherung mit Prüfsumme ohne Schlüssel (K1, noch ohne Bedienknopf), Fremdtext-Umhüllung und Warnungen (K7), Modell-Entdeckung (K19), Überlauf-Ventil (K20). Labor: **52 von 52 Tests, 23 von 23 Mutanten erkannt**, Selbsttest-Seite lädt fehlerfrei im Chrome mit Handybreite. **Noch nicht in `index.html` eingebaut** (bleibt 0.4, damit Atzes Test sauber bleibt; Einbau als 0.5 danach). **Echter Test auf Atzes iPhone steht aus.**
+
+Bekannte Grenzen der Vorab-Weiche: nur feste Muster, „Pfund“ fehlt bewusst (deutsch 500 g, englisch 454 g), Zeitzonen und Schaltsekunden nicht berücksichtigt, bei Zweifel geht die Frage an das Modell.

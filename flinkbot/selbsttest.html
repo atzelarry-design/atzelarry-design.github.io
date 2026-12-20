@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FLINK-BOT Selbsttest</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#111;--mut:#666;--card:#f3f3f5;--ok:#1a7f37;--bad:#cf222e;--btn:#0b57d0}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#eee;--mut:#9a9a9a;--card:#1e1e22;--ok:#3fb950;--bad:#f85149;--btn:#4c8dff}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px calc(16px + env(safe-area-inset-right)) 40px calc(16px + env(safe-area-inset-left));font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+h1{font-size:22px;margin:4px 0 6px}h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:20px 0 6px}
+p{margin:6px 0;color:var(--mut)}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18px;background:var(--btn);color:#fff;width:100%;margin:10px 0 4px}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--mut);background:var(--bg);color:var(--fg)}
+#sum{font-weight:700;font-size:19px;margin:14px 0 6px}
+.r{background:var(--card);border-radius:10px;padding:7px 12px;margin:5px 0;display:flex;gap:10px;font-size:15px;word-break:break-word}
+.ok .i{color:var(--ok)}.bad .i{color:var(--bad)}.bad{outline:2px solid var(--bad)}
+#w{background:var(--card);border-radius:12px;padding:12px;margin:8px 0;min-height:48px}
+</style>
+</head>
+<body>
+<h1>FLINK-BOT Selbsttest</h1>
+<p>Prüft den eigenen Kern (Rechner, Vorab-Weiche, Sicherung, Warnungen) auf diesem Gerät. Kein Netz, keine Schlüssel.</p>
+<button id="go">Test starten</button>
+<div id="sum"></div>
+<h2>Ausprobieren: Vorab-Weiche</h2>
+<p>Zeigt, ob eine Frage ohne KI-Modell beantwortet würde (spart Gratis-Kontingent).</p>
+<input id="f" placeholder="z. B. Was ist 12 * 340?  oder  5 km in Meilen" autocapitalize="none" autocorrect="off">
+<div id="w"></div>
+<h2>Einzelergebnisse</h2>
+<div id="out"></div>
+<script src="kern.js"></script>
+<script src="tests/kern.tests.js"></script>
+<script>
+(function(){
+'use strict';
+var out=document.getElementById('out'),sum=document.getElementById('sum'),go=document.getElementById('go');
+async function lauf(){
+  out.textContent='';sum.textContent='Läuft …';
+  var T=FBTests(FBKern),ok=0,bad=0;
+  for(var i=0;i<T.length;i++){
+    var d=document.createElement('div'),msg='';
+    try{FBKern.lueckenLeeren();await T[i].fn();ok++;d.className='r ok';}catch(e){bad++;d.className='r bad';msg=' – '+String(e.message).slice(0,150);}
+    d.innerHTML='<span class="i"></span><span></span>';
+    d.firstChild.textContent=d.className.indexOf('ok')>-1?'✔':'✖';
+    d.lastChild.textContent=T[i].name+msg;
+    out.appendChild(d);
+  }
+  FBKern.lueckenLeeren();
+  sum.textContent=ok+' von '+T.length+' Tests bestanden'+(bad?' · '+bad+' FEHLER':'');
+  window.__st={ok:ok,bad:bad,n:T.length};
+}
+go.addEventListener('click',function(){lauf();});
+document.getElementById('f').addEventListener('input',function(e){
+  var r=FBKern.weiche(e.target.value,new Date()),w=document.getElementById('w');
+  w.textContent=e.target.value.trim()?(r?('Ohne KI beantwortet: '+r.antwort):'Würde an das KI-Modell gehen.'):'';
+});
+})();
+</script>
+</body>
+</html>

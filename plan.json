@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 16:35",
- "jetzt": "Atze: Gerätetest auf dem iPhone machen (https://atzelarry-design.github.io/flinkbot/geraetetest.html öffnen → „Test starten“ → Screenshot schicken). Danach offen: FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, Frage „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“).",
+ "stand": "20.12.2026 17:05",
+ "jetzt": "Atze: 1) Gerätetest auf dem iPhone (https://atzelarry-design.github.io/flinkbot/geraetetest.html → „Test starten“ → Screenshot). 2) Selbsttest (https://atzelarry-design.github.io/flinkbot/selbsttest.html → „Test starten“ → Screenshot). 3) FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, Frage „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“).",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -213,12 +213,12 @@
    "schritte": [
     {
      "id": "K0",
-     "name": "Kern-Datei und Selbsttest (Tests ins Repo)",
-     "s": "offen"
+     "name": "Kern-Datei, Selbsttest, Beleg-Hülle und Lückenliste (Labor fertig, 52/52)",
+     "s": "lauf"
     },
     {
      "id": "K1",
-     "name": "Speicher sicher: Fehler melden, Neu-Öffnen, Sicherung als Datei, Dauerspeicher",
+     "name": "Speicher sicher: Sicherung mit Prüfsumme (Kern fertig), Neu-Öffnen, Dauerspeicher",
      "s": "offen"
     },
     {
@@ -238,8 +238,8 @@
     },
     {
      "id": "K5",
-     "name": "Eigener Rechner (expr-eval gesperrt), Ergebnis abgleichen",
-     "s": "offen"
+     "name": "Eigener Rechner (Labor fertig), Ergebnis abgleichen",
+     "s": "lauf"
     },
     {
      "id": "K6",
@@ -248,7 +248,7 @@
     },
     {
      "id": "K7",
-     "name": "Schlüssel-Warnung und Befehls-Filter (Eigenbau, nur Warnstufen)",
+     "name": "Schlüssel-Warnung, Fremdtext umhüllen, Warnstufen (Kern fertig, Einbau offen)",
      "s": "offen"
     },
     {
@@ -299,6 +299,36 @@
     {
      "id": "K17",
      "name": "Prompt-Varianten gegen den Prüfsatz messen (Bewertung eingefroren)",
+     "s": "offen"
+    },
+    {
+     "id": "K18",
+     "name": "Vorab-Weiche: Rechnen, Datum, Einheiten ohne Modell (Labor fertig)",
+     "s": "lauf"
+    },
+    {
+     "id": "K19",
+     "name": "Modell-Entdeckung statt fester Namen (Kern fertig, Einbau offen)",
+     "s": "lauf"
+    },
+    {
+     "id": "K20",
+     "name": "Überlauf-Ventil: Frage in Gemini-App, ChatGPT oder Claude weiterreichen",
+     "s": "lauf"
+    },
+    {
+     "id": "K21",
+     "name": "Fehler-Immunsystem: jeder gefundene Fehler wird ein Test",
+     "s": "lauf"
+    },
+    {
+     "id": "K22",
+     "name": "Bericht-Knopf „Bericht kopieren“ in FLINK-BOT",
+     "s": "offen"
+    },
+    {
+     "id": "K23",
+     "name": "FLINK-BOT 0.5: Kern einbauen (nach Atzes 0.4-Test)",
      "s": "offen"
     }
    ]
