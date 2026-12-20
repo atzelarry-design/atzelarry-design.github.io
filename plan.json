@@ -1,5 +1,5 @@
 {
- "stand": "20.12.2026 16:12",
+ "stand": "20.12.2026 16:31",
  "jetzt": "Atze: 1) Gerätetest auf dem iPhone (https://atzelarry-design.github.io/flinkbot/geraetetest.html → „Test starten“ → Screenshot). 2) Selbsttest (https://atzelarry-design.github.io/flinkbot/selbsttest.html → „Test starten“ → Screenshot; unten „Anleitungs-Wächter“ mit einem Satz ausprobieren). 3) FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, Frage „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“).",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -369,6 +369,16 @@
     {
      "id": "K31",
      "name": "Vorverdauer für späteren Bezahlschlüssel (erst messen, dann bauen)",
+     "s": "offen"
+    },
+    {
+     "id": "K32",
+     "name": "24/7-Stufenkette: Gemini, OpenRouter, Groq, Gerätemodell, Überlauf-Ventil (mit Verbindungstest und Limit-Anzeige)",
+     "s": "offen"
+    },
+    {
+     "id": "K33",
+     "name": "Echte Gratis-Limits je Modell und Anbieter messen",
      "s": "offen"
     }
    ]

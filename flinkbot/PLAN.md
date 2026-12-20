@@ -369,3 +369,20 @@ Zwei eingefügte Texte: ein Gesamtkatalog aller bisherigen Bausteine und eine Er
 **Neue Plan-Schritte:** K24–K27 (Kern fertig, Einbau offen), K28 Bibliotheken fest einpacken (feste Version plus Prüfsumme statt Laden von fremdem Server, auch für Offline), K29 eigener Cloudflare-Worker als Zusatz-Gehirn (nur wenn nötig; Konto anlegen ist ein Schritt nur für Atze), K30 Klick-Lotse aus der Schaltzentrale übernehmen, K31 Vorverdauer (nur wenn Atze später einen eigenen Bezahlschlüssel anschließt; erst messen, dann bauen). K6 bekommt den Hinweis „mehrsprachiges Modell“, K10 die Liste pdf.js, Mammoth, PapaParse, Tesseract.js, K16 die Regel „Seiten nur öffentlich lesen“.
 
 **Arbeitsregel (Atze, 20.12.2026):** Tests bekommt er als anklickbare Website-Links mit Mini-Schritten („Öffne die Website <voller https-Link>, tippe …, mach einen Screenshot“). Das ist ihm lieber als Prüfen in der Schaltzentrale. Neue Prüfungen deshalb als eigene Test-Seite bauen.
+
+## 17. Gehirn rund um die Uhr (Wunsch von Atze, 20.12.2026)
+
+Anlass: Das Gratis-Tageslimit des Gemini-Schlüssels war nach den Tests leer, FLINK-BOT blieb stehen. Atze nutzt die Google-App mit KI-Modus, die bei ihm immer geht.
+
+**Klarstellungen**
+- Die Google-App und die Gemini-App sind Produkte für Menschen. Eine offizielle Schnittstelle für fremde Programme gibt es dafür nicht. Sie fernzusteuern (Anmeldung nachahmen, Bildschirm auslesen) wäre brüchig, riskiert das Google-Konto und wird **nicht gebaut**.
+- Hermes ist ein Arbeitsrahmen und Odysseus eine Arbeitsfläche; beide brauchen selbst ein Modell und einen laufenden Rechner. Sie sind kein Gehirn für das Handy. Sinnvoll erst, wenn später ein eigener Rechner oder Server dauerhaft läuft.
+
+**Stufenkette, damit nie Stillstand entsteht**
+1. Gemini über den eigenen Schlüssel (Modell-Entdeckung K19, Fehlerkarte K27).
+2. OpenRouter `:free`, dann Groq: eigene Gratis-Limits, aus dem Browser erreichbar (Gerätetest 20.12.: bestätigt). Pro Anbieter ein kostenloser Schlüssel, den Atze einmal einträgt.
+3. Kleines Modell im Gerät (K13): läuft ohne Netz und ohne Tageslimit. Voraussetzungen laut Gerätetest erfüllt (WebGPU, 2 GB). Qualität deutlich schwächer, erst messen.
+4. Überlauf-Ventil (K20): Frage in Gemini-App, Google-App, ChatGPT oder Claude weiterreichen. Das ist der eigentliche Weg zum „unendlichen“ Google-Gehirn, ohne Schlüssel und ohne Regelbruch.
+
+**Neue Schritte:** K32 Stufenkette bauen und in 0.5 einbauen (Verbindungstest-Knopf und Limit-Anzeige inklusive), K33 echte Limits je Modell und Anbieter messen (die Gemini-Limits stehen nur im eigenen Konto, Atze zeigt die Seite per Screenshot).
+
