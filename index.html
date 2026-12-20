@@ -497,6 +497,7 @@ function frageGoogle(text, bild){
   var key = lies("rt_key", "");
   if(!key) return Promise.reject(new Error("KEIN_SCHLUESSEL"));
   var modelle = (lies("rt_modelle", STD_MODELLE) || STD_MODELLE).split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+  ["gemini-flash-lite-latest", "gemini-flash-latest"].forEach(function(m){ if(modelle.indexOf(m) < 0) modelle.push(m); });
   var parts = [{text: text}];
   if(bild) parts.push({inline_data: {mime_type: bild.typ, data: bild.daten}});
   var body = JSON.stringify({contents: [{role: "user", parts: parts}], generationConfig: {temperature: 0.2}});
@@ -525,7 +526,7 @@ function frageGoogle(text, bild){
     }).catch(function(e){
       clearTimeout(uhr);
       if(e.status === 401 || e.status === 403) throw e;
-      return new Promise(function(ok){ setTimeout(ok, 1000); }).then(function(){ return versuch(i + 1, e); });
+      return new Promise(function(ok){ setTimeout(ok, e.status === 429 ? 4000 : 1000); }).then(function(){ return versuch(i + 1, e); });
     });
   }
   return versuch(0);
