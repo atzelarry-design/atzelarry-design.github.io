@@ -1,0 +1,42 @@
+{
+  "stand": "20.12.2026 14:25",
+  "jetzt": "Atze: Neu-Fenster „v5.2“ ansehen, Plan-Seite anschauen und mir „Gesehen“ schreiben. Dann geht es mit A4 weiter.",
+  "ziel": "ClaudeMax – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt.",
+  "etappen": [
+    {"id":"A","name":"Fundament","schritte":[
+      {"id":"A0","name":"Zentrale online","s":"fertig"},
+      {"id":"A1","name":"Hochladen ohne Atze","s":"fertig"},
+      {"id":"A2","name":"Versionsanzeige","s":"lauf"},
+      {"id":"A3","name":"Schwere Messung","s":"fertig"},
+      {"id":"A4","name":"Ersatz-Gehirn bei Limit","s":"lauf"},
+      {"id":"A5","name":"Sicherung","s":"offen"}]},
+    {"id":"B","name":"Gespräch","schritte":[
+      {"id":"B1","name":"Chat-Seite","s":"offen"},
+      {"id":"B2","name":"Schöne Antworten","s":"offen"},
+      {"id":"B3","name":"Code ausführen","s":"offen"},
+      {"id":"B4","name":"Anhänge","s":"offen"}]},
+    {"id":"C","name":"Gedächtnis","schritte":[
+      {"id":"C1","name":"Profil","s":"offen"},
+      {"id":"C2","name":"Merken","s":"offen"},
+      {"id":"C3","name":"Lernen aus Korrekturen","s":"offen"}]},
+    {"id":"D","name":"Baukasten","schritte":[
+      {"id":"D1","name":"Modul-Format","s":"offen"},
+      {"id":"D2","name":"Katalog","s":"offen"},
+      {"id":"D3","name":"Erste 5 Fähigkeiten","s":"offen"},
+      {"id":"D4","name":"Messen","s":"offen"}]},
+    {"id":"E","name":"Selbstbau","schritte":[
+      {"id":"E1","name":"Neue Fähigkeit bauen","s":"offen"},
+      {"id":"E2","name":"Türsteher (Prüfer)","s":"offen"},
+      {"id":"E3","name":"Wiederverwenden","s":"offen"}]},
+    {"id":"F","name":"Werkzeuge","schritte":[
+      {"id":"F1","name":"Ergebnis-Seiten","s":"offen"},
+      {"id":"F2","name":"Websuche","s":"offen"},
+      {"id":"F3","name":"Projekte","s":"offen"},
+      {"id":"F4","name":"Drive","s":"offen"},
+      {"id":"F5","name":"Sprache","s":"offen"}]},
+    {"id":"G","name":"Fertig","schritte":[
+      {"id":"G1","name":"App-Symbol","s":"offen"},
+      {"id":"G2","name":"Gesamtprüfung","s":"offen"},
+      {"id":"G3","name":"Handbuch","s":"offen"}]}
+  ]
+}

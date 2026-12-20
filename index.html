@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RHYMETIME Zentrale v5.1</title>
+<title>RHYMETIME Zentrale v5.2</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RHYMETIME">
@@ -27,6 +27,13 @@ header{
 }
 .kopf-zeile{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:20px;margin:0;letter-spacing:.2px}
+.pl-bar{height:12px;border-radius:99px;background:var(--k2);overflow:hidden;margin:6px 0 4px}
+.pl-bar i{display:block;height:100%;background:var(--a)}
+.pl-jetzt{background:var(--k2);border:1px solid var(--a);border-radius:12px;padding:12px;margin:10px 0}
+.pl-e{background:var(--k);border:1px solid var(--r);border-radius:12px;padding:12px;margin:10px 0}
+.pl-e h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.pl-s{display:flex;gap:8px;padding:5px 0;font-size:15px;align-items:baseline}
+.pl-s.lauf{color:var(--w);font-weight:600}.pl-s.offen{color:var(--m)}.pl-s.fertig{color:var(--a)}
 .neubox{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
 .neubox.offen{display:flex}
 .neubox div{background:var(--k2);border:1px solid var(--r);border-radius:14px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto;color:var(--t,#e6edf3);font-size:15px;line-height:1.45}
@@ -131,14 +138,18 @@ main{padding-bottom:30px!important}
 <header>
   <div class="kopf-zeile">
     <h1>RHYMETIME Zentrale</h1>
-    <span class="badge" id="vbadge" onclick="neuInfo(true)" style="cursor:pointer">v5.1</span>
+    <span class="badge" id="vbadge" onclick="neuInfo(true)" style="cursor:pointer">v5.2</span>
   </div>
   <div class="st" id="kopfstatus">offline bereit · kein Schlüssel</div>
 </header>
 
 <main>
 <!-- ==================== TAB 1: DIRIGENT & EXPERTEN ==================== -->
-<section id="s_dir" class="an">
+<section id="s_plan" class="an">
+  <h2>Wo wir stehen</h2>
+  <div id="planbox"><p class="klein">Plan wird geladen …</p></div>
+</section>
+<section id="s_dir">
   <h2>Auftrag an den Dirigenten</h2>
   <p class="klein">Ein Feld für alles. Code wird direkt im Handy mit Python getestet – „getestet ✓“ steht nur nach echtem Testlauf.</p>
   <label for="auf">Dein Auftrag (mehrere Teile mit „und dann“ trennen)</label>
@@ -315,7 +326,8 @@ main{padding-bottom:30px!important}
 </main>
 
 <nav>
-  <button class="an" onclick="zeige('dir',this)"><b>🎼</b>Dirigent</button>
+  <button class="an" onclick="zeige('plan',this);planLaden()"><b>🗺️</b>Plan</button>
+  <button onclick="zeige('dir',this)"><b>🎼</b>Dirigent</button>
   <button onclick="zeige('kl',this)"><b>💬</b>Klartext</button>
   <button onclick="zeige('ideen',this)"><b>💡</b>Ideen</button>
   <button onclick="zeige('pr',this)"><b>🧪</b>Prüfstand</button>
@@ -409,8 +421,9 @@ function einfuegen(id){
   } else toast("Bitte lange tippen → Einsetzen");
 }
 
-var VERSION = "v5.1";
+var VERSION = "v5.2";
 var NEU = {
+  "v5.2": ["Neu: Reiter „Plan“ (ganz oben im Menü). Zeigt alle Meilensteine, was geschafft ist, was offen ist und was jetzt dran ist."],
   "v5.1": ["Version steht oben rechts, Antippen zeigt „Neu in dieser Version“.", "Ausweich-Modelle: Ist ein Gehirn-Modell abgeschaltet oder voll, nimmt die Zentrale das nächste.", "Prüfstand mit 10 harten Aufgaben.", "Neue Versionen lädt Claude jetzt selbst hoch."]
 };
 function neuInfo(zeige){
@@ -421,6 +434,28 @@ function neuInfo(zeige){
   box.classList.add("offen");
 }
 window.addEventListener("load", function(){ if(lies("rt_gesehen", "") !== VERSION) neuInfo(true); });
+var SYM = {fertig:"✅", lauf:"🟡", offen:"⬜", blockiert:"⛔"};
+function planLaden(){
+  var box = document.getElementById("planbox");
+  fetch("plan.json?v=" + Date.now()).then(function(r){ return r.json(); }).then(function(p){
+    var ges = 0, fert = 0;
+    p.etappen.forEach(function(e){ e.schritte.forEach(function(x){ ges++; if(x.s === "fertig") fert++; }); });
+    var proz = Math.round(100 * fert / ges);
+    var h = '<div class="pl-jetzt"><b>Jetzt dran</b><br>' + esc(p.jetzt) + '</div>' +
+      '<p style="margin:8px 0 0"><b>' + fert + ' von ' + ges + ' Schritten geschafft (' + proz + ' %)</b></p>' +
+      '<div class="pl-bar"><i style="width:' + proz + '%"></i></div>' +
+      '<p class="klein">Ziel: ' + esc(p.ziel) + '<br>Stand: ' + esc(p.stand) + '</p>';
+    p.etappen.forEach(function(e){
+      var f = e.schritte.filter(function(x){ return x.s === "fertig"; }).length;
+      h += '<div class="pl-e"><h3><span>' + esc(e.id + " · " + e.name) + '</span><span class="klein">' + f + '/' + e.schritte.length + '</span></h3>' +
+        e.schritte.map(function(x){ return '<div class="pl-s ' + x.s + '"><span>' + (SYM[x.s] || "⬜") + '</span><span>' + esc(x.id + "  " + x.name) + '</span></div>'; }).join("") + '</div>';
+    });
+    h += '<p class="klein">✅ fertig · 🟡 in Arbeit · ⬜ offen · ⛔ blockiert</p>';
+    box.innerHTML = h;
+  }).catch(function(){ box.innerHTML = '<p class="klein">Plan konnte nicht geladen werden (kein Internet?).</p>'; });
+}
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+window.addEventListener("load", planLaden);
 function menue(auf){var n=document.querySelector("nav"),o=(auf===undefined)?!n.classList.contains("offen"):auf;n.classList.toggle("offen",o);document.getElementById("schleier").classList.toggle("offen",o);}
 function zeige(n, btn){
   menue(false);
