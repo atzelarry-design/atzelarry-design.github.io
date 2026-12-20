@@ -568,3 +568,9 @@ Atze öffnete die Gehirn-Seite im kleinen Fenster der Claude-App (Stromsparmodus
 Vier Fassungen (für Gemini, für Laien, für KI-Forscher, maschinenlesbar) und der Vergleich Morgenplan gegen heute.
 Zahlen aus plan.json: Plan vom Morgen 68 Punkte (36 Meilensteine, K0–K31 = 32), davon 48 gebaut und 20 offen; darüber hinaus 37 Punkte (32 gebaut, 5 offen); gesamt 80 von 105 gebaut. „Gebaut“ = im Labor und im Gesamttest geprüft, nicht zwingend mit echten Gehirnen am iPhone bestätigt.
 Urteil: Funktionsumfang über dem Morgenplan, Ziel „wie Claude Max für 0 €“ nicht erreicht und nicht gemessen (Messlatte nie auf dem iPhone gelaufen).
+
+### 30. FLINK-BOT 3.0 Beta: radikal einfach (Kehrtwende 20.12. abends)
+
+Atzes Vorgabe: Jeder neue Chat soll ihn so verstehen und so arbeiten wie Claude in der Projekt-Unterhaltung. Recherche macht er von außen. Der Bot soll Ideen umsetzen und Lösungen finden, wo keine sind. Hoch effizient, super einfach, schönes reduziertes Design.
+Umsetzung: neuer Standardmodus „einfach“ (`fb_einfach`, Schalter „Alle Werkzeuge einblenden“ in den Einstellungen bringt alles zurück, nichts wurde gelöscht). Startbildschirm: Begrüßung plus drei Knöpfe (Idee, Bau mir etwas, Komme nicht weiter). Menü nur: Neu, Meine Werke, Einstellungen. Einstellungen nur: Schlüssel (Gemini, OpenRouter, Groq), „So verstehe ich dich“, Name. Neue Systemanweisungen UMSETZEN und LÖSEN. Standardwissen über Atzes Arbeitsweise (nur Arbeitsstil, nichts Privates) wird beim ersten Start angelegt, wenn das Gedächtnis leer ist. Ideen und ungelöste Probleme schalten den Erfinder automatisch ein (`FBTeam.ideeAufgabe`, 13 Team-Tests).
+Grenze: Der Stil ist übertragbar, die Denkqualität nicht. Sie hängt vom antwortenden Gratis-Gehirn ab.

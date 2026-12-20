@@ -99,6 +99,10 @@ footer{border:0;background:transparent;padding:6px 12px calc(env(safe-area-inset
 .ov .okopf{border:0}
 .sk,.team{border:0;background:var(--k);border-radius:18px}
 input[type=password],input[type=text],textarea.e{border-radius:14px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+body.einfach .pro{display:none !important}
+.start{display:grid;gap:10px;margin-top:28px}
+.start button{background:var(--k);border:0;border-radius:22px;color:var(--t);text-align:left;padding:18px 20px;font-size:18px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.start button span{color:var(--m);font-size:22px}
 </style>
 </head>
 <body>
@@ -145,9 +149,9 @@ input[type=password],input[type=text],textarea.e{border-radius:14px;font-family:
   <button class="gross neu" onclick="neuerChat()">✎ Neu</button>
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
-  <button class="gross" onclick="seiten(true)">🗂 Meine Seiten</button>
-  <button class="gross" onclick="upd(true)">🚀 Selbst-Update</button>
-  <button class="gross" id="wunschKnopf" onclick="wunsch(true)">📸 Änderungswunsch</button>
+  <button class="gross" onclick="seiten(true)">🗂 Meine Werke</button>
+  <button class="gross pro" onclick="upd(true)">🚀 Selbst-Update</button>
+  <button class="gross pro" id="wunschKnopf" onclick="wunsch(true)">📸 Änderungswunsch</button>
   <button class="gross" onclick="einst(true)">⚙️ Einstellungen</button>
   <div class="kl" id="ver"></div>
 </div>
@@ -158,27 +162,33 @@ input[type=password],input[type=text],textarea.e{border-radius:14px;font-family:
     <label for="key">Google AI Studio Schlüssel</label>
     <div class="kl">Bleibt nur auf diesem Gerät. Derselbe Schlüssel wie in der Schaltzentrale.</div>
     <input type="password" id="key" autocomplete="off">
-    <label>Ersatz-Gehirne (springen ein, wenn Gemini voll ist)</label>
+    <label>Ersatz-Gehirne, kostenlos (springen ein, wenn Gemini voll ist)</label>
     <div class="kl">Kostenlos: OpenRouter und Groq. Jeder Schlüssel bleibt nur auf diesem Gerät.</div>
     <label for="k_or">OpenRouter Schlüssel (kostenlos)</label><input type="password" id="k_or" autocomplete="off">
     <label for="k_groq">Groq Schlüssel (kostenlos)</label><input type="password" id="k_groq" autocomplete="off">
+    <div class="pro">
     <div class="kl" style="color:#e5a00d">Achtung, kostet Geld pro Frage (eigenes Guthaben nötig, das ChatGPT- oder Claude-Abo zählt nicht):</div>
     <label for="k_oai">OpenAI Schlüssel (ChatGPT-Modelle)</label><input type="password" id="k_oai" autocomplete="off">
     <label for="k_ant">Anthropic Schlüssel (Claude-Modelle)</label><input type="password" id="k_ant" autocomplete="off">
     <button class="haupt" onclick="verbTest()" style="margin-top:12px">🔌 Verbindungen testen</button>
     <div class="kl" id="verbinfo" style="white-space:pre-wrap;margin-top:8px"></div>
-    <label for="merk">Das weiß FLINK-BOT über dich</label>
-    <div class="kl">Gilt in jedem Gespräch. Du kannst im Chat auch schreiben: „Merke dir: …“</div>
+    </div>
+    <label for="merk">So verstehe ich dich</label>
+    <div class="kl">Gilt in jedem Gespräch. Das ist mein Wissen darüber, wie du arbeitest. Du kannst es ändern oder im Chat schreiben: „Merke dir: …“</div>
     <textarea class="e" id="merk" rows="6"></textarea>
     <label>Dein Name (für die Begrüßung)</label>
     <input type="text" id="name" autocomplete="off">
+    <div class="zeile"><input type="checkbox" id="werkstatt"><span>Alle Werkzeuge einblenden (Team, Selbst-Update, Änderungswunsch und mehr)</span></div>
+    <div class="pro">
     <div class="zeile"><input type="checkbox" id="suche"><span>Websuche benutzen (für aktuelle Fragen)</span></div>
     <label for="modus">Antwort prüfen</label>
     <div class="kl">Gründlich: FLINK-BOT lässt jede Antwort von einem Prüfer kontrollieren und verbessert sie. Dauert länger, braucht mehr vom kostenlosen Tageslimit.</div>
     <select id="modus" class="e" style="width:100%;border-radius:10px;border:1px solid var(--r);background:var(--k);color:var(--t);font:16px inherit;padding:10px"><option value="auto">Automatisch (bei schweren Fragen)</option><option value="schnell">Immer schnell</option><option value="gruendlich">Immer gründlich</option></select>
     <div class="zeile"><input type="checkbox" id="sparen"><span>Sparmodus: einfache Textaufgaben (Übersetzen, Umformulieren, Zusammenfassen, Plaudern) macht zuerst das Gehirn im Handy</span></div>
     <div class="zeile"><input type="checkbox" id="lokal"><span>Gehirn im Handy als letzte Stufe (vorher einmal auf der Seite „Gehirn im Handy“ laden)</span></div>
+    </div>
     <button class="haupt" onclick="einstSpeichern()">Speichern</button>
+    <div class="pro">
     <label>Fähigkeiten</label>
     <div class="kl">Im Chat mit Schrägstrich aufrufen, z. B. „/einfach Was ist Inflation?“. Eigene anlegen: „Neue Fähigkeit: Name: Anleitung“.</div>
     <div id="skilliste"></div>
@@ -206,6 +216,7 @@ input[type=password],input[type=text],textarea.e{border-radius:14px;font-family:
     <button class="haupt" onclick="$('sichdatei').click()" style="background:var(--k2);color:var(--t)">⬆️ Sicherung zurückholen</button>
     <input type="file" id="sichdatei" hidden accept=".json,application/json">
     <button class="haupt" onclick="berichtKopieren()" style="background:var(--k2);color:var(--t)">📋 Bericht kopieren (für Claude)</button>
+    </div>
     <div class="kl" id="einstinfo" style="margin-top:10px"></div>
   </div>
 </div>
@@ -235,7 +246,11 @@ input[type=password],input[type=text],textarea.e{border-radius:14px;font-family:
 <script src="selbst.js"></script>
 <script src="team.js"></script>
 <script>
-var VERSION = "2.4 Beta";
+var VERSION = "3.0 Beta";
+var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
+document.body.classList.toggle("einfach", EINFACH);
+var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
+try{ var _m = localStorage.getItem("fb_merk"); if(_m === null || !String(JSON.parse(_m) || "").trim()) localStorage.setItem("fb_merk", JSON.stringify(STANDARD_MERK)); }catch(e){}
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -247,6 +262,8 @@ var SYSTEM = [
  "RECHNEN UND LOGIK: Gehe Schritt für Schritt vor, rechne nach und prüfe das Ergebnis auf Plausibilität, bevor du es nennst. Zeige den Rechenweg kurz.",
  "CODE: Liefere vollständigen, lauffähigen Code in einem Codeblock mit Sprachangabe (```python oder ```html), danach zwei bis drei Sätze Erklärung. Python kann der Nutzer direkt in der App ausführen, HTML-Seiten als Vorschau öffnen. Eine HTML-Seite ist immer eine einzige, vollständige Datei. Denke an Randfälle.",
  "LINKS UND ANLEITUNGEN: Webseiten immer als vollständigen Link mit https:// schreiben und als Website bezeichnen, nie „in Safari öffnen“. Dateien mit App, Ordner, genauem Namen und Endung nennen. Höchstens 4 Schritte am Stück, jeder Schritt klein.",
+"UMSETZEN: Der Nutzer erklärt Ideen in eigenen Worten und ist kein Techniker. Erfasse, was er erreichen will, und setze es sofort um: liefere das fertige, benutzbare Ergebnis (vollständige Seite, Datei, Text, Plan), keine Anleitung zum Selbstbauen und keine Gegenfragen, wenn du sinnvoll annehmen kannst. Prüfe dein Ergebnis selbst, bevor du es zeigst, und sage ehrlich, was ungeprüft ist.",
+ "LÖSEN: Gibt es keinen bekannten Weg, erfinde einen: zerlege das Problem, kombiniere Bausteine aus anderen Gebieten, nenne die beste Lösung zuerst und einen Plan B. Trenne klar, was sicher ist und was Vermutung.",
  "TON: Freundlich, ruhig, direkt, wie ein kluger Freund, der sich auskennt. Bei Sorgen oder Ärger zuerst ein Satz Verständnis, dann Hilfe. Keine Floskeln, keine Übertreibung."
 ];
 var SYSTEM_OPT = {"AKTUELL:": "aktuell", "RECHNEN UND LOGIK:": "rechnen", "CODE:": "code", "LINKS UND ANLEITUNGEN:": "links"};
@@ -398,15 +415,18 @@ function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
   if(!c || !c.msgs.length){
     var h = new Date().getHours(), gruss = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend", nm = lies("fb_name", "");
-    var K = [["Team", "👥", "/team "], ["Erfinder", "💡", "/erfinde "], ["Recherche", "🔎", "/tief "], ["Handy-Gehirn", "🧠", "gehirn"], ["Selbst-Update", "🚀", "upd"], ["Änderungswunsch", "📸", "wunsch"], ["Meine Seiten", "🗂", "seiten"], ["Einstellungen", "⚙️", "einst"]];
-    l.innerHTML = '<div id="leer"><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Wobei kann ich dir helfen?</span></h2><div class="kacheln">' +
-      K.map(function(k, i){ return '<button onclick="kachel(' + i + ')">' + k[0] + '<i>' + k[1] + '</i></button>'; }).join("") + '</div></div>';
+    var K = [["Team", "👥", "/team "], ["Erfinder", "💡", "/erfinde "], ["Recherche", "🔎", "/tief "], ["Handy-Gehirn", "🧠", "gehirn"], ["Selbst-Update", "🚀", "upd"], ["Änderungswunsch", "📸", "wunsch"], ["Meine Werke", "🗂", "seiten"], ["Einstellungen", "⚙️", "einst"]];
+    var ST = [["Ich habe eine Idee", "Ich habe eine Idee: "], ["Bau mir etwas", "Bau mir "], ["Ich komme nicht weiter", "Ich komme nicht weiter bei "]];
+    var innen = EINFACH ? '<div class="start">' + ST.map(function(k, i){ return '<button onclick="startChip(' + i + ')">' + k[0] + '<span>→</span></button>'; }).join("") + '</div>' : '<div class="kacheln">' + K.map(function(k, i){ return '<button onclick="kachel(' + i + ')">' + k[0] + '<i>' + k[1] + '</i></button>'; }).join("") + '</div>';
+    window.STARTS = ST; nm = lies("fb_name", "Atze");
+    l.innerHTML = '<div id="leer"><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Was setzen wir um?</span></h2>' + innen + '</div>';
     window.KACHELN = K;
     return;
   }
   l.innerHTML = c.msgs.map(function(m, i){ return blase(m, i); }).join("");
   l.scrollTop = l.scrollHeight;
 }
+function startChip(i){ $("feld").value = window.STARTS[i][1]; $("feld").focus(); }
 function kachel(i){
   var a = window.KACHELN[i][2];
   if(a === "gehirn") location.href = "gehirn.html"; else if(a === "upd") upd(true); else if(a === "wunsch") wunsch(true); else if(a === "seiten") seiten(true); else if(a === "einst") einst(true);
@@ -418,11 +438,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", ""); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", "Atze"); $("werkstatt").checked = !EINFACH; $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); schreib("fb_name", $("name").value.trim().slice(0, 30)); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_key", $("key").value.trim()); schreib("fb_name", $("name").value.trim().slice(0, 30)); EINFACH = !$("werkstatt").checked; schreib("fb_einfach", EINFACH); document.body.classList.toggle("einfach", EINFACH); zeige(); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -1195,7 +1215,7 @@ function sendenKlick(){
   if(nf){ var ls = lies("fb_skills", []).filter(function(x){ return x.name !== nf[1].toLowerCase(); }); ls.push({name: nf[1].toLowerCase(), text: nf[2].trim().slice(0, 1500)}); schreib("fb_skills", ls);
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neue Fähigkeit", zeit: Date.now(), msgs: []}; }
     CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: "Gespeichert. Aufrufen mit „/" + nf[1].toLowerCase() + " …“.", q: []}); $("feld").value = ""; hoehe(); sichern(); zeige(); return; }
-  SKILL_AKT = null; var istTeam = false, istTief = false, istRech = false, sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
+  TEAM_PFLICHT = []; SKILL_AKT = null; var istTeam = false, istTief = false, istRech = false, sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
   if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else if(sk.name === "team" || sk.name === "erfinde"){ istTeam = true; if(sk.name === "erfinde") TEAM_PFLICHT = ["erfinder"]; } else SKILL_AKT = sk; } else sm = null; }
   var ne = t.match(/^neuer experte:\s*([^:]{2,30}):\s*([\s\S]{10,})/i);
   if(ne){ var eid = FBKern.woerter(ne[1]).join("-").slice(0, 20) || "experte"; var ex = lies("fb_experten", []).filter(function(x){ return x.id !== eid; }); ex.push({id: eid, name: ne[1].trim(), anleitung: ne[2].trim().slice(0, 1200)}); schreib("fb_experten", ex.slice(-10));
@@ -1241,7 +1261,7 @@ function sendenKlick(){
   if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
   else if(istTief) lauf = tiefRecherche(c, nurText, bot, sig);
-  else if(istTeam || (!sm && !anh && lies("fb_team_auto", true) && FBTeam.grosseAufgabe(t) && ((HANDY_DA || LOKAL) || (navigator.onLine && (schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })))))) { istTeam = true; lauf = teamLauf(c, nurText, bot, sig); }
+  else if(istTeam || (!sm && !anh && lies("fb_team_auto", true) && (FBTeam.grosseAufgabe(t) || (EINFACH && FBTeam.ideeAufgabe(t) && (TEAM_PFLICHT = ["erfinder"]))) && ((HANDY_DA || LOKAL) || (navigator.onLine && (schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })))))) { istTeam = true; lauf = teamLauf(c, nurText, bot, sig); }
   else {
     var art = FBKern.aufgabenArt(nurText, !!anh), plan = FBKern.stufenplan(art, {handy: HANDY_DA || !!LOKAL, sparen: lies("fb_sparen", true), offline: !navigator.onLine});
     var vorher = link ? lesen(link, nutzerM, bot) : Promise.resolve();

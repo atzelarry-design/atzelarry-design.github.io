@@ -18,6 +18,14 @@ t("regelPlan: passt sich der Aufgabe an", function () {
   ist(T.regelPlan("Warum ist der Himmel blau?", { online: true }).map((x) => x.id).join(), "gedaechtnis,recherche,schreiber");
   ist(T.regelPlan("Wie viel sind 15 Prozent von 80?", { online: false, handy: true }).map((x) => x.id).join(), "gedaechtnis,rechner,rat,schreiber");
 });
+t("ideeAufgabe: erkennt Ideen und ungelöste Probleme, nicht Alltagsfragen oder Befehle", function () {
+  wahr(T.ideeAufgabe("Ich habe eine Idee: eine App, die Rechnungen automatisch sortiert."));
+  wahr(T.ideeAufgabe("Ich komme nicht weiter bei meinem Reim-Automaten, er wiederholt sich."));
+  wahr(T.ideeAufgabe("Gibt es einen Weg, ohne Strom die Regentonne frostfrei zu halten?"));
+  wahr(T.ideeAufgabe("Ich brauche eine Lösung, wie ich Fotos ohne Cloud sichern kann."));
+  ist(T.ideeAufgabe("Wie spät ist es in Tokio gerade bei uns?"), false); ist(T.ideeAufgabe("Wie viel sind 15 Prozent von 80 Euro?"), false);
+  ist(T.ideeAufgabe("/team Ich habe eine Idee für eine große Aufgabe mit vielen Schritten"), false, "Befehle gehen vor"); ist(T.ideeAufgabe("Idee"), false, "zu kurz"); ist(T.ideeAufgabe(""), false); ist(T.ideeAufgabe(null), false);
+});
 t("grosseAufgabe: nur lange Aufgaben mit Planungswort", function () {
   wahr(T.grosseAufgabe("Plane mir bitte eine komplette Woche Training für einen Halbmarathon mit Zeiten, Strecken und Ernährung, ich laufe bisher dreimal pro Woche fünf Kilometer und habe sonntags mehr Zeit.")); ist(T.grosseAufgabe("Plane den Tag"), false);
 });

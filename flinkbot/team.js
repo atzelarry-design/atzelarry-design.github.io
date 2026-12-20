@@ -52,6 +52,12 @@
     p.push({ id: "schreiber", auftrag: "Schreibe die fertige Antwort." });
     return p;
   };
+  /* Ideen und Probleme ohne bekannten Weg: der Erfinder schaltet sich von selbst ein */
+  T.ideeAufgabe = function (text) {
+    var t = String(text || "").trim();
+    if (t.length < 25 || /^\//.test(t)) return false;
+    return /(ich habe (eine|ne) idee|ich komme nicht weiter|es gibt (dafür )?(noch )?keine lösung|gibt es (irgendeinen|einen|eine) (weg|möglichkeit|lösung)|wie (könnte|kann|schaffe) (man|ich|wir)|geht das überhaupt|ich (möchte|will|brauche)[^.?!]{0,80}(lösung|einen weg|eine möglichkeit)|finde (mir )?(eine|einen) (lösung|weg))/i.test(t);
+  };
   T.grosseAufgabe = function (text) {
     var t = String(text || "");
     return t.length >= 140 && /(plane|planen|vergleich|erstell|bau|entwickl|recherchier|analysier|untersuch|konzept|strategie|schritt für schritt|ausarbeit)/i.test(t);
