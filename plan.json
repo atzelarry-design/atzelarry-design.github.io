@@ -1,5 +1,5 @@
 {
- "stand": "20.12.2026 15:35",
+ "stand": "20.12.2026 15:50",
  "jetzt": "Atze: FLINK-BOT 0.4 testen: ☰ → Einstellungen → „Antwort prüfen“ ansehen, dann eine schwere Frage stellen (zum Beispiel „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“). Danach messe ich Vorher-nachher.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -183,6 +183,11 @@
     {
      "id": "V22",
      "name": "Eigenes Gehirn anschließen (Matroschka)",
+     "s": "offen"
+    },
+    {
+     "id": "D3a",
+     "name": "Erste Fähigkeit: Reim-Werkzeug (aus Rap-Automat)",
      "s": "offen"
     },
     {

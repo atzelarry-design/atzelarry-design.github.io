@@ -124,3 +124,27 @@ Ehrliche Grenzen: (1) Ein ChatGPT- oder Claude-Abo (Plus, Pro, Max) hat keinen A
 Gelesen am 20.12.2026: RHYMETIME_SUPERKI_v1.0 (README, Hermes-Konfiguration, SOUL.md) und RHYMETIME_ODYSSEUS_R6_Beleg_v0.3 (Ergebnisprotokoll). Befund: Die damalige Super-KI war eine Kette aus Odysseus, Hermes-Agent und einem winzigen lokalen Modell (1,5 Mrd. Parameter, 15 bis 60 Sekunden je Antwort) mit genau einem Werkzeug, dem CORE-Prüfer. Sie lief nur in einer privaten Cloud-Sitzung und ist vom iPhone aus nicht erreichbar. Wertvollster Gedanke daraus: der Beleg-Wächter. Ein Urteil in der Antwort zählt nur, wenn im selben Durchgang ein echter Prüfaufruf stattfand, sonst steht „UNBELEGT“ davor.
 
 Übertragung auf FLINK-BOT (V23, offen): Beleg-Wächter für Code. Enthält eine Antwort Python-Code, führt die App ihn selbst aus (Python im Handy, V7) und hängt automatisch an: „✅ Beleg: lief fehlerfrei, Ausgabe …“ oder „⚠️ UNBELEGT / Fehler …“. Das Urteil kommt vom echten Lauf, nicht vom Modell.
+
+## 9. Drive-Analyse: brauchbare Bausteine (20.12.2026)
+
+Umfang: rund 500 Dateien nach Titel und Typ gesichtet (die neuesten bis 18.12.), dazu ganz gelesen: INVENTUR.md, INDEX_MATERIAL.md, RHYMETIME_Experten_Prompts.md, Alchemie-Integration, ODYSSEUS_ANSCHLUSS.json. Geöffnet und selbst getestet: UTOPIA_AGENT v1.2, GEMINI_RHYMETIME_Suite v1.0, RHYMETIME_Rap_Automat v1.0, SUPERKI v1.0, ODYSSEUS R6. Ältere Dokumente nur über die Inventur bekannt.
+
+Eigene Prüfung: Rap-Automat-Engine 6/6 Tests bestanden. Gemini-Suite Selfcheck PASS. UTOPIA v1.2 Selfcheck insgesamt FAIL (ein Mutationstest: 4 von 6 Mutanten getötet, verlangt war mehr), Rest PASS.
+
+Übernahme in FLINK-BOT (läuft alles im Handy, weil reines Python oder einfach in JavaScript nachbaubar):
+
+| Baustein (Quelle) | Wofür in FLINK-BOT | Schritt |
+|---|---|---|
+| Reim-Engine G030, Schüttelreim-Erkennung, Verschmelzungen (Rap-Automat, reines Python) | Erste Fähigkeit im Baukasten: „Reim-Werkzeug“, läuft per Python im Handy | V16/D3 |
+| Erfahrungsspeicher mit Erfolg und Fehler, getrennt echt/simuliert, widerrufbar (UTOPIA ReasoningBank) | Gedächtnis lernt aus Korrekturen, Einträge widerrufbar | V14 |
+| Kaltstart-Briefing höchstens 750 Zeichen, Verlauf-Destillation mit Widerrufsschutz und Prompt-Injection-Filter (Turbo-Kurator) | Gedächtnis kurz halten, nichts Fremdes aus Dateien als Befehl übernehmen | V14 |
+| Eine Fähigkeits-Karte pro Aufgabe wählen (Turbo-Kurator, 1-Skill-Card-Router) | Baukasten wählt automatisch die passende Fähigkeit | V16 |
+| Klang-Suche mit Kölner Phonetik (Stick) | Suche in Gesprächen und Gedächtnis findet auch Tippfehler | V14 |
+| Lange Aufträge: Ziel plus geprüfter Stand plus frischer Kontext, Schritte einzeln bauen und prüfen (stand.py, auftrag.py) | Lange Aufgaben in Schritten | V15 |
+| Darmok-Prinzip: erst Umriss, Einzelheiten auf Abruf (Stick) | Große Anhänge und lange Gespräche | V15 |
+| Beleg-Wächter, Spickzettel-Sperre, Mutationstest für Testgüte (SUPERKI, Stick vorab --streng, UTOPIA) | Code-Urteil nur aus echtem Lauf | V23, E2 |
+| Fehlerklassen aus Fehlermeldung bestimmen (UTOPIA classify_error) | Bei Python-Fehler gezielte Reparatur-Bitte | V23 |
+| Anweisung nur übernehmen, wenn messbar besser, ohne Rückschritt, getrennte Prüffragen (optimiere.py) | Messung der Antwortregeln aus Abschnitt 6 | Q1 |
+| Trainer und Gegner als Rollen (Stick v2.4) | Türsteher für selbstgebaute Fähigkeiten | E2 |
+
+Nicht übernommen: SQLite-Endurance-Engine, MCP-Server, Cockpit, Hermes-Kette (brauchen einen Computer), Kurzsprache K1 (nur 7 % Gewinn), COPY-ENGINE und REA (brauchen Atzes Freigabe und ein erlaubtes Ziel).
