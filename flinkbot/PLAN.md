@@ -431,3 +431,20 @@ Nachbau in FLINK-BOT 0.7 (eigener Code, Labor geprüft):
 **Erster echter Test Gehirn im Handy (Atze, 20.12.2026, 17:09):** Gemma 4 E2B lädt auf dem iPhone 17 Pro unter iOS-Safari (158 Sekunden beim ersten Mal). Damit ist bestätigt, dass WebLLM und das größte angebotene Modell dort laufen. Die Antwort auf „Wann wurde die Riemann-Vermutung bewiesen?“ war **falsch** (erfundener Beweis 1859 durch Riemann; richtig: 1859 von Riemann aufgestellt, Beweis von Levent Alpöge mit Claude in Lean 4, veröffentlicht am 20.11.2026, von der Lean- und Mathlib-Gemeinschaft geprüft und bestätigt). Folge: strengere Ehrlichkeitsregel für das Handy-Gehirn, Kennzeichnung „ungeprüft“ in FLINK-BOT, Frage kommt in den Prüfsatz (K15). Das Handy-Gehirn bleibt letzte Stufe; Faktenfragen gehen zuerst an Modelle mit Websuche.
 
 **Lehre (20.12.2026):** Auch Claude hat hier zuerst aus altem Wissen (Stand Juni 2026) falsch korrigiert und „unbewiesen“ behauptet; erst die Websuche zeigte den Beweis vom November 2026. Regel für alle Gehirne, Claude eingeschlossen: Bei Fragen zum aktuellen Stand von Forschung zuerst suchen, nie aus dem Gedächtnis widersprechen. Das Handy-Gehirn ohne Netz darf solche Fragen nur mit „Das weiß ich nicht sicher, frag mich mit Internet“ beantworten. Prüfsatz-Eintrag K15: Riemann-Frage mit Antwort „1859 aufgestellt, 2026 von Alpöge mit Claude in Lean bewiesen“.
+
+## 22. Matroschka-Turm: FLINK-BOT 0.9 (Nachbau-Verfahren über alle Funde, 20.12.2026)
+
+Quellen: Atzes eingefügte Übersicht zu Handy-Modellen Ende 2026 (Zahlen dort ungeprüft), WebLLM-Modellliste 0.2.89 (geprüft), Atzes Gerätetest und Gemma-Test (echt).
+Beobachtet: Kleine Handy-Modelle sind stark bei Textarbeit (Übersetzen, Umformulieren, Zusammenfassen, Einordnen) und schwach bei Weltwissen. Cloud-Modelle sind stark bei Wissen und Aktuellem, aber begrenzt. In WebLLM haben die Handy-Modelle ein Gesprächsfenster von 4096 Tokens.
+
+**Der Turm (innen nach außen), jede Frage geht zur passenden Stufe:**
+1. Kern ohne KI: Rechnen, Datum, Einheiten, Antwort-Speicher. Sofort, kein Limit.
+2. Gehirn im Handy (Gemma 4 E2B, auf Atzes iPhone bestätigt): Textarbeit und Plaudern im Sparmodus zuerst hier; ohne Netz immer hier. Kein Limit, privat.
+3. Gehirn im Handy plus freies Wissen: Wikipedia-Auszug (ohne Tageslimit) für Wissens- und Aktuell-Fragen, wenn die Cloud voll ist.
+4. Cloud gratis: Gemini mit Google-Suche, dann OpenRouter, Groq. Für Wissen, Aktuelles, Code, Bilder.
+5. Eigene Bezahl-Schlüssel (optional) und Überlauf-Ventil (Gemini-App).
+Dazu: Webseiten lesen über Jina Reader, sobald ein Link in der Nachricht steht (Inhalt umhüllt, nur öffentliche Seiten); im Sparmodus läuft der Prüfer nur noch bei wirklich schweren Fragen (spart zwei von drei Anfragen).
+
+**Bausteine:** K40 Aufgabenart und Stufenplan im Kern (83/83 Tests, 55/55 Mutanten), FLINK-BOT 0.9 (Labor mit nachgestelltem Handy-Modell: Textaufgabe ohne Cloud-Anfrage beantwortet, Wissensfrage an Cloud, Link gelesen und übergeben, Denk-Abschnitte entfernt, offline Handy, Modell nur einmal geladen), gehirn.html mit 8 Modellen und Prüfsatz aus 10 festen Fragen mit strenger automatischer Bewertung (Labor 10/10 mit Testmodell; echtes Ergebnis kommt von Atzes iPhone).
+Ungeprüft: echte Geschwindigkeit und Prüfsatz-Ergebnis von Gemma auf Atzes iPhone; ob Safari das Modell beim App-Wechsel im Speicher hält.
+

@@ -121,6 +121,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <label for="modus">Antwort prüfen</label>
     <div class="kl">Gründlich: FLINK-BOT lässt jede Antwort von einem Prüfer kontrollieren und verbessert sie. Dauert länger, braucht mehr vom kostenlosen Tageslimit.</div>
     <select id="modus" class="e" style="width:100%;border-radius:10px;border:1px solid var(--r);background:var(--k);color:var(--t);font:16px inherit;padding:10px"><option value="auto">Automatisch (bei schweren Fragen)</option><option value="schnell">Immer schnell</option><option value="gruendlich">Immer gründlich</option></select>
+    <div class="zeile"><input type="checkbox" id="sparen"><span>Sparmodus: einfache Textaufgaben (Übersetzen, Umformulieren, Zusammenfassen, Plaudern) macht zuerst das Gehirn im Handy</span></div>
     <div class="zeile"><input type="checkbox" id="lokal"><span>Gehirn im Handy als letzte Stufe (vorher einmal auf der Seite „Gehirn im Handy“ laden)</span></div>
     <button class="haupt" onclick="einstSpeichern()">Speichern</button>
     <label>Fähigkeiten</label>
@@ -146,7 +147,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 
 <script src="kern.js"></script>
 <script>
-var VERSION = "0.8.1";
+var VERSION = "0.9";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -290,6 +291,7 @@ function loesche(id){
   delete CHATS[id]; if(AKT === id) AKT = null; sichern(); zeigeChats(); zeige();
 }
 function neuerChat(){ AKT = null; schreib("fb_akt", null); seite(false); zeige(); $("feld").focus(); }
+function mText(m, max){ return m.t + (m.web ? "\n\n" + FBKern.umhuellen(String(m.web).slice(0, max || 12000), m.webq || "Webseite") + "\n" + FBKern.FREMD_REGEL : ""); }
 function sichern(){ schreib("fb_chats", CHATS); schreib("fb_akt", AKT); }
 function blase(m, i){
   if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
@@ -312,11 +314,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_key", $("key").value.trim()); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -338,7 +340,7 @@ function systemText(){
 function frage(c, anh, bot, signal, opt){
   opt = opt || {};
   var key = schluessel();
-  var contents = c.msgs.filter(function(m){ return m !== bot && !m.f; }).map(function(m){ return {role: m.r === "user" ? "user" : "model", parts: [{text: m.t}]}; });
+  var contents = c.msgs.filter(function(m){ return m !== bot && !m.f; }).map(function(m){ return {role: m.r === "user" ? "user" : "model", parts: [{text: mText(m)}]}; });
   if(opt.contents) contents = opt.contents;
   if(anh){
     var letzte = contents[contents.length - 1].parts;
@@ -413,7 +415,7 @@ function ersatzFrage(c, bot, signal, opt){
   opt = opt || {};
   var verlauf = (opt.contents ? opt.contents.map(function(m){ return {r: m.role === "user" ? "user" : "bot", t: m.parts.map(function(p){ return p.text || ""; }).join("")}; })
     : c.msgs.filter(function(m){ return m !== bot && !m.f; })).slice(-12);
-  var msgs = verlauf.map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; });
+  var msgs = verlauf.map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.web ? mText(m, 8000) : m.t}; });
   var sys = opt.system || systemText();
   var kette = EXTRA.filter(function(x){ return lies(x.sp, ""); });
   var letzteF = (verlauf.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "";
@@ -443,7 +445,7 @@ function ersatzFrage(c, bot, signal, opt){
 function frageMitErsatz(c, anh, bot, signal, opt){
   return frage(c, anh, bot, signal, opt).catch(function(e){
     if(e.name === "AbortError" || bot.t) throw e;
-    var lokal = function(err){ if(!navigator.gpu || opt.contents) throw err; return lokalBereit().then(function(ja){ if(!ja) throw err; return lokalFrage(c, bot).catch(function(){ throw err; }); }); };
+    var lokal = function(err){ if(!navigator.gpu || opt.contents) throw err; return lokalBereit().then(function(ja){ if(!ja) throw err; var lf = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", ar = FBKern.aufgabenArt(lf); return lokalFrage(c, bot, ar !== "text" && ar !== "gespraech", signal).catch(function(){ throw err; }); }); };
     if(!EXTRA.some(function(x){ return lies(x.sp, ""); })) return lokal(e);
     return ersatzFrage(c, bot, signal, opt).catch(function(e2){ e.ersatz = e2; return lokal(e); });
   });
@@ -522,16 +524,16 @@ function recherche(c, frageT, bot, sig){
     });
   });
 }
-function wikiKontext(frageT){
-  if(!navigator.onLine || !FBKern.istAktuell(frageT)) return Promise.resolve("");
+function wikiKontext(frageT, immer){
+  if(!navigator.onLine || !(immer || FBKern.istAktuell(frageT))) return Promise.resolve("");
   var q = FBKern.wikiStichwort(frageT); if(!q) return Promise.resolve("");
   var stopp = new Promise(function(ok){ setTimeout(function(){ ok(""); }, 6000); });
   var hol = fetch("https://de.wikipedia.org/w/rest.php/v1/search/page?limit=2&q=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(j){
     return Promise.all((j.pages || []).slice(0, 2).map(function(pg){ return fetch("https://de.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(pg.key)).then(function(r){ return r.json(); }).then(function(x){ return (x.title || "") + ": " + (x.extract || ""); }, function(){ return ""; }); }));
-  }).then(function(t){ t = t.filter(Boolean).join("\n\n"); return t ? "\n\nAKTUELLER WIKIPEDIA-AUSZUG (Stand heute, wichtiger als dein Gedächtnis):\n" + FBKern.umhuellen(t.slice(0, 3000), "Wikipedia") + "\n" + FBKern.FREMD_REGEL : ""; }, function(){ return ""; });
+  }).then(function(t){ t = t.filter(Boolean).join("\n\n"); return t ? "\n\nAKTUELLER WIKIPEDIA-AUSZUG (Stand heute, wichtiger als dein Gedächtnis):\n" + FBKern.umhuellen(t.slice(0, 2000), "Wikipedia") + "\n" + FBKern.FREMD_REGEL : ""; }, function(){ return ""; });
   return Promise.race([hol, stopp]);
 }
-var LOKAL = null, LOKAL_MODELLE = ["gemma-4-E2B-it-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC", "Hermes-3-Llama-3.2-3B-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", "Qwen3.5-0.8B-q4f16_1-MLC"];
+var LOKAL = null, LOKAL_MODELLE = ["gemma-4-E2B-it-q4f16_1-MLC", "Qwen3.5-4B-q4f16_1-MLC", "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC", "Hermes-3-Llama-3.2-3B-q4f16_1-MLC", "LFM2.5-1.2B-Instruct-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", "Qwen3.5-0.8B-q4f16_1-MLC"];
 /* Gehirn im Handy automatisch nutzen, sobald ein Modell schon gespeichert ist (Atze muss nichts einschalten) */
 function lokalBereit(){
   if(LOKAL) return Promise.resolve(true);
@@ -541,15 +543,53 @@ function lokalBereit(){
     return pruef(0);
   }, function(){ return false; });
 }
-function lokalFrage(c, bot){
-  bot.s = "🧠 Gehirn im Handy lädt …"; MALT = 0; malen(bot);
-  var mod = lies("fb_lokal_mod", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
-  var start = LOKAL ? Promise.resolve(LOKAL) : import("./lib/web-llm-0.2.89.js").then(function(w){ return w.CreateMLCEngine(mod); }).then(function(e){ LOKAL = e; return e; });
+function lokalFrage(c, bot, mitWiki, sig, zuerst){
+  bot.s = "🧠 Gehirn im Handy startet …"; MALT = 0; malen(bot);
+  var mod = lies("fb_lokal_mod", "gemma-4-E2B-it-q4f16_1-MLC");
+  var start = LOKAL ? Promise.resolve(LOKAL) : import("./lib/web-llm-0.2.89.js").then(function(w){
+    return w.CreateMLCEngine(mod, {initProgressCallback: function(p){ var pr = typeof p.progress === "number" ? " " + Math.round(p.progress * 100) + " %" : ""; bot.s = "🧠 Gehirn im Handy startet …" + pr; malen(bot); }});
+  }).then(function(e){ LOKAL = e; return e; });
   var letzteF = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", WK = "";
-  return wikiKontext(letzteF).then(function(w){ WK = w; return start; }).then(function(e){
-    bot.s = "🧠 Antwort vom Gehirn im Handy" + (WK ? " mit Wikipedia-Auszug" : ": ohne Internet und ungeprüft, Fakten können falsch sein"); MALT = 0;
-    var msgs = [{role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“" + WK}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-6).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; }));
-    return e.chat.completions.create({messages: msgs, temperature: 0.4, max_tokens: 600}).then(function(r){ bot.t = (((r.choices || [])[0] || {}).message || {}).content || ""; if(!bot.t.trim()) throw new Error("leer"); });
+  if(sig) sig.addEventListener("abort", function(){ try{ if(LOKAL) LOKAL.interruptGenerate(); }catch(e){} });
+  return wikiKontext(letzteF, mitWiki).then(function(w){ WK = w; return start; }).then(function(e){
+    bot.vh = true;
+    bot.s = zuerst ? "🪆 Gehirn im Handy (Sparmodus, kostet kein Tageslimit)" : ("🧠 Gehirn im Handy" + (WK ? " mit Wikipedia-Auszug" : ": ohne Internet und ungeprüft, Fakten können falsch sein"));
+    MALT = 0;
+    var merk = String(lies("fb_merk", "")).slice(0, 400);
+    var sys = "Du bist FLINK-BOT, ein hilfreicher Assistent. Antworte immer auf Deutsch, klar, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“" + (merk ? "\n\nÜber den Nutzer:\n" + merk : "") + WK;
+    var msgs = [{role: "system", content: sys}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-4).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: (m.web ? mText(m, 2500) : m.t).slice(0, 3200)}; }));
+    return e.chat.completions.create({messages: msgs, temperature: 0.4, max_tokens: 700, stream: true}).then(function(strom){
+      var it = strom[Symbol.asyncIterator](), roh = "";
+      function weiter(){
+        return it.next().then(function(x){
+          if(x.done){ bot.t = FBKern.bereinigen(roh).trim(); if(!bot.t) throw new Error("leer"); MALT = 0; malen(bot); return; }
+          var d = x.value && x.value.choices && x.value.choices[0] && x.value.choices[0].delta && x.value.choices[0].delta.content;
+          if(d){ roh += d; bot.t = FBKern.bereinigen(roh) || "…"; malen(bot); }
+          return weiter();
+        });
+      }
+      return weiter();
+    });
+  });
+}
+/* Billiger Vorab-Blick: liegt schon ein Handy-Modell im Speicher? (ohne das große Programm zu laden) */
+var HANDY_DA = false;
+function handyPruefen(){
+  if(!window.caches || !navigator.gpu) return;
+  caches.keys().then(function(k){ if(k.indexOf("webllm/config") < 0 || k.indexOf("webllm/model") < 0) return;
+    return caches.open("webllm/config").then(function(c){ return c.keys(); }).then(function(r){
+      var urls = r.map(function(x){ return x.url; }).join(" "), wunsch = lies("fb_lokal_mod", ""), liste = (wunsch ? [wunsch] : []).concat(LOKAL_MODELLE);
+      for(var i = 0; i < liste.length; i++) if(urls.indexOf(liste[i]) >= 0){ HANDY_DA = true; if(!wunsch) schreib("fb_lokal_mod", liste[i]); return; }
+    });
+  }).catch(function(){});
+}
+handyPruefen();
+function lesen(url, nutzerM, bot){
+  bot.s = "📄 Lese die Webseite …"; MALT = 0; malen(bot);
+  var stopp = new Promise(function(ok){ setTimeout(function(){ ok(null); }, 15000); });
+  return Promise.race([fetch("https://r.jina.ai/" + url).then(function(r){ return r.ok ? r.text() : null; }, function(){ return null; }), stopp]).then(function(txt){
+    if(txt && txt.trim().length > 50){ nutzerM.web = txt.slice(0, 12000); nutzerM.webq = url.slice(0, 60); bot.s = "📄 Webseite gelesen"; sichern(); }
+    else bot.s = "📄 Webseite konnte nicht gelesen werden, antworte ohne sie";
   });
 }
 function sicherungLaden(){
@@ -575,7 +615,7 @@ function berichtKopieren(){
   var info = FBKern.bericht({zeit: Date.now()}) + "\nFLINK-BOT " + VERSION + " · Home-Symbol: " + (navigator.standalone || matchMedia("(display-mode: standalone)").matches ? "ja" : "nein") +
     "\nGespräche: " + g + ", Nachrichten: " + n + ", Speicher belegt: " + Math.round(gr / 1024) + " KB" +
     "\nSchlüssel: Gemini " + (schluessel() ? "ja" : "nein") + ", " + EXTRA.map(function(x){ return x.name + " " + (lies(x.sp, "") ? "ja" : "nein"); }).join(", ") +
-    "\nGehirn im Handy: " + (lies("fb_lokal", false) ? "an" : "aus") + " · WebGPU: " + (navigator.gpu ? "ja" : "nein") + " · Modus: " + lies("fb_modus", "auto") + " · Websuche: " + (lies("fb_suche2", true) ? "an" : "aus") +
+    "\nGehirn im Handy: " + (HANDY_DA ? "gespeichert (" + lies("fb_lokal_mod", "") + ")" : "keins gespeichert") + " · Sparmodus: " + (lies("fb_sparen", true) ? "an" : "aus") + " · Notfall-Schalter: " + (lies("fb_lokal", false) ? "an" : "aus") + " · WebGPU: " + (navigator.gpu ? "ja" : "nein") + " · Modus: " + lies("fb_modus", "auto") + " · Websuche: " + (lies("fb_suche2", true) ? "an" : "aus") +
     "\nSignale: " + (Object.keys(z).map(function(k){ return k + " " + z[k]; }).join(", ") || "keine") + "\nFähigkeiten: " + skills().length + "\nGerät: " + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1");
   if(navigator.clipboard) navigator.clipboard.writeText(info).then(function(){ $("einstinfo").textContent = "Bericht kopiert ✓ Jetzt bei Claude einfügen."; }, function(){ $("einstinfo").textContent = info; }); else $("einstinfo").textContent = info;
 }
@@ -589,6 +629,7 @@ function berichtKopieren(){
 function schwer(t){
   var modus = lies("fb_modus", "auto");
   if(modus === "schnell") return false; if(modus === "gruendlich") return true;
+  if(lies("fb_sparen", true)) return t.length > 200 || /beweis|vergleich|stimmt das|analysier|plane|berechne/i.test(t);
   return t.length > 80 || /\d\s*[-+*\/x×:^]\s*\d/.test(t) || /berechne|rechne|beweis|vergleich|stimmt|wie viele|warum|unterschied|plane|analysier/i.test(t);
 }
 function einfach(c, nutzer, system, signal, temp){
@@ -646,7 +687,9 @@ function sendenKlick(){
   if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: (t || (ANH && ANH.name) || "Gespräch").slice(0, 40), zeit: Date.now(), msgs: []}; }
   var c = CHATS[AKT], anh = ANH; ANH = null; anhZeige();
   var ersteFrage = !c.msgs.length && !anh && !sm, treffer = ersteFrage ? cacheHol(t) : null;
-  c.msgs.push({r: "user", t: t || "Bitte sieh dir den Anhang an.", an: anh ? anh.name : ""});
+  var nutzerM = {r: "user", t: t || "Bitte sieh dir den Anhang an.", an: anh ? anh.name : ""};
+  c.msgs.push(nutzerM);
+  var link = (!anh && navigator.onLine) ? FBKern.urlAusText(t) : null;
   var bot = {r: "bot", t: "", q: []}; c.msgs.push(bot); c.zeit = Date.now();
   $("feld").value = ""; hoehe(); zeige(); MALT = 0; malen(bot);
   LAUF = new AbortController(); $("senden").textContent = "■"; $("senden").classList.add("stopp");
@@ -654,8 +697,16 @@ function sendenKlick(){
   var nurText = sm ? (sm[2] || t) : t, lauf;
   if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
-  else lauf = frageMitErsatz(c, anh, bot, sig).then(function(){ if(ersteFrage && bot.t.length > 3) cacheLeg(t, bot); });
-  lauf.then(function(){ if(istRech || treffer) return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
+  else {
+    var art = FBKern.aufgabenArt(nurText, !!anh), plan = FBKern.stufenplan(art, {handy: HANDY_DA || !!LOKAL, sparen: lies("fb_sparen", true), offline: !navigator.onLine});
+    var vorher = link ? lesen(link, nutzerM, bot) : Promise.resolve();
+    lauf = vorher.then(function(){
+      if(plan[0] === "handy") return lokalFrage(c, bot, false, sig, navigator.onLine).catch(function(e){ if(e && e.name === "AbortError") throw e; bot.t = ""; bot.vh = false; bot.s = ""; return frageMitErsatz(c, anh, bot, sig); });
+      if(!plan.length && !navigator.onLine) { var f = new Error("offline"); f.status = 0; throw f; }
+      return frageMitErsatz(c, anh, bot, sig);
+    }).then(function(){ if(ersteFrage && bot.t.length > 3 && !link) cacheLeg(t, bot); });
+  }
+  lauf.then(function(){ if(istRech || treffer || bot.vh) return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
     if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
   }).then(function(){

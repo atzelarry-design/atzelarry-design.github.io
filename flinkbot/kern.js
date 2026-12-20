@@ -393,5 +393,36 @@
     return String(text || "").replace(/[?!.,;:„“"']/g, " ").replace(/\b(wann|wurde|wird|wer|was|wie|ist|sind|hat|haben|die|der|das|den|dem|des|ein|eine|einen|noch|schon|denn|eigentlich|bitte|mir|mal|aktuell|heute|von|vom|im|in|und|oder|es|gibt)\b/gi, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   };
 
+  /* ---------- K40: Matroschka-Turm: Aufgabenart und Stufenplan (welches Gehirn zuerst) ---------- */
+  K.aufgabenArt = function (text, hatAnhang) {
+    var t = String(text || "").trim(), k = t.toLowerCase();
+    if (hatAnhang) return "anhang";
+    if (!t) return "leer";
+    if (/```/.test(t) || /(^|[^a-zäöüß])(code|programm\w*|skript|script|funktion|python|javascript|html|css|bug|fehlermeldung|webseite bauen|app bauen)(?![a-zäöüß])/i.test(k)) return "code";
+    if (K.istAktuell(t)) return "aktuell";
+    if (t.length <= 40 && /^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend)|danke|vielen dank|super|toll|ok|okay|alles klar|wie geht'?s|tschüss|ciao|bis (später|bald|morgen))(?![a-zäöüß])/i.test(k)) return "gespraech";
+    if (/^(übersetz|fass\w* zusammen|fasse|zusammenfass|formulier|umformulier|schreib\w*|verbesser|korrigier|kürz|sortier|ordne|mach\w* (das|den|die|es|daraus)|erfinde|denk dir|gedicht|reim|ideen|brainstorm|liste)/i.test(k) ||
+        /(übersetze|übersetzung|zusammenfassen|zusammenfassung|umformulieren|rechtschreibung|grammatik|freundlicher|förmlicher|lockerer|kürzer machen)/i.test(k)) return "text";
+    return "wissen";
+  };
+  K.stufenplan = function (art, lage) {
+    var l = lage || {}, h = !!l.handy, plan;
+    if (l.offline) return h ? ["handy"] : [];
+    if (art === "anhang") plan = ["cloud", "ueberlauf"];
+    else if (art === "code") plan = ["cloud", "handy", "ueberlauf"];
+    else if (art === "text" || art === "gespraech") plan = (h && l.sparen !== false) ? ["handy", "cloud", "ueberlauf"] : ["cloud", "handy", "ueberlauf"];
+    else plan = ["cloud", "handy_wiki", "ueberlauf"];
+    return h ? plan : plan.filter(function (x) { return x.indexOf("handy") !== 0; });
+  };
+  K.urlAusText = function (text) {
+    var m = String(text || "").match(/https?:\/\/[^\s<>"'\])]+/i);
+    return m ? m[0].replace(/[.,;:!?]+$/, "") : null;
+  };
+  K.bereinigen = function (text) {
+    var t = String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "");
+    if (/<think>/i.test(t)) t = t.slice(0, t.search(/<think>/i));
+    return t.replace(/^\s+/, "");
+  };
+
   return K;
 });

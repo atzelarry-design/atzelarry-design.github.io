@@ -229,5 +229,32 @@
     ist(K.istAktuell("Erkläre mir Photosynthese"), false); ist(K.istAktuell("Schreib mir ein Gedicht über Katzen"), false); ist(K.istAktuell("hallo"), false);
   });
   t("wikiStichwort: Füllwörter raus", function () { ist(K.wikiStichwort("Wann wurde die Riemann Vermutung bewiesen?"), "Riemann Vermutung bewiesen"); });
+  /* K40: Matroschka-Turm */
+  function aart(x, an) { return K.aufgabenArt(x, an); }
+  t("aufgabenArt: Textarbeit, Gespräch, Code, Aktuelles, Wissen", function () {
+    ist(aart("Übersetze ins Englische: Ich komme später"), "text"); ist(aart("Fasse das zusammen: Die Sonne ist ein Stern."), "text");
+    ist(aart("Mach das freundlicher: Schick mir die Datei."), "text"); ist(aart("Kannst du das umformulieren?"), "text");
+    ist(aart("Hallo"), "gespraech"); ist(aart("Danke dir!"), "gespraech"); ist(aart("Hallo, erkläre mir bitte ausführlich die Relativitätstheorie mit Beispielen"), "wissen");
+    ist(aart("Schreib mir ein Python-Programm für eine Uhr"), "code"); ist(aart("```js\nlet a\n```"), "code");
+    ist(aart("Wer ist Bundeskanzler?"), "aktuell"); ist(aart("Warum ist der Himmel blau?"), "wissen");
+    ist(aart("egal", true), "anhang"); ist(aart("   "), "leer");
+  });
+  t("aufgabenArt: Wortteile lösen nichts aus", function () { ist(aart("Was ist ein Funktionär?"), "wissen"); ist(aart("Erkläre Hirschbrunft"), "wissen"); });
+  t("stufenplan: Textarbeit zuerst im Handy, wenn Sparen an und Modell da", function () {
+    ist(K.stufenplan("text", { handy: true }).join(), "handy,cloud,ueberlauf");
+    ist(K.stufenplan("gespraech", { handy: true, sparen: false }).join(), "cloud,handy,ueberlauf");
+    ist(K.stufenplan("text", { handy: false }).join(), "cloud,ueberlauf");
+  });
+  t("stufenplan: Wissen und Aktuelles zuerst Cloud, Handy nur mit Wikipedia", function () {
+    ist(K.stufenplan("aktuell", { handy: true }).join(), "cloud,handy_wiki,ueberlauf"); ist(K.stufenplan("wissen", { handy: true }).join(), "cloud,handy_wiki,ueberlauf");
+    ist(K.stufenplan("code", { handy: true }).join(), "cloud,handy,ueberlauf"); ist(K.stufenplan("anhang", { handy: true }).join(), "cloud,ueberlauf");
+  });
+  t("stufenplan: ohne Netz nur das Handy", function () { ist(K.stufenplan("aktuell", { handy: true, offline: true }).join(), "handy"); ist(K.stufenplan("text", { offline: true }).length, 0); });
+  t("urlAusText: findet den Link, ohne Satzzeichen am Ende", function () {
+    ist(K.urlAusText("Fasse zusammen: https://example.com/a?b=1."), "https://example.com/a?b=1"); ist(K.urlAusText("(siehe https://x.de/y)"), "https://x.de/y"); ist(K.urlAusText("kein Link"), null);
+  });
+  t("bereinigen: Denk-Abschnitt wird entfernt, auch unfertig", function () {
+    ist(K.bereinigen("<think>hmm</think>\nAntwort"), "Antwort"); ist(K.bereinigen("Teil <think>noch am Denken"), "Teil "); ist(K.bereinigen("normal"), "normal");
+  });
   return T;
 });

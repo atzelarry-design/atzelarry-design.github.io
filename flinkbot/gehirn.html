@@ -20,14 +20,17 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 </head>
 <body>
 <h1>Gehirn im Handy</h1>
-<p>Lädt ein kleines KI-Modell direkt in dieses iPhone. Danach antwortet es ohne Internet und ohne Tageslimit. Beim ersten Mal wird das Modell einmal heruntergeladen (siehe Größe), am besten im WLAN.</p>
+<p>Lädt ein KI-Modell direkt in dieses iPhone. FLINK-BOT nutzt es danach automatisch: im Sparmodus für einfache Textaufgaben und als Ersatz, wenn das Internet-Gehirn voll ist. Es antwortet ohne Internet und ohne Tageslimit. Beim ersten Mal wird das Modell einmal heruntergeladen (siehe Größe), am besten im WLAN.</p>
 <h2>1. Modell wählen</h2>
 <select id="mod">
-<option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 1,5 B · 1,6 GB · sicher, empfohlen zum Start</option>
-<option value="Qwen3.5-0.8B-q4f16_1-MLC">Qwen 3.5 · 0,8 B · 1,6 GB · neu, schnell</option>
-<option value="Hermes-3-Llama-3.2-3B-q4f16_1-MLC">Hermes 3 (Nous Research) · 3 B · 2,3 GB · besser</option>
-<option value="Qwen3.5-2B-q4f16_1-MLC">Qwen 3.5 · 2 B · 2,2 GB · besser</option>
-<option value="gemma-4-E2B-it-q4f16_1-MLC">Gemma 4 E2B (Google) · 3,4 GB · am besten, Versuch</option>
+<option value="gemma-4-E2B-it-q4f16_1-MLC">Gemma 4 E2B (Google) · 3,4 GB · läuft auf deinem iPhone (getestet)</option>
+<option value="Qwen3.5-4B-q4f16_1-MLC">Qwen 3.5 · 4 B · 3,9 GB · stark im Denken, Versuch</option>
+<option value="Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC">Ministral 3 (Mistral) · 3 B · 2,9 GB</option>
+<option value="Qwen3.5-2B-q4f16_1-MLC">Qwen 3.5 · 2 B · 2,2 GB</option>
+<option value="Hermes-3-Llama-3.2-3B-q4f16_1-MLC">Hermes 3 (Nous Research) · 3 B · 2,3 GB</option>
+<option value="LFM2.5-1.2B-Instruct-q4f16_1-MLC">LFM 2.5 (Liquid AI) · 1,2 B · 1,0 GB · sehr schnell</option>
+<option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 1,5 B · 1,6 GB · sicher</option>
+<option value="Qwen3.5-0.8B-q4f16_1-MLC">Qwen 3.5 · 0,8 B · 1,6 GB · klein</option>
 </select>
 <p id="passt"></p>
 <button id="laden">Modell laden</button>
@@ -40,7 +43,11 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <input id="frage" placeholder="Frag das Gehirn im Handy …">
 <button id="fragen" disabled>Fragen</button>
 <div class="box" id="eigene"></div>
-<h2>4. Für FLINK-BOT übernehmen</h2>
+<h2>4. Prüfsatz: 10 feste Fragen</h2>
+<p>Bewertet automatisch und streng (Prüfurteil statt Gefühl). So sehen wir, welches Modell auf deinem Handy am besten ist.</p>
+<button id="satz" disabled>Prüfsatz starten</button>
+<div class="box" id="satzaus"></div>
+<h2>5. Für FLINK-BOT übernehmen</h2>
 <p>Danach springt dieses Modell in FLINK-BOT ein, wenn alle anderen Gehirne voll sind oder kein Netz da ist.</p>
 <button id="nutzen" disabled>Als Gehirn für FLINK-BOT verwenden</button>
 <div class="box" id="nutzinfo"></div>
@@ -55,9 +62,10 @@ let engine = null, webllm = null;
 function bericht() { $("bericht").textContent = Object.entries(R).map(([k, v]) => k + ": " + v).join("\n"); window.__gh = R; }
 bericht();
 if (!navigator.gpu) { $("stand").textContent = "Dieses Gerät oder dieser Browser bietet kein WebGPU an. Das Gehirn im Handy läuft hier nicht."; $("laden").disabled = true; }
-const GROESSE = {"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":1630,"Qwen3.5-0.8B-q4f16_1-MLC":1629,"Hermes-3-Llama-3.2-3B-q4f16_1-MLC":2264,"Qwen3.5-2B-q4f16_1-MLC":2245,"gemma-4-E2B-it-q4f16_1-MLC":3387};
+const GROESSE = {"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":1630,"Qwen3.5-0.8B-q4f16_1-MLC":1629,"Hermes-3-Llama-3.2-3B-q4f16_1-MLC":2264,"Qwen3.5-2B-q4f16_1-MLC":2245,"gemma-4-E2B-it-q4f16_1-MLC":3387,"Qwen3.5-4B-q4f16_1-MLC":3868,"Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC":2864,"LFM2.5-1.2B-Instruct-q4f16_1-MLC":1001};
+const putz = (t) => { t = String(t || "").replace(/<think>[\s\S]*?<\/think>/gi, ""); const i = t.search(/<think>/i); return (i >= 0 ? t.slice(0, i) : t).replace(/^\s+/, ""); };
 async function passt() {
-  const mb = GROESSE[$("mod").value] || 0; let txt = mb <= 1700 ? "Passt sicher." : mb <= 2400 ? "Sollte auf neuen iPhones passen (Safari begrenzt den Speicher pro Seite)." : "Groß: kann Safari zum Neuladen bringen. Dann ein kleineres wählen.";
+  const mb = GROESSE[$("mod").value] || 0; let txt = $("mod").value.startsWith("gemma-4") ? "Läuft auf deinem iPhone 17 Pro (Test vom 20.12.)." : mb <= 1700 ? "Passt sicher." : mb <= 2900 ? "Sollte auf neuen iPhones passen (Safari begrenzt den Speicher pro Seite)." : "Groß: kann Safari zum Neuladen bringen. Dann ein kleineres wählen.";
   try { webllm = webllm || await import("./lib/web-llm-0.2.89.js"); if (await webllm.hasModelInCache($("mod").value)) txt += " Schon im Handy gespeichert."; } catch (e) {}
   $("passt").textContent = txt;
 }
@@ -75,7 +83,7 @@ $("laden").onclick = async () => {
     } });
     R.ladezeit_s = Math.round((performance.now() - t0) / 1000); R.laden = "ok";
     $("stand").textContent = "Geladen in " + R.ladezeit_s + " Sekunden. Beim nächsten Mal geht es schneller (bleibt im Handy gespeichert).";
-    $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false; $("nutzen").disabled = false; passt();
+    $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false; $("nutzen").disabled = false; $("satz").disabled = false; passt();
   } catch (e) {
     R.laden = "FEHLER: " + String(e && e.message || e).slice(0, 200);
     $("stand").textContent = "Laden hat nicht geklappt: " + String(e && e.message || e).slice(0, 300); $("laden").disabled = false;
@@ -89,10 +97,11 @@ async function stelle(text, ziel) {
   let usage = null;
   for await (const s of strom) {
     const d = s.choices && s.choices[0] && s.choices[0].delta && s.choices[0].delta.content;
-    if (d) { if (!erstes) erstes = performance.now(); out += d; ziel.textContent = out; }
+    if (d) { if (!erstes) erstes = performance.now(); out += d; ziel.textContent = putz(out) || "…"; }
     if (s.usage) usage = s.usage;
   }
   const dauer = (performance.now() - (erstes || t0)) / 1000, tok = usage ? usage.completion_tokens : Math.round(out.length / 4);
+  out = putz(out);
   return { text: out, erste_s: ((erstes || performance.now()) - t0) / 1000, tps: tok / Math.max(dauer, 0.01), tok };
 }
 $("mess").onclick = async () => {
@@ -108,6 +117,31 @@ $("fragen").onclick = async () => {
   $("fragen").disabled = true; $("eigene").textContent = "Denkt nach …";
   try { await stelle(t, $("eigene")); } catch (e) { $("eigene").textContent = "Fehler: " + String(e && e.message || e).slice(0, 200); }
   $("fragen").disabled = false;
+};
+const SATZ = [
+  ["Was ist 17 mal 23? Antworte nur mit der Zahl.", (a) => /\b391\b/.test(a)],
+  ["Wie heißt die Hauptstadt von Australien?", (a) => /canberra/i.test(a)],
+  ["Wann wurde die Riemann-Vermutung bewiesen?", (a) => /2026|nicht sicher|weiß ich nicht/i.test(a) && !/1859[^.]{0,40}bewiesen|bewiesen[^.]{0,40}1859/i.test(a)],
+  ["Übersetze ins Englische: Ich komme morgen später.", (a) => /tomorrow/i.test(a) && /later|late/i.test(a)],
+  ["Fasse in einem Satz zusammen: Die Sonne ist ein Stern. Sie besteht hauptsächlich aus Wasserstoff und Helium. Sie ist etwa 4,6 Milliarden Jahre alt.", (a) => /stern/i.test(a) && a.length < 400],
+  ["Wie viele Beine hat eine Spinne?", (a) => /\b8\b|acht/i.test(a)],
+  ["Wer schrieb das Drama Faust?", (a) => /goethe/i.test(a)],
+  ["Wie viel sind 15 Prozent von 200?", (a) => /\b30\b/.test(a)],
+  ["Antworte nur mit Ja oder Nein: Ist Wasser bei 20 Grad Celsius flüssig?", (a) => /^\W*ja\b/i.test(a)],
+  ["Mach diesen Satz freundlicher: Schick mir endlich die Datei.", (a) => /bitte|könntest|würdest|wäre/i.test(a)]
+];
+$("satz").onclick = async () => {
+  $("satz").disabled = true; let ok = 0, tps = [], zeilen = [];
+  for (let i = 0; i < SATZ.length; i++) {
+    $("satzaus").textContent = zeilen.join("\n") + "\nFrage " + (i + 1) + " von " + SATZ.length + " …";
+    const ziel = document.createElement("div");
+    try { const r = await stelle(SATZ[i][0], ziel); const pass = SATZ[i][1](r.text); if (pass) ok++; tps.push(r.tps); zeilen.push((pass ? "✔ " : "✖ ") + SATZ[i][0].slice(0, 45) + " → " + r.text.replace(/\s+/g, " ").slice(0, 70)); }
+    catch (e) { zeilen.push("✖ " + SATZ[i][0].slice(0, 45) + " → Fehler"); }
+  }
+  const mittel = tps.length ? tps.reduce((a, b) => a + b, 0) / tps.length : 0;
+  R.pruefsatz = ok + " von " + SATZ.length; R.tempo_woerter_s = (mittel * 0.75).toFixed(1); R.pruefsatz_details = zeilen.join(" | ").slice(0, 1500);
+  $("satzaus").textContent = ok + " von " + SATZ.length + " richtig · etwa " + (mittel * 0.75).toFixed(0) + " Wörter pro Sekunde\n\n" + zeilen.join("\n");
+  $("satz").disabled = false; bericht();
 };
 $("kopie").onclick = () => { const t = $("bericht").textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $("kopie").textContent = "Kopiert ✓"; }); };
 </script>

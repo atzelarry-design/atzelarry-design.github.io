@@ -47,7 +47,17 @@ const M = [
   ["Kette: gestrichene bleiben drin", "return (weg || []).indexOf(x) < 0; });", "return true; });"],
   ["Aktuell: Jahreszahl egal", "if (/\\b(20[2-9]\\d)\\b/.test(t)) return true;", ""],
   ["Aktuell: alles ist aktuell", "if (t.length < 6) return false;", "return true;"],
-  ["Aktuell: bewiesen fehlt", "(bewiesen|gelöst|", "(gelöst|"]
+  ["Aktuell: bewiesen fehlt", "(bewiesen|gelöst|", "(gelöst|"],
+  ["Turm: Handy nie zuerst", "(h && l.sparen !== false) ? [\"handy\", \"cloud\", \"ueberlauf\"]", "false ? [\"handy\", \"cloud\", \"ueberlauf\"]"],
+  ["Turm: Sparen-Schalter ignoriert", "(h && l.sparen !== false)", "(h)"],
+  ["Turm: offline auch Cloud", "if (l.offline) return h ? [\"handy\"] : [];", ""],
+  ["Turm: Handy ohne Modell", "return h ? plan : plan.filter(", "return true ? plan : plan.filter("],
+  ["Turm: Wissen ohne Wikipedia", "else plan = [\"cloud\", \"handy_wiki\", \"ueberlauf\"];", "else plan = [\"cloud\", \"handy\", \"ueberlauf\"];"],
+  ["Art: Gespräch ohne Längengrenze", "if (t.length <= 40 && /^(hallo", "if (/^(hallo"],
+  ["Art: Wortgrenze bei Code fehlt", "(code|programm\\w*|skript|script|funktion|python|javascript|html|css|bug|fehlermeldung|webseite bauen|app bauen)(?![a-zäöüß])", "(code|programm\\w*|skript|script|funktion|python|javascript|html|css|bug|fehlermeldung|webseite bauen|app bauen)"],
+  ["Art: Aktuelles wird Text", "if (K.istAktuell(t)) return \"aktuell\";", ""],
+  ["Link: Satzzeichen bleibt", ".replace(/[.,;:!?]+$/, \"\") : null;", " : null;"],
+  ["Denken: unfertig bleibt sichtbar", "if (/<think>/i.test(t)) t = t.slice(0, t.search(/<think>/i));", ""]
 ];
 (async () => {
   let ueberlebt = 0;

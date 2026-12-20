@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 17:02",
- "jetzt": "Atze: 1) Gehirn im Handy laden (https://atzelarry-design.github.io/flinkbot/gehirn.html). 2) FLINK-BOT 0.6 testen (/recherche, Daumen, Sicherung, Bericht kopieren).",
+ "stand": "20.12.2026 17:36",
+ "jetzt": "Atze: Prüfsatz auf https://atzelarry-design.github.io/flinkbot/gehirn.html laufen lassen (Gemma), dann FLINK-BOT 0.9 mit „Übersetze ins Englische: …“ testen.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -288,8 +288,8 @@
     },
     {
      "id": "K15",
-     "name": "Prüfsatz aus freien Datensätzen und Messlauf vorher/nachher",
-     "s": "offen"
+     "name": "Prüfsatz: 10 feste Fragen mit strenger Bewertung (Handy fertig, Cloud offen)",
+     "s": "lauf"
     },
     {
      "id": "K16",
@@ -404,6 +404,21 @@
     {
      "id": "K38",
      "name": "Gehirn im Handy: Testseite gehirn.html und letzte Stufe in 0.6",
+     "s": "lauf"
+    },
+    {
+     "id": "K40",
+     "name": "Matroschka-Turm: passende Stufe je Frage, Sparmodus, Handy zuerst bei Textarbeit (0.9)",
+     "s": "lauf"
+    },
+    {
+     "id": "K41",
+     "name": "Webseiten lesen per Link (Jina Reader, umhüllt) (0.9)",
+     "s": "lauf"
+    },
+    {
+     "id": "K42",
+     "name": "Prüfsatz 10 Fragen auf der Gehirn-Seite, bestes Handy-Modell messen",
      "s": "lauf"
     }
    ]
