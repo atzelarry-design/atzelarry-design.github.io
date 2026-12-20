@@ -524,8 +524,8 @@ function lokalFrage(c, bot){
   var mod = lies("fb_lokal_mod", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
   var start = LOKAL ? Promise.resolve(LOKAL) : import("./lib/web-llm-0.2.89.js").then(function(w){ return w.CreateMLCEngine(mod); }).then(function(e){ LOKAL = e; return e; });
   return start.then(function(e){
-    bot.s = "🧠 Antwort vom Gehirn im Handy (ohne Netz, schwächer)"; MALT = 0;
-    var msgs = [{role: "system", content: "Du bist FLINK-BOT. Antworte auf Deutsch, kurz und ehrlich. Sag, wenn du unsicher bist."}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-6).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; }));
+    bot.s = "🧠 Antwort vom Gehirn im Handy: ohne Internet und ungeprüft, Fakten können falsch sein"; MALT = 0;
+    var msgs = [{role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Ungelöste Probleme nennst du ungelöst."}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-6).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; }));
     return e.chat.completions.create({messages: msgs, temperature: 0.4, max_tokens: 600}).then(function(r){ bot.t = (((r.choices || [])[0] || {}).message || {}).content || ""; if(!bot.t.trim()) throw new Error("leer"); });
   });
 }
