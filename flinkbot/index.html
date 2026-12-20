@@ -146,7 +146,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 
 <script src="kern.js"></script>
 <script>
-var VERSION = "0.8";
+var VERSION = "0.8.1";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -443,7 +443,7 @@ function ersatzFrage(c, bot, signal, opt){
 function frageMitErsatz(c, anh, bot, signal, opt){
   return frage(c, anh, bot, signal, opt).catch(function(e){
     if(e.name === "AbortError" || bot.t) throw e;
-    var lokal = function(err){ if(!lies("fb_lokal", false) || !navigator.gpu || opt.contents) throw err; return lokalFrage(c, bot).catch(function(){ throw err; }); };
+    var lokal = function(err){ if(!navigator.gpu || opt.contents) throw err; return lokalBereit().then(function(ja){ if(!ja) throw err; return lokalFrage(c, bot).catch(function(){ throw err; }); }); };
     if(!EXTRA.some(function(x){ return lies(x.sp, ""); })) return lokal(e);
     return ersatzFrage(c, bot, signal, opt).catch(function(e2){ e.ersatz = e2; return lokal(e); });
   });
@@ -531,7 +531,16 @@ function wikiKontext(frageT){
   }).then(function(t){ t = t.filter(Boolean).join("\n\n"); return t ? "\n\nAKTUELLER WIKIPEDIA-AUSZUG (Stand heute, wichtiger als dein Gedächtnis):\n" + FBKern.umhuellen(t.slice(0, 3000), "Wikipedia") + "\n" + FBKern.FREMD_REGEL : ""; }, function(){ return ""; });
   return Promise.race([hol, stopp]);
 }
-var LOKAL = null;
+var LOKAL = null, LOKAL_MODELLE = ["gemma-4-E2B-it-q4f16_1-MLC", "Qwen3.5-2B-q4f16_1-MLC", "Hermes-3-Llama-3.2-3B-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", "Qwen3.5-0.8B-q4f16_1-MLC"];
+/* Gehirn im Handy automatisch nutzen, sobald ein Modell schon gespeichert ist (Atze muss nichts einschalten) */
+function lokalBereit(){
+  if(LOKAL) return Promise.resolve(true);
+  return import("./lib/web-llm-0.2.89.js").then(function(w){
+    var wunsch = lies("fb_lokal_mod", ""), liste = (wunsch ? [wunsch] : []).concat(LOKAL_MODELLE.filter(function(x){ return x !== wunsch; }));
+    function pruef(i){ if(i >= liste.length) return false; return w.hasModelInCache(liste[i]).then(function(da){ if(da){ schreib("fb_lokal_mod", liste[i]); return true; } return pruef(i + 1); }, function(){ return pruef(i + 1); }); }
+    return pruef(0);
+  }, function(){ return false; });
+}
 function lokalFrage(c, bot){
   bot.s = "🧠 Gehirn im Handy lädt …"; MALT = 0; malen(bot);
   var mod = lies("fb_lokal_mod", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
