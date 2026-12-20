@@ -376,5 +376,19 @@
     var gross = []; for (var i = 0; i < 520; i++) gross = K.messen(gross, { s: "kern" }); ist(gross.length, 500);
   });
 
+  /* K61: Rat der Unabhängigen */
+  t("mehrheit: Zahlen, Ja/Nein und Wörter werden gleich erkannt", function () {
+    var r = K.mehrheit(["Das sind 391.", "391", "Ich glaube 381."]); ist(r.stimmen, 2); ist(r.mehrheit, true); ist(r.einig, false); wahr(/391/.test(r.antwort));
+    ist(K.mehrheit(["Ja, klar.", "ja", "Nein"]).antwort, "Ja, klar."); ist(K.mehrheit(["Canberra ist es", "Canberra ist es", "Sydney"]).stimmen, 2);
+    ist(K.mehrheit(["0,05 Euro", "0.05 €", "5 Cent"]).stimmen, 2, "0,05 und 0.05 gleich");
+  });
+  t("mehrheit: Uneinigkeit wird erkannt, Leeres zählt nicht", function () {
+    var r = K.mehrheit(["7", "8", "9"]); ist(r.mehrheit, false); ist(r.stimmen, 1);
+    ist(K.mehrheit(["", "  ", "12"]).von, 1); ist(K.mehrheit([]).mehrheit, false); ist(K.mehrheit(["12", "12"]).einig, true); ist(K.mehrheit(["12", "13"]).mehrheit, false, "Gleichstand ist keine Mehrheit"); ist(K.mehrheit(["12"]).einig, false, "einer allein ist nicht einig");
+  });
+  t("ratSchluessel: Wortgrenze bei Ja/Nein", function () { ist(K.ratSchluessel("Janosch kommt"), "w:janosch kommt"); ist(K.ratSchluessel("Nein."), "jn:nein"); });
+  t("weiche: Prozent mit „wie viel sind“ und Einheit", function () {
+    ist(w("Wie viel sind 15 Prozent von 80 Euro?"), "15 % von 80 Euro sind 12 Euro."); ist(w("Was ist 15% von 80 €?"), "15 % von 80 Euro sind 12 Euro."); ist(w("Wie viel sind 20 Prozent von 150?"), "20 % von 150 sind 30.");
+  });
   return T;
 });

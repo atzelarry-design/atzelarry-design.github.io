@@ -510,3 +510,19 @@ Sparmodus-Änderung: der Prüfer läuft nicht mehr allein wegen langer Nachricht
 **Echter Fund der Update-Suche schon jetzt:** Bei Hugging Face liegt „mlc-ai/LFM3-1.7B-q4f32_1-MLC“ (20.11.2026), das die eingebaute WebLLM-Version 0.2.89 noch nicht kennt; npm meldet 0.2.89 als neueste Version (gemessen 20.12.2026).
 **Ehrliche Grenzen:** Ein 2-bis-4-Milliarden-Modell im Handy wird Claude nicht überall erreichen (Weltwissen, lange Programme). Das Gesamtsystem kommt näher: Handy, Lernbuch, Werkzeuge und Internet-Gehirne zusammen. Die Messlatte zeigt den Abstand ehrlich.
 
+## 26. Team aus zehn Experten in einer Instanz: FLINK-BOT 2.0 Beta (Wunsch von Atze)
+
+**Aufbau (team.js, eigene Datei, 11/11 Tests):** Der 🧭 Dirigent plant (mit Internet-Gehirn bei großen Aufgaben, sonst Regelwerk ohne Anfrage) und verteilt an 🧠 Gedächtnis (Lernbuch, frühere Gespräche, Klang-Suche), 🔎 Rechercheur (Websuche und liest die beste Quelle selbst), 🧮 Rechner (exakt), 💻 Programmierer (schreibt Python, führt es im Handy aus, liest den Fehler und verbessert einmal), 🎨 Gestalter (ganze Webseite oder App als eine Datei), 🧪 Nachbauer (Photoshop-Methode), 🗳 Rat der Unabhängigen (drei getrennte Versuche, Mehrheit), ✍️ Schreiber (Atzes Stil) und 🛡 Prüfer (harte Prüfungen plus Modell, höchstens eine Überarbeitung; fehlt das exakte Rechenergebnis, hängt er es selbst an).
+
+**Warum so und nicht als Gespräch der Rollen:** Atzes Drive hatte belegt, dass ein Modell, das im selben Chat mehrere Rollen spielt, schlechter wird als getrennte Versuche. Darum arbeitet jeder Experte mit frischem Kopf und sieht nur die gemeinsame **Tafel** (Ergebnisse der anderen, gekürzt mit dem Kontext-Packer), und der Rat nutzt getrennte Versuche mit Mehrheit.
+
+**Was es zusätzlich kann:**
+- **Team-Tafel live im Chat:** Atze sieht, welcher Experte gerade arbeitet und was er herausgefunden hat.
+- **Große Aufgaben gehen automatisch ans Team** (abschaltbar), sonst „/team Aufgabe“.
+- **Team ohne Internet:** alle Experten laufen dann im Handy-Gehirn, ohne Tageslimit.
+- **Das Team wächst:** „Neuer Experte: Name: Aufgabe“ legt eigene Experten an; der Dirigent setzt sie ein, wenn sie passen. Entlassen in den Einstellungen.
+- **Rat im Alltag:** kurze Fragen an das Handy-Gehirn dreimal getrennt beantworten; sind sich die Versuche uneinig, sagt es ehrlich „weiß ich nicht sicher“ und die Treppe holt das Internet-Gehirn. Eingeschaltet wird der Rat vom Selbst-Update nur, wenn er die Claude-Messlatte nachweislich besser schafft.
+- **Vorab-Weiche** versteht jetzt auch „Wie viel sind 15 Prozent von 80 Euro?“ (gefunden beim Team-Labortest).
+
+**Labor:** Teamlauf mit Internet: 6 Experten, Programmierer-Ausgabe, 1 gelesene Quelle, 5 Anfragen; automatischer Teamlauf bei großer Aufgabe; Teamlauf ohne Internet komplett im Handy; neuer Experte im Team (11); Rat 3 von 3. Kern 0.5: 110/110 Tests, 97/97 Mutanten, 6 Reihenfolgen. Auf dem iPhone noch ungeprüft; Python im Handy braucht beim ersten Mal Internet (Pyodide wird geladen).
+

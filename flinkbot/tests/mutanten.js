@@ -92,7 +92,14 @@ const M = [
   ["Auswahl: Lehrer nicht gekennzeichnet", "(x.q === \"lehrer\" ? \"Antwort des starken Gehirns: \" : \"Gute Antwort: \")", "\"Gute Antwort: \""],
   ["Vergessen: alles weg", "if (x.wert >= r[0].wert * 0.5) weg[x.i] = 1;", "weg[x.i] = 1;"],
   ["Messbuch: Handy zählt als Limit", "K.OHNE_LIMIT = [\"kern\", \"speicher\", \"handy\"];", "K.OHNE_LIMIT = [\"kern\", \"speicher\"];"],
-  ["Messbuch: kein Deckel", "return b.length > 500 ? b.slice(b.length - 500) : b;", "return b;"]
+  ["Messbuch: kein Deckel", "return b.length > 500 ? b.slice(b.length - 500) : b;", "return b;"],
+  ["Rat: Mehrheit schon bei Hälfte", "mehrheit: n * 2 > a.length };", "mehrheit: n * 2 >= a.length };"],
+  ["Rat: Leeres zählt mit", "var a = (antworten || []).filter(function (x) { return String(x || \"\").trim(); }), g = {}", "var a = (antworten || []), g = {}"],
+  ["Rat: Zahlen nicht verglichen", "if (z.length) return \"z:\" + Math.round(z[z.length - 1] * 1e6) / 1e6;", ""],
+  ["Rat: Ja/Nein ohne Wortgrenze", "^\\W*(ja|nein)(?![a-zäöüß])/i);", "^\\W*(ja|nein)/i);"],
+  ["Rat: einig auch bei Einzelnem", "einig: n === a.length && a.length > 1,", "einig: n === a.length,"],
+  ["Weiche: Einheit wird vergessen", "var eh = m[3] ? \" \" + (m[3] === \"€\"", "var eh = false ? \" \" + (m[3] === \"€\""],
+  ["Weiche: „wie viel sind“ fehlt", "|wie viel sind|wieviel sind|", "|"]
 ];
 (async () => {
   /* Erst die unveränderte Fassung: sind dort Tests rot, zählt jeder Mutant falsch als erkannt (so am 20.12. passiert). */

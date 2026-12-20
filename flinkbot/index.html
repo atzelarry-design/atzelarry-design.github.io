@@ -69,6 +69,8 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 .haupt{width:100%;padding:13px;border-radius:12px;border:0;background:var(--a);color:#14110f;font-size:16px;font-weight:600;margin-top:16px}
 .akt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.akt button{border:1px solid var(--r);background:var(--k);color:var(--m);border-radius:8px;padding:5px 9px;font-size:13px}.akt button.an{color:var(--a);border-color:var(--a)}
 .hin{font-size:13px;color:var(--a2);margin-top:6px}
+.team{border:1px solid var(--r);border-radius:12px;padding:8px 10px;margin:0 0 10px;background:var(--k)}.team b{display:block;font-size:13px;margin-bottom:4px}
+.tz{font-size:13px;padding:2px 0;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tz.arbeitet{color:var(--a)}.tz.fertig{color:var(--t)}.tz.fehler{color:var(--f)}
 .zeile{display:flex;align-items:center;gap:10px;margin-top:14px}.zeile input{width:22px;height:22px}
 </style>
 </head>
@@ -128,6 +130,11 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <label>Fähigkeiten</label>
     <div class="kl">Im Chat mit Schrägstrich aufrufen, z. B. „/einfach Was ist Inflation?“. Eigene anlegen: „Neue Fähigkeit: Name: Anleitung“.</div>
     <div id="skilliste"></div>
+    <label>👥 Team</label>
+    <div class="kl">Zehn Experten arbeiten in FLINK-BOT zusammen. Aufruf mit „/team Aufgabe“. Eigene Experten: „Neuer Experte: Name: Aufgabe“.</div>
+    <div class="zeile"><input type="checkbox" id="teamauto"><span>Große Aufgaben automatisch an das Team geben</span></div>
+    <div class="zeile"><input type="checkbox" id="rat"><span>Rat der Unabhängigen: das Handy-Gehirn antwortet bei kurzen Fragen dreimal getrennt, die Mehrheit zählt (wird vom Selbst-Update gemessen)</span></div>
+    <div id="teamliste"></div>
     <label>📊 Messbuch</label>
     <div class="kl">Zählt mit, welches Gehirn geantwortet hat, wie schnell und wie viele Tokens das Internet-Gehirn brauchte. Beweis statt Vermutung.</div>
     <div id="messinfo" class="kl"></div>
@@ -169,8 +176,9 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 
 <script src="kern.js"></script>
 <script src="selbst.js"></script>
+<script src="team.js"></script>
 <script>
-var VERSION = "1.2 Beta";
+var VERSION = "2.0 Beta";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -326,7 +334,8 @@ function sichern(){ schreib("fb_chats", CHATS); schreib("fb_akt", AKT); }
 function blase(m, i){
   if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
   var q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
-  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
+  var tb = (m.team && m.team.length) ? '<div class="team"><b>👥 Team bei der Arbeit</b>' + m.team.map(function(x){ return '<div class="tz ' + esc(x.status || "") + '">' + esc(x.icon) + " " + esc(x.name) + " · " + esc({wartet: "wartet", arbeitet: "arbeitet …", fertig: "fertig", "übersprungen": "übersprungen", fehler: "Fehler"}[x.status] || x.status || "") + (x.kurz ? ": " + esc(x.kurz) : "") + '</div>'; }).join("") + '</div>' : "";
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
 }
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
@@ -344,11 +353,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_key", $("key").value.trim()); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -526,6 +535,7 @@ var SKILL_STD = [
  {name: "anleitung", text: "Gib eine Schritt-für-Schritt-Anleitung mit höchstens 4 Schritten pro Block. Nenne App, Knopf, Ordner und genauen Dateinamen. Webseiten als vollständigen https-Link."},
  {name: "text", text: "Schreibe einen fertigen Text, den die Person direkt kopieren kann. Erst der Text, danach höchstens ein Satz Hinweis."},
  {name: "prüfen", text: "Prüfe die Aussage oder den Text streng auf Fehler. Liste nur echte Fehler mit Korrektur. Wenn alles stimmt, sag das in einem Satz."},
+ {name: "team", text: "Gibt die Aufgabe an das Team: Dirigent plant, Experten arbeiten (Recherche, Rechner, Python im Handy, Gestalter, Nachbauer, Rat), Schreiber antwortet, Prüfer kontrolliert. Etwa 3 bis 7 Anfragen, ohne Internet alles im Handy."},
  {name: "tief", text: "Tiefen-Recherche: 4 Teilfragen, liest die besten Quellen selbst, sucht Lücken und Widersprüche, zweite Runde, Bericht mit Quellenliste. Braucht etwa 8 bis 10 Anfragen."},
  {name: "nachbau", text: "Arbeite nach der Photoshop-Methode: 1. Beobachte die besten vorhandenen Lösungen mit der Websuche und nenne 2 bis 3 konkret mit vollständigem Link. 2. Beschreibe ihr Verhalten in eigenen Worten (was sie tun, nicht ihren Code). 3. Baue nur aus dieser Beschreibung eine eigene, einfachere Lösung (eigener Plan oder eigener Code). 4. Nenne einen kleinen Test, mit dem man prüft, ob der Nachbau das Verhalten erreicht. Schreibe keine fremden Texte oder fremden Code ab."},
  {name: "stark", text: "Fragt direkt das Internet-Gehirn (ohne Handy-Gehirn). Die Antwort wird ins Lernbuch übernommen, damit das Handy es künftig selbst weiß."},
@@ -660,6 +670,16 @@ function lokalFrage(c, bot, mitWiki, sig, zuerst){
     var art = FBKern.aufgabenArt(letzteF), maxTok = art === "gespraech" ? 160 : 650;
     return strom(e, msgs, maxTok, function(t){ bot.t = t || "…"; malen(bot); }).then(function(t){
       if(!t) throw new Error("leer");
+      if(lies("fb_rat", false) && !rech && letzteF.length < 160 && (FBKern.rechenFrage(letzteF) || art === "wissen")){
+        bot.s += " · 🗳 Rat prüft …"; malen(bot);
+        return e.chat.completions.create({messages: msgs, temperature: 0.7, max_tokens: 160}).then(function(r2){
+          return e.chat.completions.create({messages: msgs, temperature: 0.95, max_tokens: 160}).then(function(r3){
+            var v = [t, FBKern.bereinigen(((r2.choices[0] || {}).message || {}).content), FBKern.bereinigen(((r3.choices[0] || {}).message || {}).content)], mh = FBKern.mehrheit(v);
+            bot.s = bot.s.replace(" · 🗳 Rat prüft …", "") + " · 🗳 Rat " + mh.stimmen + " von 3";
+            bot.t = mh.mehrheit ? mh.antwort : "Das weiß ich nicht sicher: Meine drei getrennten Versuche waren sich nicht einig."; MALT = 0; malen(bot);
+          });
+        });
+      }
       if(rech && t.indexOf(rech.ergebnis) < 0) t = "**" + rech.ausdruck + " = " + rech.ergebnis + "**\n\n(Das Handy-Gehirn hatte sich verrechnet. Der eingebaute Rechner hat das Ergebnis exakt berechnet.)";
       bot.t = t; MALT = 0; malen(bot);
       if(FBKern.unsicher(t)){ var lu = lies("fb_luecken", []).filter(function(x){ return x !== letzteF; }); lu.push(letzteF.slice(0, 300)); schreib("fb_luecken", lu.slice(-30)); }
@@ -722,7 +742,7 @@ function updSuchen(){
   $("updsuchen").disabled = true; $("upddurch").disabled = true; $("updplan").innerHTML = ""; updMelde("1/3 Beobachten: Messbuch, Lernbuch, Fehler, Messlatte …");
   var lb = lies("fb_lernbuch", []), ml = lies("fb_messlatte", null), tr = lies("fb_lokal_prompt", null);
   var d = {jetzt: Date.now(), mess: FBKern.messSumme(lies("fb_mess", [])), lernbuch: lb, fehler: lies("fb_fehlerzahl", {}), messlatte: ml && ml.modell === lies("fb_lokal_mod", "") ? ml : null,
-    training: tr && tr.modell === lies("fb_lokal_mod", "") ? tr : null, handy: (HANDY_DA || !!LOKAL) && !!navigator.gpu, luecken: lies("fb_luecken", []), schluessel: !!(schluessel() || lies("fb_key_or", "")), ersatz: EXTRA.some(function(x){ return lies(x.sp, ""); })};
+    ratGetestet: !!lies("fb_rat_test", null), training: tr && tr.modell === lies("fb_lokal_mod", "") ? tr : null, handy: (HANDY_DA || !!LOKAL) && !!navigator.gpu, luecken: lies("fb_luecken", []), schluessel: !!(schluessel() || lies("fb_key_or", "")), ersatz: EXTRA.some(function(x){ return lies(x.sp, ""); })};
   d.korrSeitMessung = lb.filter(function(x){ return x.a === "korrektur" && ml && x.z > ml.zeit; }).length;
   d.korrSeitTraining = lb.filter(function(x){ return x.a === "korrektur" && tr && x.z > Date.parse(tr.zeit); }).length;
   updMelde("2/3 Recherchieren: neue Programmversion (npm), neue Modelle (Hugging Face) …");
@@ -748,7 +768,7 @@ function updZeige(){
   updMelde(selbst.length ? "Update gefunden. Tippe „Update durchführen“." : "Kein Update nötig.");
 }
 function updAuftrag(){ var t = FBSelbst.auftragFuerClaude(UPD, VERSION); if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ updMelde("Auftrag kopiert ✓ Jetzt bei Claude einfügen."); }, function(){ updMelde(t); }); else updMelde(t); }
-var UPD_SICHER = ["fb_lokal_prompt", "fb_lokal_mod", "fb_skills", "fb_lernbuch", "fb_messlatte", "fb_luecken", "fb_modelltests"];
+var UPD_SICHER = ["fb_rat", "fb_rat_test", "fb_lokal_prompt", "fb_lokal_mod", "fb_skills", "fb_lernbuch", "fb_messlatte", "fb_luecken", "fb_modelltests"];
 function wikiFakt(frageT){
   var q = FBKern.wikiStichwort(frageT); if(!q) return Promise.resolve(null);
   return fetch("https://de.wikipedia.org/w/rest.php/v1/search/page?limit=1&q=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(j){
@@ -796,6 +816,13 @@ async function updDurch(){
         var neuMl = await FBSelbst.messlatte(engine, null, melde, stopp); neuMl.modell = kand; tests[kand] = {ok: neuMl.ok, zeit: Date.now()}; schreib("fb_modelltests", tests);
         if(!stopp() && neuMl.ok > altMl.ok){ schreib("fb_lokal_mod", kand); schreib("fb_messlatte", neuMl); log.push("🧠 Neues Handy-Modell übernommen: " + kand + " (" + neuMl.ok + " statt " + altMl.ok + " von 20)"); }
         else { await engine.reload(alt); log.push("🧠 " + kand + " getestet: " + neuMl.ok + " von 20, bisheriges Modell " + altMl.ok + ". Bisheriges bleibt."); }
+      }
+      if(x.id === "rat"){
+        var einzel = lies("fb_messlatte", null);
+        if(!einzel || einzel.modell !== lies("fb_lokal_mod", "")){ einzel = await FBSelbst.messlatte(engine, handyRegeln(), melde, stopp); einzel.modell = lies("fb_lokal_mod", ""); }
+        var ratMl = await FBSelbst.messlatte(engine, handyRegeln(), melde, stopp, {rat: 3});
+        if(!stopp()){ schreib("fb_rat_test", {rat: ratMl.ok, einzel: einzel.ok, zeit: Date.now()}); var besser = ratMl.ok > einzel.ok; schreib("fb_rat", besser);
+          log.push("🗳 Rat der Unabhängigen: " + ratMl.ok + " von 20, einzeln " + einzel.ok + " von 20. " + (besser ? "Eingeschaltet." : "Bleibt aus.")); }
       }
       if(x.id === "faehigkeit"){
         var ko = lies("fb_lernbuch", []).filter(function(e){ return e.a === "korrektur"; }).slice(-8).map(function(e){ return "Frage: " + e.f + " | Korrektur: " + e.t; });
@@ -850,6 +877,41 @@ function tiefRecherche(c, frageT, bot, sig){
   });
 }
 
+/* ---------- 2.0: Team aus zehn Experten in einer Instanz ---------- */
+var TEAMPY = null;
+function pyLauf(code){
+  return new Promise(function(ok){
+    if(!TEAMPY) TEAMPY = pyArbeiter();
+    var uhr = setTimeout(function(){ try{ TEAMPY.terminate(); }catch(e){} TEAMPY = null; ok({ok: false, t: "Abgebrochen: länger als 40 Sekunden."}); }, 40000);
+    TEAMPY.onmessage = function(e){ clearTimeout(uhr); ok({ok: !!e.data.ok, t: String(e.data.t || "")}); };
+    TEAMPY.onerror = function(){ clearTimeout(uhr); TEAMPY = null; ok({ok: false, t: "Python konnte nicht geladen werden (Internet beim ersten Mal nötig)."}); };
+    TEAMPY.postMessage(code);
+  });
+}
+function teamAdapter(c, sig){
+  var cloudDa = navigator.onLine && !!(schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })), handyDa = (HANDY_DA || !!LOKAL) && !!navigator.gpu;
+  return {online: navigator.onLine, cloudDa: cloudDa, handyDa: handyDa, eigene: lies("fb_experten", []), stil: systemText(), stopp: function(){ return sig.aborted; },
+    cloud: function(prompt, rolle, o){ var b = {t: "", q: [], stumm: true}; return frageMitErsatz(c, null, b, sig, {contents: [{role: "user", parts: [{text: prompt}]}], system: rolle, temp: 0.3, keinHandy: true}).then(function(){ if(!b.t.trim()) throw new Error("leer"); return {t: b.t, q: b.q}; }); },
+    handy: function(prompt, rolle, o){ o = o || {}; return lokalStart().then(function(e){ return FBSelbst.stelle(e, String(prompt).slice(-7000), {sys: rolle, werkzeug: false, maxTok: o.maxTok || 500, temp: o.temp}); }).then(function(r){ return r.text; }); },
+    rechnen: function(auftrag){ if(!handyDa) return Promise.resolve(null); return lokalStart().then(function(e){ return FBSelbst.stelle(e, auftrag, {werkzeug: true, maxTok: 200}); }).then(function(r){ return r.rech ? r.text : null; }, function(){ return null; }); },
+    python: pyLauf,
+    lesen: function(u){ return Promise.race([fetch("https://r.jina.ai/" + u).then(function(r){ return r.ok ? r.text() : ""; }, function(){ return ""; }), new Promise(function(ok){ setTimeout(function(){ ok(""); }, 15000); })]); },
+    wiki: function(q){ return wikiKontext(q, true); },
+    gedaechtnis: function(q){ return Promise.resolve([lernText(q, false), erinnerung(q)].filter(Boolean).join("\n\n")); }};
+}
+function teamLauf(c, aufgabe, bot, sig){
+  bot.s = "👥 Das Team übernimmt …"; bot.team = []; MALT = 0; malen(bot);
+  return FBTeam.lauf(aufgabe, teamAdapter(c, sig), function(board){ bot.team = board.map(function(x){ return {id: x.id, icon: x.icon, name: x.name, status: x.status, kurz: x.kurz}; }); malen(bot); }).then(function(r){
+    bot.t = r.text; bot.team = r.board; bot.br = "team";
+    r.quellen.forEach(function(q){ if(!bot.q.some(function(y){ return y.u === q.u; })) bot.q.push(q); });
+    bot.s = "👥 Teamarbeit: " + r.board.filter(function(x){ return x.status === "fertig"; }).length + " Experten, Tafel mit " + r.tafel.length + " Beiträgen";
+    MALT = 0; malen(bot);
+  });
+}
+function teamZeige(){
+  $("teamliste").innerHTML = FBTeam.alle(lies("fb_experten", [])).map(function(x){ return '<div class="sk"><b>' + esc(x.icon + " " + x.name) + '</b><div class="kl">' + esc(x.rolle) + '</div>' + (x.eigen ? '<div class="zl"><button onclick="expertWeg(\'' + esc(x.id) + '\')">Entlassen</button></div>' : '') + '</div>'; }).join("");
+}
+function expertWeg(id){ if(!confirm("Experten entlassen?")) return; schreib("fb_experten", lies("fb_experten", []).filter(function(x){ return x.id !== id; })); teamZeige(); }
 function lernZeige(){
   var b = lies("fb_lernbuch", []), n = {korrektur: 0, fakt: 0, beispiel: 0};
   b.forEach(function(x){ n[x.a] = (n[x.a] || 0) + 1; });
@@ -930,7 +992,7 @@ function malen(bot){
   var jetzt = Date.now(); if(jetzt - MALT < 120) return; MALT = jetzt;
   var l = $("liste"), el = l.lastElementChild; if(!el) return;
   var unten = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-  el.outerHTML = blase({r: "bot", t: bot.t || "…", q: bot.q, s: bot.s});
+  el.outerHTML = blase({r: "bot", t: bot.t || "…", q: bot.q, s: bot.s, team: bot.team});
   if(unten) l.scrollTop = l.scrollHeight;
 }
 function fehlerText(e){
@@ -947,8 +1009,12 @@ function sendenKlick(){
   if(nf){ var ls = lies("fb_skills", []).filter(function(x){ return x.name !== nf[1].toLowerCase(); }); ls.push({name: nf[1].toLowerCase(), text: nf[2].trim().slice(0, 1500)}); schreib("fb_skills", ls);
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neue Fähigkeit", zeit: Date.now(), msgs: []}; }
     CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: "Gespeichert. Aufrufen mit „/" + nf[1].toLowerCase() + " …“.", q: []}); $("feld").value = ""; hoehe(); sichern(); zeige(); return; }
-  SKILL_AKT = null; var istTief = false, istRech = false, sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
-  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else SKILL_AKT = sk; } else sm = null; }
+  SKILL_AKT = null; var istTeam = false, istTief = false, istRech = false, sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
+  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else if(sk.name === "team") istTeam = true; else SKILL_AKT = sk; } else sm = null; }
+  var ne = t.match(/^neuer experte:\s*([^:]{2,30}):\s*([\s\S]{10,})/i);
+  if(ne){ var eid = FBKern.woerter(ne[1]).join("-").slice(0, 20) || "experte"; var ex = lies("fb_experten", []).filter(function(x){ return x.id !== eid; }); ex.push({id: eid, name: ne[1].trim(), anleitung: ne[2].trim().slice(0, 1200)}); schreib("fb_experten", ex.slice(-10));
+    if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neuer Experte", zeit: Date.now(), msgs: []}; }
+    CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: "🧩 Neuer Experte „" + ne[1].trim() + "“ ist im Team. Der Dirigent setzt ihn ein, wenn er passt.", q: []}); $("feld").value = ""; hoehe(); sichern(); zeige(); return; }
   var vg = t.match(/^vergiss[:,]?\s+([\s\S]{2,})/i);
   if(vg){ var vr = FBKern.vergessen(lies("fb_lernbuch", []), vg[1]); schreib("fb_lernbuch", vr.buch);
     var mz = String(lies("fb_merk", "")).split("\n"), wo = FBKern.woerter(vg[1]), mneu = mz.filter(function(z){ var zw = FBKern.woerter(z); return !wo.length || !wo.every(function(w){ return zw.indexOf(w) >= 0; }); });
@@ -989,6 +1055,7 @@ function sendenKlick(){
   if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
   else if(istTief) lauf = tiefRecherche(c, nurText, bot, sig);
+  else if(istTeam || (!sm && !anh && lies("fb_team_auto", true) && FBTeam.grosseAufgabe(t) && ((HANDY_DA || LOKAL) || (navigator.onLine && (schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })))))) { istTeam = true; lauf = teamLauf(c, nurText, bot, sig); }
   else {
     var art = FBKern.aufgabenArt(nurText, !!anh), plan = FBKern.stufenplan(art, {handy: HANDY_DA || !!LOKAL, sparen: lies("fb_sparen", true), offline: !navigator.onLine});
     var vorher = link ? lesen(link, nutzerM, bot) : Promise.resolve();
@@ -1008,7 +1075,7 @@ function sendenKlick(){
       if(istStark && NOCHMAL && !bot.f && bot.t){ schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "korrektur", f: NOCHMAL.frage, t: "Falsch war: »" + String(NOCHMAL.falsch).slice(0, 140) + "«. Richtig laut starkem Gehirn: " + bot.t.slice(0, 330)})); bot.h = "📒 Gelernt: Das Handy-Gehirn kennt jetzt die richtige Antwort."; NOCHMAL = null; }
     });
   }
-  lauf.then(function(){ if(istRech || istTief || treffer || bot.vh) return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
+  lauf.then(function(){ if(istRech || istTief || istTeam || treffer || bot.vh) return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
     if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; var fz = lies("fb_fehlerzahl", {}), fk = String(e && e.status || 0); fz[fk] = (fz[fk] || 0) + 1; schreib("fb_fehlerzahl", fz); bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
   }).then(function(){

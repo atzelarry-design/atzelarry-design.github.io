@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 18:26",
- "jetzt": "Atze: FLINK-BOT 1.2 Beta öffnen → ☰ → 🚀 Selbst-Update → „Update suchen“ → „Update durchführen“ (WLAN, Ladekabel). Danach „Auftrag für Claude kopieren“ und bei Claude einfügen.",
+ "stand": "20.12.2026 18:38",
+ "jetzt": "Atze: FLINK-BOT 2.0 Beta testen: „/team …“ mit einer großen Aufgabe, danach ☰ → 🚀 Selbst-Update.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -510,6 +510,21 @@
      "id": "K60",
      "name": "LFM3-1.7B für WebLLM einbinden (von der Update-Suche gefunden, Claude)",
      "s": "offen"
+    },
+    {
+     "id": "K61",
+     "name": "Team aus zehn Experten mit Tafel, Dirigent, Prüfer (2.0)",
+     "s": "lauf"
+    },
+    {
+     "id": "K62",
+     "name": "Rat der Unabhängigen (Mehrheit aus drei Versuchen), vom Selbst-Update gemessen (2.0)",
+     "s": "lauf"
+    },
+    {
+     "id": "K63",
+     "name": "Eigene Experten anlegen, Team ohne Internet im Handy (2.0)",
+     "s": "lauf"
     }
    ]
   },

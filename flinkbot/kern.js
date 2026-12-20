@@ -7,7 +7,7 @@
   if (typeof module === "object" && module.exports) module.exports = K; else root.FBKern = K;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var K = { version: "0.4" };
+  var K = { version: "0.5" };
 
   /* ---------- Zahlen lesen und schreiben (deutsch) ---------- */
   var ZAHL = /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/;
@@ -140,7 +140,7 @@
     if (!(jetzt instanceof Date)) jetzt = new Date();
     var t = text.trim().replace(/[?=\s]+$/, "").trim(), hatEnde = /[?=]\s*$/.test(text.trim());
     var low = t.toLowerCase(), m;
-    var pre = /^(was ist|was ergibt|was sind|wie viel ist|wieviel ist|berechne|rechne|rechne aus|ergebnis von)\s+/.exec(low);
+    var pre = /^(was ist|was ergibt|was sind|wie viel ist|wieviel ist|wie viel sind|wieviel sind|wie viel ergeben|berechne|rechne|rechne aus|ergebnis von)\s+/.exec(low);
     var rest = pre ? low.slice(pre[0].length) : low;
     var N = "(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?)";
     function num(s) { return zahlLesen(s).wert; }
@@ -148,9 +148,10 @@
     m = new RegExp("^wie viel(?:e)? prozent sind " + N + " von " + N + "$").exec(low);
     if (m) { var b = num(m[2]); if (b === 0) return null; var p = num(m[1]) / b * 100;
       return { art: "prozent", antwort: zahlSchreiben(num(m[1])) + " sind " + zahlSchreiben(p, 10) + " % von " + zahlSchreiben(b) + "." }; }
-    m = new RegExp("^" + N + "\\s*(?:%|prozent) von " + N + "$").exec(rest);
+    m = new RegExp("^" + N + "\\s*(?:%|prozent) von " + N + "(?:\\s*(€|euro|eur|kg|km|stück|liter|leute|personen))?$").exec(rest);
     if (m) { var q = num(m[1]) / 100 * num(m[2]);
-      return { art: "prozent", antwort: zahlSchreiben(num(m[1])) + " % von " + zahlSchreiben(num(m[2])) + " sind " + zahlSchreiben(q, 10) + "." }; }
+      var eh = m[3] ? " " + (m[3] === "€" || m[3] === "eur" || m[3] === "euro" ? "Euro" : m[3]) : "";
+      return { art: "prozent", antwort: zahlSchreiben(num(m[1])) + " % von " + zahlSchreiben(num(m[2])) + eh + " sind " + zahlSchreiben(q, 10) + eh + "." }; }
 
     m = new RegExp("^welcher wochentag (?:ist|war) (?:der |am )?" + DATUM + "$").exec(low) ||
         new RegExp("^wochentag (?:von |am |vom )?(?:dem |der )?" + DATUM + "$").exec(low);
@@ -638,6 +639,23 @@
     });
     Object.keys(je).forEach(function (k) { je[k].msSchnitt = Math.round(je[k].ms / je[k].n); });
     return { n: b.length, ohneLimit: ohne, anteil: b.length ? Math.round(100 * ohne / b.length) : 0, einSchnitt: einN ? Math.round(ein / einN) : 0, je: je };
+  };
+
+  /* ---------- K61: Rat der Unabhängigen: getrennte Versuche, die Mehrheit entscheidet ---------- */
+  K.ratSchluessel = function (antwort) {
+    var t = String(antwort || "").trim(), jn = t.match(/^\W*(ja|nein)(?![a-zäöüß])/i);
+    if (jn) return "jn:" + jn[1].toLowerCase();
+    var z = K.zahlenIn(t);
+    if (z.length) return "z:" + Math.round(z[z.length - 1] * 1e6) / 1e6;
+    var w = K.woerter(t).slice(0, 4);
+    return w.length ? "w:" + w.join(" ") : "";
+  };
+  K.mehrheit = function (antworten) {
+    var a = (antworten || []).filter(function (x) { return String(x || "").trim(); }), g = {}, beste = null;
+    a.forEach(function (x) { var k = K.ratSchluessel(x); if (!k) return; (g[k] = g[k] || []).push(x); if (!beste || g[k].length > g[beste].length) beste = k; });
+    if (!beste) return { antwort: "", stimmen: 0, von: a.length, einig: false, mehrheit: false };
+    var n = g[beste].length;
+    return { antwort: g[beste][0], stimmen: n, von: a.length, einig: n === a.length && a.length > 1, mehrheit: n * 2 > a.length };
   };
 
   return K;

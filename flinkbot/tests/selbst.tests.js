@@ -31,7 +31,7 @@ t("analyse: Limit-Probleme → Schlüssel-Hinweis für Atze, nicht wenn Ersatz d
 });
 t("analyse: Wissenslücken, Modell-Kandidat, Fähigkeit nur mit Schlüssel", function () {
   const a = S.analyse({ jetzt: J, handy: true, messlatte: { ok: 20, von: 20, je: {}, zeit: J }, training: { zeit: new Date(J).toISOString() }, luecken: ["a", "b"], kandidat: { name: "Qwen3.5-4B-q4f16_1-MLC", mb: 3868 }, lernbuch: [{ a: "korrektur", t: "x" }, { a: "korrektur", t: "y" }] });
-  ist(a.plan.map(function (x) { return x.id; }).join(), "wissen,modell"); wahr(/3,9 GB/.test(a.plan[1].titel));
+  ist(a.plan.map(function (x) { return x.id; }).join(), "wissen,modell,rat"); ist(S.analyse({ jetzt: J, handy: true, messlatte: { ok: 20, von: 20, je: {}, zeit: J }, training: { zeit: new Date(J).toISOString() }, ratGetestet: true }).plan.length, 0, "Rat nur einmal testen"); wahr(/3,9 GB/.test(a.plan[1].titel));
   const b = S.analyse({ jetzt: J, lernbuch: [{ a: "korrektur", t: "x" }, { a: "korrektur", t: "y" }], schluessel: true }); ist(b.plan[0].id, "faehigkeit");
 });
 t("analyse: neue Programmversion und neue Modelle werden Aufträge für Claude", function () {

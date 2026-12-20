@@ -44,7 +44,7 @@
       try { var r0 = await engine.chat.completions.create({ temperature: 0, max_tokens: 48, messages: [{ role: "system", content: K.RECHEN_AUFTRAG }, { role: "user", content: text }] }); rech = K.ausdruckAus(putz((r0.choices[0].message || {}).content)); } catch (e) {}
       if (rech) sys += "\n\nEXAKTES RECHENERGEBNIS (vom eingebauten Rechner, sicher richtig): " + rech.ausdruck + " = " + rech.ergebnis + ". Verwende genau dieses Ergebnis.";
     }
-    var strom = await engine.chat.completions.create({ stream: true, stream_options: { include_usage: true }, temperature: 0.3, max_tokens: o.maxTok || 300, messages: [{ role: "system", content: sys }, { role: "user", content: text }] });
+    var strom = await engine.chat.completions.create({ stream: true, stream_options: { include_usage: true }, temperature: o.temp === undefined ? 0.3 : o.temp, max_tokens: o.maxTok || 300, messages: [{ role: "system", content: sys }, { role: "user", content: text }] });
     for await (var s of strom) {
       var d = s.choices && s.choices[0] && s.choices[0].delta && s.choices[0].delta.content;
       if (d) { out += d; if (o.ziel) o.ziel.textContent = putz(out) || "…"; }
@@ -57,14 +57,18 @@
   };
 
   /* ---------- Messlatte laufen lassen (Ergebnis je Bereich) ---------- */
-  S.messlatte = async function (engine, regeln, melde, stopp) {
+  S.messlatte = async function (engine, regeln, melde, stopp, opt) {
     var je = {}, ok = 0, fehler = [];
     for (var i = 0; i < S.MESSLATTE.length; i++) {
       if (stopp && stopp()) break;
       var a = S.MESSLATTE[i], b = je[a[2]] || (je[a[2]] = { ok: 0, n: 0 }); b.n++;
       if (melde) melde("Messlatte: Aufgabe " + (i + 1) + " von " + S.MESSLATTE.length);
       var txt = "";
-      try { txt = (await S.stelle(engine, a[0], { sys: regeln && regeln.text, werkzeug: !regeln || regeln.werkzeug !== false, maxTok: 160 })).text; } catch (e) { txt = ""; }
+      try {
+        var oo = { sys: regeln && regeln.text, werkzeug: !regeln || regeln.werkzeug !== false, maxTok: 160 };
+        if (opt && opt.rat) { var v = []; for (var k = 0; k < opt.rat; k++) { oo.temp = [0.2, 0.6, 0.9, 1][k] || 0.7; v.push((await S.stelle(engine, a[0], oo)).text); } var mh = K.mehrheit(v); txt = mh.mehrheit ? mh.antwort : ""; }
+        else txt = (await S.stelle(engine, a[0], oo)).text;
+      } catch (e) { txt = ""; }
       if (a[1](txt)) { ok++; b.ok++; } else fehler.push({ frage: a[0], antwort: txt.slice(0, 160), bereich: a[2] });
     }
     return { ok: ok, von: S.MESSLATTE.length, je: je, fehler: fehler, zeit: Date.now() };
@@ -163,6 +167,7 @@
     if (d.handy && (!d.training || tage(d.training.zeit ? Date.parse(d.training.zeit) : 0) > 7 || (d.korrSeitTraining || 0) >= 3 || (ml && ml.ok < ml.von))) plan.push({ id: "training", titel: "Arbeitsweise neu trainieren (Lehrer + Prüfung mit neuen Fragen, etwa 10 bis 15 Minuten)", grund: ml && ml.ok < ml.von ? "Abstand zur Claude-Messlatte: " + (ml.von - ml.ok) + " Aufgaben" : "Training ist alt oder neue Korrekturen", selbst: true, kosten: d.schluessel ? "1 Anfrage an das Internet-Gehirn" : "kein Tageslimit" });
     if ((d.luecken || []).length) plan.push({ id: "wissen", titel: "Wissenslücken schließen: " + d.luecken.length + (d.luecken.length === 1 ? " Frage" : " Fragen") + ", bei denen das Handy unsicher war, mit Wikipedia nachschlagen", grund: "das Handy war unsicher und konnte nicht nachfragen", selbst: true, kosten: "kein Tageslimit" });
     if (d.handy && d.kandidat) plan.push({ id: "modell", titel: "Größeres Handy-Modell testen: " + d.kandidat.name + " (" + (d.kandidat.mb / 1000).toFixed(1).replace(".", ",") + " GB Download)", grund: "könnte besser sein; wird nur übernommen, wenn es die Messlatte besser schafft", selbst: true, kosten: "Download im WLAN, kein Tageslimit", modell: d.kandidat.name });
+    if (d.handy && d.messlatte && !d.ratGetestet) plan.push({ id: "rat", titel: "Rat der Unabhängigen testen: Messlatte mit drei getrennten Versuchen je Aufgabe (etwa 8 Minuten)", grund: "eine Mehrheit aus drei Versuchen ist oft genauer; eingeschaltet wird er nur, wenn er die Messlatte besser schafft", selbst: true, kosten: "kein Tageslimit" });
     if (korr >= 2 && d.schluessel) plan.push({ id: "faehigkeit", titel: "Neue Fähigkeit aus deinen Korrekturen schreiben lassen", grund: korr + " Korrekturen zeigen ein Muster", selbst: true, kosten: "1 Anfrage an das Internet-Gehirn" });
     if (limit >= 2 && !d.ersatz) plan.push({ id: "schluessel", titel: "Kostenloses Ersatz-Gehirn eintragen (OpenRouter)", grund: limit + "-mal Tageslimit erreicht", selbst: false, wer: "Atze", schritte: ["Öffne die Website https://openrouter.ai/keys und melde dich an.", "Tippe „Create Key“ und kopiere den Schlüssel.", "Trag ihn in FLINK-BOT unter Einstellungen bei „OpenRouter Schlüssel (kostenlos)“ ein und tippe „Speichern“."] });
     if (d.neuesteWebllm && d.neuesteWebllm !== S.WEBLLM) plan.push({ id: "claude_webllm", titel: "Neue Programmversion für das Handy-Gehirn: WebLLM " + d.neuesteWebllm + " (eingebaut: " + S.WEBLLM + ")", grund: "neuere Version auf npm", selbst: false, wer: "Claude" });
