@@ -56,6 +56,7 @@ So wurde ein großes Programm nachgebaut, ohne dessen Code zu benutzen:
 - M2 Prototyp 0.1: V1–V10. Gebaut und im Labor getestet, wartet auf Atzes Abnahme am echten Handy.
 - M3 Angleichen: V11, V12, V13, V14, V15, V18, V19, V20, je ein Stück.
 - M4 Baukasten und Selbstbau: V16, V17, Wiederverwenden.
+- K Eigener Kern ohne fremde KI: Schritte K0–K13 (Abschnitt 10), laufen neben M3 und M4, Reihenfolge nach Nutzen.
 - M5 Fertig: Gesamtvergleich gegen die Beschreibung, Handbuch.
 
 Die Seite „Plan“ in der Schaltzentrale zeigt denselben Stand (Datei plan.json).
@@ -148,3 +149,66 @@ Eigene Prüfung: Rap-Automat-Engine 6/6 Tests bestanden. Gemini-Suite Selfcheck 
 | Trainer und Gegner als Rollen (Stick v2.4) | Türsteher für selbstgebaute Fähigkeiten | E2 |
 
 Nicht übernommen: SQLite-Endurance-Engine, MCP-Server, Cockpit, Hermes-Kette (brauchen einen Computer), Kurzsprache K1 (nur 7 % Gewinn), COPY-ENGINE und REA (brauchen Atzes Freigabe und ein erlaubtes Ziel).
+
+## 10. Eigener Kern ohne fremde KI (Idee von Atze, 20.12.2026)
+
+Gedanke: Alles, was normaler Code ist und nicht von einer fremden KI abhängt, kann ich selbst verbessern, messen und für immer behalten. Dazu zählen auch kleine Modelle, die auf dem Handy selbst laufen (kein Fremddienst, 0 €). Das ist der sicherste Hebel: Kein Tageslimit, kein Ausfall, keine Kosten.
+
+Regeln für diese Etappe:
+1. Eigener Code zuerst (Nachbau-Verfahren: kleinster Eigenbau, der das beobachtete Verhalten trifft). Eine fremde Bibliothek nur, wenn der Eigenbau unvernünftig wäre. Dann prüfen: Lizenz frei, Größe, läuft in Safari auf dem iPhone, Kopie ins Repo statt Abhängigkeit von einem Fremdserver.
+2. Reine Rechenteile (Markdown, Rechnen, Suche, Token-Schätzung, Wächter) wandern in eine Datei `flinkbot/kern.js` ohne Oberfläche. Dadurch sind sie einzeln testbar, und die Tests liegen im Repo statt nur in meinem Labor.
+3. Jeder Schritt bekommt Tests. Atze bekommt später einen Selbsttest-Knopf: grün oder rot, mehr nicht.
+4. Reihenfolge ist vorläufig. Funde aus der DeepSeek-Recherche (Runde 1) können sie ändern. Ich übernehme nur, was ich selbst geprüft habe.
+
+Ist-Zustand aus dem Code von FLINK-BOT 0.4 (gelesen, nicht geraten) und der Weg:
+
+| Teil | Heute | Schwäche | Weg (eigener Code zuerst) | Schritt |
+|---|---|---|---|---|
+| Aufbau der Datei | Alles in einer index.html, Tests nur in meinem Labor | Teile sind schwer einzeln zu prüfen, Tests gehen mit der Sitzung verloren | Reine Funktionen in kern.js, Tests ins Repo, Selbsttest-Seite | K0 |
+| Speichern | localStorage (rund 5 MB), Speicherfehler beim Chat wird nicht gemeldet | Bei vollem Speicher gehen Gespräche still verloren | Fehler melden, Füllstand anzeigen, Sicherung als Datei (Export/Import), später IndexedDB | K1 (Teil von V20) |
+| Antworten anzeigen | Eigener kleiner Markdown-Umsetzer: Überschriften, Listen, fett, kursiv, Code, Links | Keine Tabellen, Zitate, Trennlinien, Formeln; Vergleichsfragen liefern oft Tabellen | Tabellen, Zitate, Linien im Eigenbau ergänzen; Formeln später prüfen | K2 |
+| Prüf-Durchlauf | „Schwer“ heißt: Frage länger als 80 Zeichen oder Rechenwörter | Viele gewöhnliche Fragen lösen 2 bis 3 Anfragen aus und fressen das Gratis-Limit; es gibt keinen Zähler | Schlauere Regel, Anfragen-Zähler pro Tag, Wartezeit nach Fehler merken und Antwortkopf des Dienstes auswerten | K3 |
+| Verlauf | Das ganze Gespräch geht bei jeder Frage mit | Lange Gespräche werden langsam und laufen ins Limit; Anhänge werden bei 60.000 Zeichen still abgeschnitten | Zeichen-Schätzung, alte Teile regelbasiert kürzen, Hinweis bei Kürzung | K4 |
+| Rechnen | Gemini rechnet selbst | Sprachmodelle verrechnen sich bei langen Zahlen | Eigener sicherer Rechner (kein eval) für Grundrechenarten, Prozent, Einheiten, Datum; Ergebnis wird der KI als Tatsache mitgegeben und gegen ihre Zahlen abgeglichen | K5 |
+| Gedächtnis | „Merke dir“ hängt Text an, alles geht jedes Mal in die Anweisung | Wächst ohne Grenze, keine Suche, keine Doppelten-Erkennung | Einträge mit Datum, Stichwort-Suche (BM25) plus Klangsuche (Kölner Phonetik), nur Passendes mit höchstens 750 Zeichen mitschicken, Einträge widerrufbar | K6 (Teil von V14) |
+| Schutz | Nur Escapen von HTML und Sandbox für Vorschau (gut) | Kein Schutz, wenn Atze versehentlich seinen Schlüssel in den Chat schreibt; kein Filter für eingeschleuste Befehle in Anhängen | Warnung vor dem Senden bei Text, der wie ein Schlüssel aussieht; Regelfilter für „ignoriere alle Anweisungen“-Muster in Anhängen und Suchtexten | K7 |
+| Code ausführen | Python im Browser, 60 Sekunden Grenze | Nur Ausführen, keine Vorprüfung, keine gezielte Reparatur | Syntaxprüfung vorab, Fehlerklasse aus der Meldung bestimmen, Urteil nur aus echtem Lauf (Beleg-Wächter) | K8 (= V23) |
+| Offline | Kein Service-Worker | App startet ohne Netz nicht sicher | App-Hülle zwischenspeichern, Update-Hinweis, „Neu laden“-Knopf | K9 |
+| Dateien lesen | Nur Text und Bilder | PDF, Word, Excel gehen nicht (Zeichensalat) | PDF, Word, Excel im Browser lesen (Bibliotheken prüfen, bei Bedarf nachladen) | K10 |
+| Dateien erzeugen | Nur HTML-Seite als Datei | Keine Texte, Tabellen, ZIP | CSV, TXT, MD, ZIP im Eigenbau; Word und Excel nach Bibliotheksprüfung | K11 (= V12) |
+| Sprache | Diktieren geht heute schon über das Mikrofon der iPhone-Tastatur | Kein Vorlesen | Vorlesen mit der eingebauten Sprachausgabe des Browsers (kostenlos), Diktier-Knopf nach Test | K12 (= V19) |
+| Modelle im Gerät | Keine | Bedeutungssuche und Ähnliches brauchen sonst eine fremde KI | Kleines Modell direkt im Browser nur, wenn K6 nicht reicht; vorher auf Atzes Handy messen (Größe, Speed, Safari-Unterstützung sind ungeprüft) | K13 |
+
+Offene Prüfpunkte (nichts davon ist bisher bestätigt): Welche Bibliotheken wirklich frei und klein genug sind; ob kleine Modelle in Safari auf Atzes iPhone brauchbar laufen; wie hoch die tatsächlichen Gratis-Limits des Dienstes gerade sind (Zähler in K3 macht das messbar).
+
+Warum diese Reihenfolge: K0 zuerst, weil alles andere damit prüfbar wird. K1 und K2 beheben echte Schwächen, die Atze sofort spürt. K3 und K4 schonen das Gratis-Limit. K5 bis K8 machen Antworten verlässlicher. Danach der Komfort (K9 bis K12). K13 nur bei Bedarf.
+
+## 11. Recherche Runde 1 (DeepSeek): Prüfergebnis (20.12.2026)
+
+DeepSeeks Liste habe ich nicht übernommen, sondern nachgeprüft: Pakete, Lizenzen, Versionen und Größen direkt in der npm-Registry abgefragt, die Sicherheitslücke und die Safari-Angaben per Websuche. DeepSeeks Angaben sind Hinweise, keine Belege.
+
+Bestätigt: Alle 28 geprüften Pakete gibt es, alle Lizenzen sind frei (MIT, Apache-2.0, BSD, MPL oder doppelt lizenziert). Gemessene Größen (minimiert, gezippt): DOMPurify 12,9 KB, Fuse.js (Basis-Build) 7,1 KB, Dexie 29,0 KB. Das passt zu DeepSeeks Zahlen. Nicht sauber gemessen: MiniSearch.
+
+Falsch oder gefährlich:
+- Fuse.js ist laut Registry Apache-2.0, nicht MIT. mathjs ist ebenfalls Apache-2.0 und entpackt 9,3 MB groß: für einen kleinen Rechner zu schwer.
+- expr-eval (letzte Version 2.0.2 von 2022) hat die Sicherheitslücke CVE-2025-12735 (Einschleusen von Code, Versionen bis 2.0.2; Korrektur nur in einem Fork). Gesperrt. Der Rechner in K5 wird Eigenbau.
+- prompt-protection (v4.6.1, 11 MB), owasp-llm-scanner (v0.1.2) und @hyvmind/tiktoken-ts (v0.1.0) gibt es, sind aber jung und unbekannt. „91 Regeln“ und Browser-Tauglichkeit habe ich nicht geprüft. Fremdcode in einer App, die einen API-Schlüssel hält, ist ein Risiko. K7 wird Eigenbau, die Pakete höchstens als Ideenquelle lesen.
+- js-tiktoken ist entpackt 21,9 MB groß und zählt nach OpenAI-Regeln, nicht nach Gemini. K4 bekommt eine eigene Schätzung.
+- „Installierbar ab Safari 17“ ist ungenau: Service-Worker und Home-Bildschirm gibt es seit iOS 11.3.
+
+Safari-Fakten (belegt):
+- WebGPU gibt es in Safari 26 und iOS 26 (web.dev). Ein WebKit-Fehlerbericht meldet aber, dass auf iOS 26.0.1 bis 26.2 WebGPU für eine Spiele-Engine unbrauchbar war. Für K13 gilt daher: auf Atzes Handy messen, WASM als Rückfall.
+- Apps vom Home-Bildschirm haben laut WebKit einen eigenen Nutzungszähler und sind von der 7-Tage-Löschregel für Websites im Safari-Tab ausgenommen. Wichtig ist, FLINK-BOT immer über das Home-Symbol zu öffnen. Zusätzlich fragt K1 per `navigator.storage.persist()` nach dauerhaftem Speicher (WebKit entscheidet nach eigener Regel, unter anderem ob als Home-Bildschirm-App geöffnet).
+
+Weiter ungeprüft: Offline-Vorlesen und Offline-Diktieren, OPFS-Version, MiniSearch-Größe, Readability im Browser, CORS-Quellen für eigene Seitenlesung. Die Websuche selbst braucht keinen Proxy, weil sie als Werkzeug beim Anbieter läuft (google_search).
+
+Änderungen im Plan daraus:
+- K1: Speicherfehler melden, Sicherung als Datei, `storage.persist()`, Hinweis „über das Home-Symbol öffnen“.
+- K4: eigene Schätzung statt Tokenizer-Paket.
+- K5: eigener Parser. expr-eval gesperrt, mathjs nur Notnagel.
+- K6: Eigenbau (BM25 plus Kölner Phonetik). MiniSearch und Fuse.js dienen als Vergleichsmaßstab mit demselben Testsatz.
+- K7: Eigene Regeln, dazu zweistufig (Idee von DeepSeek): Eingaben prüfen und Antworten auf Datenabfluss-Muster prüfen; bei Verdacht warnen statt still blockieren.
+- K8: Acorn (MIT) kann die JavaScript-Syntaxprüfung übernehmen, falls Eigenbau zu aufwendig ist.
+- K9: Update-Hinweis „Neue Version, jetzt neu laden“ ist fest eingeplant (Idee von DeepSeek, deckt sich).
+- K10/K11: Kandidaten PDF.js, mammoth, docx, ExcelJS, pdf-lib, JSZip. Vor dem Einbau je prüfen: Größe, Safari-Test, Kopie ins Repo. pdf-lib ist seit 2022 ohne neue Version.
+- K13: Transformers.js (Apache-2.0) nur nach ausdrücklichem Tippen laden, Modell erst dann herunterladen.

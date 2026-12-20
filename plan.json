@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 15:50",
- "jetzt": "Atze: FLINK-BOT 0.4 testen: ☰ → Einstellungen → „Antwort prüfen“ ansehen, dann eine schwere Frage stellen (zum Beispiel „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“). Danach messe ich Vorher-nachher.",
+ "stand": "20.12.2026 15:58",
+ "jetzt": "Atze: Den Runde-2-Auftrag aus dem Chat bei DeepSeek einfügen und die Antwort hier einfügen. Außerdem offen: FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, dann „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“ fragen).",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -203,6 +203,82 @@
     {
      "id": "W",
      "name": "Wiederverwenden",
+     "s": "offen"
+    }
+   ]
+  },
+  {
+   "id": "K",
+   "name": "Eigener Kern ohne fremde KI",
+   "schritte": [
+    {
+     "id": "K0",
+     "name": "Kern-Datei und Selbsttest (Tests ins Repo)",
+     "s": "offen"
+    },
+    {
+     "id": "K1",
+     "name": "Speicher sicher: Fehler melden, Sicherung als Datei, Dauerspeicher",
+     "s": "offen"
+    },
+    {
+     "id": "K2",
+     "name": "Tabellen, Zitate, Linien in Antworten",
+     "s": "offen"
+    },
+    {
+     "id": "K3",
+     "name": "Limit-Wächter: Zähler, schlauere Prüf-Regel",
+     "s": "offen"
+    },
+    {
+     "id": "K4",
+     "name": "Verlauf und Anhänge kürzen mit Hinweis",
+     "s": "offen"
+    },
+    {
+     "id": "K5",
+     "name": "Eigener Rechner (expr-eval gesperrt), Ergebnis abgleichen",
+     "s": "offen"
+    },
+    {
+     "id": "K6",
+     "name": "Gedächtnis-Suche (Stichwort plus Klang)",
+     "s": "offen"
+    },
+    {
+     "id": "K7",
+     "name": "Schlüssel-Warnung und Befehls-Filter (Eigenbau)",
+     "s": "offen"
+    },
+    {
+     "id": "K8",
+     "name": "Code-Wächter (= V23)",
+     "s": "offen"
+    },
+    {
+     "id": "K9",
+     "name": "Offline-Hülle und Update-Hinweis",
+     "s": "offen"
+    },
+    {
+     "id": "K10",
+     "name": "PDF, Word, Excel lesen",
+     "s": "offen"
+    },
+    {
+     "id": "K11",
+     "name": "Dateien erzeugen (= V12)",
+     "s": "offen"
+    },
+    {
+     "id": "K12",
+     "name": "Vorlesen (= V19)",
+     "s": "offen"
+    },
+    {
+     "id": "K13",
+     "name": "Kleines Modell im Gerät (nur bei Bedarf)",
      "s": "offen"
     }
    ]
