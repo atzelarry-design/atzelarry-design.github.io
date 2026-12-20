@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 18:57",
- "jetzt": "Atze: FLINK-BOT 2.0 Beta testen: „/team …“ mit einer großen Aufgabe, danach ☰ → 🚀 Selbst-Update.",
+ "stand": "20.12.2026 20:35",
+ "jetzt": "Atze: FLINK-BOT über das Home-Bildschirm-Symbol öffnen, Kachel „Handy-Gehirn“, Gemma laden, Prüfsatz starten, Zahl schicken.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -142,12 +142,12 @@
     {
      "id": "V14",
      "name": "Gedächtnis lernt von selbst",
-     "s": "offen"
+     "s": "lauf"
     },
     {
      "id": "V15",
-     "name": "Lange Aufgaben in Schritten",
-     "s": "offen"
+     "name": "Lange Aufgaben in Schritten (Team, 2.0)",
+     "s": "lauf"
     },
     {
      "id": "V18",
@@ -161,18 +161,18 @@
     },
     {
      "id": "V20",
-     "name": "Sicherung",
-     "s": "offen"
+     "name": "Sicherung (ohne Schlüssel)",
+     "s": "lauf"
     },
     {
      "id": "V21",
-     "name": "Modell-Weiche (nur kostenlose Gehirne)",
-     "s": "offen"
+     "name": "Modell-Weiche: Matroschka-Turm",
+     "s": "lauf"
     },
     {
      "id": "V23",
-     "name": "Beleg-Wächter für Code (läuft wirklich?)",
-     "s": "offen"
+     "name": "Code im Team wirklich ausführen und prüfen (teilweise)",
+     "s": "lauf"
     }
    ]
   },
@@ -182,8 +182,8 @@
    "schritte": [
     {
      "id": "V22",
-     "name": "Eigenes Gehirn anschließen (Matroschka)",
-     "s": "offen"
+     "name": "Eigene Schlüssel anschließen (OpenAI, Anthropic, Groq, OpenRouter)",
+     "s": "lauf"
     },
     {
      "id": "D3a",
@@ -192,13 +192,13 @@
     },
     {
      "id": "V16",
-     "name": "Fähigkeiten per Knopf",
-     "s": "offen"
+     "name": "Fähigkeiten per Schrägstrich (/name)",
+     "s": "lauf"
     },
     {
      "id": "V17",
-     "name": "Bot baut Fähigkeiten, Türsteher prüft",
-     "s": "offen"
+     "name": "Bot legt Fähigkeiten an, Anleitungs-Wächter prüft (teilweise)",
+     "s": "lauf"
     },
     {
      "id": "W",
@@ -533,7 +533,27 @@
     },
     {
      "id": "K65",
-     "name": "Umbau mit dem Stift: Kreis malen, Wunsch schreiben, sicherer Selbst-Umbau (2.2)",
+     "name": "Umbau mit dem Stift (ersetzt in 2.3 durch K66)",
+     "s": "lauf"
+    },
+    {
+     "id": "K66",
+     "name": "Änderungswunsch per Screenshot mit Markierung (2.3)",
+     "s": "lauf"
+    },
+    {
+     "id": "K67",
+     "name": "Ruhiges Dunkel-Design mit Kacheln (2.4)",
+     "s": "lauf"
+    },
+    {
+     "id": "K68",
+     "name": "Gesamttest-Seite: 167 Prüfungen, auf dem iPhone grün",
+     "s": "lauf"
+    },
+    {
+     "id": "K69",
+     "name": "Absturz-Wächter für das Handy-Gehirn",
      "s": "lauf"
     }
    ]

@@ -562,3 +562,9 @@ Eine Seite, ein Knopf: Kern (112 + Reihenfolge-Probe), Selbst-Update (12), Team/
 ### 28d. Absturz-Wächter für das Handy-Gehirn (20.12.)
 
 Atze öffnete die Gehirn-Seite im kleinen Fenster der Claude-App (Stromsparmodus an): beim Laden von Gemma aus dem Speicher (5 %) stürzte die Seite ab und lud neu („wiederholt ein Problem aufgetreten“). Vermutung: zu wenig Arbeitsspeicher in diesem Fenster; früher lief Gemma auf demselben iPhone. Noch nicht belegt. Neu: gehirn.html merkt sich das Laden (`fb_ladeflag`), erkennt beim nächsten Öffnen den Absturz, zählt ihn (`fb_absturz_n`), zeigt eine Warnung und nennt den Weg über das Home-Bildschirm-Symbol und die Kachel „Handy-Gehirn“; der Bericht nennt die Umgebung (Browser / Home-Bildschirm-App / Fenster in einer App). Offen: dasselbe Wächter-Prinzip in FLINK-BOT selbst (lokalStart).
+
+### 29. Ehrlicher Stand 20.12.2026 abends (Seite `stand.html`, Daten `stand.json`)
+
+Vier Fassungen (für Gemini, für Laien, für KI-Forscher, maschinenlesbar) und der Vergleich Morgenplan gegen heute.
+Zahlen aus plan.json: Plan vom Morgen 68 Punkte (36 Meilensteine, K0–K31 = 32), davon 48 gebaut und 20 offen; darüber hinaus 37 Punkte (32 gebaut, 5 offen); gesamt 80 von 105 gebaut. „Gebaut“ = im Labor und im Gesamttest geprüft, nicht zwingend mit echten Gehirnen am iPhone bestätigt.
+Urteil: Funktionsumfang über dem Morgenplan, Ziel „wie Claude Max für 0 €“ nicht erreicht und nicht gemessen (Messlatte nie auf dem iPhone gelaufen).
