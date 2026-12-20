@@ -94,6 +94,7 @@ async function lauf(){
     gr.zeile('ok','Version '+w.VERSION);
     p('Eingabefeld und Senden-Knopf da',!!dok.getElementById('feld')&&!!dok.getElementById('senden'));
     p('Menü, Einstellungen und Selbst-Update da',!!dok.getElementById('seite')&&!!dok.getElementById('ov_einst')&&!!dok.getElementById('ov_upd'));
+    w.AKT=null;w.zeige();
     p('8 Kacheln auf dem Startbildschirm',dok.querySelectorAll('.kacheln button').length===8,'gefunden: '+dok.querySelectorAll('.kacheln button').length);
     p('Begrüßung nach Tageszeit',/Guten|Gute Nacht/.test((dok.querySelector('#leer h2')||{}).textContent||''));
     p('Änderungswunsch-Knopf im Menü',!!dok.getElementById('wunschKnopf'));
