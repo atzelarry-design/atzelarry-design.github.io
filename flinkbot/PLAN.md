@@ -412,3 +412,19 @@ Später, falls ein eigener Rechner dauerhaft läuft: dann die echten Programme d
 
 Eingebaut und im Labor geprüft (mit nachgestellten Anbietern, keine Seitenfehler): Fähigkeiten mit „/name“ (5 eingebaut, eigene per „Neue Fähigkeit: Name: Anleitung“), /recherche (3 Teilfragen parallel, 5 Anfragen, Quellen gesammelt, Ergebnisse als Fremddaten umhüllt), Antwort-Speicher 24 Stunden für gleiche Erstfragen, Klick-Signale unter jeder Antwort mit Steckbrief, Anleitungs-Wächter-Hinweis, Sicherung herunterladen/zurückholen ohne Schlüssel, Bericht-Knopf, Teilen-Eingang über ?text=&url=, Gehirn im Handy (WebLLM 0.2.89, Apache-2.0) als letzte Stufe und eigene Testseite gehirn.html. Auf dem iPhone noch ungeprüft; ob WebLLM auf iOS-Safari läuft, zeigt erst Atzes Test.
 
+## 20. Nachbau-Verfahren an Offline-KI-Apps (PocketPal, Google AI Edge Gallery, Locally AI), 20.12.2026
+
+Beobachtetes Verhalten (aus Atzes eingefügter Übersicht, Quellen dort; Apps selbst nicht installiert):
+- Modell einmal im WLAN laden, danach offline und im Flugmodus nutzbar, Daten bleiben im Gerät.
+- PocketPal: Modellauswahl mit Größe, Download-Fortschritt, Leistungsmessung, Rollen („Pals“).
+- Edge Gallery: Googles Gemma-Modelle, schnell. Locally AI: Kurzbefehle/Siri.
+- Grenze: kein aktuelles Wissen, schwächer bei Fachfragen.
+
+Nachbau in FLINK-BOT 0.7 (eigener Code, Labor geprüft):
+- gehirn.html: Modellauswahl mit Größe und Passt-Hinweis, Fortschritt, Messfrage mit Wörtern pro Sekunde, „Schon im Handy gespeichert“, Modell löschen, „Als Gehirn für FLINK-BOT verwenden“.
+- Neue Modelle laut WebLLM-Liste 0.2.89: Gemma 4 E2B (3,4 GB, Versuch), Qwen 3.5 0,8 B und 2 B, Hermes 3 (Nous Research) 3 B.
+- Rollen = Fähigkeiten (0.6). Kurzbefehl/Siri = Teilen-Eingang (0.6), Anleitung folgt.
+- Offline-Hülle (sw.js): erst Netz, ohne Netz aus dem Speicher. Vorab-Weiche läuft offline (Labor).
+- K28 erledigt für WebLLM: Datei fest im Repo (lib/web-llm-0.2.89.js, Apache-2.0, SHA-256 in lib/web-llm-0.2.89.sha256), kein fremder Server mehr für den Programmteil. Modelldateien kommen weiter von Hugging Face und werden im Handy gespeichert.
+- Ungeprüft: ob WebLLM unter iOS-Safari lädt und ob die großen Modelle in Safaris Speichergrenze passen; ob das Modell offline startet.
+

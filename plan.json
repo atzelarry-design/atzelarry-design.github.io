@@ -1,5 +1,5 @@
 {
- "stand": "20.12.2026 16:58",
+ "stand": "20.12.2026 17:02",
  "jetzt": "Atze: 1) Gehirn im Handy laden (https://atzelarry-design.github.io/flinkbot/gehirn.html). 2) FLINK-BOT 0.6 testen (/recherche, Daumen, Sicherung, Bericht kopieren).",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -258,8 +258,8 @@
     },
     {
      "id": "K9",
-     "name": "Offline-Hülle und Update-Hinweis",
-     "s": "offen"
+     "name": "Offline-Hülle (in 0.7 eingebaut)",
+     "s": "lauf"
     },
     {
      "id": "K10",
@@ -353,8 +353,8 @@
     },
     {
      "id": "K28",
-     "name": "Bibliotheken fest einpacken: feste Version plus Prüfsumme, nicht von fremdem Server",
-     "s": "offen"
+     "name": "Bibliotheken fest einpacken (WebLLM erledigt, weitere offen)",
+     "s": "lauf"
     },
     {
      "id": "K29",

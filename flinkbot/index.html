@@ -146,7 +146,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 
 <script src="kern.js"></script>
 <script>
-var VERSION = "0.6";
+var VERSION = "0.7";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -522,7 +522,7 @@ var LOKAL = null;
 function lokalFrage(c, bot){
   bot.s = "🧠 Gehirn im Handy lädt …"; MALT = 0; malen(bot);
   var mod = lies("fb_lokal_mod", "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
-  var start = LOKAL ? Promise.resolve(LOKAL) : import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm").then(function(w){ return w.CreateMLCEngine(mod); }).then(function(e){ LOKAL = e; return e; });
+  var start = LOKAL ? Promise.resolve(LOKAL) : import("./lib/web-llm-0.2.89.js").then(function(w){ return w.CreateMLCEngine(mod); }).then(function(e){ LOKAL = e; return e; });
   return start.then(function(e){
     bot.s = "🧠 Antwort vom Gehirn im Handy (ohne Netz, schwächer)"; MALT = 0;
     var msgs = [{role: "system", content: "Du bist FLINK-BOT. Antworte auf Deutsch, kurz und ehrlich. Sag, wenn du unsicher bist."}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-6).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; }));
@@ -645,6 +645,7 @@ function sendenKlick(){
 function hoehe(){ var f = $("feld"); f.style.height = "auto"; f.style.height = Math.min(f.scrollHeight, 140) + "px"; }
 $("feld").addEventListener("input", hoehe);
 zeige();
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
 </html>

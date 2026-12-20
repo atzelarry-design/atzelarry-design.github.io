@@ -23,11 +23,13 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <p>Lädt ein kleines KI-Modell direkt in dieses iPhone. Danach antwortet es ohne Internet und ohne Tageslimit. Beim ersten Mal wird das Modell einmal heruntergeladen (siehe Größe), am besten im WLAN.</p>
 <h2>1. Modell wählen</h2>
 <select id="mod">
-<option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 1,5 B · etwa 1 GB · empfohlen</option>
-<option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 0,5 B · etwa 0,4 GB · schnell, schwach</option>
-<option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">Qwen 2.5 · 3 B · etwa 2 GB · besser, langsamer</option>
-<option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 · 3 B · etwa 2 GB</option>
+<option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 1,5 B · 1,6 GB · sicher, empfohlen zum Start</option>
+<option value="Qwen3.5-0.8B-q4f16_1-MLC">Qwen 3.5 · 0,8 B · 1,6 GB · neu, schnell</option>
+<option value="Hermes-3-Llama-3.2-3B-q4f16_1-MLC">Hermes 3 (Nous Research) · 3 B · 2,3 GB · besser</option>
+<option value="Qwen3.5-2B-q4f16_1-MLC">Qwen 3.5 · 2 B · 2,2 GB · besser</option>
+<option value="gemma-4-E2B-it-q4f16_1-MLC">Gemma 4 E2B (Google) · 3,4 GB · am besten, Versuch</option>
 </select>
+<p id="passt"></p>
 <button id="laden">Modell laden</button>
 <div class="bar"><i id="balken"></i></div>
 <div class="box" id="stand">Noch nicht geladen.</div>
@@ -38,6 +40,11 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <input id="frage" placeholder="Frag das Gehirn im Handy …">
 <button id="fragen" disabled>Fragen</button>
 <div class="box" id="eigene"></div>
+<h2>4. Für FLINK-BOT übernehmen</h2>
+<p>Danach springt dieses Modell in FLINK-BOT ein, wenn alle anderen Gehirne voll sind oder kein Netz da ist.</p>
+<button id="nutzen" disabled>Als Gehirn für FLINK-BOT verwenden</button>
+<div class="box" id="nutzinfo"></div>
+<button id="weg" style="background:#555">Gewähltes Modell vom Handy löschen</button>
 <h2>Ergebnis</h2>
 <button id="kopie">Ergebnis kopieren</button>
 <div class="box" id="bericht"></div>
@@ -48,17 +55,27 @@ let engine = null, webllm = null;
 function bericht() { $("bericht").textContent = Object.entries(R).map(([k, v]) => k + ": " + v).join("\n"); window.__gh = R; }
 bericht();
 if (!navigator.gpu) { $("stand").textContent = "Dieses Gerät oder dieser Browser bietet kein WebGPU an. Das Gehirn im Handy läuft hier nicht."; $("laden").disabled = true; }
+const GROESSE = {"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":1630,"Qwen3.5-0.8B-q4f16_1-MLC":1629,"Hermes-3-Llama-3.2-3B-q4f16_1-MLC":2264,"Qwen3.5-2B-q4f16_1-MLC":2245,"gemma-4-E2B-it-q4f16_1-MLC":3387};
+async function passt() {
+  const mb = GROESSE[$("mod").value] || 0; let txt = mb <= 1700 ? "Passt sicher." : mb <= 2400 ? "Sollte auf neuen iPhones passen (Safari begrenzt den Speicher pro Seite)." : "Groß: kann Safari zum Neuladen bringen. Dann ein kleineres wählen.";
+  try { webllm = webllm || await import("./lib/web-llm-0.2.89.js"); if (await webllm.hasModelInCache($("mod").value)) txt += " Schon im Handy gespeichert."; } catch (e) {}
+  $("passt").textContent = txt;
+}
+$("mod").onchange = passt; passt();
+$("nutzen").onclick = () => { localStorage.setItem("fb_lokal_mod", JSON.stringify(R.modell)); localStorage.setItem("fb_lokal", JSON.stringify(true)); $("nutzinfo").textContent = "Fertig ✓ FLINK-BOT nutzt jetzt " + R.modell + " als letzte Stufe."; };
+$("weg").onclick = async () => { const m = $("mod").value; if (!confirm("Modell " + m + " vom Handy löschen? Es kann jederzeit neu geladen werden.")) return;
+  try { webllm = webllm || await import("./lib/web-llm-0.2.89.js"); await webllm.deleteModelAllInfoInCache(m); $("nutzinfo").textContent = "Gelöscht ✓"; passt(); } catch (e) { $("nutzinfo").textContent = "Löschen ging nicht: " + String(e.message || e).slice(0, 150); } };
 $("laden").onclick = async () => {
   $("laden").disabled = true; const mod = $("mod").value; R.modell = mod; const t0 = performance.now();
   try {
     $("stand").textContent = "Lade Programmteil …";
-    webllm = webllm || await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm");
+    webllm = webllm || await import("./lib/web-llm-0.2.89.js");
     engine = await webllm.CreateMLCEngine(mod, { initProgressCallback: (p) => {
       $("stand").textContent = p.text || ""; if (typeof p.progress === "number") $("balken").style.width = Math.round(p.progress * 100) + "%";
     } });
     R.ladezeit_s = Math.round((performance.now() - t0) / 1000); R.laden = "ok";
     $("stand").textContent = "Geladen in " + R.ladezeit_s + " Sekunden. Beim nächsten Mal geht es schneller (bleibt im Handy gespeichert).";
-    $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false;
+    $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false; $("nutzen").disabled = false; passt();
   } catch (e) {
     R.laden = "FEHLER: " + String(e && e.message || e).slice(0, 200);
     $("stand").textContent = "Laden hat nicht geklappt: " + String(e && e.message || e).slice(0, 300); $("laden").disabled = false;
