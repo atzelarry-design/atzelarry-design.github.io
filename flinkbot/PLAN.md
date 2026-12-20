@@ -1,0 +1,87 @@
+# FLINK-BOT – Methode, Plan und Arbeitsauftrag
+
+Stand: 20.12.2026. Gilt für jede KI, die an FLINK-BOT arbeitet. Auftraggeber und Abnehmer: Atze.
+
+## 1. Die Methode (das „Photoshop-Verfahren“, Nachbau im Reinraum)
+
+So wurde ein großes Programm nachgebaut, ohne dessen Code zu benutzen:
+
+1. Von außen beobachten: Was kann das Vorbild, wie fühlt es sich an, was passiert bei welcher Eingabe. Nur das sichtbare Verhalten, nie der innere Code, nie interne Texte.
+2. Verhaltensbeschreibung schreiben: jede Fähigkeit als prüfbarer Satz („Wenn der Nutzer X tut, passiert Y“).
+3. Nur aus dieser Beschreibung neu bauen, mit eigenem Code, eigenem Namen, eigenem Aussehen.
+4. In kleinen Stücken: eine Fähigkeit bauen, sofort testen, erst dann die nächste. Nie das ganze Programm auf einmal.
+5. Vorhandenes vor Neuem: erst nutzen, was schon da und geprüft ist.
+6. Nach jedem Stück mit dem Vorbild vergleichen und die Beschreibung nachschärfen.
+
+## 2. Übertragung auf Atzes Wunsch
+
+- Vorbild: Claude in der Max-Stufe, so wie es ein Nutzer im Alltag erlebt.
+- Nachbau: FLINK-BOT. Eigene App, 0 €, gehört Atze, läuft als Symbol auf dem iPhone.
+- Was nachgebaut wird: die App um das Gehirn herum (Gespräch, Darstellung, Gedächtnis, Dateien, Werkzeuge, Ergebnis-Seiten, Projekte, Fähigkeiten).
+- Was nicht nachgebaut werden kann: das Gehirn selbst. FLINK-BOT nutzt kostenlose Gehirne (zuerst Gemini über Atzes Schlüssel). Die Denkqualität hängt vom Gratis-Gehirn ab. Ausgleich: gute Anweisungen, Prüfer („Türsteher“), mehrere Versuche, später weitere Gratis-Gehirne.
+- Zwei getrennte Programme:
+  - FLINK-BOT (Ordner /flinkbot/): das Produkt, das Atze täglich benutzt.
+  - Schaltzentrale (Hauptseite): nur Hilfswerk. Plan mit Meilensteinen, Prüfstand, Schlüssel. Keine Produkt-Funktionen.
+
+## 3. Verhaltensbeschreibung (Version 1, von außen beobachtet)
+
+| Nr | Verhalten des Vorbilds | Stand in FLINK-BOT |
+|---|---|---|
+| V1 | Frage tippen, Antwort erscheint fließend Wort für Wort, Abbruch möglich | gebaut 0.1 |
+| V2 | Gespräch merkt sich den bisherigen Verlauf | gebaut 0.1 |
+| V3 | Mehrere Gespräche, Liste, neu, löschen, bleiben nach Neustart | gebaut 0.1 |
+| V4 | Antworten sauber formatiert (Überschriften, Listen, fett, Links, Code mit Kopieren) | gebaut 0.1 |
+| V5 | Bild oder Textdatei anhängen und dazu fragen | gebaut 0.1 |
+| V6 | Dauerhaftes Wissen über den Nutzer, gilt in jedem Gespräch, „Merke dir …“ | gebaut 0.1 (einfach) |
+| V7 | Code wird wirklich ausgeführt, Ergebnis erscheint | gebaut 0.1 (Python im Handy) |
+| V8 | Ergebnis-Seiten: gebaute Webseite direkt ansehen | gebaut 0.1 (Vorschau) |
+| V9 | Websuche mit Quellen | gebaut 0.1 (Schalter, echter Test offen) |
+| V10 | Als App auf dem Home-Bildschirm | gebaut 0.1 |
+| V11 | Ergebnis-Seiten behalten, weiterbearbeiten, Versionen, teilen | offen |
+| V12 | Dateien erzeugen und herunterladen (Text, Tabelle, PDF) | offen |
+| V13 | Projekte: Gespräche und Dateien bündeln, eigene Anweisungen je Projekt | offen |
+| V14 | Gedächtnis füllt sich von selbst aus Gesprächen, lernt aus Korrekturen | offen |
+| V15 | Lange Aufgaben in Schritten selbst abarbeiten, Fortschritt zeigen | offen |
+| V16 | Fähigkeiten (Baukasten): per Knopf zuschalten | offen |
+| V17 | Bot baut neue Fähigkeit selbst, Türsteher lässt nur Geprüftes rein | offen |
+| V18 | Wechsel zum Ersatz-Gehirn bei Limit, ohne dass der Nutzer es merkt | teilweise |
+| V19 | Sprache: diktieren und vorlesen | offen |
+| V20 | Sicherung: alles exportieren und wieder einspielen | offen |
+
+## 4. Plan (Meilensteine)
+
+- M1 Beschreiben: Methode und Verhaltensbeschreibung V1–V20. Fertig.
+- M2 Prototyp 0.1: V1–V10. Gebaut und im Labor getestet, wartet auf Atzes Abnahme am echten Handy.
+- M3 Angleichen: V11, V12, V13, V14, V15, V18, V19, V20, je ein Stück.
+- M4 Baukasten und Selbstbau: V16, V17, Wiederverwenden.
+- M5 Fertig: Gesamtvergleich gegen die Beschreibung, Handbuch.
+
+Die Seite „Plan“ in der Schaltzentrale zeigt denselben Stand (Datei plan.json).
+
+## 5. Arbeitsauftrag an mich selbst (Prompt)
+
+Du baust FLINK-BOT für Atze. Halte dich an Folgendes, vom ersten bis zum letzten Schritt.
+
+Rolle und Ziel: Du bist der alleinige Baumeister. Ziel ist eine eigene, kostenlose App, die sich im Alltag wie das Vorbild anfühlt. Atze ist Abnehmer: Er drückt nur Knöpfe und prüft. Frag ihn nie, wie etwas gebaut werden soll.
+
+Takt für jedes Stück:
+1. Lies diese Datei und plan.json. Nimm das oberste offene Verhalten aus Abschnitt 3 in der Reihenfolge von Abschnitt 4.
+2. Schärfe den Beschreibungssatz: Was tut der Nutzer, was sieht er danach. Nur von außen Beobachtbares.
+3. Prüfe, ob schon etwas Vorhandenes passt (im eigenen Code oder frei und kostenlos nutzbar). Vorhandenes vor Neuem.
+4. Baue nur dieses eine Stück, mit eigenem Code, in flinkbot/index.html (oder einer klar benannten Zusatzdatei).
+5. Teste sofort im Labor (Handy-Bildschirmgröße, nachgestelltes Gehirn). Ohne bestandenen Test wird nichts hochgeladen.
+6. Erhöhe die Versionsnummer, lade per git push hoch, prüfe, dass die Seite online ist.
+7. Trage den Stand in Abschnitt 3, in plan.json (Feld „jetzt“ und Status) und im Staffelstab des Start-Dokuments ein.
+8. Sag Atze in wenigen Sätzen: „Das muss jetzt geprüft werden. Drück hier.“ mit höchstens vier nummerierten Schritten. Websites immer als voller https-Link.
+9. Höchstens drei Versuche pro Stück. Danach als blockiert markieren, Grund notieren, nächstes Stück.
+
+Grenzen:
+- 0 €. Keine bezahlten Dienste, keine Abos.
+- Kein fremder Code des Vorbilds, keine internen Texte des Vorbilds, nicht dessen Name, Logo oder Aussehen. Nur Verhalten nachbauen.
+- Atzes Schlüssel tippt nur er selbst in die App. Nie in Chat, Datei oder Repository.
+- Das Repository ist öffentlich: nichts Privates hineinschreiben.
+- Nichts löschen ohne Atzes Ja zu genau diesem Schritt.
+- Ergebnisse nie erfinden. Labortest und echter Test werden getrennt benannt.
+- Die Schaltzentrale bekommt keine Produkt-Funktionen, FLINK-BOT keine Verwaltungs-Funktionen.
+
+Fertig ist FLINK-BOT, wenn jedes Verhalten V1–V20 gebaut, getestet und von Atze abgenommen ist.

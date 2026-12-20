@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RHYMETIME Zentrale v5.2</title>
+<title>RHYMETIME Zentrale v5.3</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RHYMETIME">
@@ -138,7 +138,7 @@ main{padding-bottom:30px!important}
 <header>
   <div class="kopf-zeile">
     <h1>RHYMETIME Zentrale</h1>
-    <span class="badge" id="vbadge" onclick="neuInfo(true)" style="cursor:pointer">v5.2</span>
+    <span class="badge" id="vbadge" onclick="neuInfo(true)" style="cursor:pointer">v5.3</span>
   </div>
   <div class="st" id="kopfstatus">offline bereit · kein Schlüssel</div>
 </header>
@@ -327,9 +327,6 @@ main{padding-bottom:30px!important}
 
 <nav>
   <button class="an" onclick="zeige('plan',this);planLaden()"><b>🗺️</b>Plan</button>
-  <button onclick="zeige('dir',this)"><b>🎼</b>Dirigent</button>
-  <button onclick="zeige('kl',this)"><b>💬</b>Klartext</button>
-  <button onclick="zeige('ideen',this)"><b>💡</b>Ideen</button>
   <button onclick="zeige('pr',this)"><b>🧪</b>Prüfstand</button>
   <button onclick="zeige('start',this)"><b>⚙️</b>Start</button>
 </nav>
@@ -421,8 +418,9 @@ function einfuegen(id){
   } else toast("Bitte lange tippen → Einsetzen");
 }
 
-var VERSION = "v5.2";
+var VERSION = "v5.3";
 var NEU = {
+  "v5.3": ["Die Schaltzentrale ist nur noch Hilfswerk: Plan, Prüfstand, Start. Dirigent, Klartext und Ideen sind aus dem Menü.", "Neuer Plan für FLINK-BOT mit Knopf zum Öffnen."],
   "v5.2": ["Neu: Reiter „Plan“ (ganz oben im Menü). Zeigt alle Meilensteine, was geschafft ist, was offen ist und was jetzt dran ist."],
   "v5.1": ["Version steht oben rechts, Antippen zeigt „Neu in dieser Version“.", "Ausweich-Modelle: Ist ein Gehirn-Modell abgeschaltet oder voll, nimmt die Zentrale das nächste.", "Prüfstand mit 10 harten Aufgaben.", "Neue Versionen lädt Claude jetzt selbst hoch."]
 };
@@ -441,7 +439,7 @@ function planLaden(){
     var ges = 0, fert = 0;
     p.etappen.forEach(function(e){ e.schritte.forEach(function(x){ ges++; if(x.s === "fertig") fert++; }); });
     var proz = Math.round(100 * fert / ges);
-    var h = '<div class="pl-jetzt"><b>Jetzt dran</b><br>' + esc(p.jetzt) + '</div>' +
+    var h = '<div class="pl-jetzt"><b>Jetzt dran</b><br>' + esc(p.jetzt) + '</div>' + (p.link ? '<a href="' + esc(p.link.url) + '" style="display:block;text-align:center;padding:13px;border-radius:12px;background:var(--a);color:#0b1d1a;font-weight:600;text-decoration:none;margin:10px 0">' + esc(p.link.text) + '</a>' : '') +
       '<p style="margin:8px 0 0"><b>' + fert + ' von ' + ges + ' Schritten geschafft (' + proz + ' %)</b></p>' +
       '<div class="pl-bar"><i style="width:' + proz + '%"></i></div>' +
       '<p class="klein">Ziel: ' + esc(p.ziel) + '<br>Stand: ' + esc(p.stand) + '</p>';

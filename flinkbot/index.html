@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FLINK-BOT</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FLINK-BOT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14110f">
+<style>
+:root{--bg:#14110f;--k:#1f1b18;--k2:#2a2521;--r:#3a332d;--t:#f4efe9;--m:#a59a8e;--a:#ffd23f;--a2:#ff8a3d;--f:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;border-bottom:1px solid var(--r)}
+header h1{flex:1;font-size:18px;margin:0;letter-spacing:.5px}
+header h1 b{color:var(--a)}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--r);background:var(--k);color:var(--t);font-size:20px}
+#liste{flex:1;overflow-y:auto;padding:14px 12px 20px;-webkit-overflow-scrolling:touch}
+.msg{max-width:100%;margin:0 0 14px}
+.msg.user{display:flex;justify-content:flex-end}
+.msg.user .bl{background:var(--k2);border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:88%;white-space:pre-wrap;word-break:break-word}
+.msg.bot .bl{word-break:break-word}
+.bl p{margin:0 0 10px}.bl h3,.bl h4{margin:14px 0 6px;font-size:17px}.bl ul,.bl ol{margin:0 0 10px;padding-left:22px}
+.bl a{color:var(--a)}
+.bl code{background:var(--k2);padding:1px 5px;border-radius:5px;font:14px ui-monospace,Menlo,monospace}
+.cb{background:#0d0b0a;border:1px solid var(--r);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.cb .kopf{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--k);font-size:12px;color:var(--m)}
+.cb .kopf span{flex:1}
+.cb button{border:1px solid var(--r);background:var(--k2);color:var(--t);border-radius:8px;padding:6px 10px;font-size:13px}
+.cb pre{margin:0;padding:10px;overflow-x:auto;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre}
+.cb .aus{border-top:1px solid var(--r);padding:10px;font:13px ui-monospace,Menlo,monospace;white-space:pre-wrap;color:var(--a)}
+.quellen{font-size:13px;color:var(--m);margin-top:6px}.quellen a{color:var(--a);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fehler{color:var(--f)}
+.anh{font-size:13px;color:var(--m);margin-top:4px}
+#leer{text-align:center;padding:40px 10px;color:var(--m)}
+#leer h2{color:var(--t);font-size:24px;margin:0 0 6px}#leer h2 b{color:var(--a)}
+.chips{display:grid;gap:8px;margin-top:18px}
+.chips button{background:var(--k);border:1px solid var(--r);color:var(--t);border-radius:12px;padding:12px;font-size:15px;text-align:left}
+footer{border-top:1px solid var(--r);padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--bg)}
+#anhzeile{font-size:13px;color:var(--a);padding:0 4px 6px;display:none}
+.eing{display:flex;gap:8px;align-items:flex-end}
+#feld{flex:1;resize:none;max-height:140px;min-height:44px;border-radius:14px;border:1px solid var(--r);background:var(--k);color:var(--t);font:16px/1.4 inherit;padding:10px 12px;outline:none}
+#senden{width:44px;height:44px;border-radius:50%;border:0;background:var(--a);color:#14110f;font-size:20px;font-weight:700}
+#senden.stopp{background:var(--f);color:#fff}
+#seite{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:330px;background:var(--k);border-right:1px solid var(--r);transform:translateX(-102%);transition:transform .2s;z-index:20;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+#seite.offen{transform:none}
+#schleier{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15;display:none}#schleier.offen{display:block}
+#seite .gross{width:100%;padding:12px;border-radius:12px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px;text-align:left;margin-bottom:8px}
+#chats{flex:1;overflow-y:auto;margin:6px 0}
+.ch{display:flex;align-items:center;gap:6px;border-radius:10px;padding:2px 4px}
+.ch.an{background:var(--k2)}
+.ch button{background:none;border:0;color:var(--t);font-size:15px;padding:10px 6px}
+.ch .ti{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch .x{color:var(--m)}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column}
+.ov.offen{display:flex}
+.ov .okopf{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;border-bottom:1px solid var(--r)}
+.ov .okopf b{flex:1}
+.ov .inh{flex:1;overflow-y:auto;padding:14px}
+.ov iframe{flex:1;border:0;background:#fff;width:100%}
+label{display:block;font-weight:600;margin:14px 0 4px}
+.kl{font-size:13px;color:var(--m);margin:2px 0 6px}
+input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;border:1px solid var(--r);background:var(--k);color:var(--t);font:16px inherit;padding:10px}
+.haupt{width:100%;padding:13px;border-radius:12px;border:0;background:var(--a);color:#14110f;font-size:16px;font-weight:600;margin-top:16px}
+.zeile{display:flex;align-items:center;gap:10px;margin-top:14px}.zeile input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib" id="mk" onclick="seite(true)" aria-label="Menü">☰</button>
+  <h1><b>FLINK</b>-BOT</h1>
+  <button class="ib" onclick="neuerChat()" aria-label="Neues Gespräch">＋</button>
+</header>
+<div id="liste"></div>
+<footer>
+  <div id="anhzeile"></div>
+  <div class="eing">
+    <button class="ib" onclick="document.getElementById('datei').click()" aria-label="Anhang">📎</button>
+    <input type="file" id="datei" hidden accept="image/*,.txt,.md,.csv,.json,.py,.html,.js,.css">
+    <textarea id="feld" rows="1" placeholder="Schreib FLINK-BOT …"></textarea>
+    <button id="senden" onclick="sendenKlick()" aria-label="Senden">↑</button>
+  </div>
+</footer>
+
+<div id="schleier" onclick="seite(false)"></div>
+<div id="seite">
+  <button class="gross" onclick="neuerChat()">＋ Neues Gespräch</button>
+  <div class="kl">Gespräche</div>
+  <div id="chats"></div>
+  <button class="gross" onclick="einst(true)">⚙️ Einstellungen</button>
+  <div class="kl" id="ver"></div>
+</div>
+
+<div class="ov" id="ov_einst">
+  <div class="okopf"><b>Einstellungen</b><button class="ib" onclick="einst(false)">✕</button></div>
+  <div class="inh">
+    <label for="key">Google AI Studio Schlüssel</label>
+    <div class="kl">Bleibt nur auf diesem Gerät. Derselbe Schlüssel wie in der Schaltzentrale.</div>
+    <input type="password" id="key" autocomplete="off">
+    <label for="merk">Das weiß FLINK-BOT über dich</label>
+    <div class="kl">Gilt in jedem Gespräch. Du kannst im Chat auch schreiben: „Merke dir: …“</div>
+    <textarea class="e" id="merk" rows="6"></textarea>
+    <div class="zeile"><input type="checkbox" id="suche"><span>Websuche benutzen (für aktuelle Fragen)</span></div>
+    <button class="haupt" onclick="einstSpeichern()">Speichern</button>
+    <div class="kl" id="einstinfo" style="margin-top:10px"></div>
+  </div>
+</div>
+<div class="ov" id="ov_vor">
+  <div class="okopf"><b>Vorschau</b><button class="ib" onclick="vorschau(null)">✕</button></div>
+  <iframe id="rahmen" sandbox="allow-scripts"></iframe>
+</div>
+
+<script>
+var VERSION = "0.1";
+var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
+var SYSTEM = "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte auf Deutsch, klar und knapp, das Wichtigste zuerst. " +
+  "Erkläre ohne Fachwörter. Anleitungen gibst du als kurze nummerierte Schritte. Sei ehrlich: Wenn du etwas nicht weißt oder nicht kannst, sag es. " +
+  "Code gibst du vollständig in einem Codeblock mit Sprachangabe aus (```python oder ```html). Python-Code kann der Nutzer direkt in der App ausführen, " +
+  "HTML-Seiten kann er als Vorschau öffnen. Eine HTML-Seite ist immer eine einzige, vollständige Datei.";
+function $(i){ return document.getElementById(i); }
+function lies(k, std){ try{ var v = localStorage.getItem(k); return v === null ? std : JSON.parse(v); }catch(e){ return std; } }
+function schreib(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+var CHATS = lies("fb_chats", {}), AKT = lies("fb_akt", null), ANH = null, LAUF = null, CB = {}, CBN = 0;
+if(!AKT || !CHATS[AKT]) AKT = null;
+
+/* ---------- Markdown ---------- */
+function inl(s){
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  s = s.replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+function mdText(t){
+  var z = t.split("\n"), h = "", lst = null, abs = [];
+  function absEnde(){ if(abs.length){ h += "<p>" + abs.join("<br>") + "</p>"; abs = []; } }
+  function lstEnde(){ if(lst){ h += "</" + lst + ">"; lst = null; } }
+  for(var i = 0; i < z.length; i++){
+    var l = z[i], m;
+    if((m = l.match(/^(#{1,4})\s+(.*)/))){ absEnde(); lstEnde(); h += (m[1].length <= 2 ? "<h3>" : "<h4>") + inl(m[2]) + (m[1].length <= 2 ? "</h3>" : "</h4>"); }
+    else if((m = l.match(/^\s*[-*]\s+(.*)/))){ absEnde(); if(lst !== "ul"){ lstEnde(); h += "<ul>"; lst = "ul"; } h += "<li>" + inl(m[1]) + "</li>"; }
+    else if((m = l.match(/^\s*\d+[.)]\s+(.*)/))){ absEnde(); if(lst !== "ol"){ lstEnde(); h += "<ol>"; lst = "ol"; } h += "<li>" + inl(m[1]) + "</li>"; }
+    else if(!l.trim()){ absEnde(); lstEnde(); }
+    else { lstEnde(); abs.push(inl(l)); }
+  }
+  absEnde(); lstEnde();
+  return h;
+}
+function md(src){
+  var p = src.split("```"), h = "";
+  for(var i = 0; i < p.length; i++){
+    if(i % 2 === 0){ h += mdText(p[i]); continue; }
+    var nl = p[i].indexOf("\n"), spr = (nl < 0 ? p[i] : p[i].slice(0, nl)).trim().toLowerCase(), code = nl < 0 ? "" : p[i].slice(nl + 1).replace(/\n$/, "");
+    var id = "c" + (++CBN); CB[id] = code;
+    var kn = '<button onclick="kopier(\'' + id + '\',this)">Kopieren</button>';
+    if(spr === "python" || spr === "py") kn = '<button onclick="pyStart(\'' + id + '\',this)">▶ Ausführen</button>' + kn;
+    if(spr === "html") kn = '<button onclick="vorschau(\'' + id + '\')">👁 Vorschau</button>' + kn;
+    h += '<div class="cb"><div class="kopf"><span>' + esc(spr || "code") + '</span>' + kn + '</div><pre>' + esc(code) + '</pre><div class="aus" id="aus_' + id + '" style="display:none"></div></div>';
+  }
+  return h;
+}
+function kopier(id, b){
+  var t = CB[id] || "";
+  function ok(){ b.textContent = "Kopiert ✓"; setTimeout(function(){ b.textContent = "Kopieren"; }, 1500); }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function(){});
+  else { var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand("copy"); ok(); }catch(e){} a.remove(); }
+}
+function vorschau(id){
+  if(id === null){ $("ov_vor").classList.remove("offen"); $("rahmen").srcdoc = ""; return; }
+  $("rahmen").srcdoc = CB[id] || ""; $("ov_vor").classList.add("offen");
+}
+
+/* ---------- Python im Handy ---------- */
+var PYW = null, PYWARTE = null;
+function pyArbeiter(){
+  var q = 'importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");var P=null;' +
+    'onmessage=async function(e){var out=[];try{if(!P)P=await loadPyodide();P.setStdout({batched:function(s){out.push(s);}});P.setStderr({batched:function(s){out.push(s);}});' +
+    'var r=await P.runPythonAsync(e.data);if(r!==undefined&&r!==null)out.push(String(r));postMessage({ok:true,t:out.join("\\n")});}' +
+    'catch(f){postMessage({ok:false,t:out.join("\\n")+(out.length?"\\n":"")+String(f.message||f)});}};';
+  return new Worker(URL.createObjectURL(new Blob([q], {type: "text/javascript"})));
+}
+function pyStart(id, b){
+  var aus = $("aus_" + id); aus.style.display = "block"; aus.classList.remove("fehler"); aus.textContent = "Läuft … (beim ersten Mal dauert das Laden etwas)";
+  if(PYWARTE){ aus.textContent = "Es läuft schon ein Programm. Bitte kurz warten."; return; }
+  if(!PYW) PYW = pyArbeiter();
+  var uhr = setTimeout(function(){ PYW.terminate(); PYW = null; PYWARTE = null; aus.classList.add("fehler"); aus.textContent = "Abgebrochen: Das Programm lief länger als 60 Sekunden."; }, 60000);
+  PYWARTE = true;
+  PYW.onmessage = function(e){ clearTimeout(uhr); PYWARTE = null; aus.classList.toggle("fehler", !e.data.ok); var t = e.data.t.split("\n").slice(-40).join("\n"); aus.textContent = t || "(fertig, keine Ausgabe)"; };
+  PYW.onerror = function(){ clearTimeout(uhr); PYWARTE = null; PYW = null; aus.classList.add("fehler"); aus.textContent = "Python konnte nicht geladen werden (Internet?)."; };
+  PYW.postMessage(CB[id] || "");
+}
+
+/* ---------- Anzeige ---------- */
+function seite(auf){ $("seite").classList.toggle("offen", auf); $("schleier").classList.toggle("offen", auf); if(auf) zeigeChats(); }
+function zeigeChats(){
+  var ids = Object.keys(CHATS).sort(function(a, b){ return (CHATS[b].zeit || 0) - (CHATS[a].zeit || 0); });
+  $("chats").innerHTML = ids.length ? ids.map(function(id){
+    return '<div class="ch' + (id === AKT ? " an" : "") + '"><button class="ti" onclick="oeffne(\'' + id + '\')">' + esc(CHATS[id].titel || "Gespräch") + '</button><button class="x" onclick="loesche(\'' + id + '\')" aria-label="Löschen">🗑</button></div>';
+  }).join("") : '<div class="kl">Noch keine Gespräche.</div>';
+  $("ver").textContent = "FLINK-BOT Version " + VERSION;
+}
+function oeffne(id){ AKT = id; schreib("fb_akt", AKT); seite(false); zeige(); }
+function loesche(id){
+  if(!confirm("Dieses Gespräch wirklich löschen?")) return;
+  delete CHATS[id]; if(AKT === id) AKT = null; sichern(); zeigeChats(); zeige();
+}
+function neuerChat(){ AKT = null; schreib("fb_akt", null); seite(false); zeige(); $("feld").focus(); }
+function sichern(){ schreib("fb_chats", CHATS); schreib("fb_akt", AKT); }
+function blase(m){
+  if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
+  var q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + md(m.t) + q + '</div></div>';
+}
+function zeige(){
+  var l = $("liste"), c = AKT && CHATS[AKT];
+  if(!c || !c.msgs.length){
+    l.innerHTML = '<div id="leer"><h2>Hallo, ich bin <b>FLINK</b>-BOT.</h2><div>Womit soll ich dir helfen?</div><div class="chips">' +
+      ["Erkläre mir etwas ganz einfach", "Schreib mir einen Text", "Bau mir eine kleine Webseite", "Rechne etwas mit Python aus"].map(function(t){ return '<button onclick="chip(this)">' + t + '</button>'; }).join("") + '</div></div>';
+    return;
+  }
+  l.innerHTML = c.msgs.map(blase).join("");
+  l.scrollTop = l.scrollHeight;
+}
+function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
+
+/* ---------- Einstellungen ---------- */
+function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
+function einst(auf){
+  seite(false);
+  if(auf){ $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche", false); $("einstinfo").textContent = ""; }
+  $("ov_einst").classList.toggle("offen", auf);
+}
+function einstSpeichern(){
+  schreib("fb_key", $("key").value.trim()); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche", $("suche").checked);
+  $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
+}
+
+/* ---------- Anhang ---------- */
+$("datei").addEventListener("change", function(){
+  var f = this.files[0]; this.value = ""; if(!f) return;
+  if(f.size > 4 * 1024 * 1024){ alert("Die Datei ist zu groß (höchstens 4 MB)."); return; }
+  var r = new FileReader();
+  if(f.type.indexOf("image/") === 0){ r.onload = function(){ ANH = {name: f.name, typ: f.type, daten: String(r.result).split(",")[1]}; anhZeige(); }; r.readAsDataURL(f); }
+  else { r.onload = function(){ ANH = {name: f.name, text: String(r.result).slice(0, 60000)}; anhZeige(); }; r.readAsText(f); }
+});
+function anhZeige(){ var z = $("anhzeile"); z.style.display = ANH ? "block" : "none"; z.innerHTML = ANH ? "📎 " + esc(ANH.name) + ' <a href="#" onclick="ANH=null;anhZeige();return false" style="color:var(--m)">entfernen</a>' : ""; }
+
+/* ---------- Gehirn ---------- */
+function systemText(){
+  var m = lies("fb_merk", "");
+  return SYSTEM + (m ? "\n\nDas weißt du dauerhaft über den Nutzer (beachte es, ohne es jedes Mal zu erwähnen):\n" + m : "") + "\n\nHeute ist der " + new Date().toLocaleDateString("de-DE") + ".";
+}
+function frage(c, anh, bot, signal){
+  var key = schluessel();
+  var contents = c.msgs.filter(function(m){ return m !== bot && !m.f; }).map(function(m){ return {role: m.r === "user" ? "user" : "model", parts: [{text: m.t}]}; });
+  if(anh){
+    var letzte = contents[contents.length - 1].parts;
+    if(anh.daten) letzte.push({inline_data: {mime_type: anh.typ, data: anh.daten}});
+    else letzte[0].text += "\n\n[Angehängte Datei " + anh.name + "]\n" + anh.text;
+  }
+  var modelle = STD_MODELLE.slice(), mitSuche = lies("fb_suche", false);
+  function versuch(i, suche, letzter){
+    if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
+    var body = {system_instruction: {parts: [{text: systemText()}]}, contents: contents, generationConfig: {temperature: 0.7}};
+    if(suche) body.tools = [{google_search: {}}];
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelle[i]) + ":streamGenerateContent?alt=sse", {
+      method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify(body), signal: signal
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ var j = {}; try{ j = JSON.parse(t); }catch(e){} var f = new Error((j.error && j.error.message) || ("HTTP " + r.status)); f.status = r.status; throw f; });
+      var leser = r.body.getReader(), dek = new TextDecoder(), puf = "";
+      function teil(zeile){
+        zeile = zeile.replace(/\r$/, ""); if(zeile.indexOf("data:") !== 0) return;
+        var j; try{ j = JSON.parse(zeile.slice(5)); }catch(e){ return; }
+        var k = (j.candidates || [])[0] || {};
+        ((k.content || {}).parts || []).forEach(function(p){ if(p.text) bot.t += p.text; });
+        var g = (k.groundingMetadata || {}).groundingChunks || [];
+        g.forEach(function(x){ if(x.web && x.web.uri && !bot.q.some(function(y){ return y.u === x.web.uri; })) bot.q.push({u: x.web.uri, t: x.web.title || ""}); });
+      }
+      function weiter(){
+        return leser.read().then(function(x){
+          if(x.value) puf += dek.decode(x.value, {stream: true});
+          var z = puf.split("\n"); puf = z.pop(); z.forEach(teil); malen(bot);
+          if(x.done){ teil(puf); if(!bot.t.trim()) throw new Error("Leere Antwort"); return; }
+          return weiter();
+        });
+      }
+      return weiter();
+    }).catch(function(e){
+      if(e.name === "AbortError") throw e;
+      if(bot.t) throw e;
+      if(suche && e.status === 400) return versuch(i, false, e);
+      if(e.status === 400 && /API key/i.test(e.message)) throw e;
+      if(e.status === 401 || e.status === 403) throw e;
+      return new Promise(function(ok){ setTimeout(ok, e.status === 429 ? 3000 : 600); }).then(function(){ return versuch(i + 1, suche, e); });
+    });
+  }
+  return versuch(0, mitSuche);
+}
+var MALT = 0;
+function malen(bot){
+  var jetzt = Date.now(); if(jetzt - MALT < 120) return; MALT = jetzt;
+  var l = $("liste"), el = l.lastElementChild; if(!el) return;
+  var unten = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+  el.outerHTML = blase({r: "bot", t: bot.t || "…", q: bot.q});
+  if(unten) l.scrollTop = l.scrollHeight;
+}
+function fehlerText(e){
+  var m = String(e && e.message || e);
+  if(e && (e.status === 401 || e.status === 403 || /API key/i.test(m))) return "Der Schlüssel wurde nicht angenommen. Bitte unter ☰ → Einstellungen prüfen.";
+  if(e && e.status === 429) return "Das kostenlose Tageslimit ist gerade erreicht. Bitte später noch einmal versuchen.";
+  if(!navigator.onLine) return "Kein Internet.";
+  return "Das hat nicht geklappt (" + m.slice(0, 140) + ").";
+}
+function sendenKlick(){
+  if(LAUF){ LAUF.abort(); return; }
+  var t = $("feld").value.trim(); if(!t && !ANH) return;
+  if(!schluessel()){ einst(true); $("einstinfo").textContent = "Bitte zuerst den Schlüssel eintragen und speichern."; return; }
+  var mm = t.match(/^merke dir[:,]?\s+([\s\S]+)/i);
+  if(mm){ var alt = lies("fb_merk", ""); schreib("fb_merk", (alt ? alt + "\n" : "") + "- " + mm[1].trim()); }
+  if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: (t || (ANH && ANH.name) || "Gespräch").slice(0, 40), zeit: Date.now(), msgs: []}; }
+  var c = CHATS[AKT], anh = ANH; ANH = null; anhZeige();
+  c.msgs.push({r: "user", t: t || "Bitte sieh dir den Anhang an.", an: anh ? anh.name : ""});
+  var bot = {r: "bot", t: "", q: []}; c.msgs.push(bot); c.zeit = Date.now();
+  $("feld").value = ""; hoehe(); zeige(); MALT = 0; malen(bot);
+  LAUF = new AbortController(); $("senden").textContent = "■"; $("senden").classList.add("stopp");
+  frage(c, anh, bot, LAUF.signal).catch(function(e){
+    if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
+    if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; }
+  }).then(function(){
+    LAUF = null; $("senden").textContent = "↑"; $("senden").classList.remove("stopp");
+    if(!sichern()){ /* Speicher voll: aelteste Gespraeche bleiben, nur Hinweis */ }
+    zeige();
+  });
+}
+function hoehe(){ var f = $("feld"); f.style.height = "auto"; f.style.height = Math.min(f.scrollHeight, 140) + "px"; }
+$("feld").addEventListener("input", hoehe);
+zeige();
+</script>
+</body>
+</html>

@@ -1,42 +1,45 @@
 {
-  "stand": "20.12.2026 14:25",
-  "jetzt": "Atze: Neu-Fenster „v5.2“ ansehen, Plan-Seite anschauen und mir „Gesehen“ schreiben. Dann geht es mit A4 weiter.",
-  "ziel": "ClaudeMax – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt.",
+  "stand": "20.12.2026 15:00",
+  "jetzt": "Atze: FLINK-BOT (Prototyp 0.1) öffnen, zum Home-Bildschirm hinzufügen, Schlüssel eintragen und eine erste Frage stellen.",
+  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
+  "link": {"text": "⚡ FLINK-BOT öffnen", "url": "flinkbot/"},
   "etappen": [
-    {"id":"A","name":"Fundament","schritte":[
-      {"id":"A0","name":"Zentrale online","s":"fertig"},
-      {"id":"A1","name":"Hochladen ohne Atze","s":"fertig"},
-      {"id":"A2","name":"Versionsanzeige","s":"lauf"},
-      {"id":"A3","name":"Schwere Messung","s":"fertig"},
-      {"id":"A4","name":"Ersatz-Gehirn bei Limit","s":"lauf"},
-      {"id":"A5","name":"Sicherung","s":"offen"}]},
-    {"id":"B","name":"Gespräch","schritte":[
-      {"id":"B1","name":"Chat-Seite","s":"offen"},
-      {"id":"B2","name":"Schöne Antworten","s":"offen"},
-      {"id":"B3","name":"Code ausführen","s":"offen"},
-      {"id":"B4","name":"Anhänge","s":"offen"}]},
-    {"id":"C","name":"Gedächtnis","schritte":[
-      {"id":"C1","name":"Profil","s":"offen"},
-      {"id":"C2","name":"Merken","s":"offen"},
-      {"id":"C3","name":"Lernen aus Korrekturen","s":"offen"}]},
-    {"id":"D","name":"Baukasten","schritte":[
-      {"id":"D1","name":"Modul-Format","s":"offen"},
-      {"id":"D2","name":"Katalog","s":"offen"},
-      {"id":"D3","name":"Erste 5 Fähigkeiten","s":"offen"},
-      {"id":"D4","name":"Messen","s":"offen"}]},
-    {"id":"E","name":"Selbstbau","schritte":[
-      {"id":"E1","name":"Neue Fähigkeit bauen","s":"offen"},
-      {"id":"E2","name":"Türsteher (Prüfer)","s":"offen"},
-      {"id":"E3","name":"Wiederverwenden","s":"offen"}]},
-    {"id":"F","name":"Werkzeuge","schritte":[
-      {"id":"F1","name":"Ergebnis-Seiten","s":"offen"},
-      {"id":"F2","name":"Websuche","s":"offen"},
-      {"id":"F3","name":"Projekte","s":"offen"},
-      {"id":"F4","name":"Drive","s":"offen"},
-      {"id":"F5","name":"Sprache","s":"offen"}]},
-    {"id":"G","name":"Fertig","schritte":[
-      {"id":"G1","name":"App-Symbol","s":"offen"},
-      {"id":"G2","name":"Gesamtprüfung","s":"offen"},
-      {"id":"G3","name":"Handbuch","s":"offen"}]}
+    {"id":"S","name":"Schaltzentrale (Hilfswerk)","schritte":[
+      {"id":"S1","name":"Online als App-Symbol","s":"fertig"},
+      {"id":"S2","name":"Claude lädt selbst hoch","s":"fertig"},
+      {"id":"S3","name":"Versionsanzeige","s":"fertig"},
+      {"id":"S4","name":"Plan mit Meilensteinen","s":"fertig"},
+      {"id":"S5","name":"Prüfstand","s":"fertig"}]},
+    {"id":"M1","name":"Beobachten und beschreiben","schritte":[
+      {"id":"1.1","name":"Methode festgehalten","s":"fertig"},
+      {"id":"1.2","name":"Verhaltensbeschreibung (20 Punkte)","s":"fertig"},
+      {"id":"1.3","name":"Arbeitsauftrag für jede KI","s":"fertig"}]},
+    {"id":"M2","name":"Prototyp 0.1","schritte":[
+      {"id":"V1","name":"Chat mit fließender Antwort","s":"lauf"},
+      {"id":"V2","name":"Gespräch merkt sich den Verlauf","s":"lauf"},
+      {"id":"V3","name":"Mehrere Gespräche","s":"lauf"},
+      {"id":"V4","name":"Schön formatierte Antworten","s":"lauf"},
+      {"id":"V5","name":"Bild oder Datei anhängen","s":"lauf"},
+      {"id":"V6","name":"Dauerhaftes Gedächtnis","s":"lauf"},
+      {"id":"V7","name":"Python direkt ausführen","s":"lauf"},
+      {"id":"V8","name":"Webseiten-Vorschau","s":"lauf"},
+      {"id":"V9","name":"Websuche mit Quellen","s":"lauf"},
+      {"id":"V10","name":"App-Symbol","s":"lauf"}]},
+    {"id":"M3","name":"Angleichen","schritte":[
+      {"id":"V11","name":"Ergebnis-Seiten behalten und bearbeiten","s":"offen"},
+      {"id":"V12","name":"Dateien erzeugen und laden","s":"offen"},
+      {"id":"V13","name":"Projekte","s":"offen"},
+      {"id":"V14","name":"Gedächtnis lernt von selbst","s":"offen"},
+      {"id":"V15","name":"Lange Aufgaben in Schritten","s":"offen"},
+      {"id":"V18","name":"Ersatz-Gehirn bei Limit","s":"lauf"},
+      {"id":"V19","name":"Sprache","s":"offen"},
+      {"id":"V20","name":"Sicherung","s":"offen"}]},
+    {"id":"M4","name":"Baukasten und Selbstbau","schritte":[
+      {"id":"V16","name":"Fähigkeiten per Knopf","s":"offen"},
+      {"id":"V17","name":"Bot baut Fähigkeiten, Türsteher prüft","s":"offen"},
+      {"id":"W","name":"Wiederverwenden","s":"offen"}]},
+    {"id":"M5","name":"Fertig","schritte":[
+      {"id":"G1","name":"Gesamtvergleich","s":"offen"},
+      {"id":"G2","name":"Handbuch","s":"offen"}]}
   ]
 }
