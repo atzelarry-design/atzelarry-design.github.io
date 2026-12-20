@@ -85,3 +85,22 @@ Grenzen:
 - Die Schaltzentrale bekommt keine Produkt-Funktionen, FLINK-BOT keine Verwaltungs-Funktionen.
 
 Fertig ist FLINK-BOT, wenn jedes Verhalten V1–V20 gebaut, getestet und von Atze abgenommen ist.
+
+## 6. Antwortqualität (Nachbau-Verfahren angewendet, 20.12.2026)
+
+Beobachtet (öffentliche Beschreibungen des gewünschten Verhaltens von OpenAI, Google und Anthropic, Prompt-Handbuch, Forschung zu Selbstverbesserung). Es wurden keine internen Texte benutzt. Alles unten ist in eigenen Worten und eigenem Code.
+
+| Beobachtetes Verhalten guter Antworten | Umsetzung in FLINK-BOT 0.4 |
+|---|---|
+| Absicht hinter der Frage verstehen, nur bei echter Mehrdeutigkeit eine Rückfrage | Regel VERSTEHEN im Systemtext |
+| Das Wichtigste zuerst, Länge passend, keine Floskeln | Regeln AUFBAU und TON |
+| Form passend: Sätze im Gespräch, Listen nur wo sie helfen | Regel FORM |
+| Unsicherheit offen zeigen, nichts erfinden, höflich widersprechen | Regel EHRLICH |
+| Aktuelles nicht aus dem Gedächtnis, sondern aus Suche mit Quellen | Regel AKTUELL, Websuche standardmäßig an |
+| Rechnen und Logik Schritt für Schritt, Ergebnis gegenprüfen | Regel RECHNEN UND LOGIK |
+| Code vollständig, lauffähig, kurz erklärt | Regel CODE |
+| Eigene Antwort kritisch prüfen und verbessern (Self-Refine) | Modus „Gründlich“: Entwurf, Prüfer (mit Suche), Endfassung |
+
+Wichtige Grenze aus der Forschung: Selbstprüfung hilft bei schweren Fragen und kann bei schon richtigen Antworten schaden. Deshalb Standard „Automatisch“: Prüfer nur bei langen, rechnenden oder vergleichenden Fragen. Einstellbar: Immer schnell, Automatisch, Immer gründlich.
+
+Ehrlicher Stand: Die Regeln und der Prüf-Ablauf sind im Labor mit nachgestelltem Gehirn getestet (Ablauf Entwurf, Prüfer, Endfassung korrekt). Ob die Antworten mit dem echten Gemini messbar besser werden, ist noch nicht gemessen. Nächster Schritt dafür: Vorher-nachher-Vergleich mit festen Testfragen am echten Gemini (Messung durch Atzes Schlüssel in der Schaltzentrale).

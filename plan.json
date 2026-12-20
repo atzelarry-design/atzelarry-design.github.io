@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 15:05",
- "jetzt": "Atze: FLINK-BOT öffnen (Prototyp 0.2), Schlüssel eintragen, eine Frage stellen. Ich baue derweil V12 (Dateien erzeugen).",
+ "stand": "20.12.2026 15:35",
+ "jetzt": "Atze: FLINK-BOT 0.4 testen: ☰ → Einstellungen → „Antwort prüfen“ ansehen, dann eine schwere Frage stellen (zum Beispiel „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“). Danach messe ich Vorher-nachher.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -120,9 +120,14 @@
    "name": "Angleichen",
    "schritte": [
     {
+     "id": "Q1",
+     "name": "Antwortqualität: Regeln, Websuche, Prüfer (0.4)",
+     "s": "lauf"
+    },
+    {
      "id": "V11",
      "name": "Seiten speichern, ändern lassen, laden (0.2)",
-     "s": "lauf"
+     "s": "fertig"
     },
     {
      "id": "V12",

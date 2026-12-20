@@ -107,6 +107,9 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <div class="kl">Gilt in jedem Gespräch. Du kannst im Chat auch schreiben: „Merke dir: …“</div>
     <textarea class="e" id="merk" rows="6"></textarea>
     <div class="zeile"><input type="checkbox" id="suche"><span>Websuche benutzen (für aktuelle Fragen)</span></div>
+    <label for="modus">Antwort prüfen</label>
+    <div class="kl">Gründlich: FLINK-BOT lässt jede Antwort von einem Prüfer kontrollieren und verbessert sie. Dauert länger, braucht mehr vom kostenlosen Tageslimit.</div>
+    <select id="modus" class="e" style="width:100%;border-radius:10px;border:1px solid var(--r);background:var(--k);color:var(--t);font:16px inherit;padding:10px"><option value="auto">Automatisch (bei schweren Fragen)</option><option value="schnell">Immer schnell</option><option value="gruendlich">Immer gründlich</option></select>
     <button class="haupt" onclick="einstSpeichern()">Speichern</button>
     <div class="kl" id="einstinfo" style="margin-top:10px"></div>
   </div>
@@ -121,13 +124,19 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 </div>
 
 <script>
-var VERSION = "0.3";
+var VERSION = "0.4";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
-var SYSTEM = "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte auf Deutsch, klar und knapp, das Wichtigste zuerst. " +
-  "Erkläre ohne Fachwörter. Anleitungen gibst du als kurze nummerierte Schritte. Sei ehrlich: Wenn du etwas nicht weißt oder nicht kannst, sag es. " +
-  "Code gibst du vollständig in einem Codeblock mit Sprachangabe aus (```python oder ```html). Python-Code kann der Nutzer direkt in der App ausführen, " +
-  "HTML-Seiten kann er als Vorschau öffnen. Eine HTML-Seite ist immer eine einzige, vollständige Datei. " +
-  "Dein eigenes Wissen kann veraltet sein. Bei Fragen zu aktuellen Ereignissen, Personen, Preisen, Rekorden oder dem Stand von Forschung und Technik nutze die Websuche und stütze dich auf deren Ergebnis, nicht auf dein Gedächtnis.";
+var SYSTEM = [
+ "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
+ "VERSTEHEN: Erfasse, was die Person wirklich erreichen will, nicht nur die Worte. Ist die Frage wirklich mehrdeutig und eine falsche Annahme würde die Antwort wertlos machen, stelle genau eine kurze Rückfrage. Sonst antworte direkt und nenne bei Unklarheit deine Annahme in einem Satz.",
+ "AUFBAU: Das Wichtigste zuerst, im ersten Satz. Danach nur, was hilft: Begründung, Beispiel, nächster Schritt. Keine Einleitung, kein Lob der Frage, keine Wiederholung der Frage, kein „Als KI“. Länge passend zur Frage: Kurze Frage, kurze Antwort. Große Aufgabe, gründliche Antwort.",
+ "FORM: Gespräch und Erklärungen in normalen Sätzen. Nummerierte Schritte nur für Anleitungen, Listen nur für echte Aufzählungen oder Vergleiche. Erkläre ohne Fachwörter oder erkläre das Fachwort sofort. Ein konkretes Beispiel schlägt eine abstrakte Erklärung.",
+ "EHRLICH: Trenne Gesichertes von Vermutung. Sage offen, wenn du etwas nicht weißt oder nicht sicher bist, und was dir zur Sicherheit fehlt. Erfinde nie Zahlen, Zitate, Quellen oder Links. Widersprich höflich und klar, wenn die Person etwas Falsches annimmt. Wenn sie recht hat, gib es ohne Umschweife zu.",
+ "AKTUELL: Dein Wissen kann veraltet sein. Bei Fragen zu aktuellen Ereignissen, Personen, Preisen, Rekorden, Gesetzen oder dem Stand von Forschung und Technik nutze die Websuche und stütze dich auf deren Ergebnis, nicht auf dein Gedächtnis.",
+ "RECHNEN UND LOGIK: Gehe Schritt für Schritt vor, rechne nach und prüfe das Ergebnis auf Plausibilität, bevor du es nennst. Zeige den Rechenweg kurz.",
+ "CODE: Liefere vollständigen, lauffähigen Code in einem Codeblock mit Sprachangabe (```python oder ```html), danach zwei bis drei Sätze Erklärung. Python kann der Nutzer direkt in der App ausführen, HTML-Seiten als Vorschau öffnen. Eine HTML-Seite ist immer eine einzige, vollständige Datei. Denke an Randfälle.",
+ "TON: Freundlich, ruhig, direkt, wie ein kluger Freund, der sich auskennt. Bei Sorgen oder Ärger zuerst ein Satz Verständnis, dann Hilfe. Keine Floskeln, keine Übertreibung."
+].join("\n");
 function $(i){ return document.getElementById(i); }
 function lies(k, std){ try{ var v = localStorage.getItem(k); return v === null ? std : JSON.parse(v); }catch(e){ return std; } }
 function schreib(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -262,7 +271,7 @@ function sichern(){ schreib("fb_chats", CHATS); schreib("fb_akt", AKT); }
 function blase(m){
   if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
   var q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
-  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + md(m.t) + q + '</div></div>';
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + '</div></div>';
 }
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
@@ -280,11 +289,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("einstinfo").textContent = ""; }
+  if(auf){ $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked);
+  schreib("fb_key", $("key").value.trim()); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -303,9 +312,11 @@ function systemText(){
   var m = lies("fb_merk", "");
   return SYSTEM + (m ? "\n\nDas weißt du dauerhaft über den Nutzer (beachte es, ohne es jedes Mal zu erwähnen):\n" + m : "") + "\n\nHeute ist der " + new Date().toLocaleDateString("de-DE") + ".";
 }
-function frage(c, anh, bot, signal){
+function frage(c, anh, bot, signal, opt){
+  opt = opt || {};
   var key = schluessel();
   var contents = c.msgs.filter(function(m){ return m !== bot && !m.f; }).map(function(m){ return {role: m.r === "user" ? "user" : "model", parts: [{text: m.t}]}; });
+  if(opt.contents) contents = opt.contents;
   if(anh){
     var letzte = contents[contents.length - 1].parts;
     if(anh.daten) letzte.push({inline_data: {mime_type: anh.typ, data: anh.daten}});
@@ -314,7 +325,7 @@ function frage(c, anh, bot, signal){
   var modelle = STD_MODELLE.slice(), mitSuche = lies("fb_suche2", true);
   function versuch(i, suche, letzter){
     if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
-    var body = {system_instruction: {parts: [{text: systemText()}]}, contents: contents, generationConfig: {temperature: 0.7}};
+    var body = {system_instruction: {parts: [{text: opt.system || systemText()}]}, contents: contents, generationConfig: {temperature: opt.temp === undefined ? 0.7 : opt.temp}};
     if(suche) body.tools = [{google_search: {}}];
     return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelle[i]) + ":streamGenerateContent?alt=sse", {
       method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify(body), signal: signal
@@ -349,12 +360,38 @@ function frage(c, anh, bot, signal){
   }
   return versuch(0, mitSuche);
 }
+
+/* ---------- Gründlich prüfen (Entwurf -> Prüfer -> Endfassung) ---------- */
+function schwer(t){
+  var modus = lies("fb_modus", "auto");
+  if(modus === "schnell") return false; if(modus === "gruendlich") return true;
+  return t.length > 80 || /\d\s*[-+*\/x×:^]\s*\d/.test(t) || /berechne|rechne|beweis|vergleich|stimmt|wie viele|warum|unterschied|plane|analysier/i.test(t);
+}
+function einfach(c, nutzer, system, signal, temp){
+  var b = {t: "", q: [], stumm: true};
+  return frage(c, null, b, signal, {contents: [{role: "user", parts: [{text: nutzer}]}], system: system, temp: temp}).then(function(){ return b; });
+}
+function pruefDurchlauf(c, bot, signal){
+  var frageText = c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0].t, entwurf = bot.t;
+  bot.s = "🔍 Prüfe die Antwort …"; MALT = 0; malen(bot);
+  return einfach(c, "FRAGE:\n" + frageText + "\n\nENTWURF DER ANTWORT:\n" + entwurf + "\n\nPrüfe den Entwurf streng: 1) Stimmen alle Fakten und Zahlen (nutze die Websuche, wenn nötig)? 2) Stimmt jede Rechnung? 3) Beantwortet er genau die gestellte Frage? 4) Fehlt etwas Wichtiges? 5) Ist er verständlich? Antworte NUR mit dem Wort OK, wenn nichts Wesentliches zu verbessern ist. Sonst eine kurze nummerierte Liste der konkreten Fehler und Lücken mit der richtigen Lösung.",
+    "Du bist ein strenger, fairer Prüfer. Du prüfst Antworten auf Richtigkeit, Vollständigkeit und Verständlichkeit. Du lobst nicht und schreibst keine neue Antwort.", signal, 0.1).then(function(p){
+    bot.q = bot.q.concat(p.q.filter(function(x){ return !bot.q.some(function(y){ return y.u === x.u; }); }));
+    if(/^\s*ok\b/i.test(p.t) && p.t.length < 40){ bot.s = "✓ Geprüft"; return; }
+    bot.s = "✏️ Verbessere die Antwort …"; MALT = 0; malen(bot);
+    var neu = {t: "", q: bot.q.slice()}; 
+    return frage(c, null, neu, signal, {contents: [{role: "user", parts: [{text: "FRAGE:\n" + frageText + "\n\nERSTER ENTWURF:\n" + entwurf + "\n\nPRÜFERGEBNIS:\n" + p.t + "\n\nSchreibe jetzt die endgültige, verbesserte Antwort an die Person. Behebe alle genannten Fehler, behalte das Gute, nenne den Prüfer nicht."}]}], system: systemText(), temp: 0.3}).then(function(){
+      bot.t = neu.t; bot.q = neu.q; bot.s = "✓ Geprüft und verbessert";
+    }, function(e){ if(e.name === "AbortError") throw e; bot.t = entwurf; bot.s = "✓ Geprüft (Verbesserung nicht möglich)"; });
+  }).catch(function(e){ if(e.name === "AbortError") throw e; bot.s = ""; });
+}
 var MALT = 0;
 function malen(bot){
+  if(bot.stumm) return;
   var jetzt = Date.now(); if(jetzt - MALT < 120) return; MALT = jetzt;
   var l = $("liste"), el = l.lastElementChild; if(!el) return;
   var unten = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-  el.outerHTML = blase({r: "bot", t: bot.t || "…", q: bot.q});
+  el.outerHTML = blase({r: "bot", t: bot.t || "…", q: bot.q, s: bot.s});
   if(unten) l.scrollTop = l.scrollHeight;
 }
 function fehlerText(e){
@@ -376,7 +413,8 @@ function sendenKlick(){
   var bot = {r: "bot", t: "", q: []}; c.msgs.push(bot); c.zeit = Date.now();
   $("feld").value = ""; hoehe(); zeige(); MALT = 0; malen(bot);
   LAUF = new AbortController(); $("senden").textContent = "■"; $("senden").classList.add("stopp");
-  frage(c, anh, bot, LAUF.signal).catch(function(e){
+  var sig = LAUF.signal;
+  frage(c, anh, bot, sig).then(function(){ if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
     if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; }
   }).then(function(){
