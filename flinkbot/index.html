@@ -127,6 +127,11 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <label>Fähigkeiten</label>
     <div class="kl">Im Chat mit Schrägstrich aufrufen, z. B. „/einfach Was ist Inflation?“. Eigene anlegen: „Neue Fähigkeit: Name: Anleitung“.</div>
     <div id="skilliste"></div>
+    <label>📒 Lernbuch</label>
+    <div class="kl">Hier lernt FLINK-BOT ohne Internet: deine Korrekturen („Nein, …“, „Doch, …“, „Falsch, …“), „Merke dir: …“ und Antworten mit 👍 oder Kopieren. Gilt für das Handy-Gehirn und die Internet-Gehirne.</div>
+    <div id="lerninfo" class="kl"></div>
+    <div id="lernliste"></div>
+    <button class="haupt" onclick="lernAusgabe()" style="background:var(--k2);color:var(--t)">🎓 Lernbuch als Trainingsdatei (für eigenes Gehirn-Training)</button>
     <label>Sichern</label>
     <div class="kl">Alle Gespräche, Seiten und Einstellungen als eine Datei. Schlüssel werden nie mitgesichert.</div>
     <button class="haupt" onclick="sicherungLaden()">⬇️ Sicherung herunterladen</button>
@@ -147,7 +152,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 
 <script src="kern.js"></script>
 <script>
-var VERSION = "0.9";
+var VERSION = "1.0 Beta";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -314,7 +319,7 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ lernZeige(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
@@ -480,7 +485,9 @@ function aktKnoepfe(m, i){
 function signal(i, art, b){
   var c = CHATS[AKT]; if(!c || !c.msgs[i]) return; var m = c.msgs[i]; m.sg = m.sg || [];
   if(art === "kopiert" && navigator.clipboard) navigator.clipboard.writeText(m.t);
-  if(m.sg.indexOf(art) < 0){ m.sg.push(art); schreib("fb_signale", FBKern.signalBuchen(lies("fb_signale", null), art)); }
+  if(m.sg.indexOf(art) < 0){ m.sg.push(art); schreib("fb_signale", FBKern.signalBuchen(lies("fb_signale", null), art));
+    if((art === "hoch" || art === "kopiert") && i > 0 && c.msgs[i - 1].r === "user") schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "beispiel", f: c.msgs[i - 1].t, t: m.t}));
+    if(art === "runter" && i > 0) { var cc = lies("fb_cache", {}); delete cc[norm(c.msgs[i - 1].t || "")]; schreib("fb_cache", cc); } }
   b.classList.add("an"); if(art === "kopiert") b.textContent = "Kopiert ✓";
   sichern();
   if(art === "kuerzer" || art === "kompliziert"){ $("feld").value = art === "kuerzer" ? "Bitte kürzer." : "Bitte einfacher erklären, ohne Fachwörter."; sendenKlick(); }
@@ -502,7 +509,9 @@ var SKILL_AKT = null;
 var syAlt = systemText;
 systemText = function(){
   var st = FBKern.steckbrief(lies("fb_signale", null)).text;
-  return syAlt() + (st ? "\n\n" + st : "") + (SKILL_AKT ? "\n\nAKTUELLE FÄHIGKEIT /" + SKILL_AKT.name + ": " + SKILL_AKT.text : "");
+  var c = AKT && CHATS[AKT], lf = c ? ((c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "") : "";
+  var lern = lf ? lernText(lf, false) : "", alt = lf ? erinnerung(lf) : "";
+  return syAlt() + (st ? "\n\n" + st : "") + (lern ? "\n\n" + lern : "") + (alt ? "\n\n" + alt : "") + (SKILL_AKT ? "\n\nAKTUELLE FÄHIGKEIT /" + SKILL_AKT.name + ": " + SKILL_AKT.text : "");
 };
 function norm(t){ return t.toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ").trim(); }
 function cacheHol(t){ var c = lies("fb_cache", {}), e = c[norm(t)]; return (e && Date.now() - e.z < 864e5) ? e : null; }
@@ -543,32 +552,84 @@ function lokalBereit(){
     return pruef(0);
   }, function(){ return false; });
 }
+var LOKAL_START = null;
+function lokalStart(bei){
+  if(LOKAL) return Promise.resolve(LOKAL);
+  if(!LOKAL_START){
+    var mod = lies("fb_lokal_mod", "gemma-4-E2B-it-q4f16_1-MLC");
+    LOKAL_START = import("./lib/web-llm-0.2.89.js").then(function(w){
+      return w.CreateMLCEngine(mod, {initProgressCallback: function(p){ if(LOKAL_BEI) LOKAL_BEI(p); }});
+    }).then(function(e){ LOKAL = e; return e; }, function(e){ LOKAL_START = null; throw e; });
+  }
+  LOKAL_BEI = bei || null;
+  return LOKAL_START;
+}
+var LOKAL_BEI = null;
+function lernText(frage, fuerHandy){
+  var r = FBKern.lernAuswahl(lies("fb_lernbuch", []), frage, fuerHandy ? 1100 : 1500), t = "";
+  if(r.wissen.length) t += (fuerHandy ? "GELERNT VOM NUTZER (hat Vorrang vor deinem Wissen):\n- " : "VOM NUTZER GELERNT (berücksichtigen; widerspricht eine aktuelle Suche, nenne beides offen):\n- ") + r.wissen.join("\n- ");
+  if(fuerHandy && r.beispiele.length) t += (t ? "\n\n" : "") + "SO MAG DER NUTZER ANTWORTEN (Beispiele):\n" + r.beispiele.join("\n\n");
+  return t;
+}
+function erinnerung(frage){
+  if(!FBKern.vergangenheitsFrage(frage)) return "";
+  var stellen = [];
+  Object.keys(CHATS).forEach(function(id){ if(id === AKT) return; (CHATS[id].msgs || []).forEach(function(m){ if(m.t && !m.f) stellen.push({t: (m.r === "user" ? "Atze fragte" : "FLINK-BOT antwortete") + " (" + new Date(CHATS[id].zeit || 0).toLocaleDateString("de-DE") + "): " + String(m.t).slice(0, 400)}); }); });
+  var r = FBKern.bm25(stellen.map(function(x){ return x.t; }), frage, 3);
+  return r.length ? "AUS FRÜHEREN GESPRÄCHEN:\n" + r.map(function(x){ return stellen[x.i].t; }).join("\n") : "";
+}
+function handyRegeln(){
+  var tr = lies("fb_lokal_prompt", null), mod = lies("fb_lokal_mod", "");
+  if(tr && tr.text && tr.modell === mod) return {text: tr.text, werkzeug: tr.werkzeug !== false, name: tr.name};
+  return {text: FBKern.HANDY_REGELN.standard, werkzeug: true, name: "Standard"};
+}
+function strom(e, msgs, maxTok, bei){
+  return e.chat.completions.create({messages: msgs, temperature: 0.3, max_tokens: maxTok, stream: true}).then(function(st){
+    var it = st[Symbol.asyncIterator](), roh = "";
+    function weiter(){ return it.next().then(function(x){
+      if(x.done) return FBKern.bereinigen(roh).trim();
+      var d = x.value && x.value.choices && x.value.choices[0] && x.value.choices[0].delta && x.value.choices[0].delta.content;
+      if(d){ roh += d; if(bei) bei(FBKern.bereinigen(roh)); }
+      return weiter(); }); }
+    return weiter();
+  });
+}
+function rechenSchritt(e, frage){
+  return e.chat.completions.create({messages: [{role: "system", content: FBKern.RECHEN_AUFTRAG}, {role: "user", content: frage.slice(0, 1500)}], temperature: 0, max_tokens: 48}).then(function(r){
+    return FBKern.ausdruckAus(FBKern.bereinigen((((r.choices || [])[0] || {}).message || {}).content || ""));
+  }, function(){ return null; });
+}
 function lokalFrage(c, bot, mitWiki, sig, zuerst){
   bot.s = "🧠 Gehirn im Handy startet …"; MALT = 0; malen(bot);
-  var mod = lies("fb_lokal_mod", "gemma-4-E2B-it-q4f16_1-MLC");
-  var start = LOKAL ? Promise.resolve(LOKAL) : import("./lib/web-llm-0.2.89.js").then(function(w){
-    return w.CreateMLCEngine(mod, {initProgressCallback: function(p){ var pr = typeof p.progress === "number" ? " " + Math.round(p.progress * 100) + " %" : ""; bot.s = "🧠 Gehirn im Handy startet …" + pr; malen(bot); }});
-  }).then(function(e){ LOKAL = e; return e; });
-  var letzteF = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", WK = "";
+  var start = lokalStart(function(p){ var pr = typeof p.progress === "number" ? " " + Math.round(p.progress * 100) + " %" : ""; bot.s = "🧠 Gehirn im Handy startet …" + pr; malen(bot); });
+  var letzteF = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", WK = "", R = handyRegeln(), rech = null;
   if(sig) sig.addEventListener("abort", function(){ try{ if(LOKAL) LOKAL.interruptGenerate(); }catch(e){} });
   return wikiKontext(letzteF, mitWiki).then(function(w){ WK = w; return start; }).then(function(e){
+    LOKAL_BEI = null;
+    return (R.werkzeug && FBKern.rechenFrage(letzteF) ? (bot.s = "🧮 Rechne exakt mit dem eingebauten Rechner …", malen(bot), rechenSchritt(e, letzteF)) : Promise.resolve(null)).then(function(r){ rech = r; return e; });
+  }).then(function(e){
     bot.vh = true;
-    bot.s = zuerst ? "🪆 Gehirn im Handy (Sparmodus, kostet kein Tageslimit)" : ("🧠 Gehirn im Handy" + (WK ? " mit Wikipedia-Auszug" : ": ohne Internet und ungeprüft, Fakten können falsch sein"));
+    var lern = lernText(letzteF, true), alt = erinnerung(letzteF), merk = String(lies("fb_merk", "")).slice(0, 400);
+    bot.s = (zuerst ? "🪆 Gehirn im Handy (Sparmodus, kostet kein Tageslimit)" : "🧠 Gehirn im Handy" + (WK ? " mit Wikipedia-Auszug" : ": ohne Internet und ungeprüft, Fakten können falsch sein")) + (rech ? " · 🧮 exakt gerechnet" : "") + (lern ? " · 📒 Lernbuch" : "");
     MALT = 0;
-    var merk = String(lies("fb_merk", "")).slice(0, 400);
-    var sys = "Du bist FLINK-BOT, ein hilfreicher Assistent. Antworte immer auf Deutsch, klar, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“" + (merk ? "\n\nÜber den Nutzer:\n" + merk : "") + WK;
-    var msgs = [{role: "system", content: sys}].concat(c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-4).map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: (m.web ? mText(m, 2500) : m.t).slice(0, 3200)}; }));
-    return e.chat.completions.create({messages: msgs, temperature: 0.4, max_tokens: 700, stream: true}).then(function(strom){
-      var it = strom[Symbol.asyncIterator](), roh = "";
-      function weiter(){
-        return it.next().then(function(x){
-          if(x.done){ bot.t = FBKern.bereinigen(roh).trim(); if(!bot.t) throw new Error("leer"); MALT = 0; malen(bot); return; }
-          var d = x.value && x.value.choices && x.value.choices[0] && x.value.choices[0].delta && x.value.choices[0].delta.content;
-          if(d){ roh += d; bot.t = FBKern.bereinigen(roh) || "…"; malen(bot); }
-          return weiter();
-        });
-      }
-      return weiter();
+    var verlauf = c.msgs.filter(function(m){ return m !== bot && !m.f; }).slice(-6);
+    var teile = [{name: "regeln", text: R.text, prio: 100, min: 2000},
+      {name: "frage", text: verlauf.length ? (verlauf[verlauf.length - 1].web ? mText(verlauf[verlauf.length - 1], 2500) : verlauf[verlauf.length - 1].t) : "", prio: 95, min: 600},
+      {name: "rechnen", text: rech ? "EXAKTES RECHENERGEBNIS (vom eingebauten Rechner, sicher richtig): " + rech.ausdruck + " = " + rech.ergebnis + ". Verwende genau dieses Ergebnis." : "", prio: 90},
+      {name: "lern", text: lern, prio: 80}, {name: "merk", text: merk ? "Über den Nutzer:\n" + merk : "", prio: 70},
+      {name: "wiki", text: WK, prio: 60}, {name: "alt", text: alt, prio: 50}];
+    verlauf.slice(0, -1).forEach(function(m, i){ teile.push({name: "v" + i, rolle: m.r, text: m.t, prio: 10 + i}); });
+    var pk = FBKern.packen(teile, 9000).teile, by = {};
+    pk.forEach(function(x){ by[x.name] = x.text; });
+    var sys = [by.regeln, by.rechnen, by.lern, by.merk, by.wiki, by.alt].filter(Boolean).join("\n\n");
+    var msgs = [{role: "system", content: sys}];
+    verlauf.slice(0, -1).forEach(function(m, i){ var tx = by["v" + i]; if(tx) msgs.push({role: m.r === "user" ? "user" : "assistant", content: tx}); });
+    msgs.push({role: "user", content: by.frage || letzteF});
+    var art = FBKern.aufgabenArt(letzteF), maxTok = art === "gespraech" ? 160 : 650;
+    return strom(e, msgs, maxTok, function(t){ bot.t = t || "…"; malen(bot); }).then(function(t){
+      if(!t) throw new Error("leer");
+      if(rech && t.indexOf(rech.ergebnis) < 0) t = "**" + rech.ausdruck + " = " + rech.ergebnis + "**\n\n(Das Handy-Gehirn hatte sich verrechnet. Der eingebaute Rechner hat das Ergebnis exakt berechnet.)";
+      bot.t = t; MALT = 0; malen(bot);
     });
   });
 }
@@ -584,6 +645,7 @@ function handyPruefen(){
   }).catch(function(){});
 }
 handyPruefen();
+$("feld").addEventListener("focus", function(){ if(HANDY_DA && lies("fb_sparen", true) && !LOKAL && navigator.gpu) lokalStart().catch(function(){}); });
 function lesen(url, nutzerM, bot){
   bot.s = "📄 Lese die Webseite …"; MALT = 0; malen(bot);
   var stopp = new Promise(function(ok){ setTimeout(function(){ ok(null); }, 15000); });
@@ -591,6 +653,22 @@ function lesen(url, nutzerM, bot){
     if(txt && txt.trim().length > 50){ nutzerM.web = txt.slice(0, 12000); nutzerM.webq = url.slice(0, 60); bot.s = "📄 Webseite gelesen"; sichern(); }
     else bot.s = "📄 Webseite konnte nicht gelesen werden, antworte ohne sie";
   });
+}
+function lernZeige(){
+  var b = lies("fb_lernbuch", []), n = {korrektur: 0, fakt: 0, beispiel: 0};
+  b.forEach(function(x){ n[x.a] = (n[x.a] || 0) + 1; });
+  $("lerninfo").textContent = b.length + " Einträge: " + n.korrektur + " Korrekturen, " + n.fakt + " Fakten, " + n.beispiel + " Beispiele.";
+  $("lernliste").innerHTML = b.slice(-12).reverse().map(function(x, k){ var idx = b.length - 1 - k;
+    return '<div class="sk"><b>' + {korrektur: "Korrektur", fakt: "Fakt", beispiel: "Beispiel"}[x.a] + '</b><div class="kl">' + esc((x.f ? x.f.slice(0, 80) + " → " : "") + x.t.slice(0, 160)) + '</div><div class="zl"><button onclick="lernWeg(' + idx + ')">Löschen</button></div></div>'; }).join("");
+}
+function lernWeg(i){ var b = lies("fb_lernbuch", []); if(!b[i] || !confirm("Diesen Lernbuch-Eintrag löschen?")) return; b.splice(i, 1); schreib("fb_lernbuch", b); lernZeige(); }
+function lernAusgabe(){
+  var b = lies("fb_lernbuch", []), z = b.filter(function(x){ return x.a === "beispiel" && x.f; }).map(function(x){ return JSON.stringify({messages: [{role: "user", content: x.f}, {role: "assistant", content: x.t}]}); });
+  b.filter(function(x){ return x.a !== "beispiel"; }).forEach(function(x){ z.push(JSON.stringify({messages: [{role: "user", content: x.f || "Was solltest du über mich wissen?"}, {role: "assistant", content: x.t}], art: x.a})); });
+  if(!z.length){ $("einstinfo").textContent = "Das Lernbuch ist noch leer."; return; }
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([z.join("\n") + "\n"], {type: "application/jsonl"})); a.download = "FLINK-BOT-Lernbuch-" + new Date().toISOString().slice(0, 10) + ".jsonl";
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  $("einstinfo").textContent = z.length + " Trainingsbeispiele gespeichert (App „Dateien“, Ordner „Downloads“).";
 }
 function sicherungLaden(){
   var sp = {}; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^fb_/.test(k)) sp[k] = lies(k, null); }
@@ -616,7 +694,7 @@ function berichtKopieren(){
     "\nGespräche: " + g + ", Nachrichten: " + n + ", Speicher belegt: " + Math.round(gr / 1024) + " KB" +
     "\nSchlüssel: Gemini " + (schluessel() ? "ja" : "nein") + ", " + EXTRA.map(function(x){ return x.name + " " + (lies(x.sp, "") ? "ja" : "nein"); }).join(", ") +
     "\nGehirn im Handy: " + (HANDY_DA ? "gespeichert (" + lies("fb_lokal_mod", "") + ")" : "keins gespeichert") + " · Sparmodus: " + (lies("fb_sparen", true) ? "an" : "aus") + " · Notfall-Schalter: " + (lies("fb_lokal", false) ? "an" : "aus") + " · WebGPU: " + (navigator.gpu ? "ja" : "nein") + " · Modus: " + lies("fb_modus", "auto") + " · Websuche: " + (lies("fb_suche2", true) ? "an" : "aus") +
-    "\nSignale: " + (Object.keys(z).map(function(k){ return k + " " + z[k]; }).join(", ") || "keine") + "\nFähigkeiten: " + skills().length + "\nGerät: " + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1");
+    "\nSignale: " + (Object.keys(z).map(function(k){ return k + " " + z[k]; }).join(", ") || "keine") + "\nFähigkeiten: " + skills().length + "\nLernbuch: " + lies("fb_lernbuch", []).length + " Einträge · Handy-Regeln: " + handyRegeln().name + "\nGerät: " + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1");
   if(navigator.clipboard) navigator.clipboard.writeText(info).then(function(){ $("einstinfo").textContent = "Bericht kopiert ✓ Jetzt bei Claude einfügen."; }, function(){ $("einstinfo").textContent = info; }); else $("einstinfo").textContent = info;
 }
 (function teilen(){
@@ -683,7 +761,13 @@ function sendenKlick(){
   }
   if(!schluessel() && !EXTRA.some(function(x){ return lies(x.sp, ""); })){ einst(true); $("einstinfo").textContent = "Bitte zuerst den Schlüssel eintragen und speichern."; return; }
   var mm = t.match(/^merke dir[:,]?\s+([\s\S]+)/i);
-  if(mm){ var alt = lies("fb_merk", ""); schreib("fb_merk", (alt ? alt + "\n" : "") + "- " + mm[1].trim()); }
+  if(mm){ var alt = lies("fb_merk", ""); schreib("fb_merk", (alt ? alt + "\n" : "") + "- " + mm[1].trim()); schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "fakt", f: "", t: mm[1].trim()})); }
+  var korr = null;
+  if(AKT && CHATS[AKT] && FBKern.korrekturErkennen(t)){
+    var vm = CHATS[AKT].msgs, vorFrage = null;
+    for(var vi = vm.length - 1; vi >= 0; vi--){ if(vm[vi].r === "user"){ vorFrage = vm[vi].t; break; } }
+    if(vorFrage){ korr = vorFrage; schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "korrektur", f: vorFrage, t: t})); var cc2 = lies("fb_cache", {}); delete cc2[norm(vorFrage)]; schreib("fb_cache", cc2); }
+  }
   if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: (t || (ANH && ANH.name) || "Gespräch").slice(0, 40), zeit: Date.now(), msgs: []}; }
   var c = CHATS[AKT], anh = ANH; ANH = null; anhZeige();
   var ersteFrage = !c.msgs.length && !anh && !sm, treffer = ersteFrage ? cacheHol(t) : null;
@@ -691,6 +775,7 @@ function sendenKlick(){
   c.msgs.push(nutzerM);
   var link = (!anh && navigator.onLine) ? FBKern.urlAusText(t) : null;
   var bot = {r: "bot", t: "", q: []}; c.msgs.push(bot); c.zeit = Date.now();
+  if(korr) bot.h = "📒 Als Korrektur ins Lernbuch übernommen. Ab jetzt weiß ich das.";
   $("feld").value = ""; hoehe(); zeige(); MALT = 0; malen(bot);
   LAUF = new AbortController(); $("senden").textContent = "■"; $("senden").classList.add("stopp");
   var sig = LAUF.signal;
@@ -710,7 +795,7 @@ function sendenKlick(){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
     if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
   }).then(function(){
-    if(bot.t && !bot.f){ var w = FBKern.anleitungPruefen(bot.t); if(w.length) bot.h = "Hinweis vom Wächter: " + w.map(function(x){ return x.hinweis; }).join(" "); }
+    if(bot.t && !bot.f){ var w = FBKern.anleitungPruefen(bot.t); if(w.length) bot.h = (bot.h ? bot.h + " " : "") + "Hinweis vom Wächter: " + w.map(function(x){ return x.hinweis; }).join(" "); }
     LAUF = null; $("senden").textContent = "↑"; $("senden").classList.remove("stopp");
     if(!sichern()){ /* Speicher voll: aelteste Gespraeche bleiben, nur Hinweis */ }
     zeige();

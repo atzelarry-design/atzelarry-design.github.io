@@ -58,7 +58,7 @@ async function run(){
   sect('Gerät');
   var ua=navigator.userAgent||'';
   var ios=(ua.match(/OS (\d+[_\d]*) like Mac OS X/)||[])[1];
-  row('ok','Betriebssystem',ios?('iOS '+ios.replace(/_/g,'.')):ua.slice(0,70));
+  row('ok','Betriebssystem',ios?('Safari meldet iOS '+ios.replace(/_/g,'.')+' (kann älter sein als die echte Version; die echte steht unter Einstellungen → Allgemein → Info)'):ua.slice(0,70));
   var standalone=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   row(standalone?'ok':'warn','Geöffnet über Home-Symbol',standalone?'ja':'nein (im normalen Safari-Tab). Für den Speichertest bitte später auch über das Home-Symbol wiederholen.');
   row('ok','Arbeitsspeicher laut Gerät',navigator.deviceMemory?(navigator.deviceMemory+' GB (gerundet)'):'Safari verrät das nicht');

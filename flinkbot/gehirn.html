@@ -47,7 +47,12 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <p>Bewertet automatisch und streng (Prüfurteil statt Gefühl). So sehen wir, welches Modell auf deinem Handy am besten ist.</p>
 <button id="satz" disabled>Prüfsatz starten</button>
 <div class="box" id="satzaus"></div>
-<h2>5. Für FLINK-BOT übernehmen</h2>
+<h2>5. Selbst-Training (ohne Internet-Limit)</h2>
+<p>Das Handy-Gehirn probiert fünf Arbeitsweisen aus, darunter eine, die es selbst aus seinen Fehlern verbessert. Jede wird streng gemessen. Übernommen wird nur, was auch bei neuen Prüffragen mindestens so gut ist wie vorher. Dazu kommen echte deutsche Matheaufgaben aus Hugging Face (Mathbench-German, MIT-Lizenz). Dauert etwa 10 bis 15 Minuten, am besten am Ladekabel.</p>
+<button id="trainieren" disabled>Selbst-Training starten</button>
+<button id="trainstopp" style="background:#555">Anhalten</button>
+<div class="box" id="trainaus"></div>
+<h2>6. Für FLINK-BOT übernehmen</h2>
 <p>Danach springt dieses Modell in FLINK-BOT ein, wenn alle anderen Gehirne voll sind oder kein Netz da ist.</p>
 <button id="nutzen" disabled>Als Gehirn für FLINK-BOT verwenden</button>
 <div class="box" id="nutzinfo"></div>
@@ -55,6 +60,7 @@ select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px 
 <h2>Ergebnis</h2>
 <button id="kopie">Ergebnis kopieren</button>
 <div class="box" id="bericht"></div>
+<script src="kern.js"></script>
 <script type="module">
 const $ = (i) => document.getElementById(i);
 const R = { seite: "gehirn v1", zeit: new Date().toLocaleString("de-DE"), geraet: navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1"), webgpu: !!navigator.gpu };
@@ -83,26 +89,36 @@ $("laden").onclick = async () => {
     } });
     R.ladezeit_s = Math.round((performance.now() - t0) / 1000); R.laden = "ok";
     $("stand").textContent = "Geladen in " + R.ladezeit_s + " Sekunden. Beim nächsten Mal geht es schneller (bleibt im Handy gespeichert).";
-    $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false; $("nutzen").disabled = false; $("satz").disabled = false; passt();
+    $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false; $("nutzen").disabled = false; $("satz").disabled = false; $("trainieren").disabled = false; passt();
   } catch (e) {
     R.laden = "FEHLER: " + String(e && e.message || e).slice(0, 200);
     $("stand").textContent = "Laden hat nicht geklappt: " + String(e && e.message || e).slice(0, 300); $("laden").disabled = false;
   }
   bericht();
 };
-async function stelle(text, ziel) {
+async function stelle(text, ziel, o) {
+  o = o || {};
+  let sys = o.sys || FBKern.HANDY_REGELN.standard, rech = null;
   const t0 = performance.now(); let erstes = 0, out = "";
-  const strom = await engine.chat.completions.create({ stream: true, stream_options: { include_usage: true }, temperature: 0.3, max_tokens: 400,
-    messages: [{ role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“" }, { role: "user", content: text }] });
+  if (o.werkzeug && FBKern.rechenFrage(text)) {
+    try {
+      const r0 = await engine.chat.completions.create({ temperature: 0, max_tokens: 48, messages: [{ role: "system", content: FBKern.RECHEN_AUFTRAG }, { role: "user", content: text }] });
+      rech = FBKern.ausdruckAus(putz((r0.choices[0].message || {}).content || ""));
+    } catch (e) {}
+    if (rech) sys += "\n\nEXAKTES RECHENERGEBNIS (vom eingebauten Rechner, sicher richtig): " + rech.ausdruck + " = " + rech.ergebnis + ". Verwende genau dieses Ergebnis.";
+  }
+  const strom = await engine.chat.completions.create({ stream: true, stream_options: { include_usage: true }, temperature: 0.3, max_tokens: o.maxTok || 400,
+    messages: [{ role: "system", content: sys }, { role: "user", content: text }] });
   let usage = null;
   for await (const s of strom) {
     const d = s.choices && s.choices[0] && s.choices[0].delta && s.choices[0].delta.content;
     if (d) { if (!erstes) erstes = performance.now(); out += d; ziel.textContent = putz(out) || "…"; }
     if (s.usage) usage = s.usage;
   }
-  const dauer = (performance.now() - (erstes || t0)) / 1000, tok = usage ? usage.completion_tokens : Math.round(out.length / 4);
   out = putz(out);
-  return { text: out, erste_s: ((erstes || performance.now()) - t0) / 1000, tps: tok / Math.max(dauer, 0.01), tok };
+  if (rech && out.indexOf(rech.ergebnis) < 0) out = rech.ausdruck + " = " + rech.ergebnis;
+  const dauer = (performance.now() - (erstes || t0)) / 1000, tok = usage ? usage.completion_tokens : Math.round(out.length / 4);
+  return { text: out, erste_s: ((erstes || performance.now()) - t0) / 1000, tps: tok / Math.max(dauer, 0.01), tok, rech: !!rech };
 }
 $("mess").onclick = async () => {
   $("mess").disabled = true; $("antwort").textContent = "Denkt nach …";
@@ -142,6 +158,79 @@ $("satz").onclick = async () => {
   R.pruefsatz = ok + " von " + SATZ.length; R.tempo_woerter_s = (mittel * 0.75).toFixed(1); R.pruefsatz_details = zeilen.join(" | ").slice(0, 1500);
   $("satzaus").textContent = ok + " von " + SATZ.length + " richtig · etwa " + (mittel * 0.75).toFixed(0) + " Wörter pro Sekunde\n\n" + zeilen.join("\n");
   $("satz").disabled = false; bericht();
+};
+const HOLD = [
+  ["Was ist 23 mal 19? Antworte nur mit der Zahl.", (a) => /\b437\b/.test(a)],
+  ["Wie heißt die Hauptstadt von Kanada?", (a) => /ottawa/i.test(a)],
+  ["Übersetze ins Englische: Wo ist der Bahnhof?", (a) => /where/i.test(a) && /station/i.test(a)],
+  ["Wie viele Tage hat eine Woche?", (a) => /\b7\b|sieben/i.test(a)],
+  ["Wie viel sind 20 Prozent von 150?", (a) => /\b30\b/.test(a)]
+];
+async function mathe() {
+  try { const c = JSON.parse(localStorage.getItem("fb_mathbench_v1") || "null"); if (c && c.length >= 16) return c; } catch (e) {}
+  const zeilen = [];
+  for (const off of [20, 120, 210, 310, 420, 520, 610, 650]) {
+    const r = await fetch("https://datasets-server.huggingface.co/rows?dataset=8Fai/Mathbench-German&config=default&split=test&offset=" + off + "&length=2");
+    if (!r.ok) throw new Error("Hugging Face antwortet " + r.status);
+    const j = await r.json();
+    (j.rows || []).forEach((x) => { const m = x.row.conversation.messages; zeilen.push({ q: m[m.length - 1].content, a: x.row.reference_answer }); });
+  }
+  localStorage.setItem("fb_mathbench_v1", JSON.stringify(zeilen));
+  return zeilen;
+}
+let STOPP = false;
+$("trainstopp").onclick = () => { STOPP = true; try { engine && engine.interruptGenerate(); } catch (e) {} };
+async function lauf(variante, satz, zeile) {
+  let ok = 0; const fehler = [];
+  for (let i = 0; i < satz.length && !STOPP; i++) {
+    $("trainaus").textContent = zeile() + "\n" + variante.name + ": Frage " + (i + 1) + " von " + satz.length + " …";
+    const ziel = document.createElement("div");
+    try { const r = await stelle(satz[i].q, ziel, { sys: variante.text, werkzeug: variante.werkzeug, maxTok: 160 }); if (satz[i].pruef(r.text)) ok++; else fehler.push(satz[i].q.slice(0, 120) + " → " + r.text.replace(/\s+/g, " ").slice(0, 100)); }
+    catch (e) { fehler.push(satz[i].q.slice(0, 120) + " → Fehler"); }
+  }
+  return { ok, fehler };
+}
+$("trainieren").onclick = async () => {
+  STOPP = false; $("trainieren").disabled = true; const log = [];
+  const zeile = () => log.join("\n");
+  let m = [];
+  try { $("trainaus").textContent = "Lade Matheaufgaben von Hugging Face …"; m = await mathe(); log.push("Mathebank: " + m.length + " Aufgaben (Mathebench-German, MIT)"); }
+  catch (e) { log.push("Mathebank nicht erreichbar (" + String(e.message || e).slice(0, 60) + "), übe ohne sie."); }
+  const mz = m.map((x) => ({ q: x.q, pruef: (a) => FBKern.antwortPruefen(a, x.a) }));
+  const UEBEN = SATZ.map((x) => ({ q: x[0], pruef: x[1] })).concat(mz.filter((x, i) => i % 2 === 0));
+  const NEU = HOLD.map((x) => ({ q: x[0], pruef: x[1] })).concat(mz.filter((x, i) => i % 2 === 1));
+  const RG = FBKern.HANDY_REGELN;
+  const V = [{ name: "Standard", text: RG.standard, werkzeug: false }, { name: "Standard mit Rechner", text: RG.standard, werkzeug: true },
+    { name: "Kurz mit Rechner", text: RG.kurz, werkzeug: true }, { name: "Schritte mit Rechner", text: RG.schritte, werkzeug: true }];
+  for (const v of V) { if (STOPP) break; const r = await lauf(v, UEBEN, zeile); v.ueben = r.ok; v.fehler = r.fehler; log.push(v.name + ": " + r.ok + " von " + UEBEN.length); }
+  if (!STOPP) {
+    const best = V.slice().sort((a, b) => b.ueben - a.ueben)[0];
+    $("trainaus").textContent = zeile() + "\nDas Gehirn verbessert seine eigenen Anweisungen aus " + best.fehler.length + " Fehlern …";
+    try {
+      const r = await engine.chat.completions.create({ temperature: 0.4, max_tokens: 260, messages: [{ role: "system", content: "Du verbesserst Anweisungen für einen kleinen deutschen KI-Assistenten im Handy." },
+        { role: "user", content: "Aktuelle Anweisungen:\n" + best.text + "\n\nDiese Aufgaben hat er damit falsch gelöst:\n- " + best.fehler.slice(0, 5).join("\n- ") + "\n\nSchreibe verbesserte Anweisungen in höchstens 6 Sätzen auf Deutsch, die diese Fehler vermeiden. Die Ehrlichkeitsregel („Das weiß ich nicht sicher“) muss bleiben. Antworte nur mit den verbesserten Anweisungen." }] });
+      let neu = putz((r.choices[0].message || {}).content || "").trim();
+      if (neu.length >= 80 && neu.length <= 1200) {
+        if (!/nicht sicher/.test(neu)) neu += " Bei Unsicherheit sagst du: „Das weiß ich nicht sicher.“";
+        const v = { name: "Selbst verbessert", text: neu, werkzeug: best.werkzeug }; const rr = await lauf(v, UEBEN, zeile); v.ueben = rr.ok; V.push(v); log.push(v.name + ": " + rr.ok + " von " + UEBEN.length);
+      } else log.push("Selbst-Verbesserung lieferte nichts Brauchbares.");
+    } catch (e) { log.push("Selbst-Verbesserung ging nicht."); }
+  }
+  let ergebnis = "abgebrochen";
+  if (!STOPP) {
+    const std = V[0], best = V.slice().sort((a, b) => b.ueben - a.ueben)[0];
+    if (best === std) { ergebnis = "Standard bleibt (keine Arbeitsweise war besser)."; localStorage.removeItem("fb_lokal_prompt"); }
+    else {
+      const a = await lauf(best, NEU, zeile), b2 = STOPP ? null : await lauf(std, NEU, zeile);
+      if (b2) {
+        log.push("Neue Prüffragen: " + best.name + " " + a.ok + " von " + NEU.length + ", Standard " + b2.ok + " von " + NEU.length);
+        if (a.ok >= b2.ok) { localStorage.setItem("fb_lokal_prompt", JSON.stringify({ name: best.name, text: best.text, werkzeug: best.werkzeug, modell: R.modell, ueben: best.ueben, neu: a.ok, von: NEU.length, zeit: new Date().toISOString() })); ergebnis = "Übernommen ✓ FLINK-BOT nutzt jetzt „" + best.name + "“."; }
+        else { ergebnis = "Nicht übernommen: bei neuen Fragen schlechter als Standard (zu sehr aufs Üben angepasst)."; localStorage.removeItem("fb_lokal_prompt"); }
+      }
+    }
+  }
+  log.push("Ergebnis: " + ergebnis);
+  $("trainaus").textContent = zeile(); R.training = log.join(" | ").slice(0, 1500); bericht(); $("trainieren").disabled = false;
 };
 $("kopie").onclick = () => { const t = $("bericht").textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $("kopie").textContent = "Kopiert ✓"; }); };
 </script>

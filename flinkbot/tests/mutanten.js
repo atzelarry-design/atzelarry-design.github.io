@@ -57,9 +57,31 @@ const M = [
   ["Art: Wortgrenze bei Code fehlt", "(code|programm\\w*|skript|script|funktion|python|javascript|html|css|bug|fehlermeldung|webseite bauen|app bauen)(?![a-zäöüß])", "(code|programm\\w*|skript|script|funktion|python|javascript|html|css|bug|fehlermeldung|webseite bauen|app bauen)"],
   ["Art: Aktuelles wird Text", "if (K.istAktuell(t)) return \"aktuell\";", ""],
   ["Link: Satzzeichen bleibt", ".replace(/[.,;:!?]+$/, \"\") : null;", " : null;"],
-  ["Denken: unfertig bleibt sichtbar", "if (/<think>/i.test(t)) t = t.slice(0, t.search(/<think>/i));", ""]
+  ["Denken: unfertig bleibt sichtbar", "if (/<think>/i.test(t)) t = t.slice(0, t.search(/<think>/i));", ""],
+  ["BM25: seltene Wörter nicht bevorzugt", "var idf = Math.log(1 + (N - df[x] + 0.5) / (df[x] + 0.5));", "var idf = 1;"],
+  ["BM25: auch Treffer ohne Wert", "}).filter(function (x) { return x.wert > 0; }).sort(", "}).filter(function (x) { return true; }).sort("],
+  ["Wörter: keine Füllwörter-Liste", "return w.length > 1 && !STOPP[w];", "return w.length > 1;"],
+  ["Korrektur: Danke zählt", "if (t.length < 12 || /^nein[\\s,!.]*danke/i.test(t)) return false;", "if (t.length < 12) return false;"],
+  ["Korrektur: Wortgrenze fehlt", "|quatsch)(?![a-zäöüß])/i.test(t);", "|quatsch)/i.test(t);"],
+  ["Lernbuch: Doppelte bleiben", "b = b.filter(function (x) { return !(x.a === e.a && x.f === e.f && x.t === e.t); });", ""],
+  ["Lernbuch: Schlüssel bleibt", ".replace(SCHLUESSEL_MUSTER, \"[SCHLÜSSEL ENTFERNT]\").slice(0, n); };", ".slice(0, n); };"],
+  ["Lernbuch: kein Deckel", "while (b.length > 300)", "while (b.length > 3000)"],
+  ["Lernbuch: Wichtiges fällt zuerst weg", "b.splice(i >= 0 ? i : 0, 1); }", "b.splice(0, 1); }"],
+  ["Auswahl: Budget egal", "if (laenge + z.length <= max) { wissen.push(z); laenge += z.length; }", "{ wissen.push(z); laenge += z.length; }"],
+  ["Packer: Mindestlänge egal", "neu = Math.max(x.min, x.text.length - (summe() - budget));", "neu = x.text.length - (summe() - budget); if (neu < 0) neu = 0;"],
+  ["Packer: Wichtiges zuerst gekürzt", "return a.prio - b.prio || a.i - b.i;", "return b.prio - a.prio || a.i - b.i;"],
+  ["Rechenfrage: ohne Ziffer auch", "if (!/\\d/.test(t)) return false;\n    return /(berechne", "return /(berechne"],
+  ["Ausdruck: KEINE wird gerechnet", "if (/keine/i.test(zeilen[i])) continue;", ""],
+  ["Ausdruck: Ergebnis nicht abgeschnitten", ".replace(/\\s*=.*$/, \"\")", ""],
+  ["Ausdruck: Zahl ohne Rechnung zählt", "|| !/[+\\-*\\/^%]/.test(z.replace(/^\\s*-/, \"\"))) continue;", ") continue;"],
+  ["Prüfen: jede Zahl zählt", "return gleich(a[a.length - 1]) || (a.length <= 2 && a.some(gleich));", "return a.some(gleich);"],
+  ["Prüfen: Brüche nicht verstanden", "if (s.indexOf(\"/\") > 0) { var p = s.split(\"/\"); w = parseFloat(p[0]) / parseFloat(p[1]); } else w = parseFloat(s);", "w = parseFloat(s);"],
+  ["Prüfen: Text ohne Zahl immer richtig", "return rt.length > 0 && String(antwort || \"\").toLowerCase().indexOf(rt) >= 0; }", "return true; }"]
 ];
 (async () => {
+  /* Erst die unveränderte Fassung: sind dort Tests rot, zählt jeder Mutant falsch als erkannt (so am 20.12. passiert). */
+  const basis = { exports: {} }; new Function("module", "exports", quelle)(basis, basis.exports);
+  for (const t of tests(basis.exports)) { try { basis.exports.lueckenLeeren(); await t.fn(); } catch (e) { console.log("GRUNDTEST ROT: " + t.name + " – Mutantenprüfung ungültig"); process.exit(2); } }
   let ueberlebt = 0;
   for (const [name, von, nach] of M) {
     const n = quelle.split(von).length - 1;

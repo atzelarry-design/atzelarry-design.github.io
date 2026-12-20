@@ -448,3 +448,24 @@ Dazu: Webseiten lesen über Jina Reader, sobald ein Link in der Nachricht steht 
 **Bausteine:** K40 Aufgabenart und Stufenplan im Kern (83/83 Tests, 55/55 Mutanten), FLINK-BOT 0.9 (Labor mit nachgestelltem Handy-Modell: Textaufgabe ohne Cloud-Anfrage beantwortet, Wissensfrage an Cloud, Link gelesen und übergeben, Denk-Abschnitte entfernt, offline Handy, Modell nur einmal geladen), gehirn.html mit 8 Modellen und Prüfsatz aus 10 festen Fragen mit strenger automatischer Bewertung (Labor 10/10 mit Testmodell; echtes Ergebnis kommt von Atzes iPhone).
 Ungeprüft: echte Geschwindigkeit und Prüfsatz-Ergebnis von Gemma auf Atzes iPhone; ob Safari das Modell beim App-Wechsel im Speicher hält.
 
+## 23. Lernendes Handy-Gehirn: FLINK-BOT 1.0 Beta (20.12.2026)
+
+**Ehrliche Grenze:** Die Gewichte des Modells lassen sich mit WebLLM im iPhone nicht trainieren (es kann nur antworten, nicht lernen im Sinne von Gewichte ändern). Was die Hugging-Face-Recherche an Lernverfahren gesammelt hatte (Voyager, ReasoningBank, DSPy/GEPA, Holdout-Prüfung, PAL/Programm statt Raten), lässt sich aber ohne Gewichtsänderung im Handy umsetzen. Genau das ist jetzt gebaut:
+
+| Baustein | Vorbild aus der Recherche | Was es bringt |
+|---|---|---|
+| Lernbuch (K43): Korrekturen („Nein, …“, „Doch, …“, „Falsch, …“), „Merke dir“, 👍/Kopieren als Beispiele | ReasoningBank (aus Fehlern lernen), Voyager (Beispiel-Bibliothek) | Ein Fehler wird nur einmal gemacht. Labor: Riemann-Frage nach Korrektur richtig |
+| BM25-Suche im Handy (K6/K44) | Odysseus-Gedächtnis, Mem0 | Lernbuch und frühere Gespräche werden zur Frage gefunden, ohne Netz |
+| Rechen-Werkzeug (K45) | PAL, Hermes „Programm statt Plaudern“ | Das Modell schreibt nur die Rechnung, der Kern rechnet exakt; Rechenfehler werden ersetzt |
+| Kontext-Packer | LongHorizon-Harness (Kontext verdichten) | Nichts läuft über das 4096-Token-Fenster der Handy-Modelle |
+| Selbst-Training auf gehirn.html (K17/K46) | DSPy/GEPA (Anweisungen gegen harte Tests verbessern), Holdout-Splits aus hermes-agent-self-evolution | 5 Arbeitsweisen, eine davon vom Modell selbst verbessert; übernommen wird nur, was auch bei neuen Prüffragen mindestens gleich gut ist |
+| Mathebank aus Hugging Face | Atzes Datensatz-Recherche | Mathebench-German (MIT, 750 deutsche Aufgaben), direkt vom Handy geladen (CORS für Atzes Seite gemessen) |
+| Vorladen beim Antippen des Eingabefelds | – | Erste Handy-Antwort kommt schneller |
+| Trainingsdatei aus dem Lernbuch (JSONL) | Unsloth/TRL-Format | Vorarbeit für echtes Training, siehe unten |
+
+Prüfung: Kern 0.3 mit 97/97 Tests und 74/74 Mutanten (Mutantenprüfung bricht jetzt ab, wenn ein Grundtest rot ist; vorher hätte ein roter Test alle Mutanten falsch als erkannt gezählt). Labor mit nachgestelltem Modell: Rechnen offline exakt, Korrektur gelernt, Erinnerung gefunden, Packer hält 9000 Zeichen, Selbst-Training übernimmt nur Besseres. Auf dem iPhone noch ungeprüft.
+
+**Echtes Training der Gewichte (später, K47, ungeprüft):** Lernbuch-Datei plus freie deutsche Datensätze → LoRA-Training in Google Colab (kostenlose GPU, Unsloth) → Gewichte zusammenführen und mit mlc_llm ins WebLLM-Format wandeln → in einem kostenlosen Hugging-Face-Konto ablegen → gehirn.html lädt „Atzes eigenes Gehirn“. Braucht Atzes Anmeldung bei Colab und Hugging Face (nur er). Erst sinnvoll, wenn das Lernbuch mindestens einige hundert gute Beispiele hat.
+
+**Weitere Feststellung:** Atzes Screenshot zeigt iPhone 17 Pro mit iOS 26.1, der Gerätetest meldete „iOS 18.7“. Safari meldet Webseiten also nicht die echte Version; der Gerätetest sagt das jetzt dazu.
+

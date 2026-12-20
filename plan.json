@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 17:36",
- "jetzt": "Atze: Prüfsatz auf https://atzelarry-design.github.io/flinkbot/gehirn.html laufen lassen (Gemma), dann FLINK-BOT 0.9 mit „Übersetze ins Englische: …“ testen.",
+ "stand": "20.12.2026 17:55",
+ "jetzt": "Atze: Selbst-Training auf https://atzelarry-design.github.io/flinkbot/gehirn.html starten (Gemma, am Ladekabel), danach FLINK-BOT 1.0 Beta testen.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -243,8 +243,8 @@
     },
     {
      "id": "K6",
-     "name": "Gedächtnis-Suche (Stichwort plus Klang; mehrsprachiges Modell nötig, nicht das englische MiniLM)",
-     "s": "offen"
+     "name": "Gedächtnis-Suche im Handy (BM25 über Lernbuch und frühere Gespräche, 1.0 Beta)",
+     "s": "lauf"
     },
     {
      "id": "K7",
@@ -298,8 +298,8 @@
     },
     {
      "id": "K17",
-     "name": "Prompt-Varianten gegen den Prüfsatz messen (Bewertung eingefroren)",
-     "s": "offen"
+     "name": "Selbst-Training: Arbeitsweisen gegen Prüfsatz messen, nur Besseres übernehmen (gehirn.html)",
+     "s": "lauf"
     },
     {
      "id": "K18",
@@ -420,6 +420,31 @@
      "id": "K42",
      "name": "Prüfsatz 10 Fragen auf der Gehirn-Seite, bestes Handy-Modell messen",
      "s": "lauf"
+    },
+    {
+     "id": "K43",
+     "name": "Lernbuch: Korrekturen, Fakten, gute Beispiele (1.0 Beta)",
+     "s": "lauf"
+    },
+    {
+     "id": "K44",
+     "name": "BM25-Suche im Kern (ohne Netz)",
+     "s": "lauf"
+    },
+    {
+     "id": "K45",
+     "name": "Rechen-Werkzeug für das Handy-Gehirn (Modell schreibt Rechnung, Kern rechnet)",
+     "s": "lauf"
+    },
+    {
+     "id": "K46",
+     "name": "Mathebank aus Hugging Face im Selbst-Training (Mathebench-German, MIT)",
+     "s": "lauf"
+    },
+    {
+     "id": "K47",
+     "name": "Echtes Training (LoRA in Colab, Umwandlung für WebLLM), erst ab genug Lernbuch-Beispielen",
+     "s": "offen"
     }
    ]
   },

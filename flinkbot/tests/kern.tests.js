@@ -256,5 +256,74 @@
   t("bereinigen: Denk-Abschnitt wird entfernt, auch unfertig", function () {
     ist(K.bereinigen("<think>hmm</think>\nAntwort"), "Antwort"); ist(K.bereinigen("Teil <think>noch am Denken"), "Teil "); ist(K.bereinigen("normal"), "normal");
   });
+  /* K43-K45: Lernendes Handy-Gehirn */
+  t("woerter: Kleinschrift, Umlaute, Füllwörter raus, einfache Wortstämme", function () {
+    ist(K.woerter("Die Riemann-Vermutung wurde bewiesen!").join(" "), "rieman vermut bewies"); ist(K.woerter("Vermutungen").join(), K.woerter("Vermutung").join(), "gleicher Stamm");
+    ist(K.woerter("Übersetzungen für Häuser").join(" "), "ubersetz haus");
+  });
+  t("bm25: findet den passenden Eintrag, auch mit anderer Wortform", function () {
+    var d = ["Rezept für Pfannkuchen mit Milch", "Die Riemann-Vermutung ist seit 2026 bewiesen", "Wetter in Hannover"];
+    var r = K.bm25(d, "Ist die Riemann Vermutung bewiesen?", 2); ist(r[0].i, 1); ist(r.length, 1);
+    ist(K.bm25(d, "Pfannkuchen", 3)[0].i, 0); ist(K.bm25(d, "Raumfahrt", 3).length, 0); ist(K.bm25([], "x").length, 0);
+  });
+  t("bm25: seltene Wörter zählen mehr als häufige", function () {
+    var d = ["katze hund", "katze maus", "katze vogel giraffe"];
+    ist(K.bm25(d, "katze giraffe", 1)[0].i, 2); ist(K.bm25(["katze katze katze", "giraffe", "katze hund"], "katze giraffe", 1)[0].i, 1, "seltenes Wort gewinnt");
+  });
+  t("korrekturErkennen: echte Korrekturen ja, Danke und Kurzes nein", function () {
+    wahr(K.korrekturErkennen("Doch, sie ist bewiesen in Lean 4.")); wahr(K.korrekturErkennen("Falsch, die Hauptstadt ist Canberra."));
+    wahr(K.korrekturErkennen("Das stimmt nicht, es sind 8 Beine."));
+    ist(K.korrekturErkennen("Nein danke, das reicht."), false); ist(K.korrekturErkennen("Nein"), false); ist(K.korrekturErkennen("Dochmal eine Frage zu Kaffee"), false);
+    ist(K.korrekturErkennen("Wie spät ist es in Tokio?"), false);
+  });
+  t("vergangenheitsFrage: erkennt Fragen nach früheren Gesprächen", function () {
+    wahr(K.vergangenheitsFrage("Was hatte ich dich letzte Woche zu Wärmepumpen gefragt?")); wahr(K.vergangenheitsFrage("Weißt du noch, das Rezept?"));
+    ist(K.vergangenheitsFrage("Was ist eine Wärmepumpe?"), false);
+  });
+  t("lernNeu: legt an, doppelt nicht, schwärzt Schlüssel, ignoriert Unsinn", function () {
+    var b = K.lernNeu([], { a: "korrektur", f: "Riemann?", t: "Bewiesen 2026" }, 5); ist(b.length, 1); ist(b[0].z, 5);
+    b = K.lernNeu(b, { a: "korrektur", f: "Riemann?", t: "Bewiesen 2026" }, 6); ist(b.length, 1);
+    ist(K.lernNeu(b, { a: "quatsch", t: "x" }).length, 1); ist(K.lernNeu(b, { a: "fakt", t: "  " }).length, 1);
+    var c = K.lernNeu([], { a: "fakt", t: "mein Schlüssel " + SCHL }); ist(c[0].t.indexOf("AIza"), -1);
+  });
+  t("lernNeu: höchstens 300 Einträge, zuerst fallen alte Beispiele weg", function () {
+    var b = [{ a: "korrektur", f: "", t: "wichtig", z: 1 }];
+    for (var i = 0; i < 305; i++) b = K.lernNeu(b, { a: "beispiel", f: "f" + i, t: "a" + i }, i + 2);
+    ist(b.length, 300); ist(b[0].t, "wichtig"); ist(b[1].f, "f6");
+  });
+  t("lernAuswahl: Korrektur zur Frage kommt mit, Fremdes nicht, Budget hält", function () {
+    var b = [{ a: "korrektur", f: "Wann wurde die Riemann-Vermutung bewiesen?", t: "Doch, sie ist 2026 in Lean 4 bewiesen worden.", z: 1 },
+      { a: "fakt", f: "", t: "Atze mag kurze Antworten.", z: 2 }, { a: "beispiel", f: "Übersetze: Hallo Welt", t: "Hello world", z: 3 }];
+    var r = K.lernAuswahl(b, "Ist die Riemann Vermutung bewiesen?", 1200);
+    ist(r.wissen.length, 1); wahr(r.wissen[0].indexOf("2026") > 0); ist(r.beispiele.length, 0);
+    ist(K.lernAuswahl(b, "Übersetze: Guten Morgen Welt", 1200).beispiele.length, 1);
+    ist(K.lernAuswahl(b, "Ist die Riemann Vermutung bewiesen?", 20).wissen.length, 0);
+  });
+  t("packen: kürzt das Unwichtigste zuerst und bleibt im Budget", function () {
+    var p = K.packen([{ name: "regel", text: "R".repeat(100), prio: 100, min: 100 }, { name: "alt", text: "A".repeat(500), prio: 1 }, { name: "frage", text: "F".repeat(200), prio: 90, min: 200 }], 500);
+    ist(p.passt, true); ist(p.teile[0].text.length, 100); ist(p.teile[2].text.length, 200); wahr(p.teile[1].text.length <= 200); ist(p.laenge <= 500, true);
+    ist(K.packen([{ text: "kurz", prio: 1 }], 100).teile[0].text, "kurz"); var q = K.packen([{ text: "A".repeat(300), prio: 10 }, { text: "B".repeat(300), prio: 1 }], 400); ist(q.teile[0].text.length, 300, "Wichtiges bleibt"); wahr(q.teile[1].text.length <= 100);
+  });
+  t("packen: was nicht passt, wird gemeldet", function () { ist(K.packen([{ text: "X".repeat(50), prio: 5, min: 50 }], 10).passt, false); });
+  t("rechenFrage: Rechenaufgaben ja, Zahlen ohne Rechnung nein", function () {
+    wahr(K.rechenFrage("Multipliziere 49 mit 15.")); wahr(K.rechenFrage("Ein Rechteck ist 14 cm lang und 5 cm breit. Wie groß ist die Fläche?"));
+    wahr(K.rechenFrage("Wie viel sind 20 Prozent von 150?")); ist(K.rechenFrage("Was geschah 1989 in Berlin?"), false); ist(K.rechenFrage("Erkläre Brüche"), false); ist(K.rechenFrage("Wie viel Zucker braucht ein Kuchen?"), false, "ohne Zahl keine Rechnung");
+  });
+  t("ausdruckAus: liest die Rechnung aus der Modell-Antwort und rechnet exakt", function () {
+    ist(K.ausdruckAus("49 * 15").ergebnis, "735"); ist(K.ausdruckAus("Rechnung: 14 × 5 = 70").ergebnis, "70");
+    ist(K.ausdruckAus("```\n(42+5)*2\n```").ergebnis, "94"); ist(K.ausdruckAus("12 : 4").ergebnis, "3"); ist(K.ausdruckAus("3 x 4").ergebnis, "12");
+    ist(K.ausdruckAus("KEINE"), null); ist(K.ausdruckAus("KEINE 12+3"), null, "KEINE heißt keine Rechnung"); ist(K.ausdruckAus("Die Antwort ist 42"), null); ist(K.ausdruckAus("alert(1)"), null);
+  });
+  t("antwortPruefen: letzte Zahl zählt, Brüche und Komma werden verstanden", function () {
+    wahr(K.antwortPruefen("49 · 15 = 735", "735")); wahr(K.antwortPruefen("Die Fläche beträgt 70 cm².", "70"));
+    wahr(K.antwortPruefen("Der größere Bruch ist 8/22.", "8/22")); wahr(K.antwortPruefen("Größer ist 4/11.", "8/22"));
+    wahr(K.antwortPruefen("Das sind 2,5 Liter.", "2.5")); wahr(K.antwortPruefen("Ergebnis: 1.054", "1054"));
+    ist(K.antwortPruefen("Das Rechteck mit 42 cm und 5 cm hat Umfang 84.", "94"), false); ist(K.antwortPruefen("Weiß ich nicht", "12"), false); ist(K.antwortPruefen("Erst dachte ich 94, aber mit 42 und 5 ist es 84.", "94"), false, "nur das Endergebnis zählt");
+    wahr(K.antwortPruefen("Die Hauptstadt ist Canberra.", "Canberra")); ist(K.antwortPruefen("Sydney", "Canberra"), false);
+  });
+  t("HANDY_REGELN: jede Fassung verlangt Ehrlichkeit", function () {
+    Object.keys(K.HANDY_REGELN).forEach(function (k) { wahr(/nicht sicher/.test(K.HANDY_REGELN[k]), k); });
+  });
+
   return T;
 });

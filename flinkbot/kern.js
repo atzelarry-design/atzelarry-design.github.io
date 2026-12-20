@@ -7,7 +7,7 @@
   if (typeof module === "object" && module.exports) module.exports = K; else root.FBKern = K;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var K = { version: "0.2" };
+  var K = { version: "0.3" };
 
   /* ---------- Zahlen lesen und schreiben (deutsch) ---------- */
   var ZAHL = /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/;
@@ -422,6 +422,119 @@
     var t = String(text || "").replace(/<think>[\s\S]*?<\/think>/gi, "");
     if (/<think>/i.test(t)) t = t.slice(0, t.search(/<think>/i));
     return t.replace(/^\s+/, "");
+  };
+
+  /* ---------- K43-K45: Lernendes Handy-Gehirn (lernt ohne Gewichte zu ändern) ---------- */
+  var STOPP = {};
+  ("der die das den dem des ein eine einen einem einer eines und oder aber ist sind war waren bin bist sein hat haben hatte ich du er sie es wir ihr mir mich dir dich uns euch man nicht kein keine auch noch schon nur so wie was wer wann wo warum wieso welche welcher welches mit von zu im in am an auf aus bei fur uber unter vor nach um zum zur als dass da denn ob wenn dann mal bitte doch ja nein wird wurde werden kann konnen soll").split(" ").forEach(function (w) { STOPP[w] = 1; });
+  var FALT = { "ä": "a", "ö": "o", "ü": "u" };
+  K.woerter = function (text) {
+    return String(text || "").toLowerCase().replace(/ß/g, "ss").replace(/[äöü]/g, function (c) { return FALT[c]; })
+      .split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1 && !STOPP[w]; })
+      .map(function (w) { return w.length > 5 ? w.replace(/(ungen|ung|en|er|es|e|n|s)$/, "") : w; });
+  };
+  /* Volltextsuche nach BM25 (wie Suchmaschinen), läuft im Handy ohne Netz */
+  K.bm25 = function (doks, anfrage, n) {
+    var q = K.woerter(anfrage);
+    if (!q.length || !doks || !doks.length) return [];
+    var D = doks.map(function (d) { return K.woerter(d); }), N = D.length, avg = 0, df = {};
+    D.forEach(function (w) { avg += w.length; var s = {}; w.forEach(function (x) { if (!s[x]) { s[x] = 1; df[x] = (df[x] || 0) + 1; } }); });
+    avg = avg / N || 1;
+    var qs = {}; q.forEach(function (x) { qs[x] = 1; });
+    return D.map(function (w, i) {
+      var tf = {}, sc = 0;
+      w.forEach(function (x) { tf[x] = (tf[x] || 0) + 1; });
+      Object.keys(qs).forEach(function (x) {
+        if (!tf[x]) return;
+        var idf = Math.log(1 + (N - df[x] + 0.5) / (df[x] + 0.5));
+        sc += idf * tf[x] * 2.2 / (tf[x] + 1.2 * (0.25 + 0.75 * w.length / avg));
+      });
+      return { i: i, wert: sc };
+    }).filter(function (x) { return x.wert > 0; }).sort(function (a, b) { return b.wert - a.wert; }).slice(0, n || 3);
+  };
+  K.korrekturErkennen = function (text) {
+    var t = String(text || "").trim();
+    if (t.length < 12 || /^nein[\s,!.]*danke/i.test(t)) return false;
+    return /^(nein|falsch|doch|stimmt nicht|das stimmt nicht|das ist falsch|das ist nicht richtig|nicht richtig|korrektur|richtig ist|eigentlich|quatsch)(?![a-zäöüß])/i.test(t);
+  };
+  K.vergangenheitsFrage = function (text) {
+    return /(hatte ich|habe ich (dich )?(schon|mal|letzt|vorhin|gestern)|hab ich (dich )?(schon|mal)|letzte[sn]? mal|weißt du noch|weisst du noch|erinnerst du dich|wir hatten|worüber haben wir|was haben wir|vorhin gefragt|früher gefragt)/i.test(String(text || ""));
+  };
+  K.lernNeu = function (buch, eintrag, jetzt) {
+    var b = (Array.isArray(buch) ? buch : []).filter(function (x) { return x && typeof x.t === "string"; }).slice();
+    if (!eintrag || !/^(korrektur|fakt|beispiel)$/.test(eintrag.a)) return b;
+    var putz = function (s, n) { return String(s || "").replace(SCHLUESSEL_MUSTER, "[SCHLÜSSEL ENTFERNT]").slice(0, n); };
+    var e = { a: eintrag.a, f: putz(eintrag.f, 300), t: putz(eintrag.t, eintrag.a === "beispiel" ? 800 : 500), z: jetzt || Date.now() };
+    if (!e.t.trim()) return b;
+    b = b.filter(function (x) { return !(x.a === e.a && x.f === e.f && x.t === e.t); });
+    b.push(e);
+    while (b.length > 300) { var i = -1; for (var k = 0; k < b.length; k++) if (b[k].a === "beispiel") { i = k; break; } b.splice(i >= 0 ? i : 0, 1); }
+    return b;
+  };
+  K.lernAuswahl = function (buch, frage, budget) {
+    var b = Array.isArray(buch) ? buch : [], max = budget || 1200, wissen = [], beispiele = [], laenge = 0;
+    var fk = b.filter(function (x) { return x.a !== "beispiel"; }), bs = b.filter(function (x) { return x.a === "beispiel"; });
+    K.bm25(fk.map(function (x) { return x.f + " " + x.t; }), frage, 4).forEach(function (r) {
+      var x = fk[r.i], z = (x.a === "korrektur" ? "Korrektur des Nutzers" + (x.f ? " zu »" + x.f.slice(0, 80) + "«" : "") + ": " : "Fakt vom Nutzer: ") + x.t;
+      if (laenge + z.length <= max) { wissen.push(z); laenge += z.length; }
+    });
+    K.bm25(bs.map(function (x) { return x.f; }), frage, 2).forEach(function (r) {
+      var x = bs[r.i], z = "Frage: " + x.f + "\nGute Antwort: " + x.t;
+      if (laenge + z.length <= max) { beispiele.push(z); laenge += z.length; }
+    });
+    return { wissen: wissen, beispiele: beispiele };
+  };
+  /* Kontext-Packer: kürzt zuerst, was am wenigsten wichtig ist, damit nichts über das Fenster des Modells läuft */
+  K.packen = function (teile, budget) {
+    var t = (teile || []).map(function (x, i) { return { name: x.name, text: String(x.text || ""), prio: x.prio || 0, min: x.min || 0, i: i }; });
+    var summe = function () { var s = 0; t.forEach(function (x) { s += x.text.length; }); return s; };
+    var rang = t.slice().sort(function (a, b) { return a.prio - b.prio || a.i - b.i; });
+    for (var k = 0; k < rang.length && summe() > budget; k++) {
+      var x = rang[k], neu = Math.max(x.min, x.text.length - (summe() - budget));
+      if (neu < x.text.length) x.text = neu > 20 ? x.text.slice(0, neu - 2) + " …" : x.text.slice(0, neu);
+    }
+    return { teile: t, laenge: summe(), passt: summe() <= budget };
+  };
+  /* Rechen-Werkzeug: das Modell schreibt nur die Rechnung, der Kern rechnet exakt */
+  K.rechenFrage = function (text) {
+    var t = String(text || "").toLowerCase();
+    if (!/\d/.test(t)) return false;
+    return /(berechne|rechne|multiplizier|addier|subtrahier|dividier|summe|differenz|produkt|quotient|prozent|%|fläche|flaeche|umfang|volumen|bruch|mal\s|plus|minus|geteilt|wie ?viel|insgesamt|zusammen|durchschnitt|mittelwert|\d\s*[-+*\/x×:^]\s*\d)/.test(t);
+  };
+  K.RECHEN_AUFTRAG = "Übersetze die Aufgabe in genau eine Rechnung aus Zahlen und den Zeichen + - * / ^ ( ). Antworte nur mit der Rechnung, ohne Ergebnis und ohne Worte. Wenn keine Rechnung passt, antworte nur mit KEINE.";
+  K.ausdruckAus = function (text) {
+    var zeilen = String(text || "").replace(/```[a-z]*|```/g, "").split("\n");
+    for (var i = 0; i < zeilen.length; i++) {
+      if (/keine/i.test(zeilen[i])) continue;
+      var z = zeilen[i].replace(/^[^0-9(\-]*?(?=[0-9(\-])/, "").replace(/\s*=.*$/, "").replace(/×/g, "*").replace(/(\d)\s*x\s*(?=\d)/g, "$1*").replace(/÷|:/g, "/").trim();
+      if (!z || !/^[\d\s.,+\-*\/^()%]+$/.test(z) || !/[+\-*\/^%]/.test(z.replace(/^\s*-/, ""))) continue;
+      var r = K.rechne(z);
+      if (r.ok) return { ausdruck: z, ergebnis: r.text, wert: r.wert };
+    }
+    return null;
+  };
+  /* Prüfurteil für Zahlenantworten (Prüfsatz und Selbst-Training) */
+  K.zahlenIn = function (text) {
+    var r = [], m, re = /-?\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?/g, t = String(text || "").replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2");
+    while ((m = re.exec(t)) !== null) {
+      var s = m[0].replace(/\s/g, "").replace(",", "."), w;
+      if (s.indexOf("/") > 0) { var p = s.split("/"); w = parseFloat(p[0]) / parseFloat(p[1]); } else w = parseFloat(s);
+      if (isFinite(w)) r.push(w);
+    }
+    return r;
+  };
+  K.antwortPruefen = function (antwort, referenz) {
+    var ref = K.zahlenIn(referenz), a = K.zahlenIn(antwort);
+    if (!ref.length) { var rt = String(referenz || "").toLowerCase().trim(); return rt.length > 0 && String(antwort || "").toLowerCase().indexOf(rt) >= 0; }
+    if (!a.length) return false;
+    var ziel = ref[ref.length - 1], tol = /[\/.,]/.test(String(referenz)) ? 0.006 : 1e-9;
+    var gleich = function (x) { return Math.abs(x - ziel) <= tol * Math.max(1, Math.abs(ziel)); };
+    return gleich(a[a.length - 1]) || (a.length <= 2 && a.some(gleich));
+  };
+  K.HANDY_REGELN = {
+    standard: "Du bist FLINK-BOT, ein hilfreicher Assistent. Antworte immer auf Deutsch, klar, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“",
+    kurz: "Du bist FLINK-BOT. Antworte auf Deutsch in höchstens drei kurzen Sätzen. Das Wichtigste zuerst. Erfinde nie Fakten, Zahlen oder Namen; sag bei Unsicherheit „Das weiß ich nicht sicher“. Zum aktuellen Stand von Forschung und Nachrichten sagst du: „Das weiß ich ohne Internet nicht sicher.“ Steht ein exaktes Rechenergebnis dabei, übernimm es genau.",
+    schritte: "Du bist FLINK-BOT. Antworte auf Deutsch. Denke kurz Schritt für Schritt und nenne am Ende in einem eigenen Satz das Ergebnis. Erfinde nie Fakten; sag bei Unsicherheit „Das weiß ich nicht sicher“. Zum aktuellen Stand von Forschung und Nachrichten sagst du: „Das weiß ich ohne Internet nicht sicher.“ Steht ein exaktes Rechenergebnis dabei, übernimm es genau."
   };
 
   return K;
