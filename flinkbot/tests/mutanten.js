@@ -25,7 +25,26 @@ const M = [
   ["Anweisungs-Warnung fehlt", "w.push({ art: \"anweisung\"", "w.push({ art: \"anderes\""],
   ["Modell: Vorschau erlaubt", "&& !/preview|exp|image|tts|live/.test(x); }).sort().reverse();\n    if (lite.length)", "; }).sort().reverse();\n    if (lite.length)"],
   ["Modell: Einbettungsmodelle erlaubt", "m.supportedGenerationMethods.indexOf(\"generateContent\") >= 0", "true"],
-  ["Überlauf: ganzer Verlauf", "(verlauf || []).slice(-6)", "(verlauf || [])"]
+  ["Überlauf: ganzer Verlauf", "(verlauf || []).slice(-6)", "(verlauf || [])"],
+  ["Signal: Obergrenze fehlt", "Math.min(w, 1000)", "w"],
+  ["Signal: Halbierung fehlt", "if (signalSumme(z) > 500) SIGNALE.forEach(function (k) { z[k] = Math.floor(z[k] / 2); });", ""],
+  ["Steckbrief: schon bei 1 Signal", "if (n < 5) return", "if (n < 1) return"],
+  ["Steckbrief: Anteil egal (kürzer)", "z.kuerzer >= 3 && z.kuerzer / n >= 0.15", "z.kuerzer >= 3"],
+  ["Steckbrief: Gleichstand reicht (runter)", "z.runter >= 3 && z.runter > z.hoch", "z.runter >= 3 && z.runter >= z.hoch"],
+  ["Steckbrief: Wahrheits-Zeile fehlt", "zeilen.push(\"Inhalt und Wahrheit gehen immer vor Stil und Gefallen.\");", ""],
+  ["Anleitung: E-Mail gilt als Adresse", "(^|[^\\w@.\\/-])", "(^|[^\\w.\\/-])"],
+  ["Anleitung: Schrittgrenze 5", "if (laengster > 4)", "if (laengster > 5)"],
+  ["Anleitung: Zwischentext setzt Lauf nicht zurück", "else if (zeilen[i].trim() !== \"\") lauf = 0;", ""],
+  ["Anleitung: Safari-Satz nicht erkannt", "if (SAFARI1.test(t) || SAFARI2.test(t))", "if (false)"],
+  ["Teilen: Länge nicht gekappt", "if (text.length > 4000) {", "if (false) {"],
+  ["Teilen: javascript-Link erlaubt", "if (url && !/^https?:\\/\\/[^\\s]+$/i.test(url)) {", "if (false) {"],
+  ["Teilen: Steuerzeichen bleiben", "String(x).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/g, \"\")", "String(x)"],
+  ["Teilen: nicht umhüllt", "text: K.umhuellen(roh, \"Teilen\"),", "text: roh,"],
+  ["Fehler: 402 wird gewartet", "if (s === 402) return { aktion: \"anbieter_weg\"", "if (s === 402) return { aktion: \"warten\""],
+  ["Fehler: 429 wartet endlos", "if (v >= 1) return { aktion: \"naechster\", warten: 0, hinweis: \"Kontingent leer.", "if (false) return { aktion: \"naechster\", warten: 0, hinweis: \"Kontingent leer."],
+  ["Fehler: Wartezeit ungedeckelt", "if (r > 60) r = 60;", ""],
+  ["Fehler: 5xx nie weiter", "return v >= 1 ? { aktion: \"naechster\", warten: 0, hinweis: \"Dienst gestört.", "return false ? { aktion: \"naechster\", warten: 0, hinweis: \"Dienst gestört."],
+  ["Kette: gestrichene bleiben drin", "return (weg || []).indexOf(x) < 0; });", "return true; });"]
 ];
 (async () => {
   let ueberlebt = 0;

@@ -7,7 +7,7 @@
   if (typeof module === "object" && module.exports) module.exports = K; else root.FBKern = K;
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var K = { version: "0.1" };
+  var K = { version: "0.2" };
 
   /* ---------- Zahlen lesen und schreiben (deutsch) ---------- */
   var ZAHL = /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/;
@@ -296,6 +296,87 @@
     var k = (verlauf || []).slice(-6).map(function (m) { return (m.r === "user" ? "Ich: " : "KI: ") + String(m.t).slice(0, 600); }).join("\n");
     var text = (k ? "Bisheriges Gespräch (gekürzt):\n" + k + "\n\n" : "") + "Meine Frage:\n" + String(frage).slice(0, 4000);
     return { text: text, ziele: [{ name: "Gemini", url: "https://gemini.google.com/app" }, { name: "ChatGPT", url: "https://chatgpt.com/" }, { name: "Claude", url: "https://claude.ai/new" }] };
+  };
+
+  /* ---------- K24: Stiller Steckbrief aus Klick-Signalen (nur Stil, nie Inhalt, ohne KI) ---------- */
+  var SIGNALE = ["hoch", "runter", "kompliziert", "kuerzer", "kopiert", "haeh"];
+  function signalSumme(z) { var n = 0; SIGNALE.forEach(function (k) { n += z[k]; }); return n; }
+  K.signalBuchen = function (profil, signal) {
+    var alt = (profil && typeof profil === "object" && profil.z && typeof profil.z === "object") ? profil.z : {}, z = {};
+    SIGNALE.forEach(function (k) { var w = Math.floor(Number(alt[k])); z[k] = (w > 0 ? Math.min(w, 1000) : 0); });
+    if (SIGNALE.indexOf(signal) >= 0) z[signal] = Math.min(z[signal] + 1, 1000);
+    if (signalSumme(z) > 500) SIGNALE.forEach(function (k) { z[k] = Math.floor(z[k] / 2); });
+    return { v: 1, z: z, n: signalSumme(z) };
+  };
+  K.steckbrief = function (profil) {
+    var p = K.signalBuchen(profil, null), z = p.z, n = p.n, zeilen = [];
+    if (n < 5) return { zeilen: [], text: "" };
+    if (z.kompliziert + z.haeh >= 3 && (z.kompliziert + z.haeh) / n >= 0.2) zeilen.push("Schreibe einfach: kurze Sätze, Fachwörter kurz erklären.");
+    if (z.kuerzer >= 3 && z.kuerzer / n >= 0.15) zeilen.push("Fasse dich kurz. Details nur auf Nachfrage.");
+    if (z.kopiert >= 3 && z.kopiert / n >= 0.3) zeilen.push("Gib wenn möglich direkt verwendbare Texte oder Schritte.");
+    if (z.runter >= 3 && z.runter > z.hoch) zeilen.push("Nenne Quellen und sage offen, wo du unsicher bist.");
+    if (!zeilen.length) return { zeilen: [], text: "" };
+    zeilen.push("Inhalt und Wahrheit gehen immer vor Stil und Gefallen.");
+    return { zeilen: zeilen, text: "Stilhinweise (aus stillen Klick-Signalen, betreffen nur die Form):\n- " + zeilen.join("\n- ") };
+  };
+
+  /* ---------- K25: Anleitungs-Wächter (prüft nur, was sich mechanisch prüfen lässt) ---------- */
+  var ADRESSE = /(^|[^\w@.\/-])((?:[a-z0-9][a-z0-9-]*\.)+(?:com|de|org|net|io|app|dev|ai|eu|info)(?![a-z0-9]))(\/[^\s)\]]*)?/gi;
+  var SAFARI1 = /(?:^|[^a-zäöüß])(?:in|im|mit)\s+(?:safari|chrome|(?:dem\s+)?browser)(?![a-zäöüß])(?:[^.\n]|\.(?=\S)){0,40}(?:^|[^a-zäöüß])(?:öffn|aufruf)/i;
+  var SAFARI2 = /(?:^|[^a-zäöüß])(?:öffn|ruf)[a-zäöüß]*(?:[^.\n]|\.(?=\S)){0,40}(?:^|[^a-zäöüß])(?:in|im|mit)\s+(?:safari|chrome|(?:dem\s+)?browser)(?![a-zäöüß])/i;
+  K.anleitungPruefen = function (text) {
+    var w = [], t = typeof text === "string" ? text : "", m, gesehen = {};
+    ADRESSE.lastIndex = 0;
+    while ((m = ADRESSE.exec(t)) !== null && w.length < 3) {
+      var a = (m[2] + (m[3] || "")).toLowerCase();
+      if (gesehen[a]) continue;
+      gesehen[a] = 1;
+      w.push({ art: "adresse", hinweis: "Webseite als vollständigen Link mit https:// schreiben: " + (m[2] + (m[3] || "")).slice(0, 80) });
+    }
+    if (SAFARI1.test(t) || SAFARI2.test(t)) w.push({ art: "safari", hinweis: "Nicht \"in Safari öffnen\" schreiben, sondern den vollen Link nennen und als Website bezeichnen." });
+    var zeilen = t.split("\n"), lauf = 0, laengster = 0;
+    for (var i = 0; i < zeilen.length; i++) {
+      if (/^\s*\d+[.)]\s+\S/.test(zeilen[i])) { lauf++; if (lauf > laengster) laengster = lauf; } else if (zeilen[i].trim() !== "") lauf = 0;
+    }
+    if (laengster > 4) w.push({ art: "schritte", hinweis: "Mehr als 4 Schritte am Stück. In kleinere Etappen teilen." });
+    return w;
+  };
+
+  /* ---------- K26: Teilen-Eingang (iPhone-Kurzbefehl oder Link mit ?text=...&url=...) ---------- */
+  K.teilenEingang = function (suche) {
+    var p;
+    try { p = new URLSearchParams(String(suche || "").replace(/^\?/, "")); } catch (e) { return null; }
+    var titel = p.get("titel") || "", text = p.get("text") || "", url = p.get("url") || "", hinweise = [];
+    var sauber = function (x) { return String(x).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ""); };
+    titel = sauber(titel).slice(0, 200); text = sauber(text); url = sauber(url).trim();
+    if (url && !/^https?:\/\/[^\s]+$/i.test(url)) { hinweise.push("Link verworfen (nur http/https erlaubt)"); url = ""; }
+    if (!text.trim() && !url) return null;
+    var gekuerzt = false;
+    if (text.length > 4000) { text = text.slice(0, 4000); gekuerzt = true; }
+    var roh = [titel, text, url].filter(function (x) { return x.trim() !== ""; }).join("\n");
+    if (gekuerzt) hinweise.push("Text auf 4000 Zeichen gekürzt");
+    return { text: K.umhuellen(roh, "Teilen"), roh: roh, gekuerzt: gekuerzt, hinweise: hinweise, warnungen: K.warnungen(roh), regel: K.FREMD_REGEL };
+  };
+
+  /* ---------- K27: Fehlerkarte und Ausweichkette (HTTP-Status -> Handlung) ---------- */
+  K.fehlerAktion = function (status, retryAfter, versuch) {
+    var s = Number(status) || 0, v = Number(versuch) || 0;
+    if (s === 429) {
+      if (v >= 1) return { aktion: "naechster", warten: 0, hinweis: "Kontingent leer. Nächster Anbieter." };
+      var r = parseInt(retryAfter, 10); if (!(r > 0)) r = 20; if (r > 60) r = 60;
+      return { aktion: "warten", warten: r, hinweis: "Kontingent kurz erschöpft. Ich warte " + r + " Sekunden." };
+    }
+    if (s === 402) return { aktion: "anbieter_weg", warten: 0, hinweis: "Dieser Anbieter verlangt Guthaben. Nicht mehr versuchen." };
+    if (s === 401 || s === 403) return { aktion: "anbieter_weg", warten: 0, hinweis: "Schlüssel oder Freigabe passt nicht." };
+    if (s === 404) return { aktion: "modell_neu", warten: 0, hinweis: "Modell nicht mehr da. Liste neu laden." };
+    if (s >= 500 && s < 600) return v >= 1 ? { aktion: "naechster", warten: 0, hinweis: "Dienst gestört. Nächster Anbieter." } : { aktion: "wiederholen", warten: 2, hinweis: "Dienst gestört. Ich versuche es noch einmal." };
+    if (s === 0) return { aktion: "naechster", warten: 0, hinweis: "Keine Verbindung oder blockiert." };
+    return { aktion: "abbrechen", warten: 0, hinweis: "Anfrage nicht angenommen (Status " + s + ")." };
+  };
+  K.naechsterAnbieter = function (kette, weg, aktuell) {
+    var frei = (kette || []).filter(function (x) { return (weg || []).indexOf(x) < 0; });
+    var i = frei.indexOf(aktuell);
+    return i >= 0 ? (frei[i + 1] || null) : (frei[0] || null);
   };
 
   return K;

@@ -21,13 +21,17 @@ input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid v
 </head>
 <body>
 <h1>FLINK-BOT Selbsttest</h1>
-<p>Prüft den eigenen Kern (Rechner, Vorab-Weiche, Sicherung, Warnungen) auf diesem Gerät. Kein Netz, keine Schlüssel.</p>
+<p>Prüft den eigenen Kern (Rechner, Vorab-Weiche, Sicherung, Warnungen, Wächter, Teilen-Eingang, Fehlerkarte) auf diesem Gerät. Kein Netz, keine Schlüssel.</p>
 <button id="go">Test starten</button>
 <div id="sum"></div>
 <h2>Ausprobieren: Vorab-Weiche</h2>
 <p>Zeigt, ob eine Frage ohne KI-Modell beantwortet würde (spart Gratis-Kontingent).</p>
 <input id="f" placeholder="z. B. Was ist 12 * 340?  oder  5 km in Meilen" autocapitalize="none" autocorrect="off">
 <div id="w"></div>
+<h2>Ausprobieren: Anleitungs-Wächter</h2>
+<p>Zeigt, was an einer Anleitung mechanisch auffällt (nackte Adresse, „in Safari öffnen“, mehr als 4 Schritte).</p>
+<input id="a" placeholder="z. B. Öffne atzelarry-design.github.io in Safari" autocapitalize="none" autocorrect="off">
+<div id="aw" style="background:var(--card);border-radius:12px;padding:12px;margin:8px 0;min-height:48px"></div>
 <h2>Einzelergebnisse</h2>
 <div id="out"></div>
 <script src="kern.js"></script>
@@ -52,6 +56,11 @@ async function lauf(){
   window.__st={ok:ok,bad:bad,n:T.length};
 }
 go.addEventListener('click',function(){lauf();});
+document.getElementById('a').addEventListener('input',function(e){
+  var r=FBKern.anleitungPruefen(e.target.value),w=document.getElementById('aw');
+  w.textContent=e.target.value.trim()?(r.length?r.map(function(x){return '• '+x.hinweis;}).join('\n'):'Nichts aufgefallen.'):'';
+  w.style.whiteSpace='pre-wrap';
+});
 document.getElementById('f').addEventListener('input',function(e){
   var r=FBKern.weiche(e.target.value,new Date()),w=document.getElementById('w');
   w.textContent=e.target.value.trim()?(r?('Ohne KI beantwortet: '+r.antwort):'Würde an das KI-Modell gehen.'):'';

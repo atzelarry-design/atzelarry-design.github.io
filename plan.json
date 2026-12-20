@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 17:05",
- "jetzt": "Atze: 1) Gerätetest auf dem iPhone (https://atzelarry-design.github.io/flinkbot/geraetetest.html → „Test starten“ → Screenshot). 2) Selbsttest (https://atzelarry-design.github.io/flinkbot/selbsttest.html → „Test starten“ → Screenshot). 3) FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, Frage „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“).",
+ "stand": "20.12.2026 16:12",
+ "jetzt": "Atze: 1) Gerätetest auf dem iPhone (https://atzelarry-design.github.io/flinkbot/geraetetest.html → „Test starten“ → Screenshot). 2) Selbsttest (https://atzelarry-design.github.io/flinkbot/selbsttest.html → „Test starten“ → Screenshot; unten „Anleitungs-Wächter“ mit einem Satz ausprobieren). 3) FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, Frage „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“).",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -213,7 +213,7 @@
    "schritte": [
     {
      "id": "K0",
-     "name": "Kern-Datei, Selbsttest, Beleg-Hülle und Lückenliste (Labor fertig, 52/52)",
+     "name": "Kern-Datei, Selbsttest, Beleg-Hülle und Lückenliste (Labor fertig, 73/73, Mutanten 42/42)",
      "s": "lauf"
     },
     {
@@ -243,7 +243,7 @@
     },
     {
      "id": "K6",
-     "name": "Gedächtnis-Suche (Stichwort plus Klang)",
+     "name": "Gedächtnis-Suche (Stichwort plus Klang; mehrsprachiges Modell nötig, nicht das englische MiniLM)",
      "s": "offen"
     },
     {
@@ -263,7 +263,7 @@
     },
     {
      "id": "K10",
-     "name": "PDF, Word, Excel lesen",
+     "name": "PDF, Word, Tabellen, Foto-Text lesen (pdf.js, Mammoth, PapaParse, Tesseract.js)",
      "s": "offen"
     },
     {
@@ -293,7 +293,7 @@
     },
     {
      "id": "K16",
-     "name": "Faktenhinweis aus Wikipedia/Wikidata/OpenAlex (nur Hinweis, nie Beweis)",
+     "name": "Faktenhinweis aus Wikipedia/Wikidata/OpenAlex; Seiten nur öffentlich lesen (nur Hinweis, nie Beweis)",
      "s": "offen"
     },
     {
@@ -329,6 +329,46 @@
     {
      "id": "K23",
      "name": "FLINK-BOT 0.5: Kern einbauen (nach Atzes 0.4-Test)",
+     "s": "offen"
+    },
+    {
+     "id": "K24",
+     "name": "Stiller Steckbrief aus Klick-Signalen, nur Stil (Kern fertig, Einbau offen)",
+     "s": "lauf"
+    },
+    {
+     "id": "K25",
+     "name": "Anleitungs-Wächter: Link, „in Safari“, mehr als 4 Schritte (Kern fertig, Einbau offen)",
+     "s": "lauf"
+    },
+    {
+     "id": "K26",
+     "name": "Teilen-Eingang für iPhone-Kurzbefehl (Kern fertig, Einbau offen)",
+     "s": "lauf"
+    },
+    {
+     "id": "K27",
+     "name": "Fehlerkarte und Ausweichkette Gemini, OpenRouter, Groq (Kern fertig, Einbau offen)",
+     "s": "lauf"
+    },
+    {
+     "id": "K28",
+     "name": "Bibliotheken fest einpacken: feste Version plus Prüfsumme, nicht von fremdem Server",
+     "s": "offen"
+    },
+    {
+     "id": "K29",
+     "name": "Eigener Cloudflare-Worker als Zusatz-Gehirn (optional, Konto nur durch Atze)",
+     "s": "offen"
+    },
+    {
+     "id": "K30",
+     "name": "Klick-Lotse aus der Schaltzentrale in FLINK-BOT übernehmen",
+     "s": "offen"
+    },
+    {
+     "id": "K31",
+     "name": "Vorverdauer für späteren Bezahlschlüssel (erst messen, dann bauen)",
      "s": "offen"
     }
    ]

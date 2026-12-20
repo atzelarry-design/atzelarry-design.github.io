@@ -56,7 +56,7 @@ So wurde ein großes Programm nachgebaut, ohne dessen Code zu benutzen:
 - M2 Prototyp 0.1: V1–V10. Gebaut und im Labor getestet, wartet auf Atzes Abnahme am echten Handy.
 - M3 Angleichen: V11, V12, V13, V14, V15, V18, V19, V20, je ein Stück.
 - M4 Baukasten und Selbstbau: V16, V17, Wiederverwenden.
-- K Eigener Kern ohne fremde KI: Schritte K0–K17 (Abschnitte 10–14), laufen neben M3 und M4, Reihenfolge nach Nutzen.
+- K Eigener Kern ohne fremde KI: Schritte K0–K31 (Abschnitte 10–16), laufen neben M3 und M4, Reihenfolge nach Nutzen.
 - M5 Fertig: Gesamtvergleich gegen die Beschreibung, Handbuch.
 
 Die Seite „Plan“ in der Schaltzentrale zeigt denselben Stand (Datei plan.json).
@@ -331,3 +331,39 @@ Grenze: Aus dieser Umgebung kann Claude weder Atzes Gemini-Schlüssel noch FLINK
 **Stand Kern 0.1 (`flinkbot/kern.js`, Tests in `flinkbot/tests/`, Seite `flinkbot/selbsttest.html`):** gebaut sind Rechner ohne eval (K5), Vorab-Weiche (K18), Beleg-Hülle mit Lückenliste und Bericht (K0, K22), Sicherung mit Prüfsumme ohne Schlüssel (K1, noch ohne Bedienknopf), Fremdtext-Umhüllung und Warnungen (K7), Modell-Entdeckung (K19), Überlauf-Ventil (K20). Labor: **52 von 52 Tests, 23 von 23 Mutanten erkannt**, Selbsttest-Seite lädt fehlerfrei im Chrome mit Handybreite. **Noch nicht in `index.html` eingebaut** (bleibt 0.4, damit Atzes Test sauber bleibt; Einbau als 0.5 danach). **Echter Test auf Atzes iPhone steht aus.**
 
 Bekannte Grenzen der Vorab-Weiche: nur feste Muster, „Pfund“ fehlt bewusst (deutsch 500 g, englisch 454 g), Zeitzonen und Schaltsekunden nicht berücksichtigt, bei Zweifel geht die Frage an das Modell.
+
+## 16. Dritte Durchsicht: Gesamtkatalog und Browser-Bausteine (Texte von DeepSeek und Gemini), Prüfergebnis (20.12.2026)
+
+Zwei eingefügte Texte: ein Gesamtkatalog aller bisherigen Bausteine und eine Ergänzung nur für den Browser auf dem iPhone. Jede Behauptung unten wurde nachgemessen oder an der Quelle gelesen. Was nicht prüfbar war, steht als **ungeprüft** da.
+
+**Bestätigt**
+- **Jina Reader (r.jina.ai):** Lizenz Apache-2.0 (GitHub-Seite). Aus dem Browser abrufbar: die Vorabprüfung lieferte den passenden Zugriffs-Header (gemessen von hier mit der Herkunft der Schaltzentrale; auf dem iPhone noch **ungeprüft**). Limit 20 Anfragen pro Minute ohne Schlüssel (Antwortkopf `x-ratelimit-limit: 20`). Die Antwort kann ein zwischengespeicherter Stand sein. Jina sieht die abgerufene Adresse: nur öffentliche Seiten, nie Privates.
+- **Cloudflare Workers AI:** 10.000 „Neurons“ pro Tag frei, danach harte Fehler (offizielle Preisseite). Workers Free: 100.000 Anfragen pro Tag und 10 ms CPU je Anfrage (offizielle Limits-Seite). Nutzbar nur über einen eigenen Worker; dafür müsste Atze ein Konto anlegen (Schritt nur für ihn). Ob die Cloudflare-Schnittstelle direkt aus dem Browser geht, ist **ungeprüft**.
+- **Bibliotheken (npm-Abfrage, alle frei nutzbar):** Transformers.js 4.3.2 (Apache-2.0), Dexie 4.4.7 (Apache-2.0), Orama 3.1.18 (Apache-2.0), pdf.js 6.5.438 (Apache-2.0), Mammoth 1.13.1 (BSD-2), PapaParse 5.7.2 (MIT), Tesseract.js 7.0.0 (Apache-2.0), JSZip 3.10.2 (MIT oder GPL), marked 18.4.2 (MIT), DOMPurify 3.5.2 (MPL-2.0 oder Apache-2.0), highlight.js 11.13.0 (BSD-3), KaTeX 0.19.1 (MIT), Mermaid 13.0.0 (MIT).
+
+**Widerlegt oder eingeschränkt**
+- **s.jina.ai (Websuche) geht nicht ohne Schlüssel:** gemessen HTTP 401 „Authentication is required“. Die Behauptung im Text stimmt nicht. Websuche bleibt bei Gemini mit Google-Suche und den Wikipedia-Quellen.
+- **Mistral ist kein Gratis-Ausweichziel:** laut offizieller Abo-Seite enthält der Gratis-Modus nur Vibe, keine API-Nutzung. Ältere Texte aus dem Oktober sagten das Gegenteil; die Dokumentationsseite zählt. Ausweichkette deshalb: Gemini, OpenRouter (`:free`), Groq, danach Überlauf-Ventil.
+- **„Safari löscht nach 7 Tagen“ gilt nicht für das Home-Symbol:** WebKit hat laut eigenem Blog für Home-Bildschirm-Apps eine ausdrückliche Ausnahme eingebaut; die 7-Tage-Regel betrifft die Nutzung im Safari-Tab. Wer FLINK-BOT über das Symbol öffnet, ist davon nicht betroffen. Eine Sicherung bleibt trotzdem sinnvoll (App gelöscht, Gerät gewechselt, Speicherdruck). Der Gerätetest zeigt, ob die Seite im Home-Symbol-Modus läuft.
+- **all-MiniLM-L6-v2 ist ein englisches Modell:** die Modellkarte trägt nur das Etikett „English“, die Trainingsdaten sind überwiegend englisch, die Eingabe wird bei 256 Wortstücken gekappt. Für deutsche Texte ein mehrsprachiges Modell nehmen und gegen den Prüfsatz (K15) messen, bevor es eingebaut wird.
+- **Parallel-MCP (kostenloser Such-Endpunkt):** aus dem Browser erreichbar (gemessen), aber mit eigenen Nutzungs- und Datenschutzbedingungen in den Antwortköpfen, und jede Suchanfrage ginge an Dritte. Nicht aufgenommen.
+- **Nicht geprüft, nicht übernommen:** Zahlen zu Codespaces, Cloud Shell, Jules und Colab (nicht fürs Handy-Produkt); „spart 80 bis 90 % Tokens“ beim Vorverdauer (Behauptung ohne Messung, erst mit Messlauf K15/K17); q4_0-Cache-Trick für lokale Modelle (ungemessen); der Vorfall mit der Python-Bibliothek LiteLLM (nicht selbst geprüft, wir nutzen sie nicht).
+
+**Schon im Plan oder bereits gebaut (Doppeltes gestrichen)**
+- Sicherung/Export (K1, Kern fertig), Rechner (K5), Überlauf-Ventil (K20), Modell-Entdeckung (K19), Fremdtext-Hülle (K7), Gerätetest (K14).
+- Klick-Lotse mit Bildmarkierung steckt schon in der Schaltzentrale. Nach dem Grundsatz „vorhandenes zuerst“ wird er übernommen, nicht neu gebaut (K30).
+- Server-Bausteine aus dem Katalog (Odysseus, Docker-Sandbox, SearXNG, Open WebUI, llama.cpp, Docling) laufen nicht im Handy-Browser. Sie bleiben auf der Merkliste für einen späteren eigenen Rechner. Auch die Offline-iPhone-Apps sind nur Messlatte für K13.
+
+**Neu gebaut: Kern 0.2** (Labor: 73 von 73 Tests, 42 von 42 absichtlich eingebauten Fehlern fliegen auf; noch nicht auf dem iPhone und noch nicht in FLINK-BOT eingebaut)
+- **K24 Stiller Steckbrief:** sechs Klick-Signale (Daumen hoch/runter, „zu kompliziert“, „kürzer“, Kopieren, „Hä?“) werden gezählt, ohne Inhalte zu speichern. Daraus entstehen höchstens vier feste Stilzeilen, erst ab fünf Signalen und nur bei klarem Anteil. Eine Zeile „Inhalt und Wahrheit gehen immer vor Stil und Gefallen“ steht immer dabei: Das Signal darf die Form steuern, nie die Wahrheit.
+- **K25 Anleitungs-Wächter:** prüft nur, was sich mechanisch prüfen lässt: nackte Adresse ohne https://, „in Safari öffnen“-Formulierung, mehr als 4 Schritte am Stück. Ob App, Ordner und Dateiname stimmen, kann nur ein Modell beurteilen; das bleibt K3/„Antwort prüfen“.
+- **K26 Teilen-Eingang:** FLINK-BOT liest `?text=…&url=…&titel=…` und umhüllt es als Fremddaten (Kürzung bei 4000 Zeichen, nur http/https-Links, Steuerzeichen raus, Warnungen). Damit lässt sich später ein iPhone-Kurzbefehl „An FLINK-BOT schicken“ im Teilen-Menü bauen.
+- **K27 Fehlerkarte und Ausweichkette:** aus HTTP-Status wird eine Handlung (429 warten, dann nächster Anbieter; 402/401/403 Anbieter streichen; 404 Modellliste neu; 5xx einmal wiederholen). Ist die Kette leer, greift das Überlauf-Ventil.
+
+**Kombinationen aus dieser Runde**
+- **Kontingent-Kette = K19 + K20 + K27:** Modell-Entdeckung, Fehlerkarte und Überlauf-Ventil zusammen: Gemini, dann OpenRouter, dann Groq, dann Frage in die Gemini-App/ChatGPT/Claude. Nichts bricht still ab.
+- **Sicherer Eingang = K26 + K7:** alles von außen (Teilen-Menü, Webseiten über Jina, Dateien) läuft durch dieselbe Fremddaten-Hülle mit Warnstufen.
+- **Wächter als Beleg = K25 + Beleg-Hülle:** eine Anleitung mit Lücken gilt als FAIL und landet in der Lückenliste; erst dann wird (wenn Kontingent da ist) ein zweiter Modellaufruf zum Nachbessern erlaubt.
+- **Steckbrief mit Messbank = K24 + K15/K17:** ob der Steckbrief die Antworten wirklich verbessert, wird mit festem Fragensatz mit und ohne Zeilen gemessen, nicht angenommen.
+
+**Neue Plan-Schritte:** K24–K27 (Kern fertig, Einbau offen), K28 Bibliotheken fest einpacken (feste Version plus Prüfsumme statt Laden von fremdem Server, auch für Offline), K29 eigener Cloudflare-Worker als Zusatz-Gehirn (nur wenn nötig; Konto anlegen ist ein Schritt nur für Atze), K30 Klick-Lotse aus der Schaltzentrale übernehmen, K31 Vorverdauer (nur wenn Atze später einen eigenen Bezahlschlüssel anschließt; erst messen, dann bauen). K6 bekommt den Hinweis „mehrsprachiges Modell“, K10 die Liste pdf.js, Mammoth, PapaParse, Tesseract.js, K16 die Regel „Seiten nur öffentlich lesen“.
