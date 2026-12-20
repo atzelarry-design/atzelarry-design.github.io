@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FLINK-BOT">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#14110f">
+<meta name="theme-color" content="#000000">
 <style>
 :root{--bg:#14110f;--k:#1f1b18;--k2:#2a2521;--r:#3a332d;--t:#f4efe9;--m:#a59a8e;--a:#ffd23f;--a2:#ff8a3d;--f:#ff6b5e}
 *{box-sizing:border-box;min-width:0}
@@ -72,6 +72,33 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 .team{border:1px solid var(--r);border-radius:12px;padding:8px 10px;margin:0 0 10px;background:var(--k)}.team b{display:block;font-size:13px;margin-bottom:4px}
 .tz{font-size:13px;padding:2px 0;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tz.arbeitet{color:var(--a)}.tz.fertig{color:var(--t)}.tz.fehler{color:var(--f)}
 .zeile{display:flex;align-items:center;gap:10px;margin-top:14px}.zeile input{width:22px;height:22px}
+
+/* ---------- 2.4: ruhiges, klares Dunkel-Design (Nachbau nach Beschreibung: reines Schwarz, runde Knöpfe, Eingabe als Pille, Kacheln) ---------- */
+:root{--bg:#000;--k:#151517;--k2:#232326;--r:#2a2a2e;--t:#fff;--m:#9b9ba2;--a:#4da3ff;--a2:#ffb454;--f:#ff6b6b}
+header{border:0;background:transparent;justify-content:space-between}
+header h1{flex:1;text-align:center;font-size:15px;font-weight:600;color:var(--m);letter-spacing:.3px}header h1 b{color:var(--t)}
+.ib{width:46px;height:46px;border-radius:50%;border:1px solid var(--r);background:rgba(255,255,255,.07);font-size:21px;line-height:1;padding:0}
+#leer{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;text-align:left}
+#leer h2{font-size:30px;font-weight:500;line-height:1.2;margin:0}#leer h2 span{display:block;color:var(--m)}
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.kacheln button{background:var(--k);border:0;border-radius:22px;color:var(--t);text-align:left;padding:14px 16px;height:92px;display:flex;flex-direction:column;justify-content:space-between;font-size:16px;font-weight:500}
+.kacheln button i{font-style:normal;font-size:26px}
+.chips{margin-top:14px}.chips button{border:0;border-radius:18px}
+footer{border:0;background:transparent;padding:6px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.eing{align-items:flex-end;background:var(--k);border:1px solid var(--r);border-radius:30px;padding:6px}
+#feld{border:0;background:transparent;border-radius:20px;padding:10px 6px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.eing .ib{background:transparent;border:0;font-size:30px;font-weight:300;width:44px;height:44px;color:var(--t)}
+#senden{background:#fff;color:#000;width:44px;height:44px}#senden.stopp{background:var(--f);color:#fff}
+.msg.user .bl{background:var(--k2);border-radius:22px 22px 6px 22px}
+.cb{background:#0a0a0b;border-radius:16px}
+.haupt{color:#fff;border-radius:16px}
+#seite{background:#0c0c0e;border-right:0;width:86%;max-width:350px}
+#seite .gross{background:transparent;border:0;font-size:19px;font-weight:500;padding:12px 8px;margin:0}
+#seite .gross.neu{order:100;align-self:flex-start;width:auto;background:var(--a);color:#fff;border-radius:999px;padding:13px 22px;margin-top:10px;font-size:17px}
+#chats{margin:4px 0 8px}.ch.an{background:rgba(255,255,255,.08);border-radius:14px}.ch button{font-size:16px}
+.ov .okopf{border:0}
+.sk,.team{border:0;background:var(--k);border-radius:18px}
+input[type=password],input[type=text],textarea.e{border-radius:14px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -106,7 +133,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 <footer>
   <div id="anhzeile"></div>
   <div class="eing">
-    <button class="ib" onclick="document.getElementById('datei').click()" aria-label="Anhang">📎</button>
+    <button class="ib" onclick="document.getElementById('datei').click()" aria-label="Anhang">+</button>
     <input type="file" id="datei" hidden accept="image/*,.txt,.md,.csv,.json,.py,.html,.js,.css">
     <textarea id="feld" rows="1" placeholder="Schreib FLINK-BOT …"></textarea>
     <button id="senden" onclick="sendenKlick()" aria-label="Senden">↑</button>
@@ -115,7 +142,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 
 <div id="schleier" onclick="seite(false)"></div>
 <div id="seite">
-  <button class="gross" onclick="neuerChat()">＋ Neues Gespräch</button>
+  <button class="gross neu" onclick="neuerChat()">✎ Neu</button>
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">🗂 Meine Seiten</button>
@@ -143,6 +170,8 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <label for="merk">Das weiß FLINK-BOT über dich</label>
     <div class="kl">Gilt in jedem Gespräch. Du kannst im Chat auch schreiben: „Merke dir: …“</div>
     <textarea class="e" id="merk" rows="6"></textarea>
+    <label>Dein Name (für die Begrüßung)</label>
+    <input type="text" id="name" autocomplete="off">
     <div class="zeile"><input type="checkbox" id="suche"><span>Websuche benutzen (für aktuelle Fragen)</span></div>
     <label for="modus">Antwort prüfen</label>
     <div class="kl">Gründlich: FLINK-BOT lässt jede Antwort von einem Prüfer kontrollieren und verbessert sie. Dauert länger, braucht mehr vom kostenlosen Tageslimit.</div>
@@ -206,7 +235,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 <script src="selbst.js"></script>
 <script src="team.js"></script>
 <script>
-var VERSION = "2.3 Beta";
+var VERSION = "2.4 Beta";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -368,12 +397,20 @@ function blase(m, i){
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
   if(!c || !c.msgs.length){
-    l.innerHTML = '<div id="leer"><h2>Hallo, ich bin <b>FLINK</b>-BOT.</h2><div>Womit soll ich dir helfen?</div><div class="chips">' +
-      ["Erkläre mir etwas ganz einfach", "Schreib mir einen Text", "Bau mir eine kleine Webseite", "Rechne etwas mit Python aus"].map(function(t){ return '<button onclick="chip(this)">' + t + '</button>'; }).join("") + '</div></div>';
+    var h = new Date().getHours(), gruss = h < 5 ? "Gute Nacht" : h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend", nm = lies("fb_name", "");
+    var K = [["Team", "👥", "/team "], ["Erfinder", "💡", "/erfinde "], ["Recherche", "🔎", "/tief "], ["Handy-Gehirn", "🧠", "gehirn"], ["Selbst-Update", "🚀", "upd"], ["Änderungswunsch", "📸", "wunsch"], ["Meine Seiten", "🗂", "seiten"], ["Einstellungen", "⚙️", "einst"]];
+    l.innerHTML = '<div id="leer"><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Wobei kann ich dir helfen?</span></h2><div class="kacheln">' +
+      K.map(function(k, i){ return '<button onclick="kachel(' + i + ')">' + k[0] + '<i>' + k[1] + '</i></button>'; }).join("") + '</div></div>';
+    window.KACHELN = K;
     return;
   }
   l.innerHTML = c.msgs.map(function(m, i){ return blase(m, i); }).join("");
   l.scrollTop = l.scrollHeight;
+}
+function kachel(i){
+  var a = window.KACHELN[i][2];
+  if(a === "gehirn") location.href = "gehirn.html"; else if(a === "upd") upd(true); else if(a === "wunsch") wunsch(true); else if(a === "seiten") seiten(true); else if(a === "einst") einst(true);
+  else { $("feld").value = a; $("feld").focus(); }
 }
 function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 
@@ -381,11 +418,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", ""); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_key", $("key").value.trim()); schreib("fb_name", $("name").value.trim().slice(0, 30)); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
