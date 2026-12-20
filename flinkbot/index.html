@@ -95,6 +95,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">🗂 Meine Seiten</button>
+  <button class="gross" onclick="upd(true)">🚀 Selbst-Update</button>
   <button class="gross" onclick="einst(true)">⚙️ Einstellungen</button>
   <div class="kl" id="ver"></div>
 </div>
@@ -144,6 +145,19 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <div class="kl" id="einstinfo" style="margin-top:10px"></div>
   </div>
 </div>
+<div class="ov" id="ov_upd">
+  <div class="okopf"><b>🚀 Selbst-Update</b><button class="ib" onclick="upd(false)">✕</button></div>
+  <div class="inh">
+    <div class="kl" id="updziel"></div>
+    <div class="kl">FLINK-BOT untersucht sich selbst nach der Photoshop-Methode: beobachten (Messbuch, Lernbuch, Fehler, Messlatte), recherchieren (neue Programmversion, neue Modelle bei Hugging Face), beschreiben, nachbauen, prüfen. Übernommen wird nur, was nachweislich besser ist.</div>
+    <button class="haupt" id="updsuchen" onclick="updSuchen()">🔍 Update suchen</button>
+    <button class="haupt" id="upddurch" onclick="updDurch()" disabled>⚙️ Update durchführen</button>
+    <button class="haupt" onclick="UPD_STOPP = true; try{ if(LOKAL) LOKAL.interruptGenerate(); }catch(e){}" style="background:var(--k2);color:var(--t)">⏸ Anhalten</button>
+    <div class="kl" id="updlauf" style="white-space:pre-wrap;margin-top:10px"></div>
+    <div id="updplan"></div>
+    <button class="haupt" onclick="updZurueck()" style="background:var(--k2);color:var(--t)">↩️ Letztes Update rückgängig</button>
+  </div>
+</div>
 <div class="ov" id="ov_sk">
   <div class="okopf"><b>Meine Seiten</b><button class="ib" onclick="seiten(false)">✕</button></div>
   <div class="inh" id="skliste"></div>
@@ -154,8 +168,9 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 </div>
 
 <script src="kern.js"></script>
+<script src="selbst.js"></script>
 <script>
-var VERSION = "1.1 Beta";
+var VERSION = "1.2 Beta";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -511,6 +526,8 @@ var SKILL_STD = [
  {name: "anleitung", text: "Gib eine Schritt-für-Schritt-Anleitung mit höchstens 4 Schritten pro Block. Nenne App, Knopf, Ordner und genauen Dateinamen. Webseiten als vollständigen https-Link."},
  {name: "text", text: "Schreibe einen fertigen Text, den die Person direkt kopieren kann. Erst der Text, danach höchstens ein Satz Hinweis."},
  {name: "prüfen", text: "Prüfe die Aussage oder den Text streng auf Fehler. Liste nur echte Fehler mit Korrektur. Wenn alles stimmt, sag das in einem Satz."},
+ {name: "tief", text: "Tiefen-Recherche: 4 Teilfragen, liest die besten Quellen selbst, sucht Lücken und Widersprüche, zweite Runde, Bericht mit Quellenliste. Braucht etwa 8 bis 10 Anfragen."},
+ {name: "nachbau", text: "Arbeite nach der Photoshop-Methode: 1. Beobachte die besten vorhandenen Lösungen mit der Websuche und nenne 2 bis 3 konkret mit vollständigem Link. 2. Beschreibe ihr Verhalten in eigenen Worten (was sie tun, nicht ihren Code). 3. Baue nur aus dieser Beschreibung eine eigene, einfachere Lösung (eigener Plan oder eigener Code). 4. Nenne einen kleinen Test, mit dem man prüft, ob der Nachbau das Verhalten erreicht. Schreibe keine fremden Texte oder fremden Code ab."},
  {name: "stark", text: "Fragt direkt das Internet-Gehirn (ohne Handy-Gehirn). Die Antwort wird ins Lernbuch übernommen, damit das Handy es künftig selbst weiß."},
  {name: "recherche", text: "Gründliche Recherche: plant 3 Teilfragen, sucht sie gleichzeitig mit Websuche und fasst mit Quellenliste zusammen. Braucht etwa 5 Anfragen."}
 ];
@@ -645,6 +662,7 @@ function lokalFrage(c, bot, mitWiki, sig, zuerst){
       if(!t) throw new Error("leer");
       if(rech && t.indexOf(rech.ergebnis) < 0) t = "**" + rech.ausdruck + " = " + rech.ergebnis + "**\n\n(Das Handy-Gehirn hatte sich verrechnet. Der eingebaute Rechner hat das Ergebnis exakt berechnet.)";
       bot.t = t; MALT = 0; malen(bot);
+      if(FBKern.unsicher(t)){ var lu = lies("fb_luecken", []).filter(function(x){ return x !== letzteF; }); lu.push(letzteF.slice(0, 300)); schreib("fb_luecken", lu.slice(-30)); }
     });
   });
 }
@@ -691,6 +709,147 @@ function starkFragen(i){
   c.msgs[i].gefragt = true; sichern();
   $("feld").value = "/stark " + c.msgs[i - 1].t; sendenKlick();
 }
+/* ---------- 1.2: Selbst-Update (Photoshop-Methode auf sich selbst: beobachten, beschreiben, nachbauen, prüfen, nur Besseres behalten) ---------- */
+var UPD = null, UPD_STOPP = false;
+function upd(auf){ seite(false); $("ov_upd").classList.toggle("offen", auf); if(auf) updZiel(); }
+function updMelde(t){ $("updlauf").textContent = t; }
+function updZiel(){
+  var ml = lies("fb_messlatte", null);
+  $("updziel").textContent = "Ziel: so gut wie Claude, also " + FBSelbst.MESSLATTE.length + " von " + FBSelbst.MESSLATTE.length + " auf der Messlatte. " + (ml ? "Dein Handy-Gehirn: " + ml.ok + " von " + ml.von + " (gemessen am " + new Date(ml.zeit).toLocaleDateString("de-DE") + ")." : "Noch nicht gemessen.");
+}
+function libModelle(){ return import("./lib/web-llm-0.2.89.js").then(function(w){ return (w.prebuiltAppConfig || {}).model_list || []; }, function(){ return []; }); }
+function updSuchen(){
+  $("updsuchen").disabled = true; $("upddurch").disabled = true; $("updplan").innerHTML = ""; updMelde("1/3 Beobachten: Messbuch, Lernbuch, Fehler, Messlatte …");
+  var lb = lies("fb_lernbuch", []), ml = lies("fb_messlatte", null), tr = lies("fb_lokal_prompt", null);
+  var d = {jetzt: Date.now(), mess: FBKern.messSumme(lies("fb_mess", [])), lernbuch: lb, fehler: lies("fb_fehlerzahl", {}), messlatte: ml && ml.modell === lies("fb_lokal_mod", "") ? ml : null,
+    training: tr && tr.modell === lies("fb_lokal_mod", "") ? tr : null, handy: (HANDY_DA || !!LOKAL) && !!navigator.gpu, luecken: lies("fb_luecken", []), schluessel: !!(schluessel() || lies("fb_key_or", "")), ersatz: EXTRA.some(function(x){ return lies(x.sp, ""); })};
+  d.korrSeitMessung = lb.filter(function(x){ return x.a === "korrektur" && ml && x.z > ml.zeit; }).length;
+  d.korrSeitTraining = lb.filter(function(x){ return x.a === "korrektur" && tr && x.z > Date.parse(tr.zeit); }).length;
+  updMelde("2/3 Recherchieren: neue Programmversion (npm), neue Modelle (Hugging Face) …");
+  var npm = navigator.onLine ? fetch("https://registry.npmjs.org/@mlc-ai/web-llm/latest").then(function(r){ return r.json(); }).then(function(j){ d.neuesteWebllm = j.version; }, function(){}) : Promise.resolve();
+  var hf = navigator.onLine ? fetch("https://huggingface.co/api/models?author=mlc-ai&sort=lastModified&direction=-1&limit=40").then(function(r){ return r.json(); }, function(){ return []; }) : Promise.resolve([]);
+  Promise.all([npm, hf, libModelle()]).then(function(x){
+    var liste = x[2], ids = liste.map(function(m){ return m.model_id; });
+    d.neueModelle = ids.length ? FBSelbst.neueModelle(x[1], ids) : [];
+    if(d.handy) d.kandidat = FBSelbst.kandidat(liste, lies("fb_modelltests", {}), lies("fb_lokal_mod", ""), 4000);
+    updMelde("3/3 Beschreiben und planen …");
+    UPD = FBSelbst.analyse(d); updZeige(); $("updsuchen").disabled = false;
+  });
+}
+function updZeige(){
+  var a = UPD, h = "";
+  h += '<div class="sk"><b>Stärken</b><div class="kl">' + (a.staerken.map(esc).join("<br>") || "–") + '</div></div>';
+  h += '<div class="sk"><b>Schwächen</b><div class="kl">' + (a.schwaechen.map(esc).join("<br>") || "keine gefunden") + '</div></div>';
+  var selbst = a.plan.filter(function(x){ return x.selbst; }), atze = a.plan.filter(function(x){ return x.wer === "Atze"; }), claude = a.plan.filter(function(x){ return x.wer === "Claude"; });
+  h += '<div class="sk"><b>Update-Paket: macht FLINK-BOT selbst (' + selbst.length + ')</b><div class="kl">' + (selbst.map(function(x, i){ return (i + 1) + ". " + esc(x.titel) + "<br><i>Warum: " + esc(x.grund) + " · Kosten: " + esc(x.kosten) + "</i>"; }).join("<br><br>") || "Nichts zu tun. FLINK-BOT ist auf dem besten Stand, den es selbst erreichen kann.") + '</div></div>';
+  if(atze.length) h += '<div class="sk"><b>Braucht dich</b><div class="kl">' + atze.map(function(x){ return esc(x.titel) + "<br>" + (x.schritte || []).map(function(s, i){ return (i + 1) + ". " + esc(s); }).join("<br>"); }).join("<br><br>") + '</div></div>';
+  if(claude.length) h += '<div class="sk"><b>Braucht Claude (Programm-Änderung)</b><div class="kl">' + claude.map(function(x){ return esc(x.titel); }).join("<br>") + '</div><div class="zl"><button onclick="updAuftrag()">📋 Auftrag für Claude kopieren</button></div></div>';
+  $("updplan").innerHTML = h; $("upddurch").disabled = !selbst.length;
+  updMelde(selbst.length ? "Update gefunden. Tippe „Update durchführen“." : "Kein Update nötig.");
+}
+function updAuftrag(){ var t = FBSelbst.auftragFuerClaude(UPD, VERSION); if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ updMelde("Auftrag kopiert ✓ Jetzt bei Claude einfügen."); }, function(){ updMelde(t); }); else updMelde(t); }
+var UPD_SICHER = ["fb_lokal_prompt", "fb_lokal_mod", "fb_skills", "fb_lernbuch", "fb_messlatte", "fb_luecken", "fb_modelltests"];
+function wikiFakt(frageT){
+  var q = FBKern.wikiStichwort(frageT); if(!q) return Promise.resolve(null);
+  return fetch("https://de.wikipedia.org/w/rest.php/v1/search/page?limit=1&q=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(j){
+    var pg = (j.pages || [])[0]; if(!pg) return null;
+    return fetch("https://de.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(pg.key)).then(function(r){ return r.json(); }).then(function(x){
+      var fw = FBKern.woerter(frageT), tw = FBKern.woerter((x.title || "") + " " + (x.extract || "")), gem = fw.filter(function(w){ return tw.indexOf(w) >= 0; }).length;
+      if(!x.extract || gem < Math.min(2, fw.length)) return null;
+      return {titel: x.title, text: x.extract.slice(0, 450), url: "https://de.wikipedia.org/wiki/" + encodeURIComponent(pg.key)};
+    });
+  }).catch(function(){ return null; });
+}
+async function updDurch(){
+  if(!UPD) return;
+  UPD_STOPP = false; $("upddurch").disabled = true; $("updsuchen").disabled = true;
+  var sich = {}; UPD_SICHER.forEach(function(k){ sich[k] = localStorage.getItem(k); }); schreib("fb_update_backup", {zeit: Date.now(), daten: sich});
+  var log = [], stopp = function(){ return UPD_STOPP; }, melde = function(t){ updMelde(log.join("\n") + (log.length ? "\n" : "") + t); };
+  var schl = {gemini: schluessel(), openrouter: lies("fb_key_or", "")};
+  try {
+    for(var x of UPD.plan.filter(function(p){ return p.selbst; })){
+      if(UPD_STOPP) break;
+      if(x.id === "wissen"){
+        var lu = lies("fb_luecken", []), neuF = 0;
+        for(var q of lu){ melde("Schlage nach: " + q.slice(0, 60)); var f = await wikiFakt(q); if(f){ neuF++; schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "fakt", f: q, t: "Laut Wikipedia (" + f.titel + ", " + f.url + "): " + f.text, q: "recherche"})); } }
+        schreib("fb_luecken", []); log.push("📚 Wissenslücken: " + neuF + " von " + lu.length + " mit Wikipedia geschlossen (Rest passte nicht sicher).");
+        continue;
+      }
+      var engine = await lokalStart(function(p){ melde("Gehirn im Handy startet … " + Math.round((p.progress || 0) * 100) + " %"); });
+      if(x.id === "messlatte"){
+        var r = await FBSelbst.messlatte(engine, handyRegeln(), melde, stopp); r.modell = lies("fb_lokal_mod", ""); if(!stopp()) schreib("fb_messlatte", r);
+        log.push("📏 Messlatte: " + r.ok + " von " + r.von + " (Ziel " + r.von + ")");
+      }
+      if(x.id === "training"){
+        var m = lies("fb_mathbench_v1", null);
+        if(!m && navigator.onLine){ try{ m = await FBSelbst.mathe(); schreib("fb_mathbench_v1", m); }catch(e){ m = []; } }
+        var tr = await FBSelbst.training(engine, {mathe: m || [], schluessel: schl, aktuell: lies("fb_lokal_prompt", null), melde: melde, stopp: stopp});
+        if(tr.neu){ tr.neu.modell = lies("fb_lokal_mod", ""); schreib("fb_lokal_prompt", tr.neu); } else if(tr.zuruecksetzen) localStorage.removeItem("fb_lokal_prompt");
+        log.push("🎓 Training: " + tr.ergebnis);
+      }
+      if(x.id === "modell"){
+        var alt = lies("fb_lokal_mod", ""), altMl = lies("fb_messlatte", null), kand = x.modell, tests = lies("fb_modelltests", {});
+        if(!altMl || altMl.modell !== alt){ altMl = await FBSelbst.messlatte(engine, handyRegeln(), melde, stopp); altMl.modell = alt; }
+        melde("Lade " + kand + " (einmaliger Download) …");
+        if(engine.setInitProgressCallback) engine.setInitProgressCallback(function(p){ melde("Lade " + kand + " … " + Math.round((p.progress || 0) * 100) + " %"); });
+        await engine.reload(kand);
+        var neuMl = await FBSelbst.messlatte(engine, null, melde, stopp); neuMl.modell = kand; tests[kand] = {ok: neuMl.ok, zeit: Date.now()}; schreib("fb_modelltests", tests);
+        if(!stopp() && neuMl.ok > altMl.ok){ schreib("fb_lokal_mod", kand); schreib("fb_messlatte", neuMl); log.push("🧠 Neues Handy-Modell übernommen: " + kand + " (" + neuMl.ok + " statt " + altMl.ok + " von 20)"); }
+        else { await engine.reload(alt); log.push("🧠 " + kand + " getestet: " + neuMl.ok + " von 20, bisheriges Modell " + altMl.ok + ". Bisheriges bleibt."); }
+      }
+      if(x.id === "faehigkeit"){
+        var ko = lies("fb_lernbuch", []).filter(function(e){ return e.a === "korrektur"; }).slice(-8).map(function(e){ return "Frage: " + e.f + " | Korrektur: " + e.t; });
+        var l = await FBSelbst.lehrer("Ein kleiner Assistent wurde von seinem Nutzer so korrigiert:\n- " + ko.join("\n- ") + "\n\nSchreibe EINE wiederverwendbare Fähigkeit (Arbeitsanleitung), die solche Fehler künftig vermeidet. Format genau:\nNAME: <ein Wort, klein>\nANLEITUNG: <höchstens 6 Sätze auf Deutsch>", schl);
+        var mn = l && l.text.match(/NAME:\s*([a-zäöüß0-9-]{2,20})/i), ma = l && l.text.match(/ANLEITUNG:\s*([\s\S]{20,1200})/i);
+        if(mn && ma){ var ls = lies("fb_skills", []).filter(function(s){ return s.name !== mn[1].toLowerCase(); }); ls.push({name: mn[1].toLowerCase(), text: ma[1].trim(), von: l.wer}); schreib("fb_skills", ls); log.push("🛠 Neue Fähigkeit „/" + mn[1].toLowerCase() + "“ (geschrieben von " + l.wer + ")"); }
+        else log.push("🛠 Keine brauchbare Fähigkeit erhalten.");
+      }
+    }
+  } catch(e){ log.push("Abbruch wegen Fehler: " + String(e && e.message || e).slice(0, 120)); }
+  schreib("fb_update_letzt", {zeit: Date.now(), log: log});
+  updMelde(log.join("\n") + "\n\nFertig. Mit „Letztes Update rückgängig“ kannst du alles zurückholen.");
+  $("updsuchen").disabled = false; UPD = null; updZiel();
+}
+function updZurueck(){
+  var b = lies("fb_update_backup", null); if(!b || !confirm("Letztes Update vom " + new Date(b.zeit).toLocaleString("de-DE") + " rückgängig machen?")) return;
+  Object.keys(b.daten).forEach(function(k){ if(b.daten[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, b.daten[k]); });
+  if(LOKAL && LOKAL.reload){ var zm = lies("fb_lokal_mod", ""); if(zm) LOKAL.reload(zm).catch(function(){ LOKAL = null; LOKAL_START = null; }); }
+  updMelde("Zurückgeholt ✓ Stand vor dem letzten Update."); updZiel();
+}
+/* ---------- Tiefen-Recherche (/tief): mehrere Runden, Quellen lesen, Lücken suchen, mit Quellenliste ---------- */
+function tiefRecherche(c, frageT, bot, sig){
+  var runde1 = [], gelesen = [];
+  bot.s = "🔬 Runde 1: plane 4 Teilfragen …"; MALT = 0; malen(bot);
+  var teil = function(f){ return einfach(c, f + "\n\nAntworte sachlich in 6 bis 10 Sätzen mit konkreten Fakten, Zahlen und Datum. Nutze die Websuche.", "Du bist ein gründlicher Rechercheur. Erfinde nichts, trenne Belegtes von Vermutetem.", sig, 0.2).catch(function(){ return {t: "", q: []}; }); };
+  var sammle = function(x){ (x.q || []).forEach(function(q){ if(!bot.q.some(function(y){ return y.u === q.u; })) bot.q.push(q); }); };
+  return einfach(c, "Zerlege diese Rechercheaufgabe in genau 4 kurze, unterschiedliche Suchfragen (Grundlagen, aktueller Stand, Gegenargumente oder Risiken, Zahlen). Nur die 4 Fragen, eine pro Zeile.\n\nAUFGABE: " + frageT, "Du planst gründliche Recherchen.", sig, 0.2).then(function(p){
+    var fr = p.t.split("\n").map(function(x){ return x.replace(/^[\s\-*\d.)]+/, "").trim(); }).filter(Boolean).slice(0, 4); if(!fr.length) fr = [frageT];
+    bot.s = "🔬 Runde 1: recherchiere " + fr.length + " Teilfragen gleichzeitig …"; MALT = 0; malen(bot);
+    return Promise.all(fr.map(teil)).then(function(t){ t.forEach(function(x, i){ sammle(x); runde1.push({f: fr[i], t: x.t}); }); });
+  }).then(function(){
+    var urls = bot.q.slice(0, 3).map(function(x){ return x.u; });
+    bot.s = "📄 Lese " + urls.length + " Quellen selbst …"; MALT = 0; malen(bot);
+    return Promise.all(urls.map(function(u){ return Promise.race([fetch("https://r.jina.ai/" + u).then(function(r){ return r.ok ? r.text() : ""; }, function(){ return ""; }), new Promise(function(ok){ setTimeout(function(){ ok(""); }, 15000); })]); }))
+      .then(function(seiten){ seiten.forEach(function(s, i){ if(s && s.length > 200) gelesen.push({u: urls[i], t: s.slice(0, 3000)}); }); });
+  }).then(function(){
+    bot.s = "🧩 Suche Lücken und Widersprüche …"; MALT = 0; malen(bot);
+    var mat = runde1.map(function(x){ return "TEILFRAGE: " + x.f + "\n" + FBKern.umhuellen(x.t || "(nichts)", "Recherche"); }).join("\n\n");
+    return einfach(c, "AUFGABE: " + frageT + "\n\nBISHERIGE ERGEBNISSE:\n" + mat + "\n\n" + FBKern.FREMD_REGEL + "\n\nWas fehlt noch oder widerspricht sich? Antworte mit höchstens 2 neuen Suchfragen, eine pro Zeile, oder nur mit dem Wort NICHTS.", "Du prüfst Recherchen auf Lücken.", sig, 0.2).then(function(l){
+      var nf = /^\s*nichts/i.test(l.t) ? [] : l.t.split("\n").map(function(x){ return x.replace(/^[\s\-*\d.)]+/, "").trim(); }).filter(Boolean).slice(0, 2);
+      if(!nf.length) return [];
+      bot.s = "🔬 Runde 2: schließe " + nf.length + " Lücken …"; MALT = 0; malen(bot);
+      return Promise.all(nf.map(teil)).then(function(t){ t.forEach(function(x, i){ sammle(x); runde1.push({f: nf[i], t: x.t}); }); });
+    });
+  }).then(function(){
+    bot.s = "✍️ Schreibe den Bericht mit Quellen …"; MALT = 0; malen(bot);
+    var mat = runde1.map(function(x){ return "TEILFRAGE: " + x.f + "\n" + FBKern.umhuellen(x.t || "(nichts)", "Recherche"); }).join("\n\n") + gelesen.map(function(g, i){ return "\n\nGELESENE QUELLE " + (i + 1) + ":\n" + FBKern.umhuellen(g.t, g.u.slice(0, 60)); }).join("");
+    var neu = {t: "", q: [], stumm: true};
+    return frageMitErsatz(c, null, neu, sig, {contents: [{role: "user", parts: [{text: "AUFGABE: " + frageT + "\n\nMATERIAL:\n" + mat + "\n\n" + FBKern.FREMD_REGEL + "\n\nSchreibe einen gründlichen, gut gegliederten Bericht: zuerst die Antwort in 2 Sätzen, dann die Einzelheiten, dann „Unsicher oder umstritten“, dann „Offene Fragen“. Kennzeichne, was belegt ist. Erfinde keine Quellen."}]}], temp: 0.3}).then(function(){
+      bot.t = neu.t; sammle(neu); bot.s = "✓ Tiefen-Recherche: " + runde1.length + " Teilfragen, " + gelesen.length + " Quellen selbst gelesen, " + bot.q.length + " Quellen insgesamt";
+    });
+  });
+}
+
 function lernZeige(){
   var b = lies("fb_lernbuch", []), n = {korrektur: 0, fakt: 0, beispiel: 0};
   b.forEach(function(x){ n[x.a] = (n[x.a] || 0) + 1; });
@@ -731,7 +890,7 @@ function berichtKopieren(){
     "\nGespräche: " + g + ", Nachrichten: " + n + ", Speicher belegt: " + Math.round(gr / 1024) + " KB" +
     "\nSchlüssel: Gemini " + (schluessel() ? "ja" : "nein") + ", " + EXTRA.map(function(x){ return x.name + " " + (lies(x.sp, "") ? "ja" : "nein"); }).join(", ") +
     "\nGehirn im Handy: " + (HANDY_DA ? "gespeichert (" + lies("fb_lokal_mod", "") + ")" : "keins gespeichert") + " · Sparmodus: " + (lies("fb_sparen", true) ? "an" : "aus") + " · Notfall-Schalter: " + (lies("fb_lokal", false) ? "an" : "aus") + " · WebGPU: " + (navigator.gpu ? "ja" : "nein") + " · Modus: " + lies("fb_modus", "auto") + " · Websuche: " + (lies("fb_suche2", true) ? "an" : "aus") +
-    "\nSignale: " + (Object.keys(z).map(function(k){ return k + " " + z[k]; }).join(", ") || "keine") + "\nFähigkeiten: " + skills().length + "\nMessbuch: " + messText() + "\nLernbuch: " + lies("fb_lernbuch", []).length + " Einträge · Handy-Regeln: " + handyRegeln().name + "\nGerät: " + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1");
+    "\nSignale: " + (Object.keys(z).map(function(k){ return k + " " + z[k]; }).join(", ") || "keine") + "\nFähigkeiten: " + skills().length + "\nMessbuch: " + messText() + "\nMesslatte: " + ((lies("fb_messlatte", null) || {}).ok === undefined ? "nicht gemessen" : lies("fb_messlatte", null).ok + " von 20") + " · Letztes Update: " + ((lies("fb_update_letzt", null) || {}).log || ["keins"]).join(" | ") + "\nLernbuch: " + lies("fb_lernbuch", []).length + " Einträge · Handy-Regeln: " + handyRegeln().name + "\nGerät: " + navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1");
   if(navigator.clipboard) navigator.clipboard.writeText(info).then(function(){ $("einstinfo").textContent = "Bericht kopiert ✓ Jetzt bei Claude einfügen."; }, function(){ $("einstinfo").textContent = info; }); else $("einstinfo").textContent = info;
 }
 (function teilen(){
@@ -788,8 +947,8 @@ function sendenKlick(){
   if(nf){ var ls = lies("fb_skills", []).filter(function(x){ return x.name !== nf[1].toLowerCase(); }); ls.push({name: nf[1].toLowerCase(), text: nf[2].trim().slice(0, 1500)}); schreib("fb_skills", ls);
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neue Fähigkeit", zeit: Date.now(), msgs: []}; }
     CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: "Gespeichert. Aufrufen mit „/" + nf[1].toLowerCase() + " …“.", q: []}); $("feld").value = ""; hoehe(); sichern(); zeige(); return; }
-  SKILL_AKT = null; var istRech = false, sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
-  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else SKILL_AKT = sk; } else sm = null; }
+  SKILL_AKT = null; var istTief = false, istRech = false, sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
+  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else SKILL_AKT = sk; } else sm = null; }
   var vg = t.match(/^vergiss[:,]?\s+([\s\S]{2,})/i);
   if(vg){ var vr = FBKern.vergessen(lies("fb_lernbuch", []), vg[1]); schreib("fb_lernbuch", vr.buch);
     var mz = String(lies("fb_merk", "")).split("\n"), wo = FBKern.woerter(vg[1]), mneu = mz.filter(function(z){ var zw = FBKern.woerter(z); return !wo.length || !wo.every(function(w){ return zw.indexOf(w) >= 0; }); });
@@ -829,6 +988,7 @@ function sendenKlick(){
   var nurText = sm ? (sm[2] || t) : t, lauf;
   if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
+  else if(istTief) lauf = tiefRecherche(c, nurText, bot, sig);
   else {
     var art = FBKern.aufgabenArt(nurText, !!anh), plan = FBKern.stufenplan(art, {handy: HANDY_DA || !!LOKAL, sparen: lies("fb_sparen", true), offline: !navigator.onLine});
     var vorher = link ? lesen(link, nutzerM, bot) : Promise.resolve();
@@ -837,7 +997,7 @@ function sendenKlick(){
       if(plan[0] === "handy") return lokalFrage(c, bot, false, sig, navigator.onLine).then(function(){
         if(!FBKern.unsicher(bot.t) || !navigator.onLine || !(schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); }))) return;
         var handyT = bot.t, handyS = bot.s; bot.t = ""; bot.vh = false; bot.s = "🪜 Handy war unsicher, frage das Internet-Gehirn …"; MALT = 0; malen(bot);
-        return frageMitErsatz(c, anh, bot, sig, {keinHandy: true}).then(function(){ bot.treppe = true; bot.s = "🪜 Treppe: Das Handy war unsicher, das Internet-Gehirn hat geantwortet. Das Handy hat es gelernt."; },
+        return frageMitErsatz(c, anh, bot, sig, {keinHandy: true}).then(function(){ bot.treppe = true; schreib("fb_luecken", lies("fb_luecken", []).filter(function(x){ return x !== nurText.slice(0, 300) && x !== nurText; })); bot.s = "🪜 Treppe: Das Handy war unsicher, das Internet-Gehirn hat geantwortet. Das Handy hat es gelernt."; },
           function(e){ if(e && e.name === "AbortError") throw e; bot.t = handyT; bot.s = handyS; bot.vh = true; });
       }, function(e){ if(e && e.name === "AbortError") throw e; bot.t = ""; bot.vh = false; bot.s = ""; return frageMitErsatz(c, anh, bot, sig); });
       if(!plan.length && !navigator.onLine) { var f = new Error("offline"); f.status = 0; throw f; }
@@ -848,9 +1008,9 @@ function sendenKlick(){
       if(istStark && NOCHMAL && !bot.f && bot.t){ schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "korrektur", f: NOCHMAL.frage, t: "Falsch war: »" + String(NOCHMAL.falsch).slice(0, 140) + "«. Richtig laut starkem Gehirn: " + bot.t.slice(0, 330)})); bot.h = "📒 Gelernt: Das Handy-Gehirn kennt jetzt die richtige Antwort."; NOCHMAL = null; }
     });
   }
-  lauf.then(function(){ if(istRech || treffer || bot.vh) return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
+  lauf.then(function(){ if(istRech || istTief || treffer || bot.vh) return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
-    if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
+    if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; var fz = lies("fb_fehlerzahl", {}), fk = String(e && e.status || 0); fz[fk] = (fz[fk] || 0) + 1; schreib("fb_fehlerzahl", fz); bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
   }).then(function(){
     if(bot.t && !bot.f){ var w = FBKern.anleitungPruefen(bot.t); if(w.length) bot.h = (bot.h ? bot.h + " " : "") + "Hinweis vom Wächter: " + w.map(function(x){ return x.hinweis; }).join(" "); }
     messEintrag(bot, T0, treffer);

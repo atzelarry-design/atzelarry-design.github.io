@@ -488,3 +488,25 @@ Quelle: Atzes eingefügte Drive-Auswertung (8 Konzepte, 3 bewusst verworfen). Ü
 Bewusst nicht gebaut (Drive hat es widerlegt): Selbst-Debatte im selben Modell, zwei Handys per Mikrofon, Geheimschrift als Token-Sparer. Matroschka-Kürzel (Re-Pair) für Anweisungen: erst messen, wenn das Messbuch echte Token-Zahlen hat (K55).
 Sparmodus-Änderung: der Prüfer läuft nicht mehr allein wegen langer Nachrichten (spart 2 Anfragen bei langen Texten).
 
+## 25. Selbst-Update: FLINK-BOT 1.2 Beta (Wunsch von Atze: „Update suchen“ und „Update durchführen“)
+
+**Ziel des Bots:** so gut wie Claude. Messbar gemacht als **Claude-Messlatte**: 20 Aufgaben (Rechnen, Logik, Wissen, Sprache, Ehrlichkeit, Anleitungen, Genauigkeit), deren richtige Lösung Claude festgelegt hat, mit strenger automatischer Prüfregel. Jede Regel ist getestet: nimmt die richtige Antwort an und lehnt eine falsche ab (tests/selbst.tests.js, 10/10).
+
+**Ablauf nach der Photoshop-Methode (☰ → 🚀 Selbst-Update):**
+1. **Update suchen** – beobachten (Messbuch, Lernbuch, Fehlerzähler, Wissenslücken, Messlatte), recherchieren ohne Tageslimit (neueste WebLLM-Version auf npm, neue Handy-Modelle bei Hugging Face von mlc-ai, Modelle in der eingebauten Programmversion), beschreiben (Stärken, Schwächen mit Zahlen) und planen.
+2. **Update durchführen** – erledigt selbst, was es selbst kann:
+   - Messlatte im Handy messen,
+   - Arbeitsweise trainieren (Lehrer = Internet-Gehirn, Holdout-Prüfung, Mathebank aus Hugging Face),
+   - Wissenslücken mit Wikipedia schließen (nur wenn der Artikel zur Frage passt, mit Quelle im Lernbuch),
+   - größeres Handy-Modell herunterladen und gegen die Messlatte testen (nur übernommen, wenn besser),
+   - neue Fähigkeit aus Atzes Korrekturen vom Lehrer schreiben lassen.
+3. Was es nicht selbst kann, wird sauber übergeben: **„Braucht dich“** (z. B. kostenloser Schlüssel, mit Schritten) und **„Braucht Claude“** (Programm-Änderungen) mit Knopf **„Auftrag für Claude kopieren“**.
+4. **Sicherheitsnetz:** Vor jedem Update werden die betroffenen Daten gesichert; „Letztes Update rückgängig“ holt alles zurück. Der Bot ändert nie seinen eigenen Programmcode, nur Einstellungen, Regeln, Wissen, Fähigkeiten und Modellwahl. Programm-Änderungen bleiben bei Claude mit Tests.
+
+**Tiefen-Recherche „/tief“:** 4 Teilfragen mit Websuche, liest die 3 besten Quellen selbst (Jina Reader), sucht Lücken und Widersprüche, zweite Runde, Bericht mit „Unsicher oder umstritten“, „Offene Fragen“ und Quellenliste. Etwa 8 bis 10 Anfragen.
+**Photoshop-Methode als Fähigkeit „/nachbau“:** beobachten (2 bis 3 beste Lösungen mit Link), Verhalten beschreiben, aus der Beschreibung eigene Lösung bauen, kleinen Test nennen.
+
+**Labor (nachgestelltes Modell und nachgestellte Dienste):** Plan mit 5 eigenen Schritten, einem für Atze, zwei für Claude; Durchführung: Messlatte 17/20, Training übernommen, 1 Wissenslücke geschlossen, größeres Modell 18 statt 17 übernommen, Fähigkeit „/datum“ vom Lehrer; Rückgängig stellt alles wieder her; Tiefen-Recherche mit 4 Teilfragen und 3 selbst gelesenen Quellen. Auf dem iPhone noch ungeprüft.
+**Echter Fund der Update-Suche schon jetzt:** Bei Hugging Face liegt „mlc-ai/LFM3-1.7B-q4f32_1-MLC“ (20.11.2026), das die eingebaute WebLLM-Version 0.2.89 noch nicht kennt; npm meldet 0.2.89 als neueste Version (gemessen 20.12.2026).
+**Ehrliche Grenzen:** Ein 2-bis-4-Milliarden-Modell im Handy wird Claude nicht überall erreichen (Weltwissen, lange Programme). Das Gesamtsystem kommt näher: Handy, Lernbuch, Werkzeuge und Internet-Gehirne zusammen. Die Messlatte zeigt den Abstand ehrlich.
+

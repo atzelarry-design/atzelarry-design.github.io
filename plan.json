@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 18:07",
- "jetzt": "Atze: Selbsttest (https://atzelarry-design.github.io/flinkbot/selbsttest.html) und Selbst-Training (https://atzelarry-design.github.io/flinkbot/gehirn.html) laufen lassen, FLINK-BOT 1.1 Beta testen.",
+ "stand": "20.12.2026 18:26",
+ "jetzt": "Atze: FLINK-BOT 1.2 Beta öffnen → ☰ → 🚀 Selbst-Update → „Update suchen“ → „Update durchführen“ (WLAN, Ladekabel). Danach „Auftrag für Claude kopieren“ und bei Claude einfügen.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -484,6 +484,31 @@
     {
      "id": "K55",
      "name": "Matroschka-Kürzel für Anweisungen: A/B mit echten Tokens aus dem Messbuch",
+     "s": "offen"
+    },
+    {
+     "id": "K56",
+     "name": "Selbst-Update: Update suchen / durchführen / rückgängig (1.2)",
+     "s": "lauf"
+    },
+    {
+     "id": "K57",
+     "name": "Claude-Messlatte: 20 Aufgaben, Ziel 20 von 20 (1.2)",
+     "s": "lauf"
+    },
+    {
+     "id": "K58",
+     "name": "Tiefen-Recherche /tief mit selbst gelesenen Quellen (1.2)",
+     "s": "lauf"
+    },
+    {
+     "id": "K59",
+     "name": "Photoshop-Methode als Fähigkeit /nachbau (1.2)",
+     "s": "lauf"
+    },
+    {
+     "id": "K60",
+     "name": "LFM3-1.7B für WebLLM einbinden (von der Update-Suche gefunden, Claude)",
      "s": "offen"
     }
    ]

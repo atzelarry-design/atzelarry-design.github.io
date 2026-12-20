@@ -1,6 +1,6 @@
 /* Offline-Hülle FLINK-BOT: erst Netz (immer neueste Fassung), ohne Netz aus dem Speicher. Fremde Adressen werden nicht angefasst. */
-const NAME = "flinkbot-v1";
-const TEILE = ["./", "index.html", "kern.js", "manifest.json", "icon-180.png", "icon-512.png", "gehirn.html"];
+const NAME = "flinkbot-v2";
+const TEILE = ["./", "index.html", "kern.js", "selbst.js", "manifest.json", "icon-180.png", "icon-512.png", "gehirn.html"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(NAME).then((c) => c.addAll(TEILE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("flinkbot-") && x !== NAME).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
