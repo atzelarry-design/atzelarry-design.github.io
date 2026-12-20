@@ -289,3 +289,5 @@ Widerspruch, offen gelassen: Eine Forenstimme sagt, `navigator.storage.persist()
 - **K15 (neu): Prüfsatz und Messlauf.** Fester Satz aus §13, Bewertung per Programm, Ergebnis vorher/nachher je Änderung.
 - **K16 (neu): Faktenhinweis aus Wikipedia/Wikidata/OpenAlex.**
 - **K17 (neu): Prompt-Varianten gegen den Prüfsatz messen** (Eigenbau-GEPA-Prinzip, Bewertung eingefroren).
+
+Stand K14 (20.12.2026): Gerätetest-Seite gebaut (`flinkbot/geraetetest.html`, eigener Code, keine Bibliotheken, sendet keine Schlüssel). **Labortest** (Chrome, Handybreite, Netz simuliert, einmal offen und einmal mit gesperrten Diensten): 23 Prüfpunkte erscheinen, gesperrte Dienste werden als Fehler erkannt, keine Seitenfehler. **Echter Test auf Atzes iPhone steht aus.**

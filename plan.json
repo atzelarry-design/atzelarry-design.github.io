@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 16:20",
- "jetzt": "Claude: Gerätetest-Seite (K14) bauen. Atze: FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, dann „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“ fragen) und Screenshot schicken.",
+ "stand": "20.12.2026 16:35",
+ "jetzt": "Atze: Gerätetest auf dem iPhone machen (https://atzelarry-design.github.io/flinkbot/geraetetest.html öffnen → „Test starten“ → Screenshot schicken). Danach offen: FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, Frage „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“).",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -284,7 +284,7 @@
     {
      "id": "K14",
      "name": "Gerätetest-Seite fürs iPhone (misst Speicher, WebGPU, Verbindungen)",
-     "s": "offen"
+     "s": "lauf"
     },
     {
      "id": "K15",

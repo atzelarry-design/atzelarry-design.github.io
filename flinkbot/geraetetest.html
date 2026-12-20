@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FLINK-BOT Gerätetest</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#111;--mut:#666;--card:#f3f3f5;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--btn:#0b57d0}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#eee;--mut:#9a9a9a;--card:#1e1e22;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--btn:#4c8dff}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px calc(16px + env(safe-area-inset-right)) 40px calc(16px + env(safe-area-inset-left));font:17px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+h1{font-size:22px;margin:4px 0 6px}
+p{margin:6px 0;color:var(--mut)}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18px;background:var(--btn);color:#fff;width:100%;margin:12px 0 4px}
+button.sek{background:var(--card);color:var(--fg)}
+button:disabled{opacity:.5}
+#sum{font-weight:700;font-size:19px;margin:14px 0 6px}
+.r{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;gap:10px}
+.r .i{flex:0 0 auto;font-size:20px;line-height:1.3}
+.r .n{font-weight:600}
+.r .t{color:var(--mut);font-size:15px;word-break:break-word}
+.ok .i{color:var(--ok)}.warn .i{color:var(--warn)}.bad .i{color:var(--bad)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:18px 0 2px}
+</style>
+</head>
+<body>
+<h1>FLINK-BOT Gerätetest</h1>
+<p>Misst auf diesem Gerät, was geplant ist. Es werden keine Schlüssel gesendet und nichts gespeichert, was bleibt.</p>
+<button id="go">Test starten</button>
+<div id="sum"></div>
+<div id="out"></div>
+<button id="cp" class="sek" hidden>Ergebnis kopieren</button>
+<p id="ver">Version 1 · 20.12.2026</p>
+<script>
+(function(){
+'use strict';
+var out=document.getElementById('out'),sum=document.getElementById('sum'),go=document.getElementById('go'),cp=document.getElementById('cp');
+var rows=[];
+function sect(t){var h=document.createElement('h2');h.textContent=t;out.appendChild(h);rows.push('\n'+t.toUpperCase());}
+function row(st,name,text){
+  var d=document.createElement('div');d.className='r '+st;
+  var i=document.createElement('div');i.className='i';i.textContent=st==='ok'?'✔':st==='warn'?'!':'✖';
+  var b=document.createElement('div');
+  var n=document.createElement('div');n.className='n';n.textContent=name;
+  var t=document.createElement('div');t.className='t';t.textContent=text;
+  b.appendChild(n);b.appendChild(t);d.appendChild(i);d.appendChild(b);out.appendChild(d);
+  rows.push((st==='ok'?'[ok] ':st==='warn'?'[!]  ':'[X]  ')+name+': '+text);
+}
+function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('Zeitüberschreitung'));},ms);})]);}
+function mb(x){return Math.round(x/1048576)+' MB';}
+function sh(e){return String((e&&e.message)||e).slice(0,90);}
+
+async function run(){
+  out.textContent='';rows=[];sum.textContent='Läuft …';go.disabled=true;cp.hidden=true;
+  var c={ok:0,warn:0,bad:0};
+  var _row=row;row=function(s,n,t){c[s]++;_row(s,n,t);};
+
+  sect('Gerät');
+  var ua=navigator.userAgent||'';
+  var ios=(ua.match(/OS (\d+[_\d]*) like Mac OS X/)||[])[1];
+  row('ok','Betriebssystem',ios?('iOS '+ios.replace(/_/g,'.')):ua.slice(0,70));
+  var standalone=(navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  row(standalone?'ok':'warn','Geöffnet über Home-Symbol',standalone?'ja':'nein (im normalen Safari-Tab). Für den Speichertest bitte später auch über das Home-Symbol wiederholen.');
+  row('ok','Arbeitsspeicher laut Gerät',navigator.deviceMemory?(navigator.deviceMemory+' GB (gerundet)'):'Safari verrät das nicht');
+
+  sect('Speicher');
+  try{
+    if(navigator.storage&&navigator.storage.estimate){
+      var e=await withTimeout(navigator.storage.estimate(),4000);
+      row('ok','Platz für diese Seite','Kontingent '+mb(e.quota||0)+', belegt '+mb(e.usage||0));
+    }else row('warn','Platz für diese Seite','nicht abfragbar');
+  }catch(x){row('warn','Platz für diese Seite',sh(x));}
+  try{
+    if(navigator.storage&&navigator.storage.persisted){
+      var p0=await withTimeout(navigator.storage.persisted(),4000);
+      var p1=p0;
+      if(!p0&&navigator.storage.persist){p1=await withTimeout(navigator.storage.persist(),6000);}
+      row(p1?'ok':'warn','Dauerspeicher (persist)',p1?'zugesagt':'nicht zugesagt. Das Home-Symbol bleibt die wichtigste Absicherung.');
+    }else row('warn','Dauerspeicher (persist)','nicht vorhanden');
+  }catch(x){row('warn','Dauerspeicher (persist)',sh(x));}
+  try{
+    var k='fb_gt_probe';localStorage.setItem(k,new Array(100001).join('x'));var ok=localStorage.getItem(k).length===100000;localStorage.removeItem(k);
+    row(ok?'ok':'bad','Kleiner Speicher (localStorage)',ok?'100 KB schreiben und lesen geht':'Lesefehler');
+  }catch(x){row('bad','Kleiner Speicher (localStorage)','Fehler: '+sh(x)+' (privater Tab?)');}
+  try{
+    await withTimeout(new Promise(function(res,rej){
+      var r=indexedDB.open('fb_gt',1);
+      r.onupgradeneeded=function(){r.result.createObjectStore('x');};
+      r.onerror=function(){rej(r.error);};
+      r.onsuccess=function(){var db=r.result;var tx=db.transaction('x','readwrite');tx.objectStore('x').put(new Array(1001).join('a'),'k');
+        tx.oncomplete=function(){db.close();indexedDB.deleteDatabase('fb_gt');res();};tx.onerror=function(){rej(tx.error);};};
+    }),6000);
+    row('ok','Großer Speicher (IndexedDB)','Schreiben geht');
+  }catch(x){row('bad','Großer Speicher (IndexedDB)','Fehler: '+sh(x));}
+  try{
+    if(navigator.storage&&navigator.storage.getDirectory){await withTimeout(navigator.storage.getDirectory(),4000);row('ok','Dateispeicher (OPFS)','vorhanden');}
+    else row('warn','Dateispeicher (OPFS)','nicht vorhanden');
+  }catch(x){row('warn','Dateispeicher (OPFS)',sh(x));}
+  row('serviceWorker' in navigator?'ok':'warn','Offline-Hülle (Service Worker)','serviceWorker' in navigator?'vorhanden':'nicht vorhanden');
+
+  sect('Rechnen im Gerät');
+  try{
+    if(!navigator.gpu){row('warn','WebGPU','nicht vorhanden (dann bleibt nur WASM)');}
+    else{var ad=await withTimeout(navigator.gpu.requestAdapter(),6000);row(ad?'ok':'warn','WebGPU',ad?'vorhanden, Adapter gefunden':'Schnittstelle da, aber kein Adapter');}
+  }catch(x){row('warn','WebGPU','Fehler: '+sh(x));}
+  [256,1024,2048].forEach(function(m){
+    try{new WebAssembly.Memory({initial:16,maximum:m*16});row('ok','WASM-Speicher bis '+m+' MB','angelegt');}
+    catch(x){row(m<=256?'bad':'warn','WASM-Speicher bis '+m+' MB','abgelehnt: '+sh(x));}
+  });
+  [128,256].forEach(function(m){
+    try{var a=new Uint8Array(m*1048576);for(var i=0;i<a.length;i+=4096)a[i]=1;a=null;row('ok','Arbeitsspeicher-Probe '+m+' MB','belegt und beschrieben');}
+    catch(x){row('bad','Arbeitsspeicher-Probe '+m+' MB','Fehler: '+sh(x));}
+  });
+
+  sect('Sprache');
+  try{
+    if('speechSynthesis' in window){
+      var v=speechSynthesis.getVoices();
+      if(!v.length){await new Promise(function(r){setTimeout(r,800);});v=speechSynthesis.getVoices();}
+      var de=v.filter(function(x){return /^de/i.test(x.lang);});
+      row(de.length?'ok':'warn','Vorlesen (Sprachausgabe)',v.length+' Stimmen, davon '+de.length+' deutsch');
+    }else row('warn','Vorlesen (Sprachausgabe)','nicht vorhanden');
+  }catch(x){row('warn','Vorlesen (Sprachausgabe)',sh(x));}
+  var sr=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  row(sr?'ok':'warn','Diktieren (Spracherkennung)',sr?'Schnittstelle vorhanden. Ob sie im Home-Symbol-Modus läuft, zeigt nur ein Test dort.':'nicht vorhanden');
+
+  sect('Verbindungen (ohne Schlüssel)');
+  var targets=[
+    ['Gemini','https://generativelanguage.googleapis.com/v1beta/models',{'x-goog-api-key':'test'}],
+    ['Groq','https://api.groq.com/openai/v1/models',{'Authorization':'Bearer test'}],
+    ['OpenRouter','https://openrouter.ai/api/v1/models',{'Authorization':'Bearer test'}],
+    ['Wikipedia','https://de.wikipedia.org/api/rest_v1/page/summary/Berlin',null],
+    ['Wikidata','https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q64&format=json&origin=*',null],
+    ['OpenAlex','https://api.openalex.org/works?per-page=1',null]
+  ];
+  for(var i=0;i<targets.length;i++){
+    var t=targets[i],ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},10000);
+    try{
+      var o={signal:ctl.signal,cache:'no-store'};if(t[2])o.headers=t[2];
+      var r=await fetch(t[1],o);clearTimeout(tm);
+      row('ok',t[0],'erreichbar (Antwort '+r.status+(t[2]&&(r.status===401||r.status===403||r.status===400)?', Absage ohne Schlüssel ist hier richtig':'')+')');
+    }catch(x){clearTimeout(tm);row('bad',t[0],'nicht erreichbar (gesperrt durch den Browser oder kein Netz): '+sh(x));}
+  }
+
+  row=_row;
+  sum.textContent=c.ok+' in Ordnung · '+c.warn+' mit Hinweis · '+c.bad+' Fehler';
+  rows.unshift('FLINK-BOT Gerätetest v1 · '+new Date().toLocaleString('de-DE')+' · '+sum.textContent);
+  window.__gt={ok:c.ok,warn:c.warn,bad:c.bad,text:rows.join('\n')};
+  go.disabled=false;go.textContent='Nochmal testen';cp.hidden=false;
+}
+go.addEventListener('click',function(){run().catch(function(e){sum.textContent='Abbruch: '+sh(e);go.disabled=false;});});
+cp.addEventListener('click',function(){
+  var t=(window.__gt&&window.__gt.text)||'';
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){cp.textContent='Kopiert';},function(){cp.textContent='Kopieren nicht möglich, bitte Screenshot machen';});
+});
+})();
+</script>
+</body>
+</html>
