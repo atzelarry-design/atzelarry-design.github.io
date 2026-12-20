@@ -66,6 +66,15 @@ const $ = (i) => document.getElementById(i);
 const R = { seite: "gehirn v1", zeit: new Date().toLocaleString("de-DE"), geraet: navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1"), webgpu: !!navigator.gpu };
 let engine = null, webllm = null;
 function bericht() { $("bericht").textContent = Object.entries(R).map(([k, v]) => k + ": " + v).join("\n"); window.__gh = R; }
+const UA = navigator.userAgent, IOS = /iPhone|iPad/.test(UA), IMAPP = IOS && !/Safari\//.test(UA) && !navigator.standalone;
+R.umgebung = navigator.standalone ? "Home-Bildschirm-App" : IMAPP ? "Fenster innerhalb einer App" : "Browser";
+/* Absturz-Wächter: wird das Laden von der Seite selbst nicht beendet, ist sie beim Laden abgestürzt (zu wenig Arbeitsspeicher) */
+let ABSTURZ = null;
+try { ABSTURZ = JSON.parse(localStorage.getItem("fb_ladeflag") || "null"); localStorage.removeItem("fb_ladeflag"); } catch (e) {}
+if (ABSTURZ && Date.now() - ABSTURZ.zeit < 864e5) {
+  R.absturz = "Beim Laden von " + ABSTURZ.modell + " (" + ABSTURZ.umgebung + ") ist die Seite abgestürzt";
+  try { localStorage.setItem("fb_absturz_n", String((+localStorage.getItem("fb_absturz_n") || 0) + 1)); } catch (e) {}
+}
 bericht();
 if (!navigator.gpu) { $("stand").textContent = "Dieses Gerät oder dieser Browser bietet kein WebGPU an. Das Gehirn im Handy läuft hier nicht."; $("laden").disabled = true; }
 const GROESSE = {"Qwen2.5-1.5B-Instruct-q4f16_1-MLC":1630,"Qwen3.5-0.8B-q4f16_1-MLC":1629,"Hermes-3-Llama-3.2-3B-q4f16_1-MLC":2264,"Qwen3.5-2B-q4f16_1-MLC":2245,"gemma-4-E2B-it-q4f16_1-MLC":3387,"Qwen3.5-4B-q4f16_1-MLC":3868,"Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC":2864,"LFM2.5-1.2B-Instruct-q4f16_1-MLC":1001};
@@ -76,22 +85,29 @@ async function passt() {
   $("passt").textContent = txt;
 }
 $("mod").onchange = passt; passt();
+(function () {
+  const h = [];
+  if (R.absturz) h.push("⚠️ Beim letzten Mal ist die Seite beim Laden abgestürzt. Das passiert, wenn der Arbeitsspeicher nicht reicht, besonders in einem Fenster innerhalb einer App und bei eingeschaltetem Stromsparmodus. Öffne FLINK-BOT über sein Symbol auf dem Home-Bildschirm und tippe dort auf die Kachel „Handy-Gehirn“, schalte den Stromsparmodus aus und schließ andere Apps. Oder wähle unten ein kleineres Modell.");
+  else if (IMAPP) h.push("ℹ️ Diese Seite läuft gerade in einem Fenster innerhalb einer App. Große Modelle stürzen dort oft ab. Besser: FLINK-BOT über sein Symbol auf dem Home-Bildschirm öffnen und die Kachel „Handy-Gehirn“ tippen.");
+  if (h.length) { const d = document.createElement("div"); d.className = "box"; d.style.cssText = "border:2px solid #ffb454;margin:10px 0"; d.textContent = h.join("\n\n"); $("passt").parentNode.insertBefore(d, $("passt")); }
+})();
 $("nutzen").onclick = () => { localStorage.setItem("fb_lokal_mod", JSON.stringify(R.modell)); localStorage.setItem("fb_lokal", JSON.stringify(true)); $("nutzinfo").textContent = "Fertig ✓ FLINK-BOT nutzt jetzt " + R.modell + " als letzte Stufe."; };
 $("weg").onclick = async () => { const m = $("mod").value; if (!confirm("Modell " + m + " vom Handy löschen? Es kann jederzeit neu geladen werden.")) return;
   try { webllm = webllm || await import("./lib/web-llm-0.2.89.js"); await webllm.deleteModelAllInfoInCache(m); $("nutzinfo").textContent = "Gelöscht ✓"; passt(); } catch (e) { $("nutzinfo").textContent = "Löschen ging nicht: " + String(e.message || e).slice(0, 150); } };
 $("laden").onclick = async () => {
   $("laden").disabled = true; const mod = $("mod").value; R.modell = mod; const t0 = performance.now();
+  try { localStorage.setItem("fb_ladeflag", JSON.stringify({ modell: mod, zeit: Date.now(), umgebung: R.umgebung })); } catch (e) {}
   try {
     $("stand").textContent = "Lade Programmteil …";
     webllm = webllm || await import("./lib/web-llm-0.2.89.js");
     engine = await webllm.CreateMLCEngine(mod, { initProgressCallback: (p) => {
       $("stand").textContent = p.text || ""; if (typeof p.progress === "number") $("balken").style.width = Math.round(p.progress * 100) + "%";
     } });
-    R.ladezeit_s = Math.round((performance.now() - t0) / 1000); R.laden = "ok";
+    R.ladezeit_s = Math.round((performance.now() - t0) / 1000); R.laden = "ok"; try { localStorage.removeItem("fb_ladeflag"); } catch (e) {}
     $("stand").textContent = "Geladen in " + R.ladezeit_s + " Sekunden. Beim nächsten Mal geht es schneller (bleibt im Handy gespeichert).";
     $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false; $("nutzen").disabled = false; $("satz").disabled = false; $("trainieren").disabled = false; passt();
   } catch (e) {
-    R.laden = "FEHLER: " + String(e && e.message || e).slice(0, 200);
+    R.laden = "FEHLER: " + String(e && e.message || e).slice(0, 200); try { localStorage.removeItem("fb_ladeflag"); } catch (e2) {}
     $("stand").textContent = "Laden hat nicht geklappt: " + String(e && e.message || e).slice(0, 300); $("laden").disabled = false;
   }
   bericht();

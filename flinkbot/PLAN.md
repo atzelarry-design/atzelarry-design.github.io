@@ -558,3 +558,7 @@ Atze zeigte Bilder einer anderen App (reines Schwarz, runde Knöpfe, Eingabe als
 ### 28c. Gesamttest (gesamttest.html)
 
 Eine Seite, ein Knopf: Kern (112 + Reihenfolge-Probe), Selbst-Update (12), Team/Erfinder (12), alle Dateien erreichbar inkl. Prüfsumme des Handy-KI-Programms, App-Probelauf in unsichtbarem Rahmen (nichts wird gespeichert), Gerätedaten. Ergebnis lässt sich kopieren. Nur im Labor möglich: Mutanten (102) und Syntax-Wächter. Hardware-abhängig bleiben: Gehirn-Prüfsatz und Gerätetest mit Verbindungen.
+
+### 28d. Absturz-Wächter für das Handy-Gehirn (20.12.)
+
+Atze öffnete die Gehirn-Seite im kleinen Fenster der Claude-App (Stromsparmodus an): beim Laden von Gemma aus dem Speicher (5 %) stürzte die Seite ab und lud neu („wiederholt ein Problem aufgetreten“). Vermutung: zu wenig Arbeitsspeicher in diesem Fenster; früher lief Gemma auf demselben iPhone. Noch nicht belegt. Neu: gehirn.html merkt sich das Laden (`fb_ladeflag`), erkennt beim nächsten Öffnen den Absturz, zählt ihn (`fb_absturz_n`), zeigt eine Warnung und nennt den Weg über das Home-Bildschirm-Symbol und die Kachel „Handy-Gehirn“; der Bericht nennt die Umgebung (Browser / Home-Bildschirm-App / Fenster in einer App). Offen: dasselbe Wächter-Prinzip in FLINK-BOT selbst (lokalStart).
