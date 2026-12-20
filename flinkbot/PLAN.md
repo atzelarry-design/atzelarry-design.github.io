@@ -37,7 +37,7 @@ So wurde ein großes Programm nachgebaut, ohne dessen Code zu benutzen:
 | V8 | Ergebnis-Seiten: gebaute Webseite direkt ansehen | gebaut 0.1 (Vorschau) |
 | V9 | Websuche mit Quellen | gebaut 0.1 (Schalter, echter Test offen) |
 | V10 | Als App auf dem Home-Bildschirm | gebaut 0.1 |
-| V11 | Ergebnis-Seiten behalten, weiterbearbeiten, Versionen, teilen | offen |
+| V11 | Ergebnis-Seiten behalten, weiterbearbeiten, Versionen, teilen | gebaut 0.2 (Speichern, „Meine Seiten“, Ändern lassen, Datei laden, Versionen) |
 | V12 | Dateien erzeugen und herunterladen (Text, Tabelle, PDF) | offen |
 | V13 | Projekte: Gespräche und Dateien bündeln, eigene Anweisungen je Projekt | offen |
 | V14 | Gedächtnis füllt sich von selbst aus Gesprächen, lernt aus Korrekturen | offen |

@@ -1,45 +1,202 @@
 {
-  "stand": "20.12.2026 15:00",
-  "jetzt": "Atze: FLINK-BOT (Prototyp 0.1) öffnen, zum Home-Bildschirm hinzufügen, Schlüssel eintragen und eine erste Frage stellen.",
-  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
-  "link": {"text": "⚡ FLINK-BOT öffnen", "url": "flinkbot/"},
-  "etappen": [
-    {"id":"S","name":"Schaltzentrale (Hilfswerk)","schritte":[
-      {"id":"S1","name":"Online als App-Symbol","s":"fertig"},
-      {"id":"S2","name":"Claude lädt selbst hoch","s":"fertig"},
-      {"id":"S3","name":"Versionsanzeige","s":"fertig"},
-      {"id":"S4","name":"Plan mit Meilensteinen","s":"fertig"},
-      {"id":"S5","name":"Prüfstand","s":"fertig"}]},
-    {"id":"M1","name":"Beobachten und beschreiben","schritte":[
-      {"id":"1.1","name":"Methode festgehalten","s":"fertig"},
-      {"id":"1.2","name":"Verhaltensbeschreibung (20 Punkte)","s":"fertig"},
-      {"id":"1.3","name":"Arbeitsauftrag für jede KI","s":"fertig"}]},
-    {"id":"M2","name":"Prototyp 0.1","schritte":[
-      {"id":"V1","name":"Chat mit fließender Antwort","s":"lauf"},
-      {"id":"V2","name":"Gespräch merkt sich den Verlauf","s":"lauf"},
-      {"id":"V3","name":"Mehrere Gespräche","s":"lauf"},
-      {"id":"V4","name":"Schön formatierte Antworten","s":"lauf"},
-      {"id":"V5","name":"Bild oder Datei anhängen","s":"lauf"},
-      {"id":"V6","name":"Dauerhaftes Gedächtnis","s":"lauf"},
-      {"id":"V7","name":"Python direkt ausführen","s":"lauf"},
-      {"id":"V8","name":"Webseiten-Vorschau","s":"lauf"},
-      {"id":"V9","name":"Websuche mit Quellen","s":"lauf"},
-      {"id":"V10","name":"App-Symbol","s":"lauf"}]},
-    {"id":"M3","name":"Angleichen","schritte":[
-      {"id":"V11","name":"Ergebnis-Seiten behalten und bearbeiten","s":"offen"},
-      {"id":"V12","name":"Dateien erzeugen und laden","s":"offen"},
-      {"id":"V13","name":"Projekte","s":"offen"},
-      {"id":"V14","name":"Gedächtnis lernt von selbst","s":"offen"},
-      {"id":"V15","name":"Lange Aufgaben in Schritten","s":"offen"},
-      {"id":"V18","name":"Ersatz-Gehirn bei Limit","s":"lauf"},
-      {"id":"V19","name":"Sprache","s":"offen"},
-      {"id":"V20","name":"Sicherung","s":"offen"}]},
-    {"id":"M4","name":"Baukasten und Selbstbau","schritte":[
-      {"id":"V16","name":"Fähigkeiten per Knopf","s":"offen"},
-      {"id":"V17","name":"Bot baut Fähigkeiten, Türsteher prüft","s":"offen"},
-      {"id":"W","name":"Wiederverwenden","s":"offen"}]},
-    {"id":"M5","name":"Fertig","schritte":[
-      {"id":"G1","name":"Gesamtvergleich","s":"offen"},
-      {"id":"G2","name":"Handbuch","s":"offen"}]}
-  ]
+ "stand": "20.12.2026 15:05",
+ "jetzt": "Atze: FLINK-BOT öffnen (Prototyp 0.2), Schlüssel eintragen, eine Frage stellen. Ich baue derweil V12 (Dateien erzeugen).",
+ "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
+ "link": {
+  "text": "⚡ FLINK-BOT öffnen",
+  "url": "flinkbot/"
+ },
+ "etappen": [
+  {
+   "id": "S",
+   "name": "Schaltzentrale (Hilfswerk)",
+   "schritte": [
+    {
+     "id": "S1",
+     "name": "Online als App-Symbol",
+     "s": "fertig"
+    },
+    {
+     "id": "S2",
+     "name": "Claude lädt selbst hoch",
+     "s": "fertig"
+    },
+    {
+     "id": "S3",
+     "name": "Versionsanzeige",
+     "s": "fertig"
+    },
+    {
+     "id": "S4",
+     "name": "Plan mit Meilensteinen",
+     "s": "fertig"
+    },
+    {
+     "id": "S5",
+     "name": "Prüfstand",
+     "s": "fertig"
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "name": "Beobachten und beschreiben",
+   "schritte": [
+    {
+     "id": "1.1",
+     "name": "Methode festgehalten",
+     "s": "fertig"
+    },
+    {
+     "id": "1.2",
+     "name": "Verhaltensbeschreibung (20 Punkte)",
+     "s": "fertig"
+    },
+    {
+     "id": "1.3",
+     "name": "Arbeitsauftrag für jede KI",
+     "s": "fertig"
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "name": "Prototyp 0.1",
+   "schritte": [
+    {
+     "id": "V1",
+     "name": "Chat mit fließender Antwort",
+     "s": "lauf"
+    },
+    {
+     "id": "V2",
+     "name": "Gespräch merkt sich den Verlauf",
+     "s": "lauf"
+    },
+    {
+     "id": "V3",
+     "name": "Mehrere Gespräche",
+     "s": "lauf"
+    },
+    {
+     "id": "V4",
+     "name": "Schön formatierte Antworten",
+     "s": "lauf"
+    },
+    {
+     "id": "V5",
+     "name": "Bild oder Datei anhängen",
+     "s": "lauf"
+    },
+    {
+     "id": "V6",
+     "name": "Dauerhaftes Gedächtnis",
+     "s": "lauf"
+    },
+    {
+     "id": "V7",
+     "name": "Python direkt ausführen",
+     "s": "lauf"
+    },
+    {
+     "id": "V8",
+     "name": "Webseiten-Vorschau",
+     "s": "lauf"
+    },
+    {
+     "id": "V9",
+     "name": "Websuche mit Quellen",
+     "s": "lauf"
+    },
+    {
+     "id": "V10",
+     "name": "App-Symbol",
+     "s": "lauf"
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "name": "Angleichen",
+   "schritte": [
+    {
+     "id": "V11",
+     "name": "Seiten speichern, ändern lassen, laden (0.2)",
+     "s": "lauf"
+    },
+    {
+     "id": "V12",
+     "name": "Dateien erzeugen und laden",
+     "s": "offen"
+    },
+    {
+     "id": "V13",
+     "name": "Projekte",
+     "s": "offen"
+    },
+    {
+     "id": "V14",
+     "name": "Gedächtnis lernt von selbst",
+     "s": "offen"
+    },
+    {
+     "id": "V15",
+     "name": "Lange Aufgaben in Schritten",
+     "s": "offen"
+    },
+    {
+     "id": "V18",
+     "name": "Ersatz-Gehirn bei Limit",
+     "s": "lauf"
+    },
+    {
+     "id": "V19",
+     "name": "Sprache",
+     "s": "offen"
+    },
+    {
+     "id": "V20",
+     "name": "Sicherung",
+     "s": "offen"
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "name": "Baukasten und Selbstbau",
+   "schritte": [
+    {
+     "id": "V16",
+     "name": "Fähigkeiten per Knopf",
+     "s": "offen"
+    },
+    {
+     "id": "V17",
+     "name": "Bot baut Fähigkeiten, Türsteher prüft",
+     "s": "offen"
+    },
+    {
+     "id": "W",
+     "name": "Wiederverwenden",
+     "s": "offen"
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "name": "Fertig",
+   "schritte": [
+    {
+     "id": "G1",
+     "name": "Gesamtvergleich",
+     "s": "offen"
+    },
+    {
+     "id": "G2",
+     "name": "Handbuch",
+     "s": "offen"
+    }
+   ]
+  }
+ ]
 }
