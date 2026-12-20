@@ -1,7 +1,8 @@
+(function () {
 /* Tests für selbst.js (Node). */
-const S = require("../selbst.js");
-let fehler = 0, n = 0;
-function t(name, fn) { n++; try { fn(); console.log("ok   " + name); } catch (e) { fehler++; console.log("FAIL " + name + " - " + e.message); } }
+const S = (typeof module === "object") ? require("../selbst.js") : window.FBSelbst;
+const liste = [];
+function t(name, fn) { liste.push([name, fn]); }
 function ist(a, b, m) { if (a !== b) throw new Error((m || "") + " erwartet " + JSON.stringify(b) + ", bekommen " + JSON.stringify(a)); }
 function wahr(x, m) { if (!x) throw new Error(m || "erwartet wahr"); }
 const J = Date.UTC(2026, 11, 20);
@@ -51,17 +52,20 @@ t("neueModelle: nur q4f16 und nur unbekannte", function () {
   ist(r.join(), "LFM3-1.7B-q4f16_1-MLC");
 });
 /* lehrer mit Bild: das Bild muss in der Gemini-Anfrage stecken, ohne Bild nicht */
-const bisher = n; let asyncFehler = 0, asyncN = 0;
-async function ta(name, fn) { asyncN++; try { await fn(); console.log("ok   " + name); } catch (e) { asyncFehler++; console.log("FAIL " + name + " - " + e.message); } }
-(async function () {
-  const alt = global.fetch; let gesehen = [];
-  global.fetch = async function (u, o) { gesehen.push(JSON.parse(o.body)); return { status: 200, ok: true, json: async function () { return { candidates: [{ content: { parts: [{ text: "{}" }] } }] }; } }; };
-  await ta("lehrer: Bild wird als inline_data an Gemini geschickt", async function () {
-    gesehen = []; const r = await S.lehrer("Wunsch", { gemini: "K" }, { typ: "image/jpeg", daten: "QUJD" });
-    ist(r.wer, "Gemini"); const teile = gesehen[0].contents[0].parts; ist(teile.length, 2); ist(teile[1].inline_data.data, "QUJD"); ist(teile[1].inline_data.mime_type, "image/jpeg");
-  });
-  await ta("lehrer: ohne Bild nur Text", async function () { gesehen = []; await S.lehrer("Wunsch", { gemini: "K" }); ist(gesehen[0].contents[0].parts.length, 1); });
-  global.fetch = alt;
-  console.log("\n" + (n - fehler + asyncN - asyncFehler) + " von " + (n + asyncN) + " Selbst-Tests bestanden");
-  process.exit(fehler || asyncFehler ? 1 : 0);
+async function mitFetch(fn) {
+  const alt = globalThis.fetch, gesehen = [];
+  globalThis.fetch = async function (u, o) { gesehen.push(JSON.parse(o.body)); return { status: 200, ok: true, json: async function () { return { candidates: [{ content: { parts: [{ text: "{}" }] } }] }; } }; };
+  try { await fn(gesehen); } finally { globalThis.fetch = alt; }
+}
+t("lehrer: Bild wird als inline_data an Gemini geschickt", function () { return mitFetch(async function (gesehen) {
+  const r = await S.lehrer("Wunsch", { gemini: "K" }, { typ: "image/jpeg", daten: "QUJD" });
+  ist(r.wer, "Gemini"); const teile = gesehen[0].contents[0].parts; ist(teile.length, 2); ist(teile[1].inline_data.data, "QUJD"); ist(teile[1].inline_data.mime_type, "image/jpeg");
+}); });
+t("lehrer: ohne Bild nur Text", function () { return mitFetch(async function (gesehen) { await S.lehrer("Wunsch", { gemini: "K" }); ist(gesehen[0].contents[0].parts.length, 1); }); });
+if (typeof module === "object") (async function () {
+  let fehler = 0, n = 0;
+  for (const [name, fn] of liste) { n++; try { await fn(); console.log("ok   " + name); } catch (e) { fehler++; console.log("FAIL " + name + " - " + e.message); } }
+  console.log("\n" + (n - fehler) + " von " + n + " Selbst-Tests bestanden"); process.exit(fehler ? 1 : 0);
+})();
+else window.FBSelbstTests = liste.map(function (x) { return { name: x[0], fn: x[1] }; });
 })();

@@ -1,5 +1,6 @@
+(function () {
 /* Tests für team.js (Node, mit nachgestellten Gehirnen). */
-const T = require("../team.js");
+const T = (typeof module === "object") ? require("../team.js") : window.FBTeam;
 let fehler = 0, n = 0; const liste = [];
 function t(name, fn) { liste.push([name, fn]); }
 function ist(a, b, m) { if (a !== b) throw new Error((m || "") + " erwartet " + JSON.stringify(b) + ", bekommen " + JSON.stringify(a)); }
@@ -72,7 +73,9 @@ t("Erfinder: zerlegt, drei getrennte Richtungen, Logik-Prüfung", async function
   ist(calls.filter((c) => /DENKRICHTUNG/.test(c.p)).length, 3); wahr(calls.filter((c) => /DENKRICHTUNG/.test(c.p)).every((c) => c.temp === 0.9), "kreativ");
   const e = r.tafel.filter((x) => x.name === "Erfinder")[0]; wahr(/IDEEN AUS DREI RICHTUNGEN/.test(e.ergebnis) && /LOGIK-PRÜFUNG/.test(e.ergebnis));
 });
-(async () => {
+if (typeof module === "object") (async () => {
   for (const [name, fn] of liste) { n++; try { await fn(); console.log("ok   " + name); } catch (e) { fehler++; console.log("FAIL " + name + " - " + e.message); } }
   console.log("\n" + (n - fehler) + " von " + n + " Team-Tests bestanden"); process.exit(fehler ? 1 : 0);
+})();
+else window.FBTeamTests = liste.map(function (x) { return { name: x[0], fn: x[1] }; });
 })();

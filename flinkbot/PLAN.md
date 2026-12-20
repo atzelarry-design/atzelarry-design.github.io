@@ -554,3 +554,7 @@ Atze fand den Stift zu kompliziert. Neu: Menü ☰ → „📸 Änderungswunsch�
 ### 28b. 2.4 Beta: ruhiges Dunkel-Design
 
 Atze zeigte Bilder einer anderen App (reines Schwarz, runde Knöpfe, Eingabe als Pille, Kacheln, großes Menü) und wollte diesen Look. Nachbau nach Beschreibung, mit eigenem Code und eigenen Symbolen: schwarzer Grund, blauer Akzent, Begrüßung nach Tageszeit (Name optional in den Einstellungen), 8 Kacheln (Team, Erfinder, Recherche, Handy-Gehirn, Selbst-Update, Änderungswunsch, Meine Seiten, Einstellungen), Eingabe als Pille mit weißem Senden-Knopf, Menü mit großen Einträgen und blauem „Neu“-Knopf. Nur Aussehen, keine Funktion geändert.
+
+### 28c. Gesamttest (gesamttest.html)
+
+Eine Seite, ein Knopf: Kern (112 + Reihenfolge-Probe), Selbst-Update (12), Team/Erfinder (12), alle Dateien erreichbar inkl. Prüfsumme des Handy-KI-Programms, App-Probelauf in unsichtbarem Rahmen (nichts wird gespeichert), Gerätedaten. Ergebnis lässt sich kopieren. Nur im Labor möglich: Mutanten (102) und Syntax-Wächter. Hardware-abhängig bleiben: Gehirn-Prüfsatz und Gerätetest mit Verbindungen.
