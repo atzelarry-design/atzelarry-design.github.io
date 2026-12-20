@@ -163,6 +163,11 @@
      "id": "V20",
      "name": "Sicherung",
      "s": "offen"
+    },
+    {
+     "id": "V21",
+     "name": "Modell-Weiche (nur kostenlose Gehirne)",
+     "s": "offen"
     }
    ]
   },

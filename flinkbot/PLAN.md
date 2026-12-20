@@ -47,6 +47,7 @@ So wurde ein großes Programm nachgebaut, ohne dessen Code zu benutzen:
 | V18 | Wechsel zum Ersatz-Gehirn bei Limit, ohne dass der Nutzer es merkt | teilweise |
 | V19 | Sprache: diktieren und vorlesen | offen |
 | V20 | Sicherung: alles exportieren und wieder einspielen | offen |
+| V21 | Modell-Weiche: je Aufgabe das passende kostenlose Gehirn (Tempo, Bilder und lange Texte, Prüfer von einem anderen Anbieter) | offen |
 
 ## 4. Plan (Meilensteine)
 
@@ -104,3 +105,11 @@ Beobachtet (öffentliche Beschreibungen des gewünschten Verhaltens von OpenAI, 
 Wichtige Grenze aus der Forschung: Selbstprüfung hilft bei schweren Fragen und kann bei schon richtigen Antworten schaden. Deshalb Standard „Automatisch“: Prüfer nur bei langen, rechnenden oder vergleichenden Fragen. Einstellbar: Immer schnell, Automatisch, Immer gründlich.
 
 Ehrlicher Stand: Die Regeln und der Prüf-Ablauf sind im Labor mit nachgestelltem Gehirn getestet (Ablauf Entwurf, Prüfer, Endfassung korrekt). Ob die Antworten mit dem echten Gemini messbar besser werden, ist noch nicht gemessen. Nächster Schritt dafür: Vorher-nachher-Vergleich mit festen Testfragen am echten Gemini (Messung durch Atzes Schlüssel in der Schaltzentrale).
+
+## 7. Modell-Weiche (Idee von Atze, 20.12.2026, Recherche unbestätigt)
+
+Atze hat eine Übersicht mitgebracht, welches Modell in welcher Disziplin vorn liegt (Coding, Reasoning, Bilder und lange Texte, Tempo, Deutsch, Werkzeuge). Die Zahlen darin sind nicht von mir geprüft und werden nicht als Tatsache übernommen. Übernommen wird nur die Idee: Ein Orchestrator schickt jede Aufgabe an das dafür passende Gehirn.
+
+Bedingung 0 €: Es kommen nur Gehirne in Frage, die kostenlos erreichbar sind (Gemini-Gratisstufe, kostenlose Modelle über OpenRouter). Bezahl-Schnittstellen anderer Anbieter sind ausgeschlossen.
+
+Umsetzung später als V21: (1) schnelles und starkes Gemini je nach Aufgabe wählen, (2) Bilder, PDFs und lange Texte immer an Gemini, (3) der Prüfer aus Abschnitt 6 läuft auf einem anderen Anbieter als der Entwurf, weil fremde Fehler leichter erkannt werden. Zuerst messen, ob ein Gehirn je Aufgabe wirklich besser ist (Prüfstand), dann einbauen.
