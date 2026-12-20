@@ -47,6 +47,7 @@ So wurde ein großes Programm nachgebaut, ohne dessen Code zu benutzen:
 | V18 | Wechsel zum Ersatz-Gehirn bei Limit, ohne dass der Nutzer es merkt | teilweise |
 | V19 | Sprache: diktieren und vorlesen | offen |
 | V20 | Sicherung: alles exportieren und wieder einspielen | offen |
+| V22 | Eigenes Gehirn anschließen (ChatGPT, Claude, Gemini per eigenem API-Schlüssel). Basis-Gehirn macht Vorarbeit, Prüfen, Gedächtnis, Suche; das starke Modell bekommt nur den schweren Kern. Spart Guthaben. | offen |
 | V21 | Modell-Weiche: je Aufgabe das passende kostenlose Gehirn (Tempo, Bilder und lange Texte, Prüfer von einem anderen Anbieter) | offen |
 
 ## 4. Plan (Meilensteine)
@@ -113,3 +114,9 @@ Atze hat eine Übersicht mitgebracht, welches Modell in welcher Disziplin vorn l
 Bedingung 0 €: Es kommen nur Gehirne in Frage, die kostenlos erreichbar sind (Gemini-Gratisstufe, kostenlose Modelle über OpenRouter). Bezahl-Schnittstellen anderer Anbieter sind ausgeschlossen.
 
 Umsetzung später als V21: (1) schnelles und starkes Gemini je nach Aufgabe wählen, (2) Bilder, PDFs und lange Texte immer an Gemini, (3) der Prüfer aus Abschnitt 6 läuft auf einem anderen Anbieter als der Entwurf, weil fremde Fehler leichter erkannt werden. Zuerst messen, ob ein Gehirn je Aufgabe wirklich besser ist (Prüfstand), dann einbauen.
+
+## 8. Matroschka-System (Idee von Atze, 20.12.2026)
+
+Basis-Gehirn: kostenlos (Gemini plus ein offenes Hermes-Modell über OpenRouter, Annahme von Claude, Atze hat „Hermes Odysseus“ gesagt, die Bezeichnung „Odysseus“ ist ungeklärt). Obendrauf kann Atze ein eigenes starkes Modell anschließen. Die App erledigt Vorarbeit, Suche, Gedächtnis, Prüfen und Formatieren selbst und schickt dem starken Modell nur den schweren Kern, damit wenig Guthaben verbraucht wird.
+
+Ehrliche Grenzen: (1) Ein ChatGPT- oder Claude-Abo (Plus, Pro, Max) hat keinen Anschluss für fremde Apps. Anschließen geht nur über einen API-Schlüssel, der nach Verbrauch abgerechnet wird. (2) Dass das Ganze „zwangsläufig besser“ ist als das Modell allein, ist eine Hypothese und wird gemessen: Modell pur gegen Modell mit FLINK-BOT, gleiche Testfragen, im Prüfstand. Sicher ist nur der Spareffekt bei Guthaben, sobald die Vorarbeit lokal läuft.

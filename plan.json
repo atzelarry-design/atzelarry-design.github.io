@@ -176,6 +176,11 @@
    "name": "Baukasten und Selbstbau",
    "schritte": [
     {
+     "id": "V22",
+     "name": "Eigenes Gehirn anschließen (Matroschka)",
+     "s": "offen"
+    },
+    {
      "id": "V16",
      "name": "Fähigkeiten per Knopf",
      "s": "offen"
