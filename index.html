@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RHYMETIME Zentrale v5.0</title>
+<title>RHYMETIME Zentrale v5.1</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RHYMETIME">
@@ -27,6 +27,12 @@ header{
 }
 .kopf-zeile{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:20px;margin:0;letter-spacing:.2px}
+.neubox{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.neubox.offen{display:flex}
+.neubox div{background:var(--k2);border:1px solid var(--r);border-radius:14px;padding:18px;max-width:420px;width:100%;max-height:80vh;overflow:auto;color:var(--t,#e6edf3);font-size:15px;line-height:1.45}
+.neubox h3{margin:0 0 8px;font-size:17px}.neubox ul{margin:8px 0 14px;padding-left:20px}
+.neubox li{background:none;border:0;padding:3px 0;margin:0}
+.neubox button{width:100%;padding:12px;border-radius:10px;border:0;background:var(--a);color:#0b1d1a;font-size:16px}
 .badge{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--k2);border:1px solid var(--r);color:var(--a);white-space:nowrap}
 .st{font-size:12.5px;color:var(--m);margin-top:4px}
 main{max-width:760px;margin:0 auto}
@@ -120,11 +126,12 @@ main{padding-bottom:30px!important}
 <body>
 <button id="menuknopf" onclick="menue()" aria-label="Menü">☰</button>
 <div id="schleier" onclick="menue(false)"></div>
+<div class="neubox" id="neubox"><div><h3 id="neutitel"></h3><ul id="neuliste"></ul><button onclick="neuInfo(false)">OK</button></div></div>
 
 <header>
   <div class="kopf-zeile">
     <h1>RHYMETIME Zentrale</h1>
-    <span class="badge">v5.0</span>
+    <span class="badge" id="vbadge" onclick="neuInfo(true)" style="cursor:pointer">v5.1</span>
   </div>
   <div class="st" id="kopfstatus">offline bereit · kein Schlüssel</div>
 </header>
@@ -402,6 +409,18 @@ function einfuegen(id){
   } else toast("Bitte lange tippen → Einsetzen");
 }
 
+var VERSION = "v5.1";
+var NEU = {
+  "v5.1": ["Version steht oben rechts, Antippen zeigt „Neu in dieser Version“.", "Ausweich-Modelle: Ist ein Gehirn-Modell abgeschaltet oder voll, nimmt die Zentrale das nächste.", "Prüfstand mit 10 harten Aufgaben.", "Neue Versionen lädt Claude jetzt selbst hoch."]
+};
+function neuInfo(zeige){
+  var box = document.getElementById("neubox");
+  if(!zeige){ box.classList.remove("offen"); schreib("rt_gesehen", VERSION); return; }
+  document.getElementById("neutitel").textContent = "Neu in " + VERSION;
+  document.getElementById("neuliste").innerHTML = (NEU[VERSION] || []).map(function(t){ return "<li>" + t.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</li>"; }).join("");
+  box.classList.add("offen");
+}
+window.addEventListener("load", function(){ if(lies("rt_gesehen", "") !== VERSION) neuInfo(true); });
 function menue(auf){var n=document.querySelector("nav"),o=(auf===undefined)?!n.classList.contains("offen"):auf;n.classList.toggle("offen",o);document.getElementById("schleier").classList.toggle("offen",o);}
 function zeige(n, btn){
   menue(false);
@@ -919,7 +938,7 @@ function auftragBauen(){
 function standMarkdown(){
   var z = function(l){ return l.length ? l.map(function(x){ return "- " + x.t; }).join("\n") : "- (leer)"; };
   var fr = (Z.fragen || "").split("\n").map(function(x){ return x.trim(); }).filter(Boolean);
-  return "# ATZE LIVE-STAND\n\nStand: " + new Date().toLocaleString("de-DE") + " · Zentrale v5.0\n\n## Offene Fragen\n" +
+  return "# ATZE LIVE-STAND\n\nStand: " + new Date().toLocaleString("de-DE") + " · Zentrale "+VERSION+"\n\n## Offene Fragen\n" +
     (fr.length ? fr.map(function(x){ return "- " + x; }).join("\n") : "- (keine)") +
     "\n\n## Ideen-Puffer\n" + z(Z.ideen) + "\n\n## Pins\n" + z(Z.pins) + "\n\n## Parkplatz\n" + z(Z.park) +
     "\n\n## Projekt-Steckbrief\n" + Z.steckbrief + "\n\n## Atze-Profil\n" + Z.profil + "\n";
@@ -1077,7 +1096,7 @@ async function pruefstandStart(){
 }
 function ergebnisMarkdown(){
   var e = ERG || lies("rt_ergebnis", null); if(!e) return "";
-  return "# RHYMETIME Handy-Prüfstand\n\nStand: " + e.zeit + " · Gehirn: " + e.modell + " · Zentrale v5.0\n\n- Aufgaben: " + e.von + " (geplant " + e.geplant + ", übersprungen " + e.uebersprungen + ")\n- Gehirn pur: " + e.pur + "\n- Mit Stick: " + e.stick + "\n- Unterschied: " + (e.gewinn >= 0 ? "+" : "") + e.gewinn + " (nur mit Stick: " + e.nur_stick.length + ", nur pur: " + e.nur_pur.length + ")\n- Dauer: " + e.minuten + " Min.\n\nHinweis: Einzellauf auf dem Handy, kleine Unterschiede können Zufall sein.\n\n```json\n" + JSON.stringify(e) + "\n```\n";
+  return "# RHYMETIME Handy-Prüfstand\n\nStand: " + e.zeit + " · Gehirn: " + e.modell + " · Zentrale "+VERSION+"\n\n- Aufgaben: " + e.von + " (geplant " + e.geplant + ", übersprungen " + e.uebersprungen + ")\n- Gehirn pur: " + e.pur + "\n- Mit Stick: " + e.stick + "\n- Unterschied: " + (e.gewinn >= 0 ? "+" : "") + e.gewinn + " (nur mit Stick: " + e.nur_stick.length + ", nur pur: " + e.nur_pur.length + ")\n- Dauer: " + e.minuten + " Min.\n\nHinweis: Einzellauf auf dem Handy, kleine Unterschiede können Zufall sein.\n\n```json\n" + JSON.stringify(e) + "\n```\n";
 }
 function pruefstandKopieren(){ var t = ergebnisMarkdown(); if(t) kopieren(t); }
 function pruefstandAnDrive(still){
