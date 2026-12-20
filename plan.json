@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 15:58",
- "jetzt": "Atze: Den Runde-2-Auftrag aus dem Chat bei DeepSeek einfügen und die Antwort hier einfügen. Außerdem offen: FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, dann „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“ fragen).",
+ "stand": "20.12.2026 16:20",
+ "jetzt": "Claude: Gerätetest-Seite (K14) bauen. Atze: FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, dann „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“ fragen) und Screenshot schicken.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -218,7 +218,7 @@
     },
     {
      "id": "K1",
-     "name": "Speicher sicher: Fehler melden, Sicherung als Datei, Dauerspeicher",
+     "name": "Speicher sicher: Fehler melden, Neu-Öffnen, Sicherung als Datei, Dauerspeicher",
      "s": "offen"
     },
     {
@@ -248,7 +248,7 @@
     },
     {
      "id": "K7",
-     "name": "Schlüssel-Warnung und Befehls-Filter (Eigenbau)",
+     "name": "Schlüssel-Warnung und Befehls-Filter (Eigenbau, nur Warnstufen)",
      "s": "offen"
     },
     {
@@ -279,6 +279,26 @@
     {
      "id": "K13",
      "name": "Kleines Modell im Gerät (nur bei Bedarf)",
+     "s": "offen"
+    },
+    {
+     "id": "K14",
+     "name": "Gerätetest-Seite fürs iPhone (misst Speicher, WebGPU, Verbindungen)",
+     "s": "offen"
+    },
+    {
+     "id": "K15",
+     "name": "Prüfsatz aus freien Datensätzen und Messlauf vorher/nachher",
+     "s": "offen"
+    },
+    {
+     "id": "K16",
+     "name": "Faktenhinweis aus Wikipedia/Wikidata/OpenAlex (nur Hinweis, nie Beweis)",
+     "s": "offen"
+    },
+    {
+     "id": "K17",
+     "name": "Prompt-Varianten gegen den Prüfsatz messen (Bewertung eingefroren)",
      "s": "offen"
     }
    ]

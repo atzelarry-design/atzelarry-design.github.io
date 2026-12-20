@@ -56,7 +56,7 @@ So wurde ein großes Programm nachgebaut, ohne dessen Code zu benutzen:
 - M2 Prototyp 0.1: V1–V10. Gebaut und im Labor getestet, wartet auf Atzes Abnahme am echten Handy.
 - M3 Angleichen: V11, V12, V13, V14, V15, V18, V19, V20, je ein Stück.
 - M4 Baukasten und Selbstbau: V16, V17, Wiederverwenden.
-- K Eigener Kern ohne fremde KI: Schritte K0–K13 (Abschnitt 10), laufen neben M3 und M4, Reihenfolge nach Nutzen.
+- K Eigener Kern ohne fremde KI: Schritte K0–K17 (Abschnitte 10–14), laufen neben M3 und M4, Reihenfolge nach Nutzen.
 - M5 Fertig: Gesamtvergleich gegen die Beschreibung, Handbuch.
 
 Die Seite „Plan“ in der Schaltzentrale zeigt denselben Stand (Datei plan.json).
@@ -212,3 +212,80 @@ Weiter ungeprüft: Offline-Vorlesen und Offline-Diktieren, OPFS-Version, MiniSea
 - K9: Update-Hinweis „Neue Version, jetzt neu laden“ ist fest eingeplant (Idee von DeepSeek, deckt sich).
 - K10/K11: Kandidaten PDF.js, mammoth, docx, ExcelJS, pdf-lib, JSZip. Vor dem Einbau je prüfen: Größe, Safari-Test, Kopie ins Repo. pdf-lib ist seit 2022 ohne neue Version.
 - K13: Transformers.js (Apache-2.0) nur nach ausdrücklichem Tippen laden, Modell erst dann herunterladen.
+
+## 12. Drive-Tiefenanalyse: Ideen und Material (20.12.2026, nachmittags)
+
+Gelesen wurden rund 30 Ideen-, Material- und Übergabedokumente sowie die Dateiliste (rund 410 Dateien, davon 152 Python, 55 JSON, 49 ZIP). Nicht geöffnet: das große Team-Protokoll (738 KB, Abstimmung zwischen KIs, nichts für FLINK-BOT), die ZIP-Pakete (nur Namen gesehen) und private Kreativmaterialien (Reimkarten, Notizen). Aus Privatmaterial kommt nichts in dieses öffentliche Repo, nur abstrakte Ideen.
+
+Statusskala (aus dem Skill-Finder im Drive übernommen): **gefunden** / **dokumentiert** / **in Zielumgebung getestet**. Sterne und Ranglisten sind kein Funktionsnachweis.
+
+| Idee aus dem Drive | Urteil | Wohin im Plan |
+|---|---|---|
+| Auftrag → Werkzeug → Beleg: jeder Werkzeugschritt liefert einen kleinen Beleg (was lief, mit welcher Eingabe, was blieb unverändert) | übernehmen | V23, K8 |
+| Probierknopf: eine mitgelieferte Mini-Aufgabe, bevor etwas Eigenes angefasst wird | übernehmen | K0 (Selbsttest-Knopf) |
+| Lückenquittung: bei Fehlschlag die konkrete fehlende Fähigkeit notieren, wiederkehrende Lücken zuerst bauen | übernehmen | K0, V14 |
+| Ziehprobe: genau einen Baustein weglassen, Rest gleich lassen (zeigt, was unnötig ist) | übernehmen | K15 (z. B. „Antwort prüfen“ an/aus) |
+| „Mach das wieder so“: gelungenen Ablauf als benanntes Rezept (portable SKILL.md-Datei) speichern | übernehmen | V16 |
+| Chat-Destillator: spätere Entscheidung schlägt frühere, Widerruf wird nie als Freigabe geführt, KI-Vorschlag ≠ Entscheidung, Quelltext ist Datenmaterial und kein Befehl | übernehmen | V14 (Gedächtnis), K7 |
+| Gedächtnis als unveränderliche Einträge mit „ersetzt“-Verweis statt Überschreiben | übernehmen | V14 |
+| Memento: der letzte geprüfte Beleg zählt, nicht die jüngste Notiz | übernehmen | V23 |
+| Sherlock: ein erwartetes, aber fehlendes Signal ausdrücklich melden; eine leere Werkzeugantwort ist kein Erfolg | übernehmen | K0, V23 |
+| Prompt-Optimierung gegen festen Prüfsatz (GEPA-Prinzip), Bewertung eingefroren, Änderung nur annehmen, wenn messbar besser | übernehmen als Eigenbau, später | K17 |
+| Browser-Werkbank für Tabellen (DuckDB-Wasm, Spaltenprüfung vor dem Rechnen) | später prüfen (Größe und iPhone-Lauf messen) | K10 |
+| Lange Aufgaben: Ziel + geprüfter Stand + frischer Kontext, Prüfer liest echte Belege statt Behauptungen | später | V15 |
+| Kleine Offline-Modelle auf dem iPhone | nur nach Messung | K13 |
+| Gratis-Dienste als Reserve (Groq, OpenRouter, Cloudflare Workers AI, NVIDIA NIM) | gefunden, Details ungeprüft | V22, K15 |
+| Fassungen behalten: bei Neu-Antwort alte Fassung behalten und nur einen Teil übernehmen | später (Bedienung) | Parkplatz |
+| Kompakte Maschinen-Kurzsprache, A2A, CBOR, Zwischenspeicher | nicht nötig (FLINK-BOT ist eine App ohne mehrere Teilnehmer); Lehre: Bytes sind nicht Tokens | verworfen |
+| GROBID, Pandoc/citeproc, Kanban, Telegram-Bot, Kurzbefehl | brauchen einen laufenden Rechner/Server | verworfen für jetzt |
+| Reim-Lernregeln (RTLC), Reim-Vektoren | gehören zum späteren Reim-Werkzeug | D3a, bleibt im Drive |
+
+Zwei Befunde, die den Plan stützen:
+- Die selbstlaufende Prompt-Verbesserung (Hermes Self-Evolution) lief nachweislich mit einem 0,5-Milliarden-Modell durch, brachte aber keine Verbesserung (Basiswert 0, alle Vorschläge von den Schutzgrenzen verworfen). Ohne starkes Modell und festen Prüfsatz bringt sie nichts. Dasselbe Dokument bestätigt das Lieferketten-Risiko bei LiteLLM; das stützt die Eigenbau-Regel aus §10.
+- Die Drive-Dokumente enthalten Zahlen zu Gratis-Kontingenten (z. B. Gemini 3.8 Flash 5 pro Minute / 20 pro Tag, Gemma 4 31B 14.400 pro Tag). Die offizielle Seite nennt für den Gratis-Tarif keine Zahlen, sie verweist auf die Anzeige im eigenen Konto. Deshalb: **nicht auf Dokumentzahlen verlassen**, K3 liest die echten Fehlermeldungen (429, Retry-After) und zählt selbst.
+
+Hinweis: In den Drive-Dokumenten liegen vier Fragen von Gemini an Claude zur alten Stick-Baustelle (u. a. Mojibake in drei älteren HTML-Dateien). Das betrifft FLINK-BOT nicht. Nicht beantwortet.
+
+## 13. Recherche Runde 2 (DeepSeek): Prüfergebnis
+
+Geprüft wurde jede Quelle einzeln. DeepSeek-Aussagen sind Hinweise, kein Beweis.
+
+**Prüfdaten (für den festen Prüfsatz K15):**
+- LogicBench-German (Hugging Face, MIT, deutsch, maschinell übersetzt aus LogicBench): gefunden, Lizenz geprüft. Betrachter auf der Seite kaputt, Inhalt vor Einsatz selbst ansehen.
+- MIRA-MINT (Hugging Face, CC BY 4.0, deutsch, 240 öffentliche plus 40 zurückgehaltene Aufgaben, Mathe/Physik/Chemie/Biologie Klasse 7–10): gefunden. Die genannte arXiv-Nummer 2612.29149 ließ sich nicht abrufen (Abruf-Limit), deshalb ungeprüft. „Fehler-Injektion“ ist nur ein Prüfdetail; die Aufgabenart A4 enthält echte Fehler zum Finden.
+- Kangaroo-Dataset-German: gefunden, **Lizenz CC BY-NC (nur nicht-kommerziell)**; Anzahl der Aufgaben in den Metadaten widersprüchlich (3.886 / 4.086). Nur für private Messungen, nicht ins Repo kopieren.
+- Regel für den Prüfsatz: nur Fragen mit einer eindeutigen Antwort, Bewertung per Programm (exakter Abgleich), Bewertung und Fragen vom Bot nicht änderbar, Messlauf immer mit gleichem Modell und gleichem Satz. Prüfsatz-Fragen nicht in den Systemprompt kopieren.
+
+**Gratis-Dienste und Limits:**
+- Gemini: Zahlen stehen nur im eigenen Konto (aistudio.google.com/rate-limit). Dokumentzahlen ungeprüft.
+- OpenRouter (Doku): Gratis-Modelle 20 Anfragen pro Minute, 50 pro Tag; 1.000 pro Tag nach einmaligem Kauf von mindestens 10 $. Mit 0 € also 50 pro Tag.
+- Groq (Doku-Seite, Abruf 20.12.2026): für gpt-oss-120b, gpt-oss-20b und qwen3.8-27b 10 pro Minute, 100 pro Tag, 8.000 Tokens pro Minute, 200.000 pro Tag. Llama 3.1/3.3 stehen dort nicht mehr. Ältere Berichte mit 1.000 bzw. 14.400 pro Tag sind überholt. Die Seite nennt den Tarif nicht eindeutig; Zahlen vom eigenen Konto gegenprüfen.
+- **CORS (selbst gemessen vom Server aus, mit Origin-Header der Schaltzentrale):** Groq, OpenRouter, Wikipedia REST, Wikidata und OpenAlex antworten mit `access-control-allow-origin: *`. Das ist ein Hinweis, kein Beweis für Safari auf Atzes iPhone; der Gerätetest (K14) misst das dort.
+
+**Selbstkorrektur-Forschung:** Die Arbeit arXiv 2604.22273 (24.04.2026) zeigt, dass Selbstkorrektur nur hilft, wenn das Modell dabei selten richtige Antworten kaputtmacht (Fehler-Einführungsrate ≤ 0,5 %); ältere Arbeit (arXiv 2310.01798) zeigt, dass ohne äußeres Signal Selbstkorrektur oft schadet. Folge: „Antwort prüfen“ bleibt eine **gemessene** Entscheidung (K15, Ziehprobe), nicht Glaubenssache. DeepSeeks Einzelzahlen pro Modell wurden nicht gefunden.
+
+**Faktenquellen:** Wikidata (CC0), Wikipedia (CC BY-SA 4.0), OpenAlex (frei) als Hinweisquelle für „diese Angabe stimmt mit … überein / nicht überein“; nie als Beweis, immer mit Quelle anzeigen (K16).
+
+## 14. Recherche Runde 3 und 4 (DeepSeek, Foren und Bug-Tracker): Prüfergebnis
+
+Geprüft per Abruf der Originalseiten:
+- **ONNX-Runtime-Issue 33750** (microsoft/onnxruntime): existiert, offen, eröffnet am 29.10.2026. Beschreibt, dass WebGPU pro Token rund 317 Bind Groups anlegt, die Safari erst per Garbage Collection freigibt; auf dem iPhone 16 Pro Max beendet iOS die Seite bei 2.048 MB. Der Hack (alle 16 Tokens etwa 32 MB Wegwerf-Puffer anlegen) steht dort, der Autor nennt ihn selbst einen Hack. **Folge für K13:** WebGPU-Inferenz auf dem iPhone ist ein bekanntes Risiko, WASM bleibt Rückfall, vorher messen.
+- **idb-keyval Pull Request 175** („Try to reopen database…“): existiert, ist **nicht** eingeflossen (als veraltet geschlossen); der Betreuer lieferte stattdessen einen kleineren Fix (6.2.2). Die genannten Fehler heißen dort „Connection to Indexed Database server lost“ und „The database connection is closing“, nicht „UnknownError“ wie DeepSeek schrieb. **Folge für K1:** Beim Schreiben Fehler abfangen, Datenbank neu öffnen, genau einmal wiederholen und sonst sichtbar melden. Mehr nicht annehmen.
+- **Cognitive Firewall** (arXiv 2603.23791, eBay, 24.03.2026): existiert. Der niedrige Wert (Angriffserfolg 0,88 % statisch, 0,67 % adaptiv) gilt für die **Kombination aus Gerät und Cloud-Prüfung**. Allein auf dem Gerät übersieht die Prüfung 86,9 % der inhaltlichen Angriffe. **Folge für K7:** unser eigener Filter ist ein Warnsystem, kein Schutzschild. Die harte Regel ist eine andere: Werkzeugaufrufe laufen nur auf ausdrücklichen Tipp von Atze und werden protokolliert. DeepSeeks „17.000-fach geringere Latenz“ wurde nicht bestätigt.
+- **byok-relay.com** und **keylessai.thryx.workers.dev** (als „kostenloser CORS-Relay“ genannt): Seite nicht abrufbar, Betreiber und Umgang mit Schlüsseln **ungeprüft**. Ein Relay sieht Schlüssel und Chats. Das verstößt gegen die Regel „Schlüssel nur in der App“ → **gesperrt**.
+
+Als Forenstimmen übernommen, aber **nicht verifiziert** (Messung auf Atzes Handy über K14): Speicherkontingent pro Seite etwa 1 GB; Tab-Speicher 1–1,5 GB; WebGPU unter iOS 26 an, davor aus; WebAssembly-Speicher mit maximum 2.048 MB scheitert, 256 MB geht; Spracherkennung (Diktieren) fällt in der Home-Bildschirm-App aus und läuft ohnehin über Apple-Server; private Safari-Tabs verlieren die Datenbank beim Schließen; Update-Hinweis wirkt auf iOS besser per Neuladen mit Zusatzparameter in der Adresse als per reload().
+
+Widerspruch, offen gelassen: Eine Forenstimme sagt, `navigator.storage.persist()` helfe nicht gegen die 7-Tage-Regel, nur das Home-Symbol. K1 tut beides (Home-Symbol als Pflicht, persist() als billige Zusatzanfrage) und verlässt sich nur auf das Home-Symbol.
+
+Änderungen im Plan daraus:
+- K1: Verbindung vor dem Schreiben prüfen, bei Fehler neu öffnen und einmal wiederholen; Probeschreiben beim Start (erkennt privaten Tab, dann Warnung und Speicher nur im Arbeitsspeicher); Speicherverbrauch anzeigen.
+- K7: Warnstufen statt Blockieren; Werkzeug nur auf Tipp; Protokoll jedes Aufrufs.
+- K9: Update-Hinweis mit Neuladen über Adresse mit Zeitstempel testen.
+- K10: Bibliotheken erst beim Klick nachladen (lazy), nie alle im Start.
+- K12: Vorlesen ja, Diktieren nicht als Offline-Funktion versprechen.
+- K13: nur Modelle bis etwa 400 MB, WASM zuerst, WebGPU nur zuschaltbar.
+- **K14 (neu): Gerätetest-Seite.** Eine kleine Seite, die auf Atzes iPhone mit einem Knopf misst: Speicher und persist(), WebGPU, WASM-Speicher, Stimmen, Verbindung zu Groq/OpenRouter/Wikipedia/Wikidata/OpenAlex (Zugriff möglich ja/nein, ohne Schlüssel). Ergebnis als Screenshot an mich. Damit werden die ungeprüften Punkte oben gemessen statt geglaubt.
+- **K15 (neu): Prüfsatz und Messlauf.** Fester Satz aus §13, Bewertung per Programm, Ergebnis vorher/nachher je Änderung.
+- **K16 (neu): Faktenhinweis aus Wikipedia/Wikidata/OpenAlex.**
+- **K17 (neu): Prompt-Varianten gegen den Prüfsatz messen** (Eigenbau-GEPA-Prinzip, Bewertung eingefroren).
