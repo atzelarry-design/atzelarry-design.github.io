@@ -121,12 +121,13 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 </div>
 
 <script>
-var VERSION = "0.2";
+var VERSION = "0.3";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte auf Deutsch, klar und knapp, das Wichtigste zuerst. " +
   "Erkläre ohne Fachwörter. Anleitungen gibst du als kurze nummerierte Schritte. Sei ehrlich: Wenn du etwas nicht weißt oder nicht kannst, sag es. " +
   "Code gibst du vollständig in einem Codeblock mit Sprachangabe aus (```python oder ```html). Python-Code kann der Nutzer direkt in der App ausführen, " +
-  "HTML-Seiten kann er als Vorschau öffnen. Eine HTML-Seite ist immer eine einzige, vollständige Datei.";
+  "HTML-Seiten kann er als Vorschau öffnen. Eine HTML-Seite ist immer eine einzige, vollständige Datei. " +
+  "Dein eigenes Wissen kann veraltet sein. Bei Fragen zu aktuellen Ereignissen, Personen, Preisen, Rekorden oder dem Stand von Forschung und Technik nutze die Websuche und stütze dich auf deren Ergebnis, nicht auf dein Gedächtnis.";
 function $(i){ return document.getElementById(i); }
 function lies(k, std){ try{ var v = localStorage.getItem(k); return v === null ? std : JSON.parse(v); }catch(e){ return std; } }
 function schreib(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -279,11 +280,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche", false); $("einstinfo").textContent = ""; }
+  if(auf){ $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche", $("suche").checked);
+  schreib("fb_key", $("key").value.trim()); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -310,7 +311,7 @@ function frage(c, anh, bot, signal){
     if(anh.daten) letzte.push({inline_data: {mime_type: anh.typ, data: anh.daten}});
     else letzte[0].text += "\n\n[Angehängte Datei " + anh.name + "]\n" + anh.text;
   }
-  var modelle = STD_MODELLE.slice(), mitSuche = lies("fb_suche", false);
+  var modelle = STD_MODELLE.slice(), mitSuche = lies("fb_suche2", true);
   function versuch(i, suche, letzter){
     if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
     var body = {system_instruction: {parts: [{text: systemText()}]}, contents: contents, generationConfig: {temperature: 0.7}};
