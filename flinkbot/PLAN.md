@@ -408,3 +408,7 @@ Wir übernehmen nicht die Programme, sondern ihr Verhalten, und bauen es als Tei
 
 Später, falls ein eigener Rechner dauerhaft läuft: dann die echten Programme dort und FLINK-BOT als Fernbedienung.
 
+## 19. FLINK-BOT 0.6 (20.12.2026)
+
+Eingebaut und im Labor geprüft (mit nachgestellten Anbietern, keine Seitenfehler): Fähigkeiten mit „/name“ (5 eingebaut, eigene per „Neue Fähigkeit: Name: Anleitung“), /recherche (3 Teilfragen parallel, 5 Anfragen, Quellen gesammelt, Ergebnisse als Fremddaten umhüllt), Antwort-Speicher 24 Stunden für gleiche Erstfragen, Klick-Signale unter jeder Antwort mit Steckbrief, Anleitungs-Wächter-Hinweis, Sicherung herunterladen/zurückholen ohne Schlüssel, Bericht-Knopf, Teilen-Eingang über ?text=&url=, Gehirn im Handy (WebLLM 0.2.89, Apache-2.0) als letzte Stufe und eigene Testseite gehirn.html. Auf dem iPhone noch ungeprüft; ob WebLLM auf iOS-Safari läuft, zeigt erst Atzes Test.
+

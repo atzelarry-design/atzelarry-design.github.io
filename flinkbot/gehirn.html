@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FLINK-BOT Gehirn im Handy</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#111;--mut:#666;--card:#f3f3f5;--ok:#1a7f37;--bad:#cf222e;--btn:#0b57d0}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--fg:#eee;--mut:#9a9a9a;--card:#1e1e22;--ok:#3fb950;--bad:#f85149;--btn:#4c8dff}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px calc(16px + env(safe-area-inset-right)) 40px calc(16px + env(safe-area-inset-left));font:17px/1.45 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+h1{font-size:22px;margin:4px 0 6px}h2{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:20px 0 6px}
+p{margin:6px 0;color:var(--mut)}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 18px;background:var(--btn);color:#fff;width:100%;margin:10px 0 4px}
+button:disabled{opacity:.5}
+select,input{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid var(--mut);background:var(--bg);color:var(--fg)}
+.box{background:var(--card);border-radius:12px;padding:12px;margin:8px 0;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.bar{height:10px;background:var(--card);border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--btn)}
+</style>
+</head>
+<body>
+<h1>Gehirn im Handy</h1>
+<p>Lädt ein kleines KI-Modell direkt in dieses iPhone. Danach antwortet es ohne Internet und ohne Tageslimit. Beim ersten Mal wird das Modell einmal heruntergeladen (siehe Größe), am besten im WLAN.</p>
+<h2>1. Modell wählen</h2>
+<select id="mod">
+<option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 1,5 B · etwa 1 GB · empfohlen</option>
+<option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 0,5 B · etwa 0,4 GB · schnell, schwach</option>
+<option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">Qwen 2.5 · 3 B · etwa 2 GB · besser, langsamer</option>
+<option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 · 3 B · etwa 2 GB</option>
+</select>
+<button id="laden">Modell laden</button>
+<div class="bar"><i id="balken"></i></div>
+<div class="box" id="stand">Noch nicht geladen.</div>
+<h2>2. Messfrage</h2>
+<button id="mess" disabled>Messfrage stellen</button>
+<div class="box" id="antwort"></div>
+<h2>3. Selbst fragen</h2>
+<input id="frage" placeholder="Frag das Gehirn im Handy …">
+<button id="fragen" disabled>Fragen</button>
+<div class="box" id="eigene"></div>
+<h2>Ergebnis</h2>
+<button id="kopie">Ergebnis kopieren</button>
+<div class="box" id="bericht"></div>
+<script type="module">
+const $ = (i) => document.getElementById(i);
+const R = { seite: "gehirn v1", zeit: new Date().toLocaleString("de-DE"), geraet: navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/, "$1"), webgpu: !!navigator.gpu };
+let engine = null, webllm = null;
+function bericht() { $("bericht").textContent = Object.entries(R).map(([k, v]) => k + ": " + v).join("\n"); window.__gh = R; }
+bericht();
+if (!navigator.gpu) { $("stand").textContent = "Dieses Gerät oder dieser Browser bietet kein WebGPU an. Das Gehirn im Handy läuft hier nicht."; $("laden").disabled = true; }
+$("laden").onclick = async () => {
+  $("laden").disabled = true; const mod = $("mod").value; R.modell = mod; const t0 = performance.now();
+  try {
+    $("stand").textContent = "Lade Programmteil …";
+    webllm = webllm || await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm");
+    engine = await webllm.CreateMLCEngine(mod, { initProgressCallback: (p) => {
+      $("stand").textContent = p.text || ""; if (typeof p.progress === "number") $("balken").style.width = Math.round(p.progress * 100) + "%";
+    } });
+    R.ladezeit_s = Math.round((performance.now() - t0) / 1000); R.laden = "ok";
+    $("stand").textContent = "Geladen in " + R.ladezeit_s + " Sekunden. Beim nächsten Mal geht es schneller (bleibt im Handy gespeichert).";
+    $("balken").style.width = "100%"; $("mess").disabled = false; $("fragen").disabled = false;
+  } catch (e) {
+    R.laden = "FEHLER: " + String(e && e.message || e).slice(0, 200);
+    $("stand").textContent = "Laden hat nicht geklappt: " + String(e && e.message || e).slice(0, 300); $("laden").disabled = false;
+  }
+  bericht();
+};
+async function stelle(text, ziel) {
+  const t0 = performance.now(); let erstes = 0, out = "";
+  const strom = await engine.chat.completions.create({ stream: true, stream_options: { include_usage: true }, temperature: 0.3, max_tokens: 400,
+    messages: [{ role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig." }, { role: "user", content: text }] });
+  let usage = null;
+  for await (const s of strom) {
+    const d = s.choices && s.choices[0] && s.choices[0].delta && s.choices[0].delta.content;
+    if (d) { if (!erstes) erstes = performance.now(); out += d; ziel.textContent = out; }
+    if (s.usage) usage = s.usage;
+  }
+  const dauer = (performance.now() - (erstes || t0)) / 1000, tok = usage ? usage.completion_tokens : Math.round(out.length / 4);
+  return { text: out, erste_s: ((erstes || performance.now()) - t0) / 1000, tps: tok / Math.max(dauer, 0.01), tok };
+}
+$("mess").onclick = async () => {
+  $("mess").disabled = true; $("antwort").textContent = "Denkt nach …";
+  try {
+    const r = await stelle("Erkläre in drei kurzen Sätzen, wie eine Wärmepumpe funktioniert.", $("antwort"));
+    R.erste_antwort_nach_s = r.erste_s.toFixed(1); R.woerter_pro_sekunde = (r.tps * 0.75).toFixed(1); R.messantwort = r.text.slice(0, 300).replace(/\n/g, " ");
+  } catch (e) { R.messung = "FEHLER: " + String(e && e.message || e).slice(0, 200); $("antwort").textContent = R.messung; }
+  $("mess").disabled = false; bericht();
+};
+$("fragen").onclick = async () => {
+  const t = $("frage").value.trim(); if (!t) { $("eigene").textContent = "Bitte zuerst eine Frage eintippen."; return; }
+  $("fragen").disabled = true; $("eigene").textContent = "Denkt nach …";
+  try { await stelle(t, $("eigene")); } catch (e) { $("eigene").textContent = "Fehler: " + String(e && e.message || e).slice(0, 200); }
+  $("fragen").disabled = false;
+};
+$("kopie").onclick = () => { const t = $("bericht").textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { $("kopie").textContent = "Kopiert ✓"; }); };
+</script>
+</body>
+</html>
