@@ -17,6 +17,7 @@
     { id: "programmierer", icon: "💻", name: "Programmierer", rolle: "schreibt Python und führt es im Handy aus, verbessert bei Fehlern" },
     { id: "gestalter", icon: "🎨", name: "Gestalter", rolle: "baut Webseiten und kleine Apps als eine HTML-Datei" },
     { id: "nachbauer", icon: "🧪", name: "Nachbauer", rolle: "Photoshop-Methode: Bestes finden, beschreiben, nachbauen" },
+    { id: "erfinder", icon: "💡", name: "Erfinder", rolle: "erfindet Neues, wo es keinen bekannten Weg gibt: kombiniert alle Fakten zu einer Lösung, die es noch nicht gab, und prüft sie logisch" },
     { id: "rat", icon: "🗳", name: "Rat der Unabhängigen", rolle: "drei getrennte Versuche, die Mehrheit entscheidet" },
     { id: "schreiber", icon: "✍️", name: "Schreiber", rolle: "schreibt die Antwort einfach, kurz und klar" },
     { id: "pruefer", icon: "🛡", name: "Prüfer", rolle: "prüft gegen das Material und die Regeln" }
@@ -45,6 +46,7 @@
     if (K.rechenFrage(a)) p.push({ id: "rechner", auftrag: a.slice(0, 200) });
     if (baut) p.push({ id: "gestalter", auftrag: a.slice(0, 200) });
     else if (art === "code" || /(programm|python|skript|auswert|tabelle|statistik)/i.test(a)) p.push({ id: "programmierer", auftrag: a.slice(0, 200) });
+    if (/(erfind|erfinde|neue idee|ideen|kreativ|revolution|gibt es (noch )?nicht|unmöglich|lösung finden|ganz neu|noch nie)/i.test(a)) p.push({ id: "erfinder", auftrag: a.slice(0, 300) });
     if (/(nachbau|wie .* (macht|machen)|bestes? (lösung|app)|vorbild)/i.test(a)) p.push({ id: "nachbauer", auftrag: a.slice(0, 200) });
     if (l.handy && a.length < 160 && (K.rechenFrage(a) || art === "wissen") && !l.online) p.push({ id: "rat", auftrag: a.slice(0, 200) });
     p.push({ id: "schreiber", auftrag: "Schreibe die fertige Antwort." });
@@ -87,6 +89,7 @@
         plan = T.planLesen(pl.t, experten); if (plan) wer = "Dirigent"; } catch (e) { if (e && e.name === "AbortError") throw e; }
     }
     if (!plan) plan = T.regelPlan(aufgabe, { online: A.online, handy: A.handyDa });
+    (A.pflicht || []).forEach(function (id) { if (finde(id) && !plan.some(function (x) { return x.id === id; })) plan.splice(plan.length - 1, 0, { id: id, auftrag: aufgabe.slice(0, 300) }); });
     karte("dirigent", "fertig", plan.length + " Schritte (" + wer + ")");
     plan.forEach(function (s) { if (s.id !== "schreiber") karte(s.id, "wartet", s.auftrag.slice(0, 60)); });
     karte("schreiber", "wartet", ""); karte("pruefer", "wartet", "");
@@ -118,6 +121,24 @@
         } else if (s.id === "gestalter") {
           var g = await denke(ctx + "\n\nBaue eine vollständige, schöne, handyfreundliche HTML-Datei (CSS und JavaScript in derselben Datei, keine fremden Server). Antworte nur mit einem ```html Codeblock.", kopf("gestalter"), {});
           var h = T.codeAus(g.t, "html"); erg = h ? "Webseite gebaut (" + h.length + " Zeichen)." : "Keine Webseite erhalten."; if (h) artefakte.push({ art: "html", code: h });
+        } else if (s.id === "erfinder") {
+          /* 1. Zerlegen: Ziel, Hindernis, Widerspruch */
+          karte(s.id, "arbeitet", "zerlegt das Problem …");
+          var zer = (await denke(ctx + "\n\nZerlege das Problem: Was ist das eigentliche Ziel? Was steht im Weg? Welcher Widerspruch steckt darin (X soll besser werden, ohne dass Y schlechter wird)? Welche Bausteine (Fakten, Werkzeuge, Dinge) liegen auf der Tafel oder sind allgemein bekannt? Kurz, als Liste.", kopf("erfinder"), {})).t;
+          /* 2. Drei getrennte Denkrichtungen (Richtungszwang, keine Schein-Debatte) */
+          var RICHTUNG = ["ALCHEMIE: Kombiniere zwei oder drei vorhandene Bausteine so, dass der eine liefert, was der andere braucht.",
+            "FREMDES GEBIET: Übertrage eine Lösung aus einem ganz anderen Bereich (Natur, Medizin, Spiele, Logistik, Musik) auf das Problem.",
+            "WIDERSPRUCH AUFLÖSEN: Trenne den Widerspruch nach Zeit, Ort oder Teil auf, kehre das Problem um oder mache das Störende nützlich."], ideen = [];
+          for (var ri = 0; ri < RICHTUNG.length; ri++) {
+            if (A.stopp && A.stopp()) break;
+            karte(s.id, "arbeitet", "Denkrichtung " + (ri + 1) + " von 3 …");
+            var ide = await denke("AUFGABE:\n" + aufgabe + "\n\nZERLEGUNG:\n" + zer + "\n\nDENKRICHTUNG: " + RICHTUNG[ri] + "\n\nErfinde genau eine neue Lösung, die es so noch nicht gibt. Antworte genau in vier Zeilen:\nIDEE: …\nWARUM: …\nMECHANISMUS: wie es Schritt für Schritt funktioniert, nur mit bekannten Fakten\nKLEINSTER TEST: wie man es billig in einem Tag prüft", kopf("erfinder"), { temp: 0.9 });
+            ideen.push((ri + 1) + ". " + ide.t.trim());
+          }
+          /* 3. Logik-Prüfung und Auswahl */
+          karte(s.id, "arbeitet", "prüft die Ideen logisch …");
+          var urteil = (await denke("AUFGABE:\n" + aufgabe + "\n\nIDEEN:\n" + ideen.join("\n\n") + "\n\nPrüfe jede Idee streng: Widerspricht sie Naturgesetzen oder Fakten? Ist der Mechanismus lückenlos? Ist der Test machbar? Gib jeder Idee eine Note von 1 (tragfähig) bis 5 (verworfen) mit einem Satz Begründung. Dann: Kann man die zwei besten zu einer noch besseren Lösung verbinden? Wenn ja, beschreibe sie in den vier Zeilen IDEE, WARUM, MECHANISMUS, KLEINSTER TEST.", "Du bist ein strenger, fairer Gutachter für neue Erfindungen. Logik und Fakten vor Begeisterung.", {})).t;
+          erg = "ZERLEGUNG:\n" + zer + "\n\nIDEEN AUS DREI RICHTUNGEN:\n" + ideen.join("\n\n") + "\n\nLOGIK-PRÜFUNG UND VERBINDUNG:\n" + urteil;
         } else if (s.id === "rat") {
           if (!A.handyDa) { karte(s.id, "übersprungen", "kein Handy-Gehirn"); continue; }
           var v = []; for (var k = 0; k < 3; k++) { v.push(await A.handy(s.auftrag, kopf("rat"), { temp: [0.2, 0.6, 0.9][k], maxTok: 160 })); karte(s.id, "arbeitet", "Versuch " + (k + 1) + " von 3"); }

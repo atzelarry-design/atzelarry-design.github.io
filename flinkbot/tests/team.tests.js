@@ -6,7 +6,7 @@ function ist(a, b, m) { if (a !== b) throw new Error((m || "") + " erwartet " + 
 function wahr(x, m) { if (!x) throw new Error(m || "erwartet wahr"); }
 
 t("zehn Experten, eigene kommen dazu, doppelte und kaputte nicht", function () {
-  ist(T.EXPERTEN.length, 10); ist(T.alle([{ id: "jurist", name: "Jurist", anleitung: "Prüft Verträge" }, { id: "schreiber", anleitung: "x" }, { id: "X Y", anleitung: "z" }]).length, 11);
+  ist(T.EXPERTEN.length, 11); ist(T.alle([{ id: "jurist", name: "Jurist", anleitung: "Prüft Verträge" }, { id: "schreiber", anleitung: "x" }, { id: "X Y", anleitung: "z" }]).length, 12);
 });
 t("planLesen: liest Zeilen, Schreiber immer zuletzt, Unbekanntes raus", function () {
   const p = T.planLesen("1. recherche | Preise von Wärmepumpen 2026\n- rechner: Kosten über 15 Jahre\nfantasie | quatsch\nschreiber | fertig\nprogrammierer – Tabelle");
@@ -63,6 +63,15 @@ t("Teamlauf: bleibt das Rechenergebnis falsch, hängt der Prüfer das exakte Erg
   const { r } = await teamLauf({ cloud: async (p) => { if (/Teile die Aufgabe/.test(p)) return { t: "rechner | 15% von 200\nschreiber | fertig" }; if (/Widerspricht/.test(p)) return { t: "OK" }; return { t: "Es sind ungefähr 31." }; } });
   wahr(/🧮 Exakt gerechnet: 15 % von 200 sind 30\./.test(r.text), r.text); });
 
+t("Erfinder: zerlegt, drei getrennte Richtungen, Logik-Prüfung", async function () {
+  const calls = [];
+  const r = await T.lauf("Erfinde eine Lösung, wie man im Winter ohne Strom Wasser im Garten vor dem Einfrieren schützt.", { online: false, cloudDa: true, handyDa: false, eigene: [], stil: "",
+    cloud: async (p, rolle, o) => { calls.push({ p: p.slice(0, 200), temp: o && o.temp }); if (/Widerspricht die Antwort/.test(p)) return { t: "OK" }; if (/Prüfe jede Idee/.test(p)) return { t: "Idee 2 Note 1. Verbindung: IDEE: …" }; if (/DENKRICHTUNG/.test(p)) return { t: "IDEE: x\nWARUM: y\nMECHANISMUS: z\nKLEINSTER TEST: t" }; return { t: "Text" }; },
+    handy: async () => "", rechnen: async () => null, python: async () => ({ ok: true, t: "" }), lesen: async () => "", wiki: async () => "", gedaechtnis: async () => "" }, null);
+  wahr(r.board.some((x) => x.id === "erfinder" && x.status === "fertig"), "Erfinder fertig");
+  ist(calls.filter((c) => /DENKRICHTUNG/.test(c.p)).length, 3); wahr(calls.filter((c) => /DENKRICHTUNG/.test(c.p)).every((c) => c.temp === 0.9), "kreativ");
+  const e = r.tafel.filter((x) => x.name === "Erfinder")[0]; wahr(/IDEEN AUS DREI RICHTUNGEN/.test(e.ergebnis) && /LOGIK-PRÜFUNG/.test(e.ergebnis));
+});
 (async () => {
   for (const [name, fn] of liste) { n++; try { await fn(); console.log("ok   " + name); } catch (e) { fehler++; console.log("FAIL " + name + " - " + e.message); } }
   console.log("\n" + (n - fehler) + " von " + n + " Team-Tests bestanden"); process.exit(fehler ? 1 : 0);

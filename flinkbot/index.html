@@ -131,7 +131,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <div class="kl">Im Chat mit Schrägstrich aufrufen, z. B. „/einfach Was ist Inflation?“. Eigene anlegen: „Neue Fähigkeit: Name: Anleitung“.</div>
     <div id="skilliste"></div>
     <label>👥 Team</label>
-    <div class="kl">Zehn Experten arbeiten in FLINK-BOT zusammen. Aufruf mit „/team Aufgabe“. Eigene Experten: „Neuer Experte: Name: Aufgabe“.</div>
+    <div class="kl">Elf Experten arbeiten in FLINK-BOT zusammen, darunter der Erfinder („/erfinde Aufgabe“). Aufruf mit „/team Aufgabe“. Eigene Experten: „Neuer Experte: Name: Aufgabe“.</div>
     <div class="zeile"><input type="checkbox" id="teamauto"><span>Große Aufgaben automatisch an das Team geben</span></div>
     <div class="zeile"><input type="checkbox" id="rat"><span>Rat der Unabhängigen: das Handy-Gehirn antwortet bei kurzen Fragen dreimal getrennt, die Mehrheit zählt (wird vom Selbst-Update gemessen)</span></div>
     <div id="teamliste"></div>
@@ -178,7 +178,7 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 <script src="selbst.js"></script>
 <script src="team.js"></script>
 <script>
-var VERSION = "2.0 Beta";
+var VERSION = "2.1 Beta";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -536,6 +536,7 @@ var SKILL_STD = [
  {name: "text", text: "Schreibe einen fertigen Text, den die Person direkt kopieren kann. Erst der Text, danach höchstens ein Satz Hinweis."},
  {name: "prüfen", text: "Prüfe die Aussage oder den Text streng auf Fehler. Liste nur echte Fehler mit Korrektur. Wenn alles stimmt, sag das in einem Satz."},
  {name: "team", text: "Gibt die Aufgabe an das Team: Dirigent plant, Experten arbeiten (Recherche, Rechner, Python im Handy, Gestalter, Nachbauer, Rat), Schreiber antwortet, Prüfer kontrolliert. Etwa 3 bis 7 Anfragen, ohne Internet alles im Handy."},
+ {name: "erfinde", text: "Der Erfinder im Team: für Aufgaben ohne bekannten Lösungsweg. Zerlegt das Problem, denkt in drei getrennten Richtungen (Bausteine kombinieren, Lösung aus fremdem Gebiet, Widerspruch auflösen), prüft jede Idee streng logisch und verbindet die besten. Jede Idee mit Warum, Mechanismus und kleinstem Test."},
  {name: "tief", text: "Tiefen-Recherche: 4 Teilfragen, liest die besten Quellen selbst, sucht Lücken und Widersprüche, zweite Runde, Bericht mit Quellenliste. Braucht etwa 8 bis 10 Anfragen."},
  {name: "nachbau", text: "Arbeite nach der Photoshop-Methode: 1. Beobachte die besten vorhandenen Lösungen mit der Websuche und nenne 2 bis 3 konkret mit vollständigem Link. 2. Beschreibe ihr Verhalten in eigenen Worten (was sie tun, nicht ihren Code). 3. Baue nur aus dieser Beschreibung eine eigene, einfachere Lösung (eigener Plan oder eigener Code). 4. Nenne einen kleinen Test, mit dem man prüft, ob der Nachbau das Verhalten erreicht. Schreibe keine fremden Texte oder fremden Code ab."},
  {name: "stark", text: "Fragt direkt das Internet-Gehirn (ohne Handy-Gehirn). Die Antwort wird ins Lernbuch übernommen, damit das Handy es künftig selbst weiß."},
@@ -888,9 +889,11 @@ function pyLauf(code){
     TEAMPY.postMessage(code);
   });
 }
+var TEAM_PFLICHT = [];
 function teamAdapter(c, sig){
   var cloudDa = navigator.onLine && !!(schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })), handyDa = (HANDY_DA || !!LOKAL) && !!navigator.gpu;
-  return {online: navigator.onLine, cloudDa: cloudDa, handyDa: handyDa, eigene: lies("fb_experten", []), stil: systemText(), stopp: function(){ return sig.aborted; },
+  var pf = TEAM_PFLICHT; TEAM_PFLICHT = [];
+  return {pflicht: pf, online: navigator.onLine, cloudDa: cloudDa, handyDa: handyDa, eigene: lies("fb_experten", []), stil: systemText(), stopp: function(){ return sig.aborted; },
     cloud: function(prompt, rolle, o){ var b = {t: "", q: [], stumm: true}; return frageMitErsatz(c, null, b, sig, {contents: [{role: "user", parts: [{text: prompt}]}], system: rolle, temp: 0.3, keinHandy: true}).then(function(){ if(!b.t.trim()) throw new Error("leer"); return {t: b.t, q: b.q}; }); },
     handy: function(prompt, rolle, o){ o = o || {}; return lokalStart().then(function(e){ return FBSelbst.stelle(e, String(prompt).slice(-7000), {sys: rolle, werkzeug: false, maxTok: o.maxTok || 500, temp: o.temp}); }).then(function(r){ return r.text; }); },
     rechnen: function(auftrag){ if(!handyDa) return Promise.resolve(null); return lokalStart().then(function(e){ return FBSelbst.stelle(e, auftrag, {werkzeug: true, maxTok: 200}); }).then(function(r){ return r.rech ? r.text : null; }, function(){ return null; }); },
@@ -1010,7 +1013,7 @@ function sendenKlick(){
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neue Fähigkeit", zeit: Date.now(), msgs: []}; }
     CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: "Gespeichert. Aufrufen mit „/" + nf[1].toLowerCase() + " …“.", q: []}); $("feld").value = ""; hoehe(); sichern(); zeige(); return; }
   SKILL_AKT = null; var istTeam = false, istTief = false, istRech = false, sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
-  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else if(sk.name === "team") istTeam = true; else SKILL_AKT = sk; } else sm = null; }
+  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else if(sk.name === "team" || sk.name === "erfinde"){ istTeam = true; if(sk.name === "erfinde") TEAM_PFLICHT = ["erfinder"]; } else SKILL_AKT = sk; } else sm = null; }
   var ne = t.match(/^neuer experte:\s*([^:]{2,30}):\s*([\s\S]{10,})/i);
   if(ne){ var eid = FBKern.woerter(ne[1]).join("-").slice(0, 20) || "experte"; var ex = lies("fb_experten", []).filter(function(x){ return x.id !== eid; }); ex.push({id: eid, name: ne[1].trim(), anleitung: ne[2].trim().slice(0, 1200)}); schreib("fb_experten", ex.slice(-10));
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neuer Experte", zeit: Date.now(), msgs: []}; }

@@ -526,3 +526,14 @@ Sparmodus-Änderung: der Prüfer läuft nicht mehr allein wegen langer Nachricht
 
 **Labor:** Teamlauf mit Internet: 6 Experten, Programmierer-Ausgabe, 1 gelesene Quelle, 5 Anfragen; automatischer Teamlauf bei großer Aufgabe; Teamlauf ohne Internet komplett im Handy; neuer Experte im Team (11); Rat 3 von 3. Kern 0.5: 110/110 Tests, 97/97 Mutanten, 6 Reihenfolgen. Auf dem iPhone noch ungeprüft; Python im Handy braucht beim ersten Mal Internet (Pyodide wird geladen).
 
+## 27. Der Erfinder (11. Experte, FLINK-BOT 2.1 Beta)
+
+Für Aufgaben ohne bekannten oder recherchierbaren Lösungsweg. Aufruf „/erfinde Aufgabe“ oder automatisch bei Wörtern wie „erfinde“, „neue Idee“, „gibt es noch nicht“. Ablauf aus Atzes Drive-Ideen zusammengesetzt (Alchemie-Motor, DAVINCI-Richtungszwang, MOOSE-Felder, TRIZ) und mit der Team-Tafel verbunden:
+1. **Zerlegen:** Ziel, Hindernis, Widerspruch („X soll besser werden, ohne dass Y schlechter wird“), vorhandene Bausteine von der Tafel (Gedächtnis, Recherche).
+2. **Drei getrennte Denkrichtungen** (je eine eigene Anfrage mit hoher Kreativität, keine Schein-Debatte): Alchemie (Bausteine so kombinieren, dass einer liefert, was der andere braucht), Lösung aus einem fremden Gebiet, Widerspruch auflösen (nach Zeit, Ort, Teil trennen, umkehren, Störendes nützlich machen).
+3. **Jede Idee in vier Pflichtfeldern:** Idee, Warum, Mechanismus (nur mit bekannten Fakten), kleinster Test in einem Tag.
+4. **Logik-Gutachter:** Note 1 bis 5 je Idee (Naturgesetze, Fakten, lückenloser Mechanismus, machbarer Test), dann Verbindung der zwei besten zu einer neuen Lösung.
+5. Danach Schreiber und Prüfer wie bei jedem Teamlauf.
+Grenze: Der Erfinder findet neue Verbindungen aus bekanntem Wissen; ob eine Idee wirklich funktioniert, zeigt erst der kleinste Test in der echten Welt.
+Tests: team.tests.js 12/12 (drei getrennte Richtungen mit hoher Kreativität, Logik-Prüfung auf der Tafel).
+
