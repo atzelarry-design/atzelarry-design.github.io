@@ -103,6 +103,15 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
     <label for="key">Google AI Studio Schlüssel</label>
     <div class="kl">Bleibt nur auf diesem Gerät. Derselbe Schlüssel wie in der Schaltzentrale.</div>
     <input type="password" id="key" autocomplete="off">
+    <label>Ersatz-Gehirne (springen ein, wenn Gemini voll ist)</label>
+    <div class="kl">Kostenlos: OpenRouter und Groq. Jeder Schlüssel bleibt nur auf diesem Gerät.</div>
+    <label for="k_or">OpenRouter Schlüssel (kostenlos)</label><input type="password" id="k_or" autocomplete="off">
+    <label for="k_groq">Groq Schlüssel (kostenlos)</label><input type="password" id="k_groq" autocomplete="off">
+    <div class="kl" style="color:#e5a00d">Achtung, kostet Geld pro Frage (eigenes Guthaben nötig, das ChatGPT- oder Claude-Abo zählt nicht):</div>
+    <label for="k_oai">OpenAI Schlüssel (ChatGPT-Modelle)</label><input type="password" id="k_oai" autocomplete="off">
+    <label for="k_ant">Anthropic Schlüssel (Claude-Modelle)</label><input type="password" id="k_ant" autocomplete="off">
+    <button class="haupt" onclick="verbTest()" style="margin-top:12px">🔌 Verbindungen testen</button>
+    <div class="kl" id="verbinfo" style="white-space:pre-wrap;margin-top:8px"></div>
     <label for="merk">Das weiß FLINK-BOT über dich</label>
     <div class="kl">Gilt in jedem Gespräch. Du kannst im Chat auch schreiben: „Merke dir: …“</div>
     <textarea class="e" id="merk" rows="6"></textarea>
@@ -123,8 +132,9 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
   <iframe id="rahmen" sandbox="allow-scripts"></iframe>
 </div>
 
+<script src="kern.js"></script>
 <script>
-var VERSION = "0.4";
+var VERSION = "0.5";
 var STD_MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 var SYSTEM = [
  "Du bist FLINK-BOT, der persönliche Assistent von Atze. Antworte immer auf Deutsch, außer er wünscht etwas anderes.",
@@ -271,7 +281,7 @@ function sichern(){ schreib("fb_chats", CHATS); schreib("fb_akt", AKT); }
 function blase(m){
   if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
   var q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
-  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + '</div></div>';
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + '</div></div>';
 }
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
@@ -289,11 +299,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_key", $("key").value.trim()); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -355,10 +365,91 @@ function frage(c, anh, bot, signal, opt){
       if(suche && e.status === 400) return versuch(i, false, e);
       if(e.status === 400 && /API key/i.test(e.message)) throw e;
       if(e.status === 401 || e.status === 403) throw e;
-      return new Promise(function(ok){ setTimeout(ok, e.status === 429 ? 3000 : 600); }).then(function(){ return versuch(i + 1, suche, e); });
+      return new Promise(function(ok){ setTimeout(ok, e.status === 429 ? (EXTRA.some(function(x){ return lies(x.sp, ""); }) ? 300 : 3000) : 600); }).then(function(){ return versuch(i + 1, suche, e); });
     });
   }
   return versuch(0, mitSuche);
+}
+
+/* ---------- Ersatz-Gehirne (0.5) ---------- */
+var EXTRA = [
+ {id: "openrouter", name: "OpenRouter", feld: "k_or", sp: "fb_key_or", base: "https://openrouter.ai/api/v1", wahl: function(l){ return l.filter(function(x){ return /:free$/.test(x); }); }},
+ {id: "groq", name: "Groq", feld: "k_groq", sp: "fb_key_groq", base: "https://api.groq.com/openai/v1", wahl: function(l){ return l.filter(function(x){ return !/whisper|tts|guard|embed|vision/i.test(x); }).sort(function(a, b){ return (/120b|70b/.test(b) ? 1 : 0) - (/120b|70b/.test(a) ? 1 : 0); }); }},
+ {id: "openai", name: "OpenAI", feld: "k_oai", sp: "fb_key_oai", base: "https://api.openai.com/v1", wahl: function(l){ return l.filter(function(x){ return /^gpt-[\d.]+-mini$/.test(x); }).sort().reverse(); }},
+ {id: "anthropic", name: "Anthropic", feld: "k_ant", sp: "fb_key_ant", base: "https://api.anthropic.com/v1", wahl: function(l){ return l.filter(function(x){ return /haiku/.test(x); }).concat(l.filter(function(x){ return /sonnet/.test(x); })); }}
+];
+var MODCACHE = {};
+function kopf(x, key){
+  if(x.id === "anthropic") return {"x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true", "Content-Type": "application/json"};
+  return {"Authorization": "Bearer " + key, "Content-Type": "application/json"};
+}
+function modellFuer(x, key, signal){
+  if(MODCACHE[x.id]) return Promise.resolve(MODCACHE[x.id]);
+  return fetch(x.base + "/models", {headers: kopf(x, key), signal: signal}).then(function(r){
+    if(!r.ok){ var f = new Error(x.name + ": HTTP " + r.status); f.status = r.status; throw f; }
+    return r.json();
+  }).then(function(j){
+    var l = (j.data || []).map(function(m){ return m.id; }), w = x.wahl(l);
+    if(!w.length){ var f = new Error(x.name + ": kein passendes Modell"); f.status = 404; throw f; }
+    MODCACHE[x.id] = w[0]; return w[0];
+  });
+}
+function ersatzFrage(c, bot, signal, opt){
+  opt = opt || {};
+  var verlauf = (opt.contents ? opt.contents.map(function(m){ return {r: m.role === "user" ? "user" : "bot", t: m.parts.map(function(p){ return p.text || ""; }).join("")}; })
+    : c.msgs.filter(function(m){ return m !== bot && !m.f; })).slice(-12);
+  var msgs = verlauf.map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; });
+  var sys = opt.system || systemText();
+  var kette = EXTRA.filter(function(x){ return lies(x.sp, ""); });
+  function naechster(i, letzter){
+    if(i >= kette.length) return Promise.reject(letzter);
+    var x = kette[i], key = lies(x.sp, "");
+    return modellFuer(x, key, signal).then(function(mod){
+      bot.s = "Antwort von " + x.name + " (" + mod + "), weil Gemini gerade voll ist";
+      var body = x.id === "anthropic" ? {model: mod, max_tokens: 2048, system: sys, messages: msgs} : {model: mod, messages: [{role: "system", content: sys}].concat(msgs), temperature: opt.temp === undefined ? 0.7 : opt.temp};
+      return fetch(x.base + (x.id === "anthropic" ? "/messages" : "/chat/completions"), {method: "POST", headers: kopf(x, key), body: JSON.stringify(body), signal: signal});
+    }).then(function(r){
+      if(!r.ok){ var f = new Error(x.name + ": HTTP " + r.status); f.status = r.status; throw f; }
+      return r.json();
+    }).then(function(j){
+      var t = x.id === "anthropic" ? (j.content || []).map(function(p){ return p.text || ""; }).join("") : (((j.choices || [])[0] || {}).message || {}).content || "";
+      if(!t.trim()) throw new Error(x.name + ": leere Antwort");
+      bot.t = t; malen(bot);
+    }).catch(function(e){
+      if(e.name === "AbortError") throw e;
+      if(e.status === 404) delete MODCACHE[x.id];
+      return naechster(i + 1, e);
+    });
+  }
+  return naechster(0, new Error("Kein Ersatz-Gehirn eingetragen"));
+}
+function frageMitErsatz(c, anh, bot, signal, opt){
+  return frage(c, anh, bot, signal, opt).catch(function(e){
+    if(e.name === "AbortError" || bot.t) throw e;
+    if(!EXTRA.some(function(x){ return lies(x.sp, ""); })) throw e;
+    return ersatzFrage(c, bot, signal, opt).catch(function(e2){ e.ersatz = e2; throw e; });
+  });
+}
+function verbTest(){
+  var info = $("verbinfo"), zeilen = [];
+  info.textContent = "Teste …";
+  var tests = [{name: "Gemini", key: $("key").value.trim(), lauf: function(k){ return fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=50", {headers: {"x-goog-api-key": k}}).then(function(r){ return r.status; }); }}]
+    .concat(EXTRA.map(function(x){ return {name: x.name, key: $(x.feld).value.trim(), lauf: function(k){ return fetch(x.base + "/models", {headers: kopf(x, k)}).then(function(r){ return r.status; }); }}; }));
+  function eins(i){
+    if(i >= tests.length){ info.textContent = zeilen.join("\n") + "\n\nHinweis: Ob das Tageslimit noch frei ist, zeigt erst eine echte Frage."; return; }
+    var t = tests[i];
+    if(!t.key){ zeilen.push("– " + t.name + ": kein Schlüssel eingetragen"); return eins(i + 1); }
+    t.lauf(t.key).then(function(st){ zeilen.push((st === 200 ? "✔ " : "✖ ") + t.name + ": " + (st === 200 ? "Schlüssel passt" : st === 401 || st === 403 || st === 400 ? "Schlüssel wird abgelehnt (" + st + ")" : st === 429 ? "gerade voll (429)" : "Antwort " + st)); },
+      function(){ zeilen.push("✖ " + t.name + ": nicht erreichbar"); }).then(function(){ info.textContent = zeilen.join("\n"); eins(i + 1); });
+  }
+  eins(0);
+}
+function weiterfragen(){
+  var c = CHATS[AKT]; if(!c) return;
+  var nutzer = c.msgs.filter(function(m){ return m.r === "user"; }), letzte = nutzer[nutzer.length - 1];
+  var u = FBKern.ueberlauf(letzte ? letzte.t : "", c.msgs.filter(function(m){ return !m.f && m !== letzte; }));
+  var fertig = function(){ location.href = "https://gemini.google.com/app"; };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u.text).then(function(){ alert("Frage ist kopiert. In Gemini einfach ins Feld tippen und „Einsetzen“ wählen."); fertig(); }, fertig); else fertig();
 }
 
 /* ---------- Gründlich prüfen (Entwurf -> Prüfer -> Endfassung) ---------- */
@@ -369,7 +460,7 @@ function schwer(t){
 }
 function einfach(c, nutzer, system, signal, temp){
   var b = {t: "", q: [], stumm: true};
-  return frage(c, null, b, signal, {contents: [{role: "user", parts: [{text: nutzer}]}], system: system, temp: temp}).then(function(){ return b; });
+  return frageMitErsatz(c, null, b, signal, {contents: [{role: "user", parts: [{text: nutzer}]}], system: system, temp: temp}).then(function(){ return b; });
 }
 function pruefDurchlauf(c, bot, signal){
   var frageText = c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0].t, entwurf = bot.t;
@@ -397,14 +488,20 @@ function malen(bot){
 function fehlerText(e){
   var m = String(e && e.message || e);
   if(e && (e.status === 401 || e.status === 403 || /API key/i.test(m))) return "Der Schlüssel wurde nicht angenommen. Bitte unter ☰ → Einstellungen prüfen.";
-  if(e && e.status === 429) return "Das kostenlose Tageslimit ist gerade erreicht. Bitte später noch einmal versuchen.";
+  if(e && (e.status === 429 || e.status >= 500)) return "Das kostenlose Tageslimit ist gerade erreicht" + (e.ersatz ? ", auch bei den Ersatz-Gehirnen" : "") + ". Tipp auf den Knopf, dann geht deine Frage in der Gemini-App weiter (dort ohne Limit).";
   if(!navigator.onLine) return "Kein Internet.";
   return "Das hat nicht geklappt (" + m.slice(0, 140) + ").";
 }
 function sendenKlick(){
   if(LAUF){ LAUF.abort(); return; }
   var t = $("feld").value.trim(); if(!t && !ANH) return;
-  if(!schluessel()){ einst(true); $("einstinfo").textContent = "Bitte zuerst den Schlüssel eintragen und speichern."; return; }
+  var vorab = (!ANH && window.FBKern) ? FBKern.weiche(t, new Date()) : null;
+  if(vorab){
+    if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: t.slice(0, 40), zeit: Date.now(), msgs: []}; }
+    CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: vorab.antwort, q: [], s: "Ohne KI berechnet (spart Tageslimit)"}); CHATS[AKT].zeit = Date.now();
+    $("feld").value = ""; hoehe(); sichern(); zeige(); return;
+  }
+  if(!schluessel() && !EXTRA.some(function(x){ return lies(x.sp, ""); })){ einst(true); $("einstinfo").textContent = "Bitte zuerst den Schlüssel eintragen und speichern."; return; }
   var mm = t.match(/^merke dir[:,]?\s+([\s\S]+)/i);
   if(mm){ var alt = lies("fb_merk", ""); schreib("fb_merk", (alt ? alt + "\n" : "") + "- " + mm[1].trim()); }
   if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: (t || (ANH && ANH.name) || "Gespräch").slice(0, 40), zeit: Date.now(), msgs: []}; }
@@ -414,9 +511,9 @@ function sendenKlick(){
   $("feld").value = ""; hoehe(); zeige(); MALT = 0; malen(bot);
   LAUF = new AbortController(); $("senden").textContent = "■"; $("senden").classList.add("stopp");
   var sig = LAUF.signal;
-  frage(c, anh, bot, sig).then(function(){ if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
+  frageMitErsatz(c, anh, bot, sig).then(function(){ if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
-    if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; }
+    if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
   }).then(function(){
     LAUF = null; $("senden").textContent = "↑"; $("senden").classList.remove("stopp");
     if(!sichern()){ /* Speicher voll: aelteste Gespraeche bleiben, nur Hinweis */ }

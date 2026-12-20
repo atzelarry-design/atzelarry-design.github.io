@@ -1,6 +1,6 @@
 {
- "stand": "20.12.2026 16:31",
- "jetzt": "Atze: 1) Gerätetest auf dem iPhone (https://atzelarry-design.github.io/flinkbot/geraetetest.html → „Test starten“ → Screenshot). 2) Selbsttest (https://atzelarry-design.github.io/flinkbot/selbsttest.html → „Test starten“ → Screenshot; unten „Anleitungs-Wächter“ mit einem Satz ausprobieren). 3) FLINK-BOT 0.4 testen (☰ → Einstellungen → „Antwort prüfen“, Frage „Vergleiche Vor- und Nachteile von Wärmepumpe und Gasheizung“).",
+ "stand": "20.12.2026 16:40",
+ "jetzt": "Atze: FLINK-BOT 0.5 testen (Seite neu laden, ☰ → Einstellungen → „Verbindungen testen“). Optional kostenlose Schlüssel von OpenRouter und Groq eintragen.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "⚡ FLINK-BOT öffnen",
@@ -328,8 +328,8 @@
     },
     {
      "id": "K23",
-     "name": "FLINK-BOT 0.5: Kern einbauen (nach Atzes 0.4-Test)",
-     "s": "offen"
+     "name": "FLINK-BOT 0.5: Vorab-Weiche, Ersatz-Gehirne, Verbindungstest, Gemini-Knopf (Labor fertig)",
+     "s": "lauf"
     },
     {
      "id": "K24",
@@ -374,11 +374,16 @@
     {
      "id": "K32",
      "name": "24/7-Stufenkette: Gemini, OpenRouter, Groq, Gerätemodell, Überlauf-Ventil (mit Verbindungstest und Limit-Anzeige)",
-     "s": "offen"
+     "s": "lauf"
     },
     {
      "id": "K33",
      "name": "Echte Gratis-Limits je Modell und Anbieter messen",
+     "s": "offen"
+    },
+    {
+     "id": "K34",
+     "name": "Altes iPhone 7 als Zusatz-Rechner prüfen (schwach: kein WebGPU, 2 GB; erst messen)",
      "s": "offen"
     }
    ]
