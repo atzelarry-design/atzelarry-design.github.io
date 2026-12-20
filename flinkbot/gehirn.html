@@ -85,7 +85,7 @@ $("laden").onclick = async () => {
 async function stelle(text, ziel) {
   const t0 = performance.now(); let erstes = 0, out = "";
   const strom = await engine.chat.completions.create({ stream: true, stream_options: { include_usage: true }, temperature: 0.3, max_tokens: 400,
-    messages: [{ role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Ungelöste Probleme nennst du ungelöst." }, { role: "user", content: text }] });
+    messages: [{ role: "system", content: "Du bist ein hilfreicher Assistent. Antworte immer auf Deutsch, kurz und richtig. Du hast kein Internet und dein Wissen ist lückenhaft. Bei Fakten, Daten, Namen und Zahlen gilt: Wenn du nicht ganz sicher bist, sag zuerst „Das weiß ich nicht sicher“ und erfinde nichts. Zum aktuellen Stand von Forschung, Rekorden und Nachrichten sagst du immer: „Das weiß ich ohne Internet nicht sicher.“" }, { role: "user", content: text }] });
   let usage = null;
   for await (const s of strom) {
     const d = s.choices && s.choices[0] && s.choices[0].delta && s.choices[0].delta.content;
