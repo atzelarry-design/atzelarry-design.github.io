@@ -1,4 +1,4 @@
-/* FLINK-BOT Werkbank 1.1 – FLINK-BOT ohne Oberfläche. Läuft kostenlos in Google Apps Script auf Googles Rechnern, nicht auf dem Handy.
+/* FLINK-BOT Werkbank 1.2 – FLINK-BOT ohne Oberfläche. (1.2: Aufträge aus der App außerhalb des Fensters kommen in eine Warteschlange.) Läuft kostenlos in Google Apps Script auf Googles Rechnern, nicht auf dem Handy.
    Alle 5 Minuten liest die Werkbank das Google-Dokument „FLINK-BOT Funk“ in Atzes Drive. Neue Blöcke „AUFTRAG AN FLINK-BOT“
    (von Claude, ChatGPT, Gemini oder Atze) erledigt sie mit dem kostenlosen Schwarm und schreibt „=== FLINK-BOT ERGEBNIS ===“ zurück.
    Aufträge mit „An: Handy“ und Aufträge, für die alle Cloud-Gehirne voll sind, bleiben für die FLINK-BOT-App auf dem iPhone.
@@ -8,7 +8,7 @@
    1× schreiben pro Stunde, und hält bei einer eigenen Zeile „STOPP FLINK-BOT“ im Funk an. Skript-Eigenschaft FENSTER: „9-15/25-35“
    (Standard) oder „aus“ (alte Arbeitsweise alle 5 Minuten).
    Einmal ausführen: einrichten(). Danach läuft takt() von selbst. Quelle: github.com/atzelarry-design/atzelarry-design.github.io (flinkbot/werkbank). */
-var WB_VERSION = "1.1", WB_FENSTER_STD = "9-15/25-35", WB_NAME = "FLINK-BOT Funk", WB_PRO_LAUF = 3, WB_PRO_TAG = 40, WB_ZEIT = 270000, WB_ALT = 30 * 60000;
+var WB_VERSION = "1.2", WB_FENSTER_STD = "9-15/25-35", WB_NAME = "FLINK-BOT Funk", WB_PRO_LAUF = 3, WB_PRO_TAG = 40, WB_ZEIT = 270000, WB_ALT = 30 * 60000;
 var WB_KOPF = "FLINK-BOT FUNK\nBriefkasten zwischen FLINK-BOT (Atzes eigene App) und KIs wie Claude, ChatGPT und Gemini. Neues kommt immer ans Ende.\n\nFÜR KIs, so funkst du mit FLINK-BOT:\n1. Lies die letzten Einträge.\n2. Einen ZETTEL von FLINK-BOT beantwortest du mit einem Block am Ende:\nANTWORT AUF <Nr des Zettels>\nVon: <dein Name>\n<deine Antwort, kurz, Deutsch>\n=== ENDE ===\n3. Arbeit für FLINK-BOT (kostenlos, für Fleißarbeit) gibst du so:\nAUFTRAG AN FLINK-BOT\nVon: <dein Name>\nArt: Entwurf | Zusammenfassen | Testfragen | Gegenlesen\n<der Auftrag mit allem Material>\n=== ENDE ===\nFLINK-BOT liest den Funk, solange die App offen ist, und schreibt Ergebnisse hier hinein (=== FLINK-BOT ERGEBNIS ===). Prüfe sie, bevor du sie nutzt.\nNie Schlüssel, Passwörter oder Privates von Dritten hier eintragen.\n\n--- EINTRÄGE ---\n";
 var WB_GEM = "https://generativelanguage.googleapis.com/v1beta/models";
 var WB_ANBIETER = {openrouter: {base: "https://openrouter.ai/api/v1", sp: "OPENROUTER_KEY", max: 4}, groq: {base: "https://api.groq.com/openai/v1", sp: "GROQ_KEY", max: 3}};
@@ -158,6 +158,8 @@ function takt(){
     if(f) wbSchreib("SLOT", jetzt.slice(0, 13));
     var id = wbFunkId(), t = wbLesen(id);
     if(wbStopp(t)){ wbSchreib("ZULETZT", wbJetzt()); return "STOPP gesetzt, nichts getan"; }
+    var warte = wbLies("WARTE", []);
+    if(warte.length){ var wtext = warte.join("\n"); wbSchreiben(id, wtext, !!f); wbSchreib("WARTE", []); t = t + "\n" + wtext; bericht.push(warte.length + " aus der App übernommen"); }
     var ab = t.indexOf("--- EINTRÄGE ---"), teil = ab >= 0 ? t.slice(ab) : t, res = wbReserviert(t);
     var heute = wbJetzt().slice(0, 10), tag = wbLies("TAG", {}), anz = tag.d === heute ? tag.n : 0, liste = null, getan = 0;
     var offen = wbBloecke(teil).filter(function(b){ return b.typ === "auftrag" && !/<dein Name>|<der Auftrag|<deine Antwort/.test(b.zeilen.join("\n")); }).map(wbAuftrag).filter(function(a, i, l){
@@ -206,19 +208,42 @@ function status(){
 /* ---------- Eingang fürs iPhone (Kurzbefehl), nur nach Bereitstellung als Web-App, nur mit Geheimwort ---------- */
 function wbGleich(a, b){ a = String(a || ""); b = String(b || ""); if(!a || a.length !== b.length) return false; var d = 0; for(var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 function wbAus(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+/* ---------- Warteschlange für den iPhone-Eingang (ab 1.2) ----------
+   Aufträge aus der App landen außerhalb des Arbeitsfensters in der Skript-Eigenschaft WARTE (kein Drive-Zugriff).
+   takt() schreibt sie im nächsten Fenster in einem Schreibzug in den Funk. Höchstens 20 Aufträge. */
+var WB_WARTE_MAX = 20;
+function wbJetztBerlin(){ return Utilities.formatDate(new Date(), "Europe/Berlin", "yyyy-MM-dd HH:mm"); }
+function wbImFenster(f, jetzt){
+  if(!f) return true;
+  var h = +jetzt.slice(11, 13), mi = +jetzt.slice(14, 16);
+  return h >= f.hv && h < f.hb && mi >= f.mv && mi < f.mb;
+}
 function doPost(e){
   var d = {}; try{ d = JSON.parse(e && e.postData && e.postData.contents || "{}"); }catch(x){}
   if(!wbGleich(d.geheim, wbSchl("GEHEIM"))) return wbAus({ok: false, fehler: "Geheimwort falsch"});
   var text = wbGlatt(String(d.auftrag || "")).trim().slice(0, 6000); if(text.length < 3) return wbAus({ok: false, fehler: "Auftrag fehlt"});
   var nr = "A-I" + Utilities.formatDate(new Date(), "Europe/Berlin", "yyyyMMdd-HHmmss");
-  wbSchreiben(wbFunkId(), ["AUFTRAG AN FLINK-BOT", "Nr: " + nr, "Von: " + String(d.von || "Atze (iPhone)").slice(0, 40), "Art: " + String(d.art || "Erledigen").slice(0, 40)].concat(d.an ? ["An: " + String(d.an).slice(0, 20)] : []).concat([text, "=== ENDE ==="]).join("\n"));
-  return wbAus({ok: true, nr: nr, warten: "etwa 5 bis 10 Minuten"});
+  var block = ["AUFTRAG AN FLINK-BOT", "Nr: " + nr, "Von: " + String(d.von || "Atze (iPhone)").slice(0, 40), "Art: " + String(d.art || "Erledigen").slice(0, 40)].concat(d.an ? ["An: " + String(d.an).slice(0, 20)] : []).concat([text, "=== ENDE ==="]).join("\n");
+  var f = wbFensterLesen(wbLies("FENSTER", WB_FENSTER_STD));
+  var sperre = LockService.getScriptLock(), frei = sperre.tryLock(5000);
+  try{
+    if(frei && wbImFenster(f, wbJetztBerlin())){
+      wbSchreiben(wbFunkId(), block, !!f);
+      return wbAus({ok: true, nr: nr, warten: "etwa 5 bis 10 Minuten"});
+    }
+    var warte = wbLies("WARTE", []);
+    if(warte.length >= WB_WARTE_MAX) return wbAus({ok: false, fehler: "Warteschlange voll, bitte später nochmal senden"});
+    wbSchreib("WARTE", warte.concat([block]));
+    return wbAus({ok: true, nr: nr, warten: "bis zum nächsten Arbeitsfenster (9 bis 15 Uhr, ab :25), meist bis zu einer Stunde"});
+  } finally { if(frei) sperre.releaseLock(); }
 }
 function doGet(e){
   var p = (e && e.parameter) || {};
   if(!wbGleich(p.geheim, wbSchl("GEHEIM"))) return wbAus({ok: false, fehler: "Geheimwort falsch"});
-  var t = wbLesen(wbFunkId()), nr = String(p.nr || ""), i = nr ? t.indexOf("Auf Auftrag: " + nr) : -1;
+  var nr = String(p.nr || "");
   if(!nr) return wbAus({ok: true, zuletzt: wbLies("ZULETZT", "")});
+  if(!wbImFenster(wbFensterLesen(wbLies("FENSTER", WB_FENSTER_STD)), wbJetztBerlin())) return wbAus({ok: true, fertig: false, hinweis: "wartet auf das Arbeitsfenster (9 bis 15 Uhr, ab :25)"});
+  var t = wbLesen(wbFunkId()), i = t.indexOf("Auf Auftrag: " + nr);
   if(i < 0) return wbAus({ok: true, fertig: false, hinweis: t.indexOf("WEITER ANS HANDY: " + nr) >= 0 ? "liegt beim iPhone" : t.indexOf("IN ARBEIT: " + nr) >= 0 ? "in Arbeit" : "wartet"});
   var s = t.slice(i), a = s.indexOf("--- ERGEBNIS ---"), z = s.search(/\n\s*=+\s*ENDE/);
   return wbAus({ok: true, fertig: true, ergebnis: s.slice(a >= 0 ? a + 16 : 0, z > 0 ? z : undefined).trim()});

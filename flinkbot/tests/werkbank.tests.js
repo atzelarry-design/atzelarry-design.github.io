@@ -137,5 +137,27 @@ t("429: Abbruch ohne Wiederholung", /429/.test(f429) && zaehl(vorher, "docs.goog
 ({ D, ctx } = welt({ docsAus: true })); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 12:30"; D.doc += AUF(); const vorStreng = D.doc; let fS = "";
 try { ctx.takt(); } catch (e) { fS = e.message; }
 t("Im Sprint kein Umweg (würde das Board neu schreiben)", /kein Umweg/.test(fS) && D.doc === vorStreng && !D.props.UMWEG);
+// 16 Warteschlange für den iPhone-Eingang (1.2)
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 10:10"; vorher = D.rufe.length;
+let q = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Fasse das Protokoll zusammen." }) } }).s);
+t("Außerhalb des Fensters: Auftrag angenommen", q.ok && /^A-I/.test(q.nr) && /Arbeitsfenster/.test(q.warten));
+t("Außerhalb des Fensters: kein Drive-Zugriff beim Annehmen", zaehl(vorher, "googleapis") === 0);
+t("Außerhalb des Fensters: in der Warteschlange", JSON.parse(D.props.WARTE).length === 1 && JSON.parse(D.props.WARTE)[0].includes("Nr: " + q.nr));
+vorher = D.rufe.length;
+let gq = JSON.parse(ctx.doGet({ parameter: { geheim: D.props.GEHEIM, nr: q.nr } }).s);
+t("Abholen außerhalb des Fensters: kein Drive-Zugriff", /Arbeitsfenster/.test(gq.hinweis) && zaehl(vorher, "googleapis") === 0);
+D.uhr = "2026-12-21 09:26"; vorher = D.rufe.length; r = ctx.takt();
+t("Im Fenster: Warteschlange in den Funk übernommen", D.doc.includes("Nr: " + q.nr) && D.props.WARTE === "[]" && /aus der App übernommen/.test(r));
+t("Im Fenster: übernommener Auftrag wird erledigt", D.doc.includes("Auf Auftrag: " + q.nr));
+t("Im Fenster: höchstens 1 Lesen und 1 Schreiben plus Übernahme", zaehl(vorher, "/export") === 1 && zaehl(vorher, "docs.googleapis.com") === 2);
+gq = JSON.parse(ctx.doGet({ parameter: { geheim: D.props.GEHEIM, nr: q.nr } }).s);
+t("Im Fenster abholen: Ergebnis da", gq.ok && gq.fertig === true && (gq.ergebnis || "").length > 0);
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 10:10";
+D.props.WARTE = JSON.stringify(Array(20).fill("x"));
+let voll = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Noch ein Auftrag" }) } }).s);
+t("Warteschlange voll: abgelehnt", !voll.ok && /voll/.test(voll.fehler));
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 09:30"; vorher = D.rufe.length;
+let dir = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Kurze Frage zum Schreiben." }) } }).s);
+t("Im Fenster: direkt in den Funk, nicht in die Warteschlange", dir.ok && D.doc.includes("Nr: " + dir.nr) && !D.props.WARTE);
 console.log(ok + " von " + n + " Werkbank-Tests bestanden");
 process.exit(ok === n ? 0 : 1);
