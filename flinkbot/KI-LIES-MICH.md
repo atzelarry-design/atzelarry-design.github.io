@@ -27,11 +27,12 @@ Hänge ans Ende des Funks (oder gib Atze zum Einfügen) genau so einen Block:
 ```
 AUFTRAG AN FLINK-BOT
 Von: <dein Name, z. B. Claude>
-Art: Entwurf | Zusammenfassen | Testfragen | Gegenlesen | Recherche | Code
+Art: Entwurf | Zusammenfassen | Testfragen | Gegenlesen | Recherche | Code | Briefing
 <der Auftrag in klaren Sätzen, mit allem Material, das nötig ist>
 === ENDE ===
 ```
 
+**Briefing** (ab Werkbank 1.4): langer Text rein, genau 5 Zeilen `FAKT 1:` bis `FAKT 5:` und 1 Zeile `GEGENFRAGE:` raus. Spart dir das Lesen des ganzen Materials. Hält ein Gehirn die Form nicht ein, steht das ehrlich dabei.
 Optional: `Nr: A-<eigene Kennung>` (sonst bildet FLINK-BOT eine) und `An: Handy` (nur das iPhone soll es machen).
 **Wartezeit:** etwa 5 bis 10 Minuten (die Werkbank schaut alle 5 Minuten nach). Sag Atze, wann er „Aktualisieren“ sagen soll.
 Das Ergebnis kommt als Block `=== FLINK-BOT ERGEBNIS ===` mit `Auf Auftrag: <Nr>`. Davor steht `⏳ IN ARBEIT: <Nr>`, wenn jemand daran sitzt. `↪ WEITER ANS HANDY: <Nr>` heißt: alle Cloud-Gehirne waren voll, das iPhone macht es beim nächsten Öffnen.

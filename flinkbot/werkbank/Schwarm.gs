@@ -190,5 +190,35 @@
       return { id: m.id, name: S.kurzname(m.id), anbieter: m.anbieter, n: n, w: w, f: f, wert: Math.round(S.wert(buch, m.id, "wissen") * 100), pause: S.pausiert(buch, m.id, jetzt) };
     }).sort(function (a, b) { return b.wert - a.wert || (a.id < b.id ? -1 : 1); });
   };
+  /* BRIEFING (VORRAT 2, Daten-Kläranlage): langer Text → genau 5 Fakten + 1 Gegenfrage. Passt ins AUFTRAG-Format (Art: Briefing).
+     Spart der lesenden KI Tokens: sie liest 6 kurze Zeilen statt des ganzen Materials. Die Form wird nachgeprüft (Türsteher). */
+  S.BRIEF_N = 5;
+  S.istBriefing = function (art) { return /^\s*brief/i.test(String(art || "")); };
+  S.briefingAuftrag = function (text, umhuellen) {
+    var m = typeof umhuellen === "function" ? umhuellen(String(text || ""), "BRIEFING") : "<<<MATERIAL BRIEFING>>>\n" + String(text || "") + "\n<<<ENDE MATERIAL>>>", z = [];
+    for (var i = 1; i <= S.BRIEF_N; i++) z.push("FAKT " + i + ": <ein kurzer Satz>");
+    return ["BRIEFING: Verdichte das Material für eine andere KI, die es nicht ganz lesen will.", "Antworte genau in diesem Format, ohne Vorrede und ohne weitere Zeilen:"].concat(z, ["GEGENFRAGE: <eine Frage, die die wichtigste Lücke oder Schwachstelle im Material prüft>",
+      "Regeln: Nur Fakten aus dem Material, nichts erfinden. Zahlen, Namen und Daten genau übernehmen. Die wichtigsten Fakten zuerst. Jeder Fakt höchstens 25 Wörter. Ist etwas im Material selbst unsicher, schreibe (ungeprüft) dazu.", "", m]).join("\n");
+  };
+  S.briefingForm = function (antwort) {
+    var fakten = [], frage = "", rest = [];
+    String(antwort || "").replace(/\r/g, "").split("\n").forEach(function (z) {
+      z = z.replace(/\*\*|__/g, "").replace(/^[\s>#]+/, "").trim(); if (!z) return;
+      var g = z.match(/^(?:gegenfrage|rückfrage|prüffrage)\s*[:：.\-–]\s*(.+)$/i);
+      if (g) { if (!frage) frage = g[1].trim(); return; }
+      var f = z.match(/^(?:fakt\s*\d+\s*[:：.)\-–]|\d+\s*[.):]|[-*•])\s*(.+)$/i);
+      if (f && fakten.length < S.BRIEF_N) fakten.push(f[1].trim().slice(0, 300)); else rest.push(z);
+    });
+    if (!frage) for (var i = rest.length - 1; i >= 0; i--) if (/\?\s*$/.test(rest[i])) { frage = rest[i]; break; }
+    frage = frage.slice(0, 300);
+    var text = fakten.map(function (f, i) { return "FAKT " + (i + 1) + ": " + f; }).concat(["GEGENFRAGE: " + (frage || "(fehlt)")]).join("\n");
+    return { ok: fakten.length === S.BRIEF_N && !!frage, fakten: fakten, frage: frage, text: text };
+  };
+  /* Ergebnis fürs Funk: saubere Form, oder die Rohantwort mit ehrlichem Hinweis, was fehlt. */
+  S.briefingErgebnis = function (antwort) {
+    var f = S.briefingForm(antwort);
+    if (f.ok) return f.text;
+    return String(antwort || "").trim() + "\n\n(Briefing-Form nicht eingehalten: " + f.fakten.length + " von " + S.BRIEF_N + " Fakten" + (f.frage ? "" : ", keine Gegenfrage") + ". Bitte selbst prüfen.)";
+  };
   return S;
 });

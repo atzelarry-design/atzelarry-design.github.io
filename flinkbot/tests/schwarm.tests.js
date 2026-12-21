@@ -118,6 +118,19 @@ t("Bestenliste bleibt klein und Übersicht ist sortiert", function () {
   ist(u[0].id, "gemini:gemini-flash-latest"); ist(u[0].n, 0); wahr(u[0].wert > u[1].wert);
   ist(S.leer("kaputt").v, 1); ist(S.wert({ m: { x: { wissen: null } } }, "x", "wissen") > 0, true, "kaputte Einträge stören nicht");
 });
+t("BRIEFING: Auftrag, Form und Türsteher", function () {
+  wahr(S.istBriefing("Briefing")); wahr(S.istBriefing(" briefing kurz")); ist(S.istBriefing("Entwurf"), false); ist(S.istBriefing(""), false);
+  const a = S.briefingAuftrag("Text mit 7 Punkten");
+  wahr(a.includes("FAKT 5:") && a.includes("GEGENFRAGE:") && a.includes("<<<MATERIAL BRIEFING>>>\nText mit 7 Punkten\n<<<ENDE MATERIAL>>>"), "Format und Material");
+  ist(S.briefingAuftrag("x", function (t, n) { return "[" + n + ":" + t + "]"; }).split("\n").pop(), "[BRIEFING:x]");
+  let f = S.briefingForm("**FAKT 1:** Eins.\nFAKT 2: Zwei\n3) Drei\n• Vier\n5. Fünf\n6. Sechs\n**Gegenfrage:** Warum?");
+  wahr(f.ok); ist(f.fakten.length, 5); ist(f.fakten[0], "Eins."); ist(f.frage, "Warum?"); ist(f.text.split("\n").length, 6);
+  f = S.briefingForm("1. A\n2. B\n3. C\n4. D\n5. E\nWas fehlt im Text?"); wahr(f.ok, "Frage ohne Etikett wird erkannt"); ist(f.frage, "Was fehlt im Text?");
+  f = S.briefingForm("Nur Fließtext ohne Liste."); ist(f.ok, false); ist(f.fakten.length, 0);
+  wahr(/nicht eingehalten: 2 von 5 Fakten, keine Gegenfrage/.test(S.briefingErgebnis("1. A\n2. B")), "ehrlicher Hinweis");
+  ist(S.briefingErgebnis("1. A\n2. B\n3. C\n4. D\n5. E\nGEGENFRAGE: F?"), "FAKT 1: A\nFAKT 2: B\nFAKT 3: C\nFAKT 4: D\nFAKT 5: E\nGEGENFRAGE: F?");
+  ist(S.briefingForm(null).ok, false); ist(S.briefingForm("FAKT 1: " + "x".repeat(900)).fakten[0].length, 300, "Fakten gekürzt");
+});
 if (typeof module === "object") (async () => {
   for (const [name, fn] of liste) { n++; try { await fn(); console.log("ok   " + name); } catch (e) { fehler++; console.log("FAIL " + name + " - " + e.message); } }
   console.log("\n" + (n - fehler) + " von " + n + " Schwarm-Tests bestanden"); process.exit(fehler ? 1 : 0);

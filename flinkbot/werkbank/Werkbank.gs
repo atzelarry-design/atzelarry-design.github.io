@@ -1,4 +1,4 @@
-/* FLINK-BOT Werkbank 1.3 – FLINK-BOT ohne Oberfläche. (1.2: Warteschlange für Aufträge aus der App. 1.3: Wächter auch nach der Sperre, genau 1 Schreibzug pro Slot und nur, solange das Fenster offen ist, feste Funk-ID, iPhone-Eingang im Sprint ganz ohne Drive.) Läuft kostenlos in Google Apps Script auf Googles Rechnern, nicht auf dem Handy.
+/* FLINK-BOT Werkbank 1.4 – FLINK-BOT ohne Oberfläche. (1.2: Warteschlange für Aufträge aus der App. 1.3: Wächter auch nach der Sperre, genau 1 Schreibzug pro Slot und nur, solange das Fenster offen ist, feste Funk-ID, iPhone-Eingang im Sprint ganz ohne Drive. 1.4: Auftragsart „Briefing“ (5 Fakten + 1 Gegenfrage), im Sprint nie ein neuer Funk – auch ohne FUNK_ID und beim Einrichten.) Läuft kostenlos in Google Apps Script auf Googles Rechnern, nicht auf dem Handy.
    Alle 5 Minuten liest die Werkbank das Google-Dokument „FLINK-BOT Funk“ in Atzes Drive. Neue Blöcke „AUFTRAG AN FLINK-BOT“
    (von Claude, ChatGPT, Gemini oder Atze) erledigt sie mit dem kostenlosen Schwarm und schreibt „=== FLINK-BOT ERGEBNIS ===“ zurück.
    Aufträge mit „An: Handy“ und Aufträge, für die alle Cloud-Gehirne voll sind, bleiben für die FLINK-BOT-App auf dem iPhone.
@@ -8,7 +8,7 @@
    1× schreiben pro Stunde, und hält bei einer eigenen Zeile „STOPP FLINK-BOT“ im Funk an. Skript-Eigenschaft FENSTER: „9-15/25-35“
    (Standard) oder „aus“ (alte Arbeitsweise alle 5 Minuten).
    Einmal ausführen: einrichten(). Danach läuft takt() von selbst. Quelle: github.com/atzelarry-design/atzelarry-design.github.io (flinkbot/werkbank). */
-var WB_VERSION = "1.3", WB_FENSTER_STD = "9-15/25-35", WB_NAME = "FLINK-BOT Funk", WB_PRO_LAUF = 3, WB_PRO_TAG = 40, WB_ZEIT = 270000, WB_ALT = 30 * 60000;
+var WB_VERSION = "1.4", WB_FENSTER_STD = "9-15/25-35", WB_NAME = "FLINK-BOT Funk", WB_PRO_LAUF = 3, WB_PRO_TAG = 40, WB_ZEIT = 270000, WB_ALT = 30 * 60000;
 var WB_KOPF = "FLINK-BOT FUNK\nBriefkasten zwischen FLINK-BOT (Atzes eigene App) und KIs wie Claude, ChatGPT und Gemini. Neues kommt immer ans Ende.\n\nFÜR KIs, so funkst du mit FLINK-BOT:\n1. Lies die letzten Einträge.\n2. Einen ZETTEL von FLINK-BOT beantwortest du mit einem Block am Ende:\nANTWORT AUF <Nr des Zettels>\nVon: <dein Name>\n<deine Antwort, kurz, Deutsch>\n=== ENDE ===\n3. Arbeit für FLINK-BOT (kostenlos, für Fleißarbeit) gibst du so:\nAUFTRAG AN FLINK-BOT\nVon: <dein Name>\nArt: Entwurf | Zusammenfassen | Testfragen | Gegenlesen\n<der Auftrag mit allem Material>\n=== ENDE ===\nFLINK-BOT liest den Funk, solange die App offen ist, und schreibt Ergebnisse hier hinein (=== FLINK-BOT ERGEBNIS ===). Prüfe sie, bevor du sie nutzt.\nNie Schlüssel, Passwörter oder Privates von Dritten hier eintragen.\n\n--- EINTRÄGE ---\n";
 var WB_GEM = "https://generativelanguage.googleapis.com/v1beta/models";
 var WB_ANBIETER = {openrouter: {base: "https://openrouter.ai/api/v1", sp: "OPENROUTER_KEY", max: 4}, groq: {base: "https://api.groq.com/openai/v1", sp: "GROQ_KEY", max: 3}};
@@ -53,6 +53,7 @@ function wbFunkId(streng){
   var q = "mimeType='application/vnd.google-apps.document' and name='" + WB_NAME + "' and trashed=false";
   var j = JSON.parse(wbG("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) + "&fields=files(id)&spaces=drive"));
   if(j.files && j.files[0]) id = j.files[0].id;
+  else if(streng){ var k = new Error("Kein Funk gefunden. Im Sprint wird nie ein neuer Funk angelegt (Skript-Eigenschaft FUNK_ID setzen)."); k.keinFunk = true; throw k; }
   else {
     var b = "wb" + Utilities.getUuid().replace(/-/g, ""), meta = JSON.stringify({name: WB_NAME, mimeType: "application/vnd.google-apps.document"});
     var body = "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + b + "\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" + WB_KOPF + "\r\n--" + b + "--";
@@ -147,7 +148,7 @@ function wbSchwarm(liste, frage, art){
   return {t: u.text, wer: namen.join(", ") + " · zusammengeführt von " + FBSchwarm.kurzname(agg.id)};
 }
 function wbBuch(b){ var s = JSON.stringify(b || {}); if(s.length > 8500) s = JSON.stringify(FBSchwarm.leer(null)); wbSchreib("BUCH", s); }
-function wbArt(a){ return /code|programm|skript/i.test(a) ? "code" : /entwurf|text|zusammenfass|gegenles|umformul|test/i.test(a) ? "text" : /idee|erfind/i.test(a) ? "idee" : "wissen"; }
+function wbArt(a){ return /code|programm|skript/i.test(a) ? "code" : /entwurf|text|zusammenfass|gegenles|umformul|test|brief/i.test(a) ? "text" : /idee|erfind/i.test(a) ? "idee" : "wissen"; }
 
 /* ---------- Takt (alle 5 Minuten) ---------- */
 function takt(){
@@ -181,7 +182,9 @@ function takt(){
       var a = offen[i]; anz++; getan++;
       if(!f) wbSchreiben(id, "⏳ IN ARBEIT: " + a.nr + " · " + wbJetzt() + " (Werkbank)");
       if(!liste) liste = wbMitglieder();
-      var e = liste.length ? wbSchwarm(liste, "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\n\n" + a.text, wbArt(a.art)) : {voll: true, keine: true};
+      var brief = FBSchwarm.istBriefing(a.art), frage = brief ? FBSchwarm.briefingAuftrag(a.text, wbHuelle) : a.text;
+      var e = liste.length ? wbSchwarm(liste, "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\n\n" + frage, wbArt(a.art)) : {voll: true, keine: true};
+      if(e.t && brief) e.t = FBSchwarm.briefingErgebnis(e.t);
       if(e.t){
         raus(["=== FLINK-BOT ERGEBNIS ===", "Auf Auftrag: " + a.nr, "Von: FLINK-BOT Werkbank (" + e.wer + ")", "An: " + a.von, "Art: " + a.art, "Zeit: " + wbJetzt(), "Hinweis: Kostenlose Gehirne haben das gemacht. Bitte prüfen, bevor du es weiterverwendest.", "", "--- ERGEBNIS ---", wbGlatt(e.t).slice(0, 12000), "=== ENDE ==="].join("\n"));
         abhol.push([a.nr, {f: true, t: wbGlatt(e.t)}]); bericht.push(a.nr + " erledigt");
@@ -218,7 +221,8 @@ function einrichten(){
   ScriptApp.getProjectTriggers().forEach(function(tr){ if(tr.getHandlerFunction() === "takt") ScriptApp.deleteTrigger(tr); });
   ScriptApp.newTrigger("takt").timeBased().everyMinutes(5).create();
   if(!wbSchl("GEHEIM")) wbSchreib("GEHEIM", Utilities.getUuid().replace(/-/g, "").slice(0, 24));
-  var id = wbFunkId();
+  /* 1.4: Im Sprint legt auch einrichten() nie einen zweiten Funk an */
+  var id; try{ id = wbFunkId(!!wbFensterLesen(wbLies("FENSTER", WB_FENSTER_STD))); }catch(e){ if(!e.keinFunk) throw e; Logger.log("⚠️ " + e.message); return ""; }
   Logger.log("✅ Werkbank " + WB_VERSION + " läuft jetzt alle 5 Minuten von selbst.");
   Logger.log("📡 Funk: https://docs.google.com/document/d/" + id + "/edit");
   Logger.log("Erster Takt: " + takt());

@@ -1259,12 +1259,13 @@ function aufHolen(){
   }).catch(function(){});
 }
 function aufEins(a){
-  var prompt = "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\nDu arbeitest hier für eine andere KI. Liefere das fertige Ergebnis auf Deutsch, ohne Rückfragen und ohne Vorrede. Kennzeichne, was du nicht sicher weißt, als ungeprüft.\n\n" + a.text;
+  var brief = !!(window.FBSchwarm && FBSchwarm.istBriefing && FBSchwarm.istBriefing(a.art));
+  var prompt = "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\nDu arbeitest hier für eine andere KI. Liefere das fertige Ergebnis auf Deutsch, ohne Rückfragen und ohne Vorrede. Kennzeichne, was du nicht sicher weißt, als ungeprüft.\n\n" + (brief ? FBSchwarm.briefingAuftrag(a.text) : a.text);
   var c = {msgs: [{r: "user", t: prompt}]}, bot = {t: "", q: [], stumm: true}, sig = (new AbortController()).signal;
   var weg = schwarmDa() ? schwarmLauf(c, prompt, bot, sig, false).catch(function(){ bot.t = ""; bot.sw = null; return frageMitErsatz(c, null, bot, sig, {}); }) : frageMitErsatz(c, null, bot, sig, {});
   return weg.then(function(){
     if(!bot.t) throw new Error("keine Antwort");
-    a.stand = "erledigt"; a.ergebnis = postGlatt(bot.t).slice(0, 12000); if(gToken()) a.ablegen = true; a.wer = bot.sw ? "Schwarm" : "ein Gehirn"; a.fertig = Date.now(); delete a.fehler;
+    a.stand = "erledigt"; a.ergebnis = postGlatt(brief ? FBSchwarm.briefingErgebnis(bot.t) : bot.t).slice(0, 12000); if(gToken()) a.ablegen = true; a.wer = bot.sw ? "Schwarm" : "ein Gehirn"; a.fertig = Date.now(); delete a.fehler;
   }, function(e){ a.versuche = (a.versuche || 0) + 1; a.fehler = String(e && e.message || e).slice(0, 120); a.stand = a.versuche >= 3 ? "fehler" : "offen"; });
 }
 function aufLauf(max){
