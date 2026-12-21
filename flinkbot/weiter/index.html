@@ -46,13 +46,9 @@ h1{font-size:24px;margin:6px 0 4px}
     <div class="zeile" id="laeufe"></div>
   </div>
 
-  <div class="karte">
-    <div class="klein">Letzter Lauf</div>
-    <div class="zeile" id="lauf">Lädt …</div>
-  </div>
 
   <a class="knopf" href="../#trainer">Training öffnen</a>
-  <p class="hinweis">Der Dauerlauf braucht dein Handy nicht. Er läuft alle 2 Stunden in der Cloud. Hier siehst du nur den Stand.</p>
+  <p class="hinweis">Das Training läuft nur, solange die App offen ist. Neue Plan-Schritte baut nur eine KI-Sitzung.</p>
 </main>
 <script>
 (function(){
@@ -105,7 +101,6 @@ h1{font-size:24px;margin:6px 0 4px}
     var std = Math.floor((min % 1440) / 60);
     var m = min % 60;
     $('rest').textContent = (tage ? tage + (tage === 1 ? ' Tag ' : ' Tage ') : '') + std + ' Std. ' + m + ' Min.';
-    $('laeufe').textContent = 'Noch etwa ' + Math.floor(min / 120) + ' Läufe, alle 2 Stunden';
   }
   function zeigeLauf(l){
     var x = l && l.letzter_lauf;
@@ -114,9 +109,6 @@ h1{font-size:24px;margin:6px 0 4px}
   function neu(){
     laden('../../plan.json').then(zeigePlan).catch(function(){
       $('stand').textContent = 'Plan konnte nicht geladen werden';
-    });
-    laden('../lauf.json').then(zeigeLauf).catch(function(){
-      $('lauf').textContent = 'Noch kein Lauf';
     });
     zeigeRest();
   }
