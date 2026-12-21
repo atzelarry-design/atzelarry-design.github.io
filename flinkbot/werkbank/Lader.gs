@@ -4,7 +4,7 @@ var WB_LADER = {
   commit: "995cb71dabb030a12b0955e764b9edf141bdccce",
   teile: [
     {datei: "Schwarm.gs", sha256: "4371227dc55acbf5b2bd3d9f28393244fb9f71a94e19a3b72edcb25462ce4609"},
-    {datei: "Werkbank.gs", sha256: "e0eb1f5d7b5bbcab9684e573fc3c61b681c903b23a3b410effb1f7a550654245"}
+    {datei: "Werkbank.gs", sha256: "ecbca81f0513ba08c1da74472b08df95198d9902b187a68d9d6f78cfe9fe0bea"}
   ]
 };
 var WB_GLOBAL = typeof globalThis !== "undefined" ? globalThis : this;

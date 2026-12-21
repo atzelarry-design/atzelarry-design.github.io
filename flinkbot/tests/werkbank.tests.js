@@ -4,7 +4,7 @@ const W = path.join(__dirname, "..", "werkbank");
 let ok = 0, n = 0; const t = (name, b) => { n++; if (b) ok++; else console.log("FEHLT: " + name); };
 function welt(o) {
   o = o || {};
-  const D = { doc: o.doc === undefined ? null : o.doc, id: "DOC9", docsAus: !!o.docsAus, voll: new Set(o.voll || []), log: [], trig: [], props: Object.assign({ GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST" }, o.props || {}), rufe: [] };
+  const D = { doc: o.doc === undefined ? null : o.doc, id: "DOC9", docsAus: !!o.docsAus, docs429: !!o.docs429, uhr: o.uhr || "2026-12-21 09:30", voll: new Set(o.voll || []), log: [], trig: [], props: Object.assign({ GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST", FENSTER: "aus" }, o.props || {}), rufe: [] };
   const antwort = (code, text) => ({ getResponseCode: () => code, getContentText: () => text });
   function holen(url, p) {
     p = p || {}; const m = (p.method || "get").toLowerCase(), body = p.payload ? (typeof p.payload === "string" ? p.payload : Buffer.from(p.payload).toString("utf8")) : "";
@@ -14,7 +14,7 @@ function welt(o) {
     if (url.includes("upload/drive/v3/files?uploadType=multipart")) { D.doc = body.split("\r\n\r\n")[2].split("\r\n--")[0]; return antwort(200, JSON.stringify({ id: D.id })); }
     if (url.includes("/export?mimeType=text/plain")) return D.doc === null ? antwort(404, "") : antwort(200, "\ufeff" + D.doc.replace(/\n/g, "\r\n"));
     if (url.includes("uploadType=media") && m === "patch") { D.doc = body; return antwort(200, "{}"); }
-    if (url.includes("docs.googleapis.com")) { if (D.docsAus) return antwort(403, "{}"); D.doc += JSON.parse(body).requests[0].insertText.text; return antwort(200, "{}"); }
+    if (url.includes("docs.googleapis.com")) { if (D.docs429) return antwort(429, "{}"); if (D.docsAus) return antwort(403, "{}"); D.doc += JSON.parse(body).requests[0].insertText.text; return antwort(200, "{}"); }
     if (url.startsWith("https://generativelanguage.googleapis.com/v1beta/models?")) return antwort(200, JSON.stringify({ models: ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemma-3-27b-it", "gemini-3-pro"].map((x) => ({ name: "models/" + x })) }));
     if (url.includes(":generateContent")) {
       const mod = decodeURIComponent(url.split("/models/")[1].split(":")[0]), b = JSON.parse(body), txt = b.contents[0].parts[0].text;
@@ -35,7 +35,7 @@ function welt(o) {
     ScriptApp: { getOAuthToken: () => "ya29.TOKENTOKENTOKENTOKENTOKEN", getProjectTriggers: () => D.trig, deleteTrigger: (x) => { D.trig = D.trig.filter((y) => y !== x); },
       newTrigger: (f) => ({ timeBased: () => ({ everyMinutes: (mi) => ({ create: () => { D.trig.push({ getHandlerFunction: () => f, mi }); } }) }) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => !D.gesperrt, releaseLock: () => {} }) },
-    Utilities: { getUuid: () => "1234abcd-0000-0000-0000-1234567890ab", newBlob: (s) => ({ getBytes: () => Buffer.from(s, "utf8") }), formatDate: () => "20261221-073000" },
+    Utilities: { getUuid: () => "1234abcd-0000-0000-0000-1234567890ab", newBlob: (s) => ({ getBytes: () => Buffer.from(s, "utf8") }), formatDate: (d, tz, f) => (f === "yyyy-MM-dd HH:mm" ? D.uhr : "20261221-073000") },
     Logger: { log: (x) => D.logger = (D.logger || []).concat([x]) },
     ContentService: { createTextOutput: (s) => ({ s, setMimeType: function () { return this; } }), MimeType: { JSON: "json" } }
   };
@@ -108,5 +108,34 @@ t("Abholen nachher: Ergebnis", g.fertig && /Zusammengeführt/.test(g.ergebnis) &
 g = JSON.parse(ctx.doGet({ parameter: { geheim: "", nr: a.nr } }).s); t("Abholen ohne Geheimwort abgelehnt", !g.ok);
 // 12 Gelöschter Funk wird neu angelegt
 D.doc = null; ctx.takt(); t("Gelöschter Funk neu angelegt", D.doc && D.doc.startsWith("FLINK-BOT FUNK"));
+// 13 Zeitfenster-Wächter (Sprint-Takt :25 bis :35, 1× lesen, 1× schreiben pro Slot)
+t("Fenster: Standard 9-15/25-35", JSON.stringify(ctx.wbFensterLesen(null)) === JSON.stringify({ hv: 9, hb: 15, mv: 25, mb: 35 }));
+t("Fenster: aus heißt ohne Wächter", ctx.wbFensterLesen("aus") === null && ctx.wbFensterLesen(" AUS ") === null);
+t("Fenster: Unsinn fällt auf Standard zurück", ctx.wbFensterLesen("bitte immer").mv === 25);
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.doc += AUF("Aufgabe eins") + AUF("Aufgabe zwei");
+const zaehl = (vor, was) => D.rufe.slice(vor).filter((x) => x.includes(was)).length;
+let vorher = D.rufe.length; D.uhr = "2026-12-21 09:40";
+t("Wächter: außerhalb :25 bis :35 kein Drive-Zugriff", /^Wächter: außerhalb des Fensters/.test(ctx.takt()) && D.rufe.length === vorher);
+D.uhr = "2026-12-21 15:28"; t("Wächter: ab 15 Uhr kein Drive-Zugriff", /^Wächter: außerhalb der Stunden/.test(ctx.takt()) && D.rufe.length === vorher);
+D.uhr = "2026-12-21 08:30"; t("Wächter: vor 9 Uhr kein Drive-Zugriff", /^Wächter/.test(ctx.takt()) && D.rufe.length === vorher);
+D.uhr = "2026-12-21 09:26"; r = ctx.takt();
+t("Im Fenster: genau 1 Auftrag erledigt", /erledigt/.test(r) && r.split(";").length === 1);
+t("Im Fenster: 1× gelesen, 1× geschrieben", zaehl(vorher, "/export") === 1 && zaehl(vorher, "docs.googleapis.com") === 1);
+t("Im Fenster: keine IN-ARBEIT-Zeile", !EIN().includes("IN ARBEIT"));
+vorher = D.rufe.length; D.uhr = "2026-12-21 09:31";
+t("Gleicher Slot: kein zweiter Zugriff", /schon erledigt/.test(ctx.takt()) && D.rufe.length === vorher);
+D.uhr = "2026-12-21 10:27"; r = ctx.takt(); t("Nächster Slot: nächster Auftrag", /erledigt/.test(r) && EIN().split("=== FLINK-BOT ERGEBNIS ===").length === 3);
+// 14 STOPP-Schalter
+t("STOPP: eigene Zeile zählt", ctx.wbStopp("x\nSTOPP FLINK-BOT\ny") && ctx.wbStopp("„STOPP“") && ctx.wbStopp("  STOPP!  "));
+t("STOPP: Wort im Satz zählt nicht", !ctx.wbStopp("FINALE UND HARTER STOPP\nharter STOPP-Schalter\ndanach STOPP.\nClaude-Loop STOPP"));
+D.doc += "\nSTOPP FLINK-BOT\n" + AUF("Aufgabe drei"); vorher = D.rufe.length; D.uhr = "2026-12-21 11:25";
+t("STOPP gesetzt: nur gelesen, nichts geschrieben", /STOPP/.test(ctx.takt()) && zaehl(vorher, "docs.googleapis.com") === 0 && !D.doc.includes("Auf Auftrag: A-F" + "x"));
+// 15 HTTP 429: sofort abbrechen, kein Umweg, kein Neuschreiben
+({ D, ctx } = welt({ docs429: true })); ctx.einrichten(); D.doc += AUF(); const vor429 = D.doc; let f429 = ""; vorher = D.rufe.length;
+try { ctx.takt(); } catch (e) { f429 = e.message; }
+t("429: Abbruch ohne Wiederholung", /429/.test(f429) && zaehl(vorher, "docs.googleapis.com") === 1 && zaehl(vorher, "uploadType=media") === 0 && D.doc === vor429 && !D.props.UMWEG);
+({ D, ctx } = welt({ docsAus: true })); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 12:30"; D.doc += AUF(); const vorStreng = D.doc; let fS = "";
+try { ctx.takt(); } catch (e) { fS = e.message; }
+t("Im Sprint kein Umweg (würde das Board neu schreiben)", /kein Umweg/.test(fS) && D.doc === vorStreng && !D.props.UMWEG);
 console.log(ok + " von " + n + " Werkbank-Tests bestanden");
 process.exit(ok === n ? 0 : 1);

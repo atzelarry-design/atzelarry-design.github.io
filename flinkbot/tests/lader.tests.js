@@ -6,7 +6,7 @@ function welt(faelschen) {
   const ctx = { JSON, Date, Math, Object, String, Array, Error, RegExp, encodeURIComponent, Buffer, console,
     CacheService: { getScriptCache: () => ({ get: () => null, put: () => {} }) },
     UrlFetchApp: { fetch: (u) => { rufe.push(u); const d = u.split("/").pop(); let c = fs.readFileSync(path.join(W, d), "utf8"); if (faelschen && d === "Werkbank.gs") c += "\n// böse"; return { getResponseCode: () => 200, getContentText: () => c }; } },
-    Utilities: { DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, computeDigest: (a, s) => Array.from(crypto.createHash("sha256").update(s, "utf8").digest()).map((b) => (b > 127 ? b - 256 : b)) },
+    Utilities: { DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, formatDate: () => "2026-12-21 09:30", computeDigest: (a, s) => Array.from(crypto.createHash("sha256").update(s, "utf8").digest()).map((b) => (b > 127 ? b - 256 : b)) },
     ContentService: { createTextOutput: (s) => ({ s }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     LockService: { getScriptLock: () => ({ tryLock: () => false, releaseLock: () => {} }) }
