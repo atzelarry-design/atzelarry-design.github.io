@@ -187,5 +187,16 @@ try { ctx.takt(); } catch (e) { fW = e.message; }
 t("Funk weg im Sprint: kein neuer Funk angelegt", /kein neuer Funk/.test(fW) && D.doc === null && zaehl(vorher, "uploadType=multipart") === 0 && zaehl(vorher, "/drive/v3/files?q=") === 0);
 const wbQuelle = fs.readFileSync(path.join(W, "Werkbank.gs"), "utf8"), getTeil = wbQuelle.slice(wbQuelle.indexOf("function doGet"));
 t("doGet liest den Funk nur ohne Sprint-Fenster", getTeil.indexOf("wbLesen(") > getTeil.indexOf("Im Sprint (ab 1.3) liest doGet nie den Funk"));
+// 17 Warteschlange: nichts geht verloren (Drive-Limit, Auftrag während des Takts)
+({ D, ctx } = welt({ docs429: true })); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 10:10";
+ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Bleibt erhalten." }) } }); D.uhr = "2026-12-21 10:26";
+try { ctx.takt(); } catch (e) {}
+t("Drive-Limit beim Übernehmen: Auftrag bleibt in der Warteschlange", JSON.parse(D.props.WARTE).length === 1);
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 10:10";
+ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Erster Auftrag." }) } });
+D.uhr = "2026-12-21 10:26"; const altLies = ctx.wbLies; let einmal = true;
+ctx.wbLies = function (k, std) { const v = altLies(k, std); if (k === "WARTE" && einmal && D.rufe.some((x) => x.includes("docs.googleapis.com"))) { einmal = false; D.props.WARTE = JSON.stringify((Array.isArray(v) ? v : []).concat(["AUFTRAG AN FLINK-BOT\nNr: A-SPAET\nVon: Atze\nArt: Frei\nKam während des Takts\n=== ENDE ==="])); return altLies(k, std); } return v; };
+ctx.takt(); ctx.wbLies = altLies;
+t("Auftrag, der während des Takts kommt, geht nicht verloren", JSON.parse(D.props.WARTE).some((b) => b.includes("A-SPAET")));
 console.log(ok + " von " + n + " Werkbank-Tests bestanden");
 process.exit(ok === n ? 0 : 1);
