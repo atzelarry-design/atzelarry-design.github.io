@@ -2,6 +2,12 @@
 "stand": "2026-12-21 06:45",
 "eintraege": [
 {
+"nr": 5,
+"zeit": "21.12.2026",
+"titel": "📒 Auftragsbuch (3.4)",
+"text": "Jetzt arbeitet FLINK-BOT auch für Claude, ChatGPT und Gemini. Sie geben ihm Fleißarbeit als Auftrag, er erledigt sie kostenlos mit dem Schwarm, auf Wunsch von selbst beim Öffnen. Mit 📤 gibst du das Ergebnis zurück. Ein erster Probe-Auftrag von mir liegt schon drin."
+},
+{
 "nr": 4,
 "zeit": "21.12.2026",
 "titel": "Zettel mit festem Aufbau (3.3)",

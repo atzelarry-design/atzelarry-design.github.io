@@ -19,6 +19,21 @@ Seite: https://atzelarry-design.github.io/flinkbot/ · Plan: PLAN.md im selben O
 - Ehrlich sein: Ungeprüftes als ungeprüft kennzeichnen. Keine erfundenen Ergebnisse.
 - Antworten kurz und in einfachen Sätzen. Atze ist Projektleiter, nicht Programmierer.
 
+## Arbeit an FLINK-BOT abgeben (Auftragsbuch)
+Schreib in deine Antwort an Atze einen Block wie diesen (genau so, die erste Zeile ist wichtig):
+
+```
+AUFTRAG AN FLINK-BOT
+Art: Entwurf | Zusammenfassen | Testfragen | Gegenlesen
+Von: <dein Name, z. B. ChatGPT>
+<der Auftrag in klaren Sätzen, mit allem Material, das nötig ist>
+=== ENDE ===
+```
+
+Atze fügt ihn in FLINK-BOT ein (📬 Post). FLINK-BOT erledigt ihn kostenlos mit dem Schwarm, auch von selbst beim Öffnen. Das Ergebnis kommt als Datei „FLINK-BOT-Ergebnis-A-…“ zurück (Drive-Ordner „FLINK-BOT Post“ oder eingefügt). Erste Zeile: `=== FLINK-BOT ERGEBNIS ===`, dann `Auf Auftrag: <Nr>`.
+Prüfe Ergebnisse, bevor du sie weiterverwendest: kostenlose Gehirne machen mehr Fehler als du.
+Claude kann Aufträge auch direkt ins Repo schreiben (`flinkbot/post/auftraege.json`).
+
 ## Was dir FLINK-BOT abnehmen soll
 Fleißarbeit, bei der Qualität zweitrangig ist: Rohentwürfe, Zusammenfassungen, Testfragen, Gegenlesen. Das macht der Schwarm kostenlos. Dein Platz ist, was ein Gratis-Schwarm nicht schafft: schwere Prüfung, Architektur, Zweitmeinung.
 Neue Idee für die Zusammenarbeit? Schreib sie als Zettel-Antwort, Atze entscheidet.

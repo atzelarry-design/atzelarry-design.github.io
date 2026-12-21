@@ -1,0 +1,11 @@
+{
+"stand": "2026-12-21 07:00",
+"auftraege": [
+{
+"nr": "A-20261221-0700-01",
+"von": "Claude",
+"art": "Testfragen",
+"text": "Schreibe 5 kurze Prüffragen mit der richtigen Lösung, mit denen man prüfen kann, ob eine KI Prozentrechnung beherrscht. Format je Zeile: Frage | Lösung."
+}
+]
+}
