@@ -100,7 +100,7 @@ async function lauf(){
     p('Eingabefeld und Senden-Knopf da',!!dok.getElementById('feld')&&!!dok.getElementById('senden'));
     p('Menü, Einstellungen und Selbst-Update da',!!dok.getElementById('seite')&&!!dok.getElementById('ov_einst')&&!!dok.getElementById('ov_upd'));
     w.AKT=null;w.zeige();
-    var ern=w.EINFACH?dok.querySelectorAll('.start button').length:dok.querySelectorAll('.kacheln button').length;p(w.EINFACH?'Einfacher Startbildschirm: 3 Startknöpfe':'Werkstatt-Startbildschirm: 8 Kacheln',ern===(w.EINFACH?3:8),'gefunden: '+ern);
+    var ern=w.EINFACH?dok.querySelectorAll('.start button').length:dok.querySelectorAll('.kacheln button').length;p(w.EINFACH?'Einfacher Startbildschirm: 3 Startknöpfe und Training':'Werkstatt-Startbildschirm: 9 Kacheln',ern===(w.EINFACH?4:9),'gefunden: '+ern);
     p('Begrüßung nach Tageszeit',/Guten|Gute Nacht/.test((dok.querySelector('#leer h2')||{}).textContent||''));
     p('Änderungswunsch-Knopf im Menü (nur in der Werkstatt sichtbar)',!!dok.getElementById('wunschKnopf')&&(!w.EINFACH||w.getComputedStyle(dok.getElementById('wunschKnopf')).display==='none'));
     p('Einstellungen im einfachen Modus: weniger als 6 sichtbare Felder',!w.EINFACH||Array.prototype.filter.call(dok.querySelectorAll('#ov_einst input:not([type=checkbox]),#ov_einst textarea,#ov_einst select'),function(x){return x.offsetParent!==null||w.getComputedStyle(x.closest('.pro')||x).display!=='none';}).length<12);
@@ -108,6 +108,10 @@ async function lauf(){
     w.wunsch(true);p('Änderungswunsch öffnet sich',w.getComputedStyle(dok.getElementById('wunsch')).display==='block');w.wunsch(false);p('…und schließt sich wieder',w.getComputedStyle(dok.getElementById('wunsch')).display==='none');
     p('Kern, Selbst-Update und Team in der App geladen',!!w.FBKern&&!!w.FBSelbst&&!!w.FBTeam);
     p('Schwarm und Gehirn-Sammlung in der App geladen',!!w.FBSchwarm&&!!w.FBSammlung&&typeof w.schwarmLauf==='function');
+    p('Trainingslager geladen (Motor, Material-Lader, beide Trainer, Bedienfeld)',!!w.FBMotor&&!!w.FBDaten&&!!w.FBLauf&&!!w.FBTrainerUI&&typeof w.trainer==='function');
+    try{var tst=w.FBMotor.selbsttest();p('Lern-Motor: dieses Gerät rechnet Bit für Bit wie der Prüfrechner',tst.ok===true,'Fingerabdruck '+String(tst.abdruck).slice(0,16));}catch(e){p('Lern-Motor: Selbsttest',false,String(e&&e.message||e));}
+    try{p('Prüfsumme SHA-256 im Motor stimmt',w.FBMotor.sha256('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');}catch(e){p('Prüfsumme SHA-256 im Motor',false);}
+    try{w.trainer(true);p('Training öffnet sich mit einem großen Knopf',dok.getElementById('ov_tr').classList.contains('offen')&&!!dok.querySelector('#tr_feld .tr-haupt'));w.trainer(false);p('…und schließt sich wieder',!dok.getElementById('ov_tr').classList.contains('offen'));}catch(e){p('Training öffnet sich',false,String(e&&e.message||e));}
     p('Menüpunkt 📬 Post vorhanden',!!dok.getElementById('postKnopf')&&!!dok.getElementById('ov_post'));
     p('Menüpunkt 🧠 Gehirne sichtbar',!!dok.getElementById('gehirneKnopf')&&w.getComputedStyle(dok.getElementById('gehirneKnopf')).display!=='none');
     p('Rechner in der App: 15 Prozent von 80 Euro',!!w.FBKern&&/12/.test((w.FBKern.weiche('Wie viel sind 15 Prozent von 80 Euro?',new Date())||{}).antwort||''));

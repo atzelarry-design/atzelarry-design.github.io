@@ -9,3 +9,5 @@ Jede Prüfzeilen-Art aus dem Portal kennt der Prüfer. | repo flinkbot/pruef.js 
 Die Freigabe nennt beide Teile der Werkbank. | repo flinkbot/werkbank/freigabe.json feld teile.0.datei = Schwarm.gs; repo flinkbot/werkbank/freigabe.json feld teile.1.datei = Werkbank.gs
 Der Stand nennt das Portal als Einstieg. | repo flinkbot/stand.json feld ki_portal.einstieg = llms.txt; repo flinkbot/stand.json feld ki_portal.format = KURZSCHRIFT v1
 Die Regeln für die Kurzschrift und den Antrieb stehen im Repo. | repo flinkbot/KURZSCHRIFT.md hat "BELEG"; repo flinkbot/IMPULSE.md hat "Sprung"
+Das Portal nennt das Trainingslager, seine Regel und den Weg zum Nachrechnen; das Werkzeug dafür gibt es. | repo flinkbot/llms.txt hat "TRAININGSLAGER|"; repo flinkbot/llms.txt hat "TL-REGEL|"; repo flinkbot/llms.txt hat "TL-NACHRECHNEN|"; repo flinkbot/tools/trainer.js hat "--karte"; repo flinkbot/tools/trainer.js hat "--schummler"
+Beide Apps laden dasselbe Bedienfeld mit verschiedener Rolle. | repo flinkbot/index.html hat "trainerAdapter"; repo index.html hat "trainerAuf"; repo flinkbot/trainer/ui.js hat "gegenprobe"; repo flinkbot/sw.js hat "trainer/motor.js"

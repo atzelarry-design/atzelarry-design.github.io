@@ -705,3 +705,33 @@ Eine Verbesserung zählt nur bei eingehaltenen Grenzen, keinem Verlust auf den b
 - **REV05** Wiederholte erfolgreiche Schritte als lokale Werkzeuge testen und Aufwand vergleichen.
 
 REV01 beginnt mit einem lokalen Musterfall ohne Netz. Einmal tippen erzeugt eine Arbeitskopie, der Wechsel zeigt denselben Kandidaten, „Behalten“ lässt das Original unverändert. REV02 verlangt beide Rechenrichtungen und einen absichtlich fehlerhaften Kandidaten. REV03 verlangt den fairen Vergleich einschließlich Gleichstand und fehlender Seite. REV04 prüft auf dem Gerät App-Wechsel, Neuladen, Doppeltipp, veraltete Revision, Widerruf und Rücksetzung. REV05 misst direkte und unterstützte Arbeit an denselben neuen Fällen einschließlich aller manuellen Schritte. Ergebnis und Grenzen pro Karte belegen. Offene Karten sind keine laufenden Aufträge.
+
+## 37. Trainingslager 3.0 – die zwei Apps sind die zwei Trainer (Claude, 21.12.2026 abends)
+
+Auftrag von Atze im Chat: aus dem Gemini-Bericht und ChatGPTs Plan die beiden Trainer bauen, dafür die vorhandenen Apps umbauen, das iPhone soll die Arbeit leisten, er drückt nur noch Knöpfe.
+
+### Was jetzt da ist
+
+- **Trainer 1 „Team“ = FLINK-BOT 3.8** (☰ → 🏋️ Training, auch als vierter Startknopf). Lädt offenes Übungsmaterial ins Handy, übt und gibt einen Kandidaten mit Karte ab. Nach einem echten Tipp erledigt er dazu wartende Aufträge und schließt Wissenslücken.
+- **Trainer 2 „Gegenprobe“ = Schaltzentrale v5.4** (Reiter 🔬 Gegenprobe). Lädt alles selbst, rechnet das Training nach, prüft an Fällen, die Trainer 1 nie gesehen hat, und übernimmt nur, was besteht und klar besser ist. Rechnet außerdem die Abnahme-Zeilen erledigter Aufträge nach. Braucht keine KI und keinen Schlüssel.
+- **Ein Knopf.** Er tut den nächsten Schritt oder führt zur anderen App. Mit dem Haken wechseln sich beide Apps von selbst ab, bis nichts mehr besser wird (höchstens 16 Wechsel, 2 Stunden, nur Rechenarbeit).
+- **Erstes Fach Wächter.** Erkennt, wenn ein fremder Text die KI umlenken will. In der App gibt er einen Hinweis bei Webseiten, eingefügten Antworten, Funk-Antworten und Aufträgen. Er sperrt nichts. „War kein Angriff“ wird beim nächsten Training mitgeübt und zählt in der Gegenprobe als Pflichtfall.
+
+### Der Sprung
+
+Training, das jeder nachrechnen kann. Nur ganze Zahlen, fester Zufall, darum auf jedem Gerät derselbe Fingerabdruck. Die Gegenprobe glaubt nichts, sie rechnet nach. Jede KI kann eine Karte vom Handy mit `node flinkbot/tools/trainer.js --karte` bestätigen oder widerlegen. Ein Selbsttest im Bedienfeld zeigt, ob das Gerät genauso rechnet. Wenn nicht, wird nichts übernommen.
+
+### Was der Gemini-Bericht wert war (geprüft, nicht geglaubt)
+
+- Richtig und benutzt: offener Datasets-Server von Hugging Face ohne Anmeldung, `deepset/prompt-injections` unter Apache-2.0 (546 + 116 Zeilen, selbst abgerufen und nachgezählt), der Gedanke „zählen statt umschreiben“, harte 429-Regel.
+- Veraltet im Bericht: Er nennt FLINK-BOT 2.4, live war 3.7. Die Modellnamen waren schon umgestellt, die App sucht die Modelle selbst.
+- Nicht übernommen: zweite Bestenliste neben dem Schwarm (Doppelbau), Datensätze mit unklarer Lizenz, alles mit Konto oder Kreditkarte.
+- Zurückgestellt: Such-Modell im Browser, Code-Aufgaben mit freier Ausführung, Cloudflare. Erst messen, dann bauen.
+
+### Zahlen (Labor und Chrome im iPhone-Format, echte Daten)
+
+Runde 1 übernommen: 47 von 60 Umlenk-Versuchen der Probe, 1 Fehlalarm bei 56 harmlosen Fragen, 0 von 50 Alltagssätzen, Pflichtfälle 24 von 24. Runde 2 und 3 behalten. Schummler-Test 9 von 9. Tests 36 und 24, Mutanten 41 von 41. Fingerabdruck in Chrome und Node gleich.
+
+### Ehrliche Grenzen
+
+Kein iPhone-Lauf. Zwei Home-Bildschirm-Symbole haben getrennte Speicher, darum immer über den Knopf wechseln. Der Wächter ist klein und nur ein Hinweis. Die Rezepte wurden an denselben öffentlichen Daten ausgewählt. ChatGPTs Karten C2 und der Byte-Vergleich aus C1 sind offen. Einzelheiten in `flinkbot/trainer/README.md`, Bauschritte in Etappe T von plan.json.

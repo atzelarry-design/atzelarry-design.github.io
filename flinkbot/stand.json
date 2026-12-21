@@ -1,7 +1,7 @@
 {
  "projekt": "FLINK-BOT",
- "stand": "2026-12-21T14:15+01:00",
- "version": "2.4 Beta",
+ "stand": "2026-12-21T18:10+01:00",
+ "version": "3.8 Beta",
  "url": "https://atzelarry-design.github.io/flinkbot/",
  "zeitraum": {
   "erster_prototyp": "14:47",
@@ -62,7 +62,11 @@
   "pruef": "39/39",
   "ab": "27/27",
   "schleuse": "26/26",
-  "kompetenzen": "7/7"
+  "kompetenzen": "7/7",
+  "motor": "36/36",
+  "lauf": "24/24",
+  "trainer_mutanten": "41/41",
+  "trainer_browser": "Chrome im iPhone-Format: Training, Wechsel, Gegenprobe, Schummler-Test, Selbstlauf bis zur Ruhe (21.12. 17:43)"
  },
  "plan": {
   "vom_morgen": {
@@ -120,5 +124,16 @@
   "schleuse": "1.1 in index.html vor jedem KI-Aufruf (Sperrwörter nur lokal, Ampel); echter Lauf auf dem iPhone offen",
   "werkbank_1_6_echt": "13:28 BELEG-PRÜFUNG ✓5/5 + ✓3/3, HANDSCHLAG BCV8",
   "kurzbefehle": "Anleitung kurzbefehle.md (Aufnehmen/Übergeben/Zurückholen); wartet auf Atzes Web-App-Bereitstellung"
+ },
+ "trainingslager": {
+  "version": "3.0",
+  "trainer1": "FLINK-BOT (Team): flinkbot/#trainer",
+  "trainer2": "Schaltzentrale (Gegenprobe): /#trainer",
+  "fach": "waechter",
+  "ergebnis_chrome": "Runde 1 übernommen (Probe 47/60 Treffer, 1 Fehlalarm bei 56, Alltag 0/50, Pflicht 24/24); Runde 2 und 3 behalten (kein klarer Vorsprung); Fach ruht",
+  "fingerabdruck_runde1": "bbea0476fa36d5a15efa1b9f296a03d1bc782c71bf62b72f3a731e956a0472f7",
+  "nachrechnen": "node flinkbot/tools/trainer.js --karte '<KARTE>'",
+  "iphone": "offen (nur Atze kann es zeigen)",
+  "grenzen": "Der Wächter ist klein: etwa 3 von 4 Umlenk-Versuchen der Probe. Die Rezepte wurden an denselben öffentlichen Daten ausgewählt; die Probe ist darum nur eingeschränkt unabhängig."
  }
 }

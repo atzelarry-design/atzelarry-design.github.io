@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RHYMETIME Zentrale v5.3</title>
+<title>RHYMETIME Zentrale v5.4</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RHYMETIME">
@@ -138,7 +138,7 @@ main{padding-bottom:30px!important}
 <header>
   <div class="kopf-zeile">
     <h1>RHYMETIME Zentrale</h1>
-    <span class="badge" id="vbadge" onclick="neuInfo(true)" style="cursor:pointer">v5.3</span>
+    <span class="badge" id="vbadge" onclick="neuInfo(true)" style="cursor:pointer">v5.4</span>
   </div>
   <div class="st" id="kopfstatus">offline bereit · kein Schlüssel</div>
 </header>
@@ -146,6 +146,7 @@ main{padding-bottom:30px!important}
 <main>
 <!-- ==================== TAB 1: DIRIGENT & EXPERTEN ==================== -->
 <section id="s_plan" class="an">
+  <button id="trKarte" onclick="trainerAuf()" style="display:block;width:100%;text-align:left;background:var(--k2);border:1px solid var(--a);border-radius:14px;padding:14px;margin:12px 0;color:var(--t);font:inherit"><b style="font-size:17px">🔬 Trainer 2: Gegenprobe</b><br><span class="klein" id="trKarteText">Rechnet nach, was FLINK-BOT geübt hat, und übernimmt nur, was besser ist.</span></button>
   <h2>Wo wir stehen</h2>
   <div id="planbox"><p class="klein">Plan wird geladen …</p></div>
 </section>
@@ -254,6 +255,11 @@ main{padding-bottom:30px!important}
   <input type="file" id="imp" accept="application/json,.json" hidden onchange="importieren(this)">
 </section>
 
+<!-- ==================== TAB: TRAINER 2 – GEGENPROBE (Trainingslager 3.0) ==================== -->
+<section id="s_tr">
+  <div id="tr_feld"><p class="klein">Das Trainingslager konnte nicht geladen werden. Bitte die Seite einmal neu öffnen.</p></div>
+</section>
+
 <!-- ==================== TAB: PRÜFSTAND (Handy-A/B-Test) ==================== -->
 <section id="s_pr">
   <h2>Prüfstand: Hilft der Stick?</h2>
@@ -327,10 +333,16 @@ main{padding-bottom:30px!important}
 
 <nav>
   <button class="an" onclick="zeige('plan',this);planLaden()"><b>🗺️</b>Plan</button>
+  <button id="trNav" onclick="trainerAuf()"><b>🔬</b>Gegenprobe</button>
   <button onclick="zeige('pr',this)"><b>🧪</b>Prüfstand</button>
   <button onclick="zeige('start',this)"><b>⚙️</b>Start</button>
 </nav>
 
+<script src="flinkbot/pruef.js"></script>
+<script src="flinkbot/trainer/motor.js"></script>
+<script src="flinkbot/trainer/daten.js"></script>
+<script src="flinkbot/trainer/lauf.js"></script>
+<script src="flinkbot/trainer/ui.js"></script>
 <script>
 "use strict";
 
@@ -418,8 +430,9 @@ function einfuegen(id){
   } else toast("Bitte lange tippen → Einsetzen");
 }
 
-var VERSION = "v5.3";
+var VERSION = "v5.4";
 var NEU = {
+  "v5.4": ["Neu: Trainer 2 „Gegenprobe“. FLINK-BOT übt (Trainer 1), die Schaltzentrale rechnet nach und übernimmt nur, was besteht und klar besser ist. Ohne KI, ohne Schlüssel.", "Ein großer Knopf. Er tut immer den nächsten Schritt oder führt zur anderen App."],
   "v5.3": ["Die Schaltzentrale ist nur noch Hilfswerk: Plan, Prüfstand, Start. Dirigent, Klartext und Ideen sind aus dem Menü.", "Neuer Plan für FLINK-BOT mit Knopf zum Öffnen."],
   "v5.2": ["Neu: Reiter „Plan“ (ganz oben im Menü). Zeigt alle Meilensteine, was geschafft ist, was offen ist und was jetzt dran ist."],
   "v5.1": ["Version steht oben rechts, Antippen zeigt „Neu in dieser Version“.", "Ausweich-Modelle: Ist ein Gehirn-Modell abgeschaltet oder voll, nimmt die Zentrale das nächste.", "Prüfstand mit 10 harten Aufgaben.", "Neue Versionen lädt Claude jetzt selbst hoch."]
@@ -431,7 +444,7 @@ function neuInfo(zeige){
   document.getElementById("neuliste").innerHTML = (NEU[VERSION] || []).map(function(t){ return "<li>" + t.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</li>"; }).join("");
   box.classList.add("offen");
 }
-window.addEventListener("load", function(){ if(lies("rt_gesehen", "") !== VERSION) neuInfo(true); });
+window.addEventListener("load", function(){ if(lies("rt_gesehen", "") !== VERSION && !/^#trainer/.test(location.hash)) neuInfo(true); });
 var SYM = {fertig:"✅", lauf:"🟡", offen:"⬜", blockiert:"⛔"};
 function planLaden(){
   var box = document.getElementById("planbox");
@@ -454,6 +467,24 @@ function planLaden(){
 }
 function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
 window.addEventListener("load", planLaden);
+/* ---------- v5.4: Trainer 2 „Gegenprobe“ (Trainingslager 3.0). Gleiches Bedienfeld wie in FLINK-BOT, andere Rolle. ---------- */
+var TR = null;
+function trainerAuf(auto){
+  zeige("tr", document.getElementById("trNav"));
+  if(!TR && window.FBTrainerUI) TR = FBTrainerUI.zeige(document.getElementById("tr_feld"), {rolle: "gegenprobe", andere: new URL("flinkbot/", location.href).href, basis: new URL("flinkbot/", location.href).href, autostart: !!auto, fertig: trainerKarte});
+  else if(TR) TR.male();
+}
+function trainerKarte(){
+  try{
+    var s = JSON.parse(localStorage.getItem("fb_tr_stand") || "null"), t = document.getElementById("trKarteText"); if(!t) return;
+    var a = s && s.aktiv && s.aktiv.waechter, offen = s && s.karten ? s.karten.length : 0;
+    t.textContent = offen ? "Ein Kandidat von Trainer 1 wartet. Tippe hier und dann auf den großen Knopf." : a ? "Wächter aktiv: erkennt " + a.probe.tp + " von " + (a.probe.tp + a.probe.fn) + " Umlenk-Versuchen, " + a.probe.fp + " Fehlalarm(e)." : "Rechnet nach, was FLINK-BOT geübt hat, und übernimmt nur, was besser ist.";
+  }catch(e){}
+}
+window.addEventListener("load", function(){
+  trainerKarte();
+  if(/^#trainer/.test(location.hash)){ var a = /=auto/.test(location.hash); try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} trainerAuf(a); }
+});
 function menue(auf){var n=document.querySelector("nav"),o=(auf===undefined)?!n.classList.contains("offen"):auf;n.classList.toggle("offen",o);document.getElementById("schleier").classList.toggle("offen",o);}
 function zeige(n, btn){
   menue(false);

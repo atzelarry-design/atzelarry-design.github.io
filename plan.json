@@ -1,10 +1,10 @@
 {
- "stand": "21.12.2026 07:55",
- "jetzt": "Atze: Werkbank einrichten (Schritte kommen von Claude im Chat): Docs-Schnittstelle einschalten, Skript öffnen, Google-Cloud-Projekt FLINKBOT eintragen, GEMINI_KEY eintragen, einrichten() ausführen.",
+ "stand": "21.12.2026 18:10",
+ "jetzt": "Atze: In FLINK-BOT auf „🏋️ Training“ tippen und dann immer dem großen Knopf folgen. FLINK-BOT übt (Trainer 1), die Schaltzentrale rechnet nach (Trainer 2).",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
-  "text": "⚡ FLINK-BOT öffnen",
-  "url": "flinkbot/"
+  "text": "🏋️ Training in FLINK-BOT starten",
+  "url": "flinkbot/#trainer"
  },
  "etappen": [
   {
@@ -833,6 +833,88 @@
     {
      "id": "REV05",
      "name": "Wiederholte erfolgreiche Schritte als lokale Werkzeuge testen und Aufwand vergleichen",
+     "s": "offen"
+    }
+   ]
+  },
+  {
+   "id": "T",
+   "name": "Trainingslager 3.0 – zwei Trainer in den zwei Apps (21.12.2026)",
+   "schritte": [
+    {
+     "id": "T01",
+     "name": "Lern-Motor: Training nur mit ganzen Zahlen, auf jedem Gerät derselbe Fingerabdruck (Selbsttest im Gerät)",
+     "s": "lauf",
+     "p": "repo flinkbot/trainer/motor.js hat \"M.selbsttest\"; repo flinkbot/trainer/motor.js hat \"M.SELBST_SOLL\"; test motor.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "T02",
+     "name": "Trainer 1 „Team“ in FLINK-BOT: lädt offenes Material ins Handy, übt, gibt einen Kandidaten mit Karte ab; sieht nie Prüfmaterial",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"FBTrainerUI.zeige\"; repo flinkbot/trainer/lauf.js hat \"team: function\"; test lauf.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "T03",
+     "name": "Trainer 2 „Gegenprobe“ in der Schaltzentrale: rechnet nach, prüft an unbekannten Fällen, übernimmt nur bei klarem Gewinn (ohne KI, ohne Schlüssel)",
+     "s": "lauf",
+     "p": "repo index.html hat \"FBTrainerUI.zeige\"; repo index.html hat \"trainerAuf\"; repo flinkbot/trainer/motor.js hat \"M.urteil\"; test lauf.tests.js",
+     "b": "✓ 4/4"
+    },
+    {
+     "id": "T04",
+     "name": "Schummler-Test: neun Gegenfälle (Gewicht verändert, an Prüfungsfragen geübt, veraltet, doppelt, gekürzt, übereifrig …) fallen auf",
+     "s": "lauf",
+     "p": "repo flinkbot/trainer/lauf.js hat \"schummler: function\"; repo flinkbot/tests/trainer-mutanten.js da; test lauf.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "T05",
+     "name": "Erstes Fach Wächter: erkennt Umlenk-Versuche in Fremdtext (Probe 47 von 60, 1 Fehlalarm bei 56; in der App nur Hinweis, sperrt nichts)",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"waechterBlick\"; repo flinkbot/trainer/material/waechter-ueben.json da; repo flinkbot/trainer/material/waechter-pruefung.json da; repo flinkbot/trainer/daten.js hat \"Apache-2.0\"",
+     "b": "✓ 4/4"
+    },
+    {
+     "id": "T06",
+     "name": "Aufträge-Abnahme: Trainer 2 rechnet die Prüfzeilen erledigter Aufträge nach (ohne KI); schließt die Lücke „FLINK-BOT 0/5 fehlt“, sobald das Handy sie erledigt hat",
+     "s": "lauf",
+     "p": "repo flinkbot/trainer/lauf.js hat \"auftraegeAbnehmen\"; test lauf.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "T07",
+     "name": "Selbstlauf: beide Apps wechseln sich von selbst ab, bis nichts mehr besser wird (nur Rechenarbeit; höchstens 16 Wechsel und 2 Stunden)",
+     "s": "lauf",
+     "p": "repo flinkbot/trainer/ui.js hat \"dauerErlaubt\"; repo flinkbot/trainer/lauf.js hat \"d.wechsel < 16\"",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "T08",
+     "name": "Nachrechnen für jede KI: node flinkbot/tools/trainer.js --karte (Karte steht im Bericht der App)",
+     "s": "lauf",
+     "p": "repo flinkbot/tools/trainer.js hat \"--karte\"; repo flinkbot/trainer/README.md hat \"Nachrechnen\"; repo flinkbot/llms.txt hat \"TRAININGSLAGER|\"",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "T09",
+     "name": "iPhone-Beleg: Training, Wechsel, Gegenprobe, Selbsttest und Selbstlauf auf dem iPhone 17 Pro (kann nur Atze zeigen; Chrome im iPhone-Format ist belegt)",
+     "s": "offen"
+    },
+    {
+     "id": "T10",
+     "name": "Zweites Fach Kompetenzen: Arbeitsweisen für Aufträge üben; Abnahme-Zeilen entscheiden, welche bleibt (braucht Gratis-Gehirne auf dem Handy)",
+     "s": "offen"
+    },
+    {
+     "id": "T11",
+     "name": "Lernbuch lernt aus jedem 👍 und 👎: Zähler je Eintrag, Schädliches schaltet sich selbst ab (ohne dass eine KI das Lernbuch umschreibt)",
+     "s": "offen"
+    },
+    {
+     "id": "T12",
+     "name": "Übungssätze vom Lehrer: ein Gratis-Gehirn schreibt neues Übungsmaterial für schwache Stellen; die Gegenprobe bleibt blind und entscheidet",
      "s": "offen"
     }
    ]

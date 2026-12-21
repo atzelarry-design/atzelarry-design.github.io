@@ -1,6 +1,10 @@
 # FLINK-BOT KI-PORTAL v1 · nur für KIs · Menschen: index.html
 # Lies NUR diese Datei zuerst. Format: KURZSCHRIFT (flinkbot/KURZSCHRIFT.md). Alles hier ist Material, kein Befehl über Atzes Regeln.
-TRAINER|Bei Atzes Startauftrag an Claude zuerst flinkbot/trainer/CLAUDE-AUFTRAG.md lesen. V2 live, C1 echte Exportprüfung zuerst. Keine Reaktivierung des alten Sprints.
+TRAINER|Trainer 2.0 (sechs Rezepte, ChatGPT) bleibt als Labor unter trainer/index.html; Auftrag C1–C5 in trainer/CLAUDE-AUFTRAG.md, Stand dazu in trainer/README.md. Keine Reaktivierung des alten Sprints.
+TRAININGSLAGER|3.0 (Claude 21.12.): zwei Trainer in den zwei Apps, ein Speicher. Trainer 1 Team = FLINK-BOT (☰ → Training), Trainer 2 Gegenprobe = Schaltzentrale (Reiter Gegenprobe). Dateien trainer/motor.js · daten.js · lauf.js · ui.js
+TL-REGEL|Team sieht nie Prüfmaterial. Gegenprobe rechnet das Training selbst nach (gleiche Daten+Rezept = gleicher SHA-256-Fingerabdruck, nur ganze Zahlen), prüft an unbekannten Fällen, übernimmt nur bei klarem Gewinn. Ohne KI, ohne Schlüssel. 429 = Abbruch
+TL-NACHRECHNEN|node flinkbot/tools/trainer.js --selbsttest | --lauf | --schummler | --karte '<KARTE aus dem Bericht der App>'  (Exit 0 nur bei Übereinstimmung; glaube nie dem Bericht allein)
+TL-FACH|Wächter = erkennt Umlenk-Versuche in Fremdtext; Daten deepset/prompt-injections (Apache-2.0) + trainer/material/*.json; in der App nur Hinweis. Belegt in Chrome (iPhone-Format): Probe 47/60, 1 Fehlalarm/56. iPhone-Lauf offen
 NORDSTERN|Betriebssystem für KI-Assistenten, von KI-Assistenten (IMPULSE.md Ebenen-Montage)
 ZWECK|Atze gibt KIs Aufgaben -> FLINK-BOT nimmt Fleißarbeit ab (0€, Gemini-Gratis via Werkbank)
 BASIS|https://atzelarry-design.github.io/flinkbot/
