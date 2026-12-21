@@ -574,3 +574,10 @@ Urteil: Funktionsumfang über dem Morgenplan, Ziel „wie Claude Max für 0 €�
 Atzes Vorgabe: Jeder neue Chat soll ihn so verstehen und so arbeiten wie Claude in der Projekt-Unterhaltung. Recherche macht er von außen. Der Bot soll Ideen umsetzen und Lösungen finden, wo keine sind. Hoch effizient, super einfach, schönes reduziertes Design.
 Umsetzung: neuer Standardmodus „einfach“ (`fb_einfach`, Schalter „Alle Werkzeuge einblenden“ in den Einstellungen bringt alles zurück, nichts wurde gelöscht). Startbildschirm: Begrüßung plus drei Knöpfe (Idee, Bau mir etwas, Komme nicht weiter). Menü nur: Neu, Meine Werke, Einstellungen. Einstellungen nur: Schlüssel (Gemini, OpenRouter, Groq), „So verstehe ich dich“, Name. Neue Systemanweisungen UMSETZEN und LÖSEN. Standardwissen über Atzes Arbeitsweise (nur Arbeitsstil, nichts Privates) wird beim ersten Start angelegt, wenn das Gedächtnis leer ist. Ideen und ungelöste Probleme schalten den Erfinder automatisch ein (`FBTeam.ideeAufgabe`, 13 Team-Tests).
 Grenze: Der Stil ist übertragbar, die Denkqualität nicht. Sie hängt vom antwortenden Gratis-Gehirn ab.
+
+## 32. Post (3.2 Beta, 21.12.2026)
+Anlass: Atze will Kontakt zwischen FLINK-BOT und kommerziellen KIs (Claude/ChatGPT) mit Drive in der Mitte, ohne Anmeldung. Befund: Claude-Max- und ChatGPT-Abos lassen sich für Fremd-Apps nicht freischalten (Anthropic verbietet es seit Feb 2026; ChatGPT-Anmeldung nur für gelistete Partner). Lösung ohne Konto und ohne Kosten: Fenster „📬 Post“.
+- Eingang: `post/eingang.json` (von Claude im Repo gepflegt, nur Text, wird nie ausgeführt, nicht an den Schwarm gegeben), gelber Punkt bei Neuem.
+- Ausgang: Paket (Frage + optional letzte Frage/Antwort, Schlüssel-Muster entfernt) als Textdatei über das Teilen-Menü (Claude, ChatGPT, Drive) plus Zwischenablage.
+- Rückweg: eingefügte Antwort wird als gekennzeichnete Nachricht in den Chat gelegt.
+- Offen: K79 Lehrer-Schleife (Antworten starker KIs als Vorlage für ähnliche Fragen nutzen), K80 Wächter-Aufgabe (Claude liest Post regelmäßig; kostet Abo-Kontingent, nur mit Freigabe), K81 OpenRouter-Ein-Tipp-Anmeldung (iPhone-Rückkehr in den Home-Bildschirm-Modus unsicher).

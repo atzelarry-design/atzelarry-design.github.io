@@ -108,6 +108,7 @@ async function lauf(){
     w.wunsch(true);p('Änderungswunsch öffnet sich',w.getComputedStyle(dok.getElementById('wunsch')).display==='block');w.wunsch(false);p('…und schließt sich wieder',w.getComputedStyle(dok.getElementById('wunsch')).display==='none');
     p('Kern, Selbst-Update und Team in der App geladen',!!w.FBKern&&!!w.FBSelbst&&!!w.FBTeam);
     p('Schwarm und Gehirn-Sammlung in der App geladen',!!w.FBSchwarm&&!!w.FBSammlung&&typeof w.schwarmLauf==='function');
+    p('Menüpunkt 📬 Post vorhanden',!!dok.getElementById('postKnopf')&&!!dok.getElementById('ov_post'));
     p('Menüpunkt 🧠 Gehirne sichtbar',!!dok.getElementById('gehirneKnopf')&&w.getComputedStyle(dok.getElementById('gehirneKnopf')).display!=='none');
     p('Rechner in der App: 15 Prozent von 80 Euro',!!w.FBKern&&/12/.test((w.FBKern.weiche('Wie viel sind 15 Prozent von 80 Euro?',new Date())||{}).antwort||''));
     p('Sicherheitsfilter sperrt fremde Adressen im Umbau',w.FBKern.umbauPruefen({css:'body{background:url(https://x.example/a.png)}'}).css==='');
