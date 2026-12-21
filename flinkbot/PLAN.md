@@ -634,7 +634,7 @@ Lernen: ⭐ Goldene Fragen; ⭐ Blind-Duell (Reihenfolge getauscht, Richter aus 
 Gedächtnis: ⭐ gemeinsames Gedächtnis mit Kontext-Kapsel; ⭐ Funk-Diät (Archiv, unter 15 KB); ⭐ Staffelstab-Vorlage für KI-Wechsel; ⭐ Lehrbuch je Auftragstyp.
 Ergebnis: ⭐ Durchreiche (direkt als Dokument/PDF/Tabelle ins Drive); ⭐ Spar-Zähler (geschätzt, so beschriftet).
 Reserve (Welle D, jeweils mit Atzes Ja): O1 Späher (Web und freie Quellen-APIs vorkauen); O2 Dokument-Vorkauer (braucht Lese-Recht auf Drive); O3 Dreier-Rat (dieselbe Frage an alle drei KIs, Widersprüche markieren); O4 Wächter (geplanter Claude-Lauf, verbraucht Abo); O5 Werkbank 2 auf Cloudflare Workers (immer an, MCP-Eingang, neues Konto nötig); O6 Kurzbefehl/Aktionstaste; O7 Nachtschicht mit großem Offline-Modell (Computer und Konto nötig); O8 Handy-Gehirn als Privat-Arbeiter; O9 Zerlegen großer Aufträge.
-Nicht bauen: ✖ GitHub Actions als Rechner; ✖ mehrere Konten gegen Limits; ✖ Abo-Login in Fremd-Apps, Jailbreak; ✖ von KI geschriebenen Code in Apps Script mit Drive-Rechten ausführen (Ausführen nur in der Handy-Sandbox); ✖ Werkbank ändert ihren Code selbst (nur Lader mit festem Fingerabdruck, Update nur nach Atzes Tipp); ✖ Persönliches ins Gedächtnis.
+Nicht bauen: ✖ GitHub Actions als Rechner; ✖ mehrere Konten gegen Limits; ✖ Abo-Login in Fremd-Apps, Jailbreak; ✖ von KI geschriebenen Code in Apps Script mit Drive-Rechten ausführen (Ausführen nur in der Handy-Sandbox); ✖ Werkbank ändert ihren Code selbst (Lader 2, Atzes Entscheidung 21.12.2026: holt nur Fassungen aus werkbank/freigabe.json im Repo und prüft jeden Fingerabdruck; Abschalten jederzeit mit Skript-Eigenschaft LADER = fest); ✖ Persönliches ins Gedächtnis.
 
 ### 35.5 Die Zwölf (mit Messlatte)
 **Welle A: sicher und zuverlässig**
@@ -656,7 +656,7 @@ Nicht bauen: ✖ GitHub Actions als Rechner; ✖ mehrere Konten gegen Limits; �
 - **A12 Gemeinsames Gedächtnis.** Dokument „FLINK-BOT Gedächtnis“ nur mit bestätigten Projektfakten, Entscheidungen und Wörtern (Datum, Quelle; keine persönlichen Angaben, keine Schlüssel; Filter). Eine Kapsel von höchstens 800 Zeichen kommt jedem Nicht-Privat-Auftrag voran. Lehrbuch je Auftragstyp. Funk-Diät: Erledigtes wandert nach 3 Tagen ins Archiv, der Funk bleibt unter 15 KB (jede „Aktualisieren“-Runde kostet die große KI Lesezeit). Staffelstab-Vorlage für KI-Wechsel: Stand, Entscheidungen, Offen, Nächster Schritt.
 
 ### 35.6 Regeln für den Bau
-- Kleine Stücke, je mit Labortest und Mutantentest, erst dann veröffentlichen; Lader-Fingerabdrücke nachziehen; Echtprüfung nur als „Drück hier“.
+- Kleine Stücke, je mit Labortest und Mutantentest, erst dann veröffentlichen; neue Werkbank-Fassung nur in werkbank/freigabe.json eintragen (Commit + Fingerabdrücke; Lader 2 holt sie selbst, Atze fügt nie wieder etwas ein); Echtprüfung nur als „Drück hier“.
 - Vor Welle A: Werkbank-Einrichtung (offen) und Verträglichkeitstest je KI: jede KI liest die Drive-Anleitung und schreibt einen Probe-Auftrag; wir sehen, ob er richtig ankommt.
 - Messen vor Behaupten. Spar-Zähler heißt „geschätzt“. Qualitätsgewinn nur mit Zahlen aus dem Prüfstand.
 - Neue Konten, größere Rechte oder Abo-Verbrauch (O2, O4, O5, O7) nur mit Atzes ausdrücklichem Ja.
