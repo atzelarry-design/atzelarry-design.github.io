@@ -1,14 +1,14 @@
 {
  "hinweis": "Freigabe für den Werkbank-Lader 2. Neue Fassung: commit und sha256 hier eintragen (nach dem Push der Werkbank). Tests prüfen den Gleichlauf.",
- "commit": "a1d9756f51e88e39e482db30d01fc8174548e596",
+ "commit": "a4d259586ce0e2d905ed7535a865a3bc6d739be3",
  "teile": [
   {
    "datei": "Schwarm.gs",
-   "sha256": "4371227dc55acbf5b2bd3d9f28393244fb9f71a94e19a3b72edcb25462ce4609"
+   "sha256": "90d93f3d56bc8748a3b2c7dd481573cefb661cd87488ef0b4ed5501c8bdb5567"
   },
   {
    "datei": "Werkbank.gs",
-   "sha256": "a3e2d9f53167a92bac7094a3ff2e5255331a10ee9396d86617b51e65dc46b53c"
+   "sha256": "ac91c140119bf18d8b4e11b033c5301b821e87621b40a7dfab950a4bace0999b"
   }
  ]
 }
