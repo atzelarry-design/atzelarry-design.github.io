@@ -807,6 +807,37 @@
    ]
   },
   {
+   "id": "REV",
+   "name": "Revolutionieren – Team und Gegenprobe",
+   "schritte": [
+    {
+     "id": "REV01",
+     "name": "Zwei Traineransichten mit einem gemeinsamen Stand und einer lokalen Proberunde",
+     "s": "offen"
+    },
+    {
+     "id": "REV02",
+     "name": "Gegenprobe mit richtigen Varianten und absichtlichen Fehlern",
+     "s": "offen"
+    },
+    {
+     "id": "REV03",
+     "name": "Einen Änderungsvorschlag erzeugen und blind mit der besten Fassung vergleichen",
+     "s": "offen"
+    },
+    {
+     "id": "REV04",
+     "name": "Wechsel, Unterbrechung, STOPP und Rückkehr auf dem iPhone prüfen",
+     "s": "offen"
+    },
+    {
+     "id": "REV05",
+     "name": "Wiederholte erfolgreiche Schritte als lokale Werkzeuge testen und Aufwand vergleichen",
+     "s": "offen"
+    }
+   ]
+  },
+  {
    "id": "M5",
    "name": "Fertig",
    "schritte": [
