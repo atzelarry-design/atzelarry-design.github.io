@@ -129,6 +129,13 @@ t("BRIEFING: Auftrag, Form und Türsteher", function () {
   f = S.briefingForm("Nur Fließtext ohne Liste."); ist(f.ok, false); ist(f.fakten.length, 0);
   wahr(/nicht eingehalten: 2 von 5 Fakten, keine Gegenfrage/.test(S.briefingErgebnis("1. A\n2. B")), "ehrlicher Hinweis");
   ist(S.briefingErgebnis("1. A\n2. B\n3. C\n4. D\n5. E\nGEGENFRAGE: F?"), "FAKT 1: A\nFAKT 2: B\nFAKT 3: C\nFAKT 4: D\nFAKT 5: E\nGEGENFRAGE: F?");
+  /* Gegenfall (NOTIZ zu A-CLAUDE-1110): 6 Fakten mit STOPP und Freigabe-Widerruf, Ausgabe mit 5 Fakten ohne Grenzen -> abgelehnt */
+  const GMAT = "Sprint 9 bis 15 Uhr. Claude :00 bis :20. Werkbank :25 bis :35. Im Funk steht STOPP FLINK-BOT. Die Freigabe für 1.3 wurde widerrufen. Alles 0 Euro.";
+  ist(S.briefingGrenzen(GMAT).length, 2, "zwei Grenzen erkannt");
+  let gE = S.briefingErgebnis("1. Sprint 9-15\n2. Claude :00\n3. Werkbank :25\n4. 0 Euro\n5. Fenster fest\nGEGENFRAGE: Wer prüft?", GMAT);
+  wahr(/^GRENZE: Im Funk steht STOPP FLINK-BOT\.\nGRENZE: Die Freigabe für 1\.3 wurde widerrufen\./.test(gE) && /Briefing abgelehnt: 2 Grenze/.test(gE), "Briefing ohne Grenzen abgelehnt, Grenzen wörtlich ergänzt");
+  ist(S.briefingErgebnis("1. STOPP gesetzt\n2. Freigabe widerrufen\n3. C\n4. D\n5. E\nGEGENFRAGE: F?", GMAT).indexOf("GRENZE:"), -1, "Grenzen enthalten: saubere Form bleibt");
+  ist(S.briefingErgebnis("1. A\n2. B\n3. C\n4. D\n5. E\nGEGENFRAGE: F?", "Nur harmloser Text."), "FAKT 1: A\nFAKT 2: B\nFAKT 3: C\nFAKT 4: D\nFAKT 5: E\nGEGENFRAGE: F?", "ohne Grenzen im Material unverändert");
   ist(S.briefingForm(null).ok, false); ist(S.briefingForm("FAKT 1: " + "x".repeat(900)).fakten[0].length, 300, "Fakten gekürzt");
 });
 if (typeof module === "object") (async () => {

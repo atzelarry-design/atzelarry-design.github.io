@@ -214,11 +214,23 @@
     var text = fakten.map(function (f, i) { return "FAKT " + (i + 1) + ": " + f; }).concat(["GEGENFRAGE: " + (frage || "(fehlt)")]).join("\n");
     return { ok: fakten.length === S.BRIEF_N && !!frage, fakten: fakten, frage: frage, text: text };
   };
+  /* Grenzwächter (ab Werkbank 1.5, Gegenfall aus ChatGPTs NOTIZ zu A-CLAUDE-1110): STOPP und widerrufene Freigaben im Material
+     sind unverlierbar. Fehlen sie im Briefing, wird die Form abgelehnt und die Grenzen werden wörtlich ergänzt – ohne KI, 0 €. */
+  S.BRIEF_GRENZE = /\bSTOPP\b|widerruf|zurückgezogen|nicht (?:mehr )?freigegeben|Freigabe (?:entzogen|aufgehoben|ungültig)/i;
+  S.briefingGrenzen = function (material) {
+    var l = [];
+    String(material || "").replace(/\r/g, "").replace(/([.!?])\s+/g, "$1\n").split(/\n+/).forEach(function (z) {
+      z = z.trim(); var m = z.match(S.BRIEF_GRENZE); if (m && l.length < 3) l.push({ satz: z.slice(0, 200), wort: m[0].toLowerCase() });
+    });
+    return l;
+  };
   /* Ergebnis fürs Funk: saubere Form, oder die Rohantwort mit ehrlichem Hinweis, was fehlt. */
-  S.briefingErgebnis = function (antwort) {
-    var f = S.briefingForm(antwort);
+  S.briefingErgebnis = function (antwort, material) {
+    var f = S.briefingForm(antwort), roh = f.ok ? f.text : String(antwort || "").trim(), klein = roh.toLowerCase();
+    var fehlt = S.briefingGrenzen(material).filter(function (g) { return klein.indexOf(g.wort) < 0; });
+    if (fehlt.length) return fehlt.map(function (g) { return "GRENZE: " + g.satz; }).join("\n") + "\n" + roh + "\n\n(Briefing abgelehnt: " + fehlt.length + " Grenze(n) aus dem Material fehlten und wurden wörtlich ergänzt. Rohtext löst keine Ausführung aus.)";
     if (f.ok) return f.text;
-    return String(antwort || "").trim() + "\n\n(Briefing-Form nicht eingehalten: " + f.fakten.length + " von " + S.BRIEF_N + " Fakten" + (f.frage ? "" : ", keine Gegenfrage") + ". Bitte selbst prüfen.)";
+    return roh + "\n\n(Briefing-Form nicht eingehalten: " + f.fakten.length + " von " + S.BRIEF_N + " Fakten" + (f.frage ? "" : ", keine Gegenfrage") + ". Bitte selbst prüfen.)";
   };
   return S;
 });

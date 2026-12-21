@@ -210,6 +210,10 @@ t("Briefing: Material umhüllt und Format verlangt", D.log.some((x) => x.txt.inc
 ({ D, ctx } = welt()); ctx.einrichten(); D.doc += BAUF; r = ctx.takt();
 t("Briefing ohne Form: Rohantwort mit ehrlichem Hinweis", D.doc.includes("Briefing-Form nicht eingehalten"));
 t("Briefing zählt als Textaufgabe", ctx.wbArt("Briefing") === "text");
+const GAUF = "\nAUFTRAG AN FLINK-BOT\nNr: A-BRIEF-G\nVon: ChatGPT\nArt: Briefing\nSprint bis 15 Uhr. Die Freigabe für 1.3 wurde widerrufen. Alles 0 Euro.\n=== ENDE ===\n";
+({ D, ctx } = welt({ briefAntwort: "1. Sprint bis 15 Uhr\n2. Alles 0 Euro\n3. Drei\n4. Vier\n5. Fünf\nGEGENFRAGE: Wer prüft?" })); ctx.einrichten(); D.doc += GAUF; ctx.takt();
+const gErg = D.doc.split("Auf Auftrag: A-BRIEF-G")[1] || "";
+t("Briefing-Grenzwächter (1.5): widerrufene Freigabe nie verschluckt", /\nGRENZE: Die Freigabe für 1\.3 wurde widerrufen\./.test(gErg) && /Briefing abgelehnt: 1 Grenze/.test(gErg));
 // 19 Nie ein zweiter Funk (1.4): Sprint ohne FUNK_ID, und einrichten() im Sprint
 ({ D, ctx } = welt()); delete D.props.FENSTER; D.uhr = "2026-12-21 11:27"; fW = "";
 try { ctx.takt(); } catch (e) { fW = e.message; }

@@ -184,7 +184,7 @@ function takt(){
       if(!liste) liste = wbMitglieder();
       var brief = FBSchwarm.istBriefing(a.art), frage = brief ? FBSchwarm.briefingAuftrag(a.text, wbHuelle) : a.text;
       var e = liste.length ? wbSchwarm(liste, "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\n\n" + frage, wbArt(a.art)) : {voll: true, keine: true};
-      if(e.t && brief) e.t = FBSchwarm.briefingErgebnis(e.t);
+      if(e.t && brief) e.t = FBSchwarm.briefingErgebnis(e.t, a.text);
       if(e.t){
         raus(["=== FLINK-BOT ERGEBNIS ===", "Auf Auftrag: " + a.nr, "Von: FLINK-BOT Werkbank (" + e.wer + ")", "An: " + a.von, "Art: " + a.art, "Zeit: " + wbJetzt(), "Hinweis: Kostenlose Gehirne haben das gemacht. Bitte prüfen, bevor du es weiterverwendest.", "", "--- ERGEBNIS ---", wbGlatt(e.t).slice(0, 12000), "=== ENDE ==="].join("\n"));
         abhol.push([a.nr, {f: true, t: wbGlatt(e.t)}]); kiL.push(a.nr + ":fertig"); bericht.push(a.nr + " erledigt");
