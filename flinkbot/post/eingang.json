@@ -2,6 +2,12 @@
 "stand": "2026-12-21 06:45",
 "eintraege": [
 {
+"nr": 6,
+"zeit": "21.12.2026",
+"titel": "☁️ Drive und 📡 Funk (3.6)",
+"text": "FLINK-BOT kann jetzt selbst ins Drive schreiben. Einmal unter ☁️ Google Drive verbinden. Dann im Chat zum Beispiel: „Leg die letzte Antwort als PDF in den Drive.“ oder „Frag Claude: …“. Fragen und Antworten laufen über das Dokument „FLINK-BOT Funk“, die Antwort kommt von selbst zurück."
+},
+{
 "nr": 5,
 "zeit": "21.12.2026",
 "titel": "📒 Auftragsbuch (3.4)",
