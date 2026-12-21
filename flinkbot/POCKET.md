@@ -29,5 +29,13 @@ Ein Ordner-Router im Google Drive geht nicht: Jede App sieht dort nur ihre eigen
 - **P08 KI-Wechsel** – llms.txt + Staffelstab + Handschlag: jede KI kann ohne Chatverlauf übernehmen.
 - **P09 Abnahme** – A/B-Probe im Finale 14:00, dann Atzes ✅.
 
+## Bauplan Kurzbefehle (P04, vorbereitet 13:10, gebaut wird erst nach Atzes Web-App-Bereitstellung)
+Voraussetzung (nur Atze, einmal): Werkbank im Apps-Script-Editor „Bereitstellen → Neue Bereitstellung → Web-App“, ausführen als „Ich“. Wer zugreifen darf, entscheidet Atze. Das Geheimwort (Skript-Eigenschaft GEHEIM) schützt doPost und doGet. Die Web-App-Adresse und das Geheimwort stehen nur im Kurzbefehl auf dem iPhone, nie im Repo, Chat oder Funk.
+1. **Aufnehmen** (Teilen-Menü, Eingabe: Text oder Bild): Bild → „Text aus Bild extrahieren“ · Text → „Text ersetzen“ (reguläre Ausdrücke wie schleuse.js: Mail, Telefon, IBAN, Karte, Schlüssel → Platzhalter) · „Aus Menü auswählen“ Art (Entwurf, Zusammenfassen, Testfragen, Gegenlesen, Briefing) · „Inhalte von URL abrufen“ Methode POST, Anfragetext JSON: geheim, auftrag, von = „Atze (iPhone)“, art · aus der Antwort „Wörterbuchwert abrufen“ nr → „An Notiz anhängen“ (Notiz „FLINK-BOT Eingang“: Nr + Zeit).
+2. **Zurückholen** (Widget oder Siri): letzte Nr aus der Notiz · „Inhalte von URL abrufen“ GET mit geheim und nr · ist fertig = wahr: ergebnis „An Notiz anhängen“ (Notiz „FLINK-BOT Ausgang“), sonst hinweis anzeigen. doGet liest im Sprint nie den Funk, das kostet kein Drive-Kontingent.
+3. **Stand** (ohne Geheimwort): GET ?ki=1 → Kurzschrift anzeigen (FB, FENSTER, LAUF, OFFEN …).
+Antworten: doPost {ok, nr, warten} · doGet {ok, fertig, ergebnis | hinweis}. Im Sprint landet der Auftrag in der Warteschlange (höchstens 20) und wird im Fenster :25 bis :35 erledigt.
+Im echten Lauf zu prüfen: ob der Kurzbefehl der Weiterleitung von Apps Script (302 auf googleusercontent) folgt; ob die Texterkennung deutsche Umlaute sauber liefert. Schwärzen auf dem Handy ist nur so gut wie die Muster (Namen nur über Sperrwörter).
+
 ## Grenzen
 STOPP-Datei ist kein Air-Gap. Schwärzung kann Namen übersehen (nur Sperrwörter sicher). Gesendetes lässt sich nicht zurückholen. Notizen können in der iCloud-Sicherung landen. Kein Jailbreak, kein fremder Code.

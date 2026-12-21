@@ -756,6 +756,13 @@
      "b": "✗ 0/1"
     },
     {
+     "id": "P04a",
+     "name": "Bauplan Kurzbefehle Aufnehmen/Zurückholen/Stand (nur Vorbereitung; Bau erst nach Atzes Web-App-Bereitstellung)",
+     "s": "lauf",
+     "p": "repo flinkbot/POCKET.md hat \"Bauplan Kurzbefehle\"; repo flinkbot/POCKET.md hat \"Inhalte von URL abrufen\"; repo flinkbot/POCKET.md ohne \"script.google.com/macros/s/\"",
+     "b": "✓ 3/3"
+    },
+    {
      "id": "P05",
      "name": "Werkbank und Ausfallsicherheit",
      "s": "lauf",
