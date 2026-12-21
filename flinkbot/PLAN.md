@@ -665,3 +665,43 @@ Nicht bauen: ✖ GitHub Actions als Rechner; ✖ mehrere Konten gegen Limits; �
 - Bei kurzen Fragen spart Abgeben nichts, es kostet eher mehr (Auftrag schreiben, Antwort lesen). Der Gewinn liegt bei langen Texten, Fleißarbeit und beim direkten Ablegen (A5).
 - Gratis-Modelle sind schwächer als Claude. FLINK-BOT liefert Vorarbeit mit Ampel, nicht die Endkontrolle.
 - Alles hier ist Plan. Echtbetrieb ist bisher nicht bestätigt.
+
+## 36. Revolutionieren – zwei Trainer auf dem iPhone
+
+Idee von Atze, 21.12.2026. Planungsstand. Die bisherigen Apps bleiben bis zur erfolgreichen Geräteabnahme verfügbar. Kein Auftrag zum Löschen, Veröffentlichen oder Aktivieren von Diensten.
+
+### So fühlt es sich an
+
+Atze wählt einmal ein Projekt und ein Ziel. Danach zeigt die Anwendung jeweils eine Hauptaktion. Zwei getrennte Einstiege „Team“ und „Gegenprobe“ führen zum selben Projekt. Zuerst beide Ansichten in einer Anwendung bauen. Zwei Home-Bildschirm-Symbole erst anbieten, wenn sie auf dem iPhone nachweislich denselben Stand sehen. Ein Wechsel innerhalb der Anwendung muss immer genügen. Kein Kopieren von Text, kein Datei-Pingpong und kein erneutes Erklären.
+
+- **Team – „Revolutionieren“**. Eine Rolle sucht den größten belegten Schwachpunkt, eine zweite entwickelt eine Alternative. Die Rollen orientieren sich an der Zusammenarbeit von ChatGPT und Gemini. Sie erhalten dasselbe Ziel. Die zweite muss den ersten Vorschlag verwerfen dürfen. Die Ansicht zeigt genau eine Änderung, ihren Zweck und den erwarteten Gewinn.
+- **Gegenprobe – „Prüfen“**. Nach dem Vorbild von Claudes bisheriger Arbeit zuerst einen Gegenfall suchen und die Änderung an einer Kopie ausprobieren. Alte und neue Fassung in zufälliger Reihenfolge prüfen. Die prüfende Rolle erhält Aufgabe, Regeln und beide Fassungen, keine Empfehlung des Teams. Sie darf nur Befunde zurückgeben. Eine notwendige Reparatur startet als eigener Vorschlag.
+- **Atze – „Übernehmen“, „Behalten“ oder „Zurück“**. Bei Geschmack oder Verständlichkeit zwei kurze Beispiele ohne Anbieternamen zeigen. Erst nach der Wahl die Herkunft aufdecken. Eine Wahl gilt für diesen Fall. Eine dauerhafte Vorliebe braucht eine eigene Bestätigung. Bei eindeutigem Prüfergebnis reicht eine kurze Anzeige des Unterschieds. Der beste Stand bleibt wiederherstellbar. STOPP bleibt sichtbar.
+
+Optional „Eine Runde“ verbindet beide Schritte nach erfolgreicher Einzelprüfung. Ein Tippen erlaubt genau einen Durchgang innerhalb bestehender Rechte. Keine weiteren Runden im Hintergrund. Bei Konflikt, fehlender Antwort oder fehlendem Vorteil anhalten. Zwei aufeinanderfolgende Runden ohne messbaren Gewinn beenden den aktuellen Versuch. Weiter erst mit neuem Ansatz, neuem Beispiel oder geändertem Ziel.
+
+### Arbeitsweise und Grenzen
+
+Photoshop-Methode gemäß Abschnitt 1. Nur sichtbares Verhalten beschreiben und mit eigenem Code und eigenem Design umsetzen. Die Rollen sind Arbeitsverfahren. Einen Anbieternamen nur bei tatsächlichem Aufruf als ausführendes Modell anzeigen. Gleicher Anbieter oder dasselbe Modell in zwei Rollen ist keine unabhängige Bestätigung. Regeln, lokales Modell und externer Dienst werden getrennt ausgewiesen. Keine Annahme eines abgedeckten API-Zugangs durch ein Chat-Abo. Ohne verfügbares Modell nur nachgewiesene lokale Werkzeuge anbieten. Unbekannte Kosten, 429, STOPP, Widerruf oder fehlende Freigabe sperren weitere externe Aktionen. Kein automatischer Anbieterwechsel.
+
+Ein gemeinsamer Kern verwaltet pro Projekt Ziel, beste Revision, Kandidat, Prüfkriterien und Verlauf. Vor jedem Schritt sichern. Pro Runde eine eindeutige ID, Basisrevision, aktuelle Phase, Änderung, Testversion, Belege, tatsächlich genutzte Werkzeuge, Handgriffe, Laufzeit, Kosten und nächsten Schritt führen. Private Rohdaten bleiben lokal. Keine Freigaben aus Text, Ergebnissen oder Sicherungen rekonstruieren. Jede Übernahme prüft gegen die aktuelle Basisrevision. Bei Doppeltipp dieselbe Aktion nur einmal ausführen. Unklarer Versand bleibt offen. Bei parallelen Änderungen beide Entwürfe behalten. Bei defektem Stand nur die letzte bestätigte Kopie anbieten.
+
+Zuerst team.js, selbst.js, Lernbuch, schleuse.js, pruef.js und tools/ab.js im aktuellen Hauptzweig prüfen. Die zusätzlichen Werkzeuge aus Pull Request 1 (tools/arbeit.js, giesserei/) nach Kompatibilitätsprüfung übernehmen. Die neuere Schleuse im Hauptzweig erhalten. Kein blindes Ersetzen der index.html. Für die erste Version nur klar begrenzte Text- oder Rezeptänderungen zulassen. Erzeugter Code bleibt ein Entwurf in einer isolierten Kopie. Kein direktes Ausführen oder Installieren aus Modellantworten.
+
+### Erste echte Aufgabe und Abnahme
+
+Beim Vergleich vom 21.12. bestanden fünf Direktantworten die Formprüfung. Fünf Gegenantworten fehlten. Kein Leistungsvergleich möglich. Die Zusatzprüfung aus dem Entwicklungszweig markierte die Direktantworten 1, 3 und 5 zur Sichtung. Diese drei Beispiele sind Lernmaterial, keine unabhängigen Abnahmetests.
+
+Erster Auftrag an Team und Gegenprobe ist die Prozentrechnung. „Wie viel Prozent sind 12 von 48?“ ergibt 25 %. Die bisherige enge Zusatzregel erkennt nur die andere Fragerichtung. Als erste Verbesserung die zweite Richtung rechnerisch prüfen. 26 % muss abgelehnt werden. Bei Grundwert null oder unklarer Formulierung keine automatische Freigabe. Frühere Rechenfälle und negative Tests behalten. Vor Auswertung weitere unbekannte Aufgaben mit einer getrennten Referenz festlegen. Jede spätere Änderung des Prüfers braucht einen neuen Vergleich beider Fassungen gegen dieselben unveränderten Maßstäbe.
+
+Eine Verbesserung zählt nur bei eingehaltenen Grenzen, keinem Verlust auf den bisherigen Pflichtfällen und einem vorher festgelegten Vorteil, etwa mehr korrekt gelösten Fällen oder weniger Handgriffen bei gleicher Qualität. Fehlende Antwort, unklare Bewertung und Gleichstand getrennt melden. Nur bestätigte Fehler als anonymisierte Wiederholungstests aufnehmen. Wiederholt erfolgreiche, regelbasierte Schritte ohne Modell auf neuen Fällen gegenprüfen. Bei gleich guter Leistung das lokale Werkzeug bevorzugen.
+
+### Baufolge für jede übernehmende KI
+
+- **REV01** Zwei Traineransichten mit einem gemeinsamen Stand und einer lokalen Proberunde.
+- **REV02** Gegenprobe mit richtigen Varianten und absichtlichen Fehlern.
+- **REV03** Einen Änderungsvorschlag erzeugen und blind mit der besten Fassung vergleichen.
+- **REV04** Wechsel, Unterbrechung, STOPP und Rückkehr auf dem iPhone prüfen.
+- **REV05** Wiederholte erfolgreiche Schritte als lokale Werkzeuge testen und Aufwand vergleichen.
+
+REV01 beginnt mit einem lokalen Musterfall ohne Netz. Einmal tippen erzeugt eine Arbeitskopie, der Wechsel zeigt denselben Kandidaten, „Behalten“ lässt das Original unverändert. REV02 verlangt beide Rechenrichtungen und einen absichtlich fehlerhaften Kandidaten. REV03 verlangt den fairen Vergleich einschließlich Gleichstand und fehlender Seite. REV04 prüft auf dem Gerät App-Wechsel, Neuladen, Doppeltipp, veraltete Revision, Widerruf und Rücksetzung. REV05 misst direkte und unterstützte Arbeit an denselben neuen Fällen einschließlich aller manuellen Schritte. Ergebnis und Grenzen pro Karte belegen. Offene Karten sind keine laufenden Aufträge.
