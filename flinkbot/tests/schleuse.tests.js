@@ -1,0 +1,15 @@
+const S = require("../schleuse.js"); let ok = 0, n = 0; const t = (x, b) => { n++; if (b) ok++; else console.log("FEHLT: " + x); };
+const roh = "Schreib an max.muster@example.de, Tel +49 170 1234567 oder 030 12345678. IBAN DE89 3704 0044 0532 0130 00. Karte 4111 1111 1111 1111. Schlüssel AIzaSyA1234567890abcdefghijk. Kundin Erika Beispiel.";
+const s = S.schwaerzen(roh, ["Erika Beispiel"]);
+t("Mail weg", !/example\.de/.test(s.text) && /\[MAIL_1\]/.test(s.text));
+t("Telefone weg", !/1234567|12345678/.test(s.text) && /\[TEL_1\]/.test(s.text) && /\[TEL_2\]/.test(s.text));
+t("IBAN weg", !/DE89/.test(s.text) && /\[IBAN_1\]/.test(s.text));
+t("Karte weg", !/4111/.test(s.text));
+t("Schlüssel weg", !/AIza/.test(s.text) && /\[SCHLUESSEL_1\]/.test(s.text));
+t("Sperrwort weg", !/Erika/.test(s.text) && /\[PRIVAT_1\]/.test(s.text));
+t("Ampel gelb bei Funden, grün ohne", s.ampel === "🟡" && S.schwaerzen("Hallo Welt").ampel === "🟢");
+t("Zurück ergibt das Original", S.zurueck(s.text, s.karte) === roh);
+t("Gleicher Wert, gleicher Platzhalter", S.schwaerzen("a@b.de und a@b.de").text === "[MAIL_1] und [MAIL_1]");
+t("Privat: ja geht nie ins Netz", !S.darfInsNetz({ privat: "Ja" }) && S.darfInsNetz({}) && S.darfInsNetz({ privat: "nein" }));
+t("Normale Zahlen bleiben", S.schwaerzen("20 % von 150 sind 30, Jahr 2026.").n === 0);
+console.log(ok + " von " + n + " Schleusen-Tests bestanden"); process.exit(ok === n ? 0 : 1);

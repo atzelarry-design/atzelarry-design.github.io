@@ -717,6 +717,82 @@
    ]
   },
   {
+   "id": "P",
+   "name": "POCKET Masterplan v1.0 (LEVIATHAN)",
+   "schritte": [
+    {
+     "id": "P00",
+     "name": "Bestand und Versionen abgleichen",
+     "s": "lauf",
+     "p": "repo flinkbot/POCKET.md hat \"Abgleich\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "P01",
+     "name": "Vollständiger lokaler Testdurchlauf",
+     "s": "lauf",
+     "p": "test werkbank.tests.js; test pruef.tests.js; test schleuse.tests.js; test lader.tests.js",
+     "b": "✓ 4/4"
+    },
+    {
+     "id": "P02",
+     "name": "STOPP und Widerruf",
+     "s": "lauf",
+     "p": "repo flinkbot/werkbank/Werkbank.gs hat \"STOPP\"; repo flinkbot/schwarm.js hat \"BRIEF_GRENZE\"; repo flinkbot/schleuse.js hat \"darfInsNetz\"",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "P03",
+     "name": "Lokale Datenschwärzung (Schleuse)",
+     "s": "offen",
+     "p": "repo flinkbot/schleuse.js da; test schleuse.tests.js; repo flinkbot/index.html hat \"FBSchleuse\"",
+     "b": "✗ 2/3"
+    },
+    {
+     "id": "P04",
+     "name": "Apple-Notizen-Brücke (Kurzbefehle)",
+     "s": "offen",
+     "p": "repo flinkbot/kurzbefehle.md da",
+     "b": "✗ 0/1"
+    },
+    {
+     "id": "P05",
+     "name": "Werkbank und Ausfallsicherheit",
+     "s": "lauf",
+     "p": "repo flinkbot/werkbank/Werkbank.gs hat \"function wbSchleudersitz\"; repo flinkbot/werkbank/Werkbank.gs hat \"function wbStaffel\"",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "P06",
+     "name": "Digitales Immunsystem (Fehler → fester Test)",
+     "s": "lauf",
+     "p": "test mutanten.js; repo flinkbot/pruef/wissen.txt da",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "P07",
+     "name": "Wiederverwendbare Kompetenzen",
+     "s": "offen",
+     "p": "repo flinkbot/kompetenzen da",
+     "b": "✗ 0/1"
+    },
+    {
+     "id": "P08",
+     "name": "KI-Wechsel und Wiederherstellung",
+     "s": "lauf",
+     "p": "repo flinkbot/llms.txt hat \"HANDSCHLAG|\"; repo flinkbot/POCKET.md hat \"Startbefehl\"",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "P09",
+     "name": "Leistungsvergleich und Abnahme",
+     "s": "offen",
+     "p": "repo flinkbot/stand.json feld ki_portal.ab_probe = fertig",
+     "b": "✗ 0/1"
+    }
+   ]
+  },
+  {
    "id": "M5",
    "name": "Fertig",
    "schritte": [
