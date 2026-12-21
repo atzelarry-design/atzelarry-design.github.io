@@ -1,0 +1,46 @@
+{
+ "zweck": "A/B-Probe fürs Finale 14:00: dieselben 5 Aufgaben direkt (KI schreibt selbst) gegen FLINK-BOT (KI gibt nur den Auftrag ab). Beide Seiten werden mit denselben Abnahme-Zeilen vom Code geprüft, ohne KI.",
+ "anzahl": 5,
+ "aufgaben": [
+  {
+   "nr": "A-AB-1",
+   "art": "Testfragen",
+   "text": "Schreibe 3 kurze Prüffragen zur Prozentrechnung mit Lösung. Format je Zeile: Frage | Lösung.",
+   "abnahme": "zeilen>=3; zeilen mit \"|\" >= 3; zeichen<=600",
+   "probe_gut": "Wie viel sind 10 % von 50? | 5\nWie viel sind 25 % von 80? | 20\nWie viel sind 50 % von 30? | 15",
+   "probe_schlecht": "Prozentrechnung ist wichtig. Man rechnet Anteil durch Grundwert."
+  },
+  {
+   "nr": "A-AB-2",
+   "art": "Zusammenfassen",
+   "text": "Fasse in höchstens 40 Wörtern zusammen. Material: Der Sprint läuft von 9 bis 15 Uhr Berlin. Claude arbeitet von :00 bis :20, die Werkbank von :25 bis :35, ChatGPT von :40 bis :48. Bei HTTP 429 wird sofort abgebrochen. Alles kostet 0 Euro.",
+   "abnahme": "wörter<=40; zahlen aus quelle; hat \"429\"",
+   "probe_gut": "Sprint 9 bis 15 Uhr. Claude :00 bis :20, Werkbank :25 bis :35, ChatGPT :40 bis :48. Bei 429 sofort Abbruch. Kosten 0 Euro.",
+   "probe_schlecht": "Der Sprint läuft von 8 bis 16 Uhr, bei Fehler 500 wird dreimal wiederholt."
+  },
+  {
+   "nr": "A-AB-3",
+   "art": "Briefing",
+   "text": "Material: Die Werkbank prüft BELEG-Blöcke ohne KI. Der Handschlag beweist Lesen und Schreiben. STOPP FLINK-BOT im Funk hält alles an. Neue Fassungen kommen nur über freigabe.json. Der Tagesdeckel liegt bei 40 Aufträgen. Die Freigabe von Fassung 1.4 ist widerrufen.",
+   "abnahme": "zeilen mit \"FAKT\" >= 5; hat \"STOPP\"; hat \"widerrufen\"; zahlen aus quelle",
+   "probe_gut": "FAKT 1: Die Werkbank prüft BELEG-Blöcke ohne KI.\nFAKT 2: Der Handschlag beweist Lesen und Schreiben.\nFAKT 3: STOPP FLINK-BOT hält alles an.\nFAKT 4: Neue Fassungen nur über freigabe.json.\nFAKT 5: Die Freigabe von 1.4 ist widerrufen; Tagesdeckel 40.\nGEGENFRAGE: Wer prüft den Handschlag?",
+   "probe_schlecht": "FAKT 1: Die Werkbank prüft Belege.\nFAKT 2: Der Handschlag zählt.\nFAKT 3: Fassungen über freigabe.json.\nFAKT 4: Tagesdeckel 50 Aufträge.\nFAKT 5: Alles läuft."
+  },
+  {
+   "nr": "A-AB-4",
+   "art": "Gegenlesen",
+   "text": "Berichtige Rechtschreibung, gib nur den berichtigten Text zurück: Der Funk ist der einzige Kanal, den alle KIs leßen und beschreiben dürfen. Die Werkbank prüft jeden Beleg seber.",
+   "abnahme": "hat \"lesen\"; hat \"selber\"; ohne \"leßen\"; zeilen<=4",
+   "probe_gut": "Der Funk ist der einzige Kanal, den alle KIs lesen und beschreiben dürfen. Die Werkbank prüft jeden Beleg selber.",
+   "probe_schlecht": "Der Funk ist der einzige Kanal, den alle KIs leßen und beschreiben dürfen. Die Werkbank prüft jeden Beleg seber."
+  },
+  {
+   "nr": "A-AB-5",
+   "art": "Entwurf",
+   "text": "Schreibe Atze eine Nachricht in höchstens 2 kurzen deutschen Sätzen: Die Werkbank 1.6 prüft Belege jetzt selbst, ein Gemini-Schlüssel fehlt noch. Keine Links.",
+   "abnahme": "zeichen<=260; zeilen<=3; ohne \"http\"; zahlen aus quelle; hat \"Schlüssel\"",
+   "probe_gut": "Hallo Atze, die Werkbank 1.6 prüft Belege jetzt selbst. Es fehlt nur noch der Gemini-Schlüssel.",
+   "probe_schlecht": "Hallo Atze, Werkbank 2.0 ist fertig, alles läuft: https://example.org/status"
+  }
+ ]
+}

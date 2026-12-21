@@ -784,6 +784,13 @@
      "b": "✓ 2/2"
     },
     {
+     "id": "P09a",
+     "name": "A/B-Werkzeug fürs Finale: 5 Aufgaben mit Prüffall, beide Seiten mit denselben Abnahme-Zeilen, fehlende Seite = fehlt",
+     "s": "lauf",
+     "p": "test ab.tests.js; repo flinkbot/tools/ab.json feld anzahl = 5; repo flinkbot/tools/ab.js hat \"zählt nie als bestanden\"",
+     "b": "✓ 3/3"
+    },
+    {
      "id": "P09",
      "name": "Leistungsvergleich und Abnahme",
      "s": "offen",

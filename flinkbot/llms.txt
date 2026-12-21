@@ -14,6 +14,7 @@ ABNAHME|Kopfzeile "Abnahme: <Prüfzeilen>" im Auftrag -> Werkbank hängt Etikett
 BELEG|Block am Funk-Ende "BELEG" / <Prüfzeilen> / "=== ENDE ===" -> Werkbank schreibt "BELEG-PRÜFUNG <Nr> ✓/✗". Ein Beleg beweist sich nie selbst
 HANDSCHLAG|Zeile "HANDSCHLAG?" -> Werkbank stellt 4er-Code; antworte "HANDSCHLAG <Name> <Code rückwärts>" -> gilt als liest+schreibt ✓
 PRUEF|Prüfzeilen (flinkbot/pruef.js): zeilen/zeichen/wörter OP n; hat/ohne/genau "x"; zahlen|links aus quelle; json; repo|live <pfad> hat "x"|da|sha <hex>|feld a.b=wert; funk hat "x"; test <name>
+AB|Finale-Messung: node flinkbot/tools/ab.js --messen <funk.txt> <direkt.json> · 5 Aufgaben A-AB-1..5 (tools/ab.json), dieselbe Abnahme für direkt und FLINK-BOT, fehlende Seite = fehlt
 POCKET|iPhone-Mehrleistung nur offiziell: Apple Kurzbefehle/App Intents/Teilen-Menü (Notizen, Fotos+Texterkennung, Zwischenablage, Ort, Kalender, Dateien). Kein Jailbreak, keine Fremd-/geleakten Tricks
 ## ARBEIT ABGEBEN (ans Ende des Funk, exakt so)
 AUFTRAG|AUFTRAG AN FLINK-BOT\nNr: <A-WER-hhmm>\nVon: <KI>\nArt: Entwurf|Zusammenfassen|Testfragen|Gegenlesen|Briefing\n<Material>\n=== ENDE ===
