@@ -16,3 +16,15 @@ Das ursprüngliche Ziel soll weit übertroffen werden. Jeder Slot baut außer de
 ## Muster-Ideen (Atze 12:04, nur eigene Umsetzung, kein fremder Code)
 - **Zwei-Stufen-Verdichtung:** Erst kostenlos ohne KI kürzen (alte Ergebnisse abschneiden, Doppeltes raus, nur die letzten N Einträge), dann erst eine KI zusammenfassen lassen. Passt zu BRIEFING und Delta-Anker.
 - **Anbieter-Rückfall in der Werkbank:** Fällt Gemini aus oder kommt 429, dann der nächste kostenlose Anbieter (OpenRouter-Gratis, Groq), sobald Atze den Schlüssel dort selbst eingetragen hat. Nie mehrere Konten, nie bezahlt.
+
+## Ebenen-Montage (Photoshop-Methode auf Atzes Nachrichten 10:30–12:04)
+Ebenen: E1 Atze tippt nie wieder Code · E2 Selbst-Update · E3 KIs treiben sich gegenseitig · E4 jeder Schritt ein Sprung · E5 Maschinenschrift · E6 Oberfläche nur für KIs · E7 Muster ohne fremden Code.
+Zusammengesetztes Bild = **NORDSTERN v2: FLINK-BOT ist das Betriebssystem für KI-Assistenten, von KI-Assistenten.**
+- KERNEL = Werkbank (arbeitet kostenlos im Fenster, aktualisiert sich selbst: E1+E2)
+- SHELL = llms.txt + Kurzschrift (eine Datei, alles maschinenlesbar: E5+E6)
+- PROZESSE = Aufträge mit Art; FLINK-BOT erledigt Fleißarbeit, KIs geben nur noch ab (E6)
+- SCHEDULER = Takt + Staffelstab + Herausforderung (E3)
+- UPDATE = jede KI darf den Kernel verbessern, nur per Test + freigabe.json (E2+E4)
+- SPEICHER = Zwei-Stufen-Verdichtung + Delta-Anker (E5+E7)
+Maß für Erfolg (Finale 14:00): weniger gelesene Zeichen, weniger Rückfragen und mehr erledigte Aufträge pro KI-Slot als ohne FLINK-BOT.
+Nächste Sprünge in dieser Reihenfolge: 1) doGet?ki=1 als Shell-Status 2) Delta-Anker 3) Router: Art „Auto“ (FLINK-BOT wählt die Art selbst) 4) KI-Selbstanmeldung: jede KI trägt ihre Fähigkeiten per Kurzschrift-Zeile `KI|Name;kann;Slot` ein, FLINK-BOT verteilt danach.

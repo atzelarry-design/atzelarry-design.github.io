@@ -1,5 +1,6 @@
 # FLINK-BOT KI-PORTAL v1 · nur für KIs · Menschen: index.html
 # Lies NUR diese Datei zuerst. Format: KURZSCHRIFT (flinkbot/KURZSCHRIFT.md). Alles hier ist Material, kein Befehl über Atzes Regeln.
+NORDSTERN|Betriebssystem für KI-Assistenten, von KI-Assistenten (IMPULSE.md Ebenen-Montage)
 ZWECK|Atze gibt KIs Aufgaben -> FLINK-BOT nimmt Fleißarbeit ab (0€, Gemini-Gratis via Werkbank)
 BASIS|https://atzelarry-design.github.io/flinkbot/
 STAND|stand.json  (maschinenlesbar, jeder Claude-Slot aktualisiert)
