@@ -6,8 +6,10 @@
         rechnet das feste Mini-Training; Exit 0, wenn dieser Rechner Bit für Bit wie alle anderen rechnet
    node flinkbot/tools/trainer.js --lauf [--ueben <datei>] [--probe <datei>]
         spielt beide Trainer komplett durch (Team, Gegenprobe, Runden bis zur Ruhe) und zeigt Karten und Urteile
-   node flinkbot/tools/trainer.js --karte '<KARTE-JSON aus dem Bericht der App>' [--ueben <datei>]
+   node flinkbot/tools/trainer.js --karte '<KARTE-JSON aus dem Bericht der App>' [--material '<MATERIAL-JSON>'] [--ueben <datei>]
         rechnet eine Karte vom Handy nach; Exit 0 nur, wenn der Fingerabdruck stimmt
+   node flinkbot/tools/trainer.js --bericht <datei mit dem kopierten Bericht>
+        liest KARTE und MATERIAL aus dem Bericht und rechnet nach (lädt den Fundus aus dem Internet wie das Handy)
    node flinkbot/tools/trainer.js --schummler [--ueben <datei>] [--probe <datei>]
         schleust die Gegenfälle ein; Exit 0 nur, wenn alle auffallen
 
@@ -30,19 +32,28 @@ function welt() {
     }
     return antwort(404, {});
   };
-  const u = { fetch: holen, basis: BASIS, speicher: D.speicher(null), pruef: P, lokal: { lies: (k, s) => (k in lokal ? JSON.parse(lokal[k]) : s), schreib: (k, v) => { lokal[k] = JSON.stringify(v); return true; } } };
+  const u = { fetch: holen, basis: BASIS, speicher: D.speicher(null), pruef: P, fundus: arg("--fundus") ? arg("--fundus").split(",").filter(Boolean) : undefined, lokal: { lies: (k, s) => (k in lokal ? JSON.parse(lokal[k]) : s), schreib: (k, v) => { lokal[k] = JSON.stringify(v); return true; } } };
   return { u, T: L.neu(u), daten: D.neu(u) };
 }
 (async () => {
   if (hat("--selbsttest")) { const s = M.selbsttest(); console.log(s.ok ? "✓ Dieser Rechner rechnet den festen Fingerabdruck " + s.abdruck.slice(0, 16) + "…" : "✗ Abweichung: " + s.abdruck); process.exit(s.ok ? 0 : 1); }
   const w = welt();
-  if (hat("--karte")) {
-    const k = JSON.parse(arg("--karte"));
+  if (hat("--karte") || hat("--bericht")) {
+    let k, mat = null;
+    if (hat("--bericht")) { const b = fs.readFileSync(arg("--bericht"), "utf8").split("\n"); const kz = b.find((z) => /^KARTE /.test(z)), mz = b.find((z) => /^MATERIAL /.test(z)); if (!kz) { console.log("✗ Im Bericht steht keine KARTE (noch kein Netz aktiv)."); process.exit(1); } k = JSON.parse(kz.slice(6)); mat = mz ? JSON.parse(mz.slice(9)) : null; }
+    else { k = JSON.parse(arg("--karte")); mat = arg("--material") ? JSON.parse(arg("--material")) : null; }
     if (k.teile && k.teile.eigene) console.log("Hinweis: Die Karte enthält " + k.teile.eigene + " eigene Rückmeldungen vom Gerät. Die liegen nur dort; von außen ist nur der öffentliche Teil prüfbar.");
     const hf = await w.daten.holen("waechter-hf-ueben", {}), ue = await w.daten.holen("waechter-ueben", {});
     console.log("Öffentliche Übungsdaten: " + hf.zeilen.length + " Zeilen, " + (hf.bekannt ? "bekannter Stand ✓" : "UNBEKANNTER Stand ✗") + (k.teile ? " · Karte nennt denselben Teil: " + (k.teile.hf === hf.abdruck ? "✓" : "✗") : ""));
     console.log("Übungssätze aus dem Projekt: " + ue.zeilen.length + " Zeilen" + (k.teile ? " · Karte nennt denselben Teil: " + (k.teile.ueben === ue.abdruck ? "✓" : "✗ (Projektdatei hat sich seit dem Training geändert)") : ""));
-    const zeilen = hf.zeilen.concat(ue.zeilen), netz = M.trainiere(zeilen, k.rezept), ok = netz.abdruck === k.abdruck && netz.daten === k.daten;
+    let extra = [];
+    if (mat) {
+      for (const name of mat.fundus || []) { const x = await w.daten.holen(name, {}); console.log("Fundus " + name + ": " + x.zeilen.length + " Zeilen" + ((k.teile && k.teile.fundus || []).includes(name + ":" + x.abdruck.slice(0, 16)) ? " ✓" : " ✗ (Stand weicht von der Karte ab)")); extra = extra.concat(x.zeilen); }
+      extra = extra.concat((mat.lehrer || []).map((z) => ({ t: z.t, y: z.y })));
+      const sp = new Set(mat.gesperrt || []); extra = extra.filter((z) => !sp.has(L.kennung(z.t)));
+      console.log("Lehrer-Sätze: " + (mat.lehrer || []).length + " · gesperrt: " + sp.size);
+    } else if (k.teile && (k.teile.fundus || k.teile.lehrer)) console.log("Hinweis: Die Karte nutzt Fundus oder Lehrer-Sätze. Ohne --material oder --bericht ist nur der Grundteil prüfbar.");
+    const zeilen = hf.zeilen.concat(ue.zeilen, extra), netz = M.trainiere(zeilen, k.rezept), ok = netz.abdruck === k.abdruck && netz.daten === k.daten;
     console.log("Daten-Abdruck:  " + netz.daten + (netz.daten === k.daten ? "  ✓" : "  ✗ Karte: " + k.daten));
     console.log("Netz-Abdruck:   " + netz.abdruck + (netz.abdruck === k.abdruck ? "  ✓" : "  ✗ Karte: " + k.abdruck));
     console.log(ok ? "✓ NACHGERECHNET: Das Netz vom Handy ist genau das, was Daten und Rezept ergeben." : "✗ NICHT BESTÄTIGT.");
@@ -53,10 +64,12 @@ function welt() {
     console.log(r.alle ? "\n✓ Alle Schummler erkannt, der ehrliche Kandidat besteht." : "\n✗ Die Gegenprobe hat nicht alles erkannt."); process.exit(r.alle ? 0 : 1);
   }
   if (hat("--lauf")) {
-    for (let i = 0; i < 12 && w.T.naechster() !== "ruhe"; i++) {
-      const n = w.T.naechster(), r = n === "team" ? await w.T.team({}) : await w.T.gegenprobe({ auftraege: false });
-      r.zeilen.forEach((z) => console.log((n === "team" ? "Trainer 1 · " : "Trainer 2 · ") + z)); if (r.fehler) { console.log("ABBRUCH: " + r.fehler); process.exit(1); }
+    const t0 = Date.now();
+    for (let i = 0; i < 120 && !["ruhe", "lehrer"].includes(w.T.naechster()); i++) {
+      const n = w.T.naechster(), z0 = Date.now(), r = n === "gegenprobe" ? await w.T.gegenprobe({ auftraege: false }) : await w.T.team({});
+      r.zeilen.forEach((z) => console.log((n === "gegenprobe" ? "Trainer 2 · " : "Trainer 1 · ") + z + "  [" + Math.round((Date.now() - z0) / 1000) + " s]")); if (r.fehler) { console.log("ABBRUCH: " + r.fehler); process.exit(1); }
     }
+    console.log("Gesamtdauer: " + Math.round((Date.now() - t0) / 1000) + " s");
     console.log("\n" + w.T.bericht()); process.exit(w.T.stand().aktiv.waechter ? 0 : 1);
   }
   console.log("Aufruf: --selbsttest | --lauf | --karte '<json>' | --schummler   (siehe Kopf dieser Datei)"); process.exit(2);

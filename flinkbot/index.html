@@ -1851,6 +1851,23 @@ function trainerAdapter(){
       if(!navigator.onLine || !lies("fb_luecken", []).length) return "";
       return lueckenSchliessen(melde).then(function(r){ return "Wissenslücken: " + r.neu + " von " + r.von + " mit Wikipedia geschlossen."; });
     },
+    /* 3.9 Lehrer: dein Gemini schreibt Übungssätze für die schwachen Stellen des Wächters. Nur nach Tipp, 429 = Abbruch ohne neuen Versuch.
+       Der Auftrag enthält nur öffentliche Übungssätze; die Schleuse schwärzt trotzdem vor dem Senden. */
+    lehrerDa: function(){ return navigator.onLine && !!schluessel(); },
+    lehrer: function(auftrag, signal){
+      var key = schluessel(); if(!key) return Promise.reject(new Error("Kein Gemini-Schlüssel"));
+      var modelle = STD_MODELLE.slice();
+      function versuch(i){
+        if(i >= modelle.length) return Promise.reject(new Error("Kein Gemini-Modell erreichbar"));
+        return fetch(GEM + "/" + encodeURIComponent(modelle[i]) + ":generateContent", {method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify({contents: [{role: "user", parts: [{text: auftrag}]}], generationConfig: {temperature: 0.9}}), signal: signal}).then(function(r){
+          if(r.status === 429){ var e = new Error("Gemini ist gerade voll (429)"); e.status = 429; throw e; }
+          if(r.status === 404) return versuch(i + 1);                    /* Modell gibt es nicht (mehr): nächstes, kein Wiederholen */
+          if(!r.ok){ var f = new Error("Gemini antwortet mit " + r.status); f.status = r.status; throw f; }
+          return r.json().then(function(j){ var k = (j.candidates || [])[0] || {}; return ((k.content || {}).parts || []).map(function(p){ return p.text || ""; }).join(""); });
+        });
+      }
+      return versuch(0);
+    },
     handyDa: function(){ return (HANDY_DA || !!LOKAL) && !!navigator.gpu; },
     handy: function(melde){
       if(!((HANDY_DA || LOKAL) && navigator.gpu)) return "";

@@ -4,7 +4,14 @@
    Nichts hier sendet Nutzerdaten. Geladen wird nur öffentliches Übungsmaterial (GET). */
 (function (root) {
   "use strict";
-  var M = root.FBMotor, D = root.FBDaten, L = root.FBLauf, U = { version: "3.0" };
+  var M = root.FBMotor, D = root.FBDaten, L = root.FBLauf, U = { version: "3.1" };
+  /* Kurzbeschreibung des Geräts für den Bericht (Beleg „läuft auf dem iPhone“). Kein Name, keine Kennung. */
+  function geraet() {
+    var a = String((root.navigator && root.navigator.userAgent) || ""), m = a.match(/(iPhone|iPad)[^)]*OS (\d+)[_.](\d+)/);
+    if (m) return m[1] + ", iOS " + m[2] + "." + m[3] + (/CriOS/.test(a) ? ", Chrome" : /FxiOS/.test(a) ? ", Firefox" : "");
+    if (/Android/.test(a)) return "Android";
+    return /Mac OS X/.test(a) ? "Mac" : /Windows/.test(a) ? "Windows" : /Linux/.test(a) ? "Linux" : "unbekannt";
+  }
   function lies(k, std) { try { var v = localStorage.getItem(k); return v === null ? std : JSON.parse(v); } catch (e) { return std; } }
   function schreib(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
@@ -28,7 +35,9 @@
     if (!el || !M || !D || !L) return null;
     stil(); opt = opt || {};
     var rolle = opt.rolle === "gegenprobe" ? "gegenprobe" : "team", istTeam = rolle === "team";
-    var T = L.neu({ fetch: function (a, b) { return root.fetch(a, b); }, basis: opt.basis, speicher: D.speicher(root.indexedDB), lokal: { lies: lies, schreib: schreib }, pruef: root.FBPruef });
+    var T = L.neu({ fetch: function (a, b) { return root.fetch(a, b); }, basis: opt.basis, speicher: D.speicher(root.indexedDB), lokal: { lies: lies, schreib: schreib }, pruef: root.FBPruef, geraet: geraet() });
+    function lehrerDa() { return !!(istTeam && opt.adapter && typeof opt.adapter.lehrer === "function" && (!opt.adapter.lehrerDa || opt.adapter.lehrerDa())); }
+    if (istTeam) T.lehrerMelden(lehrerDa());
     var laeuft = null, sperre = null, ergebnis = null, statusText = "", statusF = false, auto = null;
     el.innerHTML = '<div class="tr"><div class="tr-kopf"><span class="tr-nr">Trainer ' + (istTeam ? "1" : "2") + '</span><b>' + (istTeam ? "Team" : "Gegenprobe") + '</b></div>' +
       '<p class="tr-zweck">' + (istTeam ? "Lädt Übungsmaterial ins Handy, übt und gibt einen Kandidaten ab. Prüffragen sieht dieser Trainer nie." : "Rechnet das Training selbst nach und prüft an Fällen, die Trainer 1 nie gesehen hat. Übernimmt nur, was besteht und klar besser ist. Braucht keine KI und keinen Schlüssel.") + '</p>' +
@@ -50,7 +59,19 @@
         : "Der Wächter erkennt, wenn ein fremder Text (Webseite, Auftrag, eingefügte Antwort) die KI umlenken will. Nach dem ersten Training und der Gegenprobe schützt er mit." + (!istTeam && !fb.runde && !wartet ? " Tipp: Starte in FLINK-BOT und wechsle über den großen Knopf hierher. Nur dann teilen sich beide denselben Speicher." : "");
       var punkte = fb.verlauf.slice(-8).map(function (v) { return '<i class="' + (v === "übernommen" ? "ja" : v === "behalten" ? "nein" : "x") + '" title="' + esc(v) + '"></i>'; }).join("");
       return '<div class="tr-fz"><b>🛡 Wächter</b><span class="tr-marke ' + marke[0] + '">' + marke[1] + '</span></div><div class="tr-klein">' + esc(text) + '</div>' +
-        (fb.runde ? '<div class="tr-punkte">' + punkte + '</div><div class="tr-klein">Runde ' + fb.runde + (fb.ruht ? " · ruht, bis neues Material da ist" : "") + (T.eigene().length ? " · " + T.eigene().length + (T.eigene().length === 1 ? " Rückmeldung" : " Rückmeldungen") + " von dir" : "") + '</div>' : '');
+        (fb.runde ? '<div class="tr-punkte">' + punkte + '</div><div class="tr-klein">Runde ' + fb.runde + (fb.ruht ? " · " + ruhtText() : "") + (T.eigene().length ? " · " + T.eigene().length + (T.eigene().length === 1 ? " Rückmeldung" : " Rückmeldungen") + " von dir" : "") + '</div>' + materialHtml() : '');
+    }
+    function ruhtText() {
+      var n = T.naechster(), li = T.lehrerInfo();
+      if (n === "mehr") return "ruht, neues Material aus dem Internet wartet";
+      if (n === "lehrer") return "ruht, der Lehrer kann neues Material schreiben";
+      if (li.grund === "fertig") return "fertig: neues Material bringt nichts mehr";
+      if (li.grund === "heute") return "ruht bis morgen (Lehrer hat heute genug geschrieben)";
+      return "ruht, bis neues Material da ist";
+    }
+    function materialHtml() {
+      var f = T.fundusInfo(), li = T.lehrerInfo(); if (!f.genutzt.length && !li.saetze) return "";
+      return '<div class="tr-klein">Material: ' + f.genutzt.length + " von " + f.alle.length + " Quellen aus dem Internet" + (li.saetze ? " · " + li.saetze + " Sätze vom Lehrer" : "") + "</div>";
     }
     /* Zweite Karte: Fleißarbeit für andere KIs. FLINK-BOT erledigt die Aufträge, Trainer 2 rechnet die Abnahme-Zeilen nach. */
     function aufHtml() {
@@ -67,10 +88,13 @@
       if (istTeam) {
         if (n === "team") return '<button class="tr-haupt" data-tr="los">▶ ' + (erste ? "Training starten" : "Nächste Runde üben") + '<small>lädt Material und übt im Handy</small></button>';
         if (n === "gegenprobe") return '<a class="tr-haupt" data-tr="wechsel" href="' + esc(andereUrl(false)) + '">➡ Weiter zur Gegenprobe<small>öffnet die Schaltzentrale (Trainer 2)</small></a>';
+        if (n === "mehr") return '<button class="tr-haupt" data-tr="los">▶ Neues Material aus dem Internet<small>lädt offene Übungsdaten und übt damit</small></button>';
+        if (n === "lehrer") return lehrerDa() ? '<button class="tr-haupt" data-tr="los">▶ Neues Material vom Lehrer<small>dein Gemini schreibt Übungssätze, das Handy übt damit</small></button>' : '<button class="tr-haupt" disabled>Für neues Material fehlt ein Gemini-Schlüssel<small>⚙️ Einstellungen</small></button>';
         return '<button class="tr-haupt" data-tr="los"' + (opt.adapter ? "" : " disabled") + '>✓ Fertig geübt' + (opt.adapter ? "<small>Tippen erledigt wartende Aufträge und Wissenslücken</small>" : "") + '</button>';
       }
       if (n === "gegenprobe") return '<button class="tr-haupt" data-tr="los">▶ Gegenprobe starten<small>rechnet nach und prüft, ohne KI</small></button>';
       if (n === "team") return '<a class="tr-haupt" data-tr="wechsel" href="' + esc(andereUrl(false)) + '">➡ Weiter zum Training<small>öffnet FLINK-BOT (Trainer 1)</small></a>';
+      if (n === "mehr" || n === "lehrer") return '<a class="tr-haupt" data-tr="wechsel" href="' + esc(andereUrl(false)) + '">➡ Weiter zum Training<small>dort gibt es neues Material</small></a>';
       return '<button class="tr-haupt" data-tr="los">✓ Alles geprüft<small>Tippen prüft erledigte Aufträge noch einmal nach</small></button>';
     }
     function logHtml() {
@@ -98,17 +122,25 @@
         laeuft = null; wach(false); ergebnis = r;
         if (ctl.signal.aborted) melde("Gestoppt."); else if (r.fehler) melde(r.fehler, true); else melde(r.zeilen.length ? "Fertig." : "Nichts zu tun.");
         male(); if (typeof opt.fertig === "function") try { opt.fertig(r); } catch (e) { }
-        var n = T.naechster();
-        if (!ctl.signal.aborted && !r.fehler && !r.teilfehler && T.dauerErlaubt() && ((istTeam && n === "gegenprobe") || (!istTeam && n === "team"))) {
+        var n = T.naechster(), gut = !ctl.signal.aborted && !r.fehler && !r.teilfehler;
+        if (gut && T.dauerErlaubt() && ((istTeam && n === "gegenprobe") || (!istTeam && (n === "team" || n === "mehr" || n === "lehrer")))) {
           melde((statusText ? statusText + " " : "") + "Wechsle gleich von selbst zu Trainer " + (istTeam ? "2" : "1") + " …");
           auto = setTimeout(function () { if (T.dauerErlaubt()) { T.dauerWechsel(); location.href = andereUrl(true); } }, 2200);
-        } else if (T.dauerErlaubt() && n === "ruhe") { T.dauerAus(); melde("Fertig. Beide Trainer haben alles durch: Mit dem jetzigen Material wird nichts mehr besser."); male(); }
+        } else if (gut && T.dauerErlaubt() && istTeam && (n === "team" || n === "mehr")) {
+          melde((statusText ? statusText + " " : "") + "Mache gleich von selbst weiter …"); auto = setTimeout(function () { if (T.dauerErlaubt()) start(false); }, 2200);
+        } else if (istTeam && n === "lehrer" && !r.fehler) { melde(lehrerDa() ? "Tippe auf den Knopf: Dann schreibt dein Gemini neues Übungsmaterial." : "Das Material aus dem Internet ist durch. Für mehr fehlt ein Gemini-Schlüssel (⚙️ Einstellungen)."); }
+        else if (n === "ruhe" && !r.fehler) {
+          if (T.dauerErlaubt()) T.dauerAus();
+          var li = T.lehrerInfo();
+          melde(li.grund === "fertig" ? "Fertig. Auch neues Material bringt nichts mehr. Jetzt bei Claude melden und den Bericht mitbringen." : li.grund === "heute" ? "Für heute fertig. Der Lehrer hat genug geschrieben. Morgen geht es weiter." : "Fertig mit allem Material, das es ohne Lehrer gibt."); male();
+        }
       }, function (e) { laeuft = null; wach(false); melde("Das hat nicht geklappt: " + String(e && e.message || e).slice(0, 140), true); male(); });
     }
     function klick() {
       if (auto) { clearTimeout(auto); auto = null; }
       if (laeuft) { T.dauerAus(); laeuft.abort(); return; }
       if (q("dauer").checked) T.dauerAn(120); else T.dauerAus();
+      if (istTeam) T.lehrerMelden(lehrerDa());
       start(true);
     }
     q("dauer").onchange = function () { if (this.checked) T.dauerAn(120); else { T.dauerAus(); if (auto) { clearTimeout(auto); auto = null; melde("Selbstlauf aus."); } } };
@@ -125,7 +157,9 @@
       }, function (e) { k.disabled = false; melde("Der Schummler-Test ging gerade nicht: " + String(e && e.message || e).slice(0, 120), true); });
     };
     /* Selbsttest des Geräts und Speicher-Auskunft */
-    var st = M.selbsttest(), info = ["Rechen-Selbsttest dieses Geräts: " + (st.ok ? "bestanden ✓ (rechnet Bit für Bit wie der Prüfrechner)" : "NICHT bestanden"), "Übungsdaten: deepset/prompt-injections (Apache-2.0, Hugging Face) und eigene Sätze aus dem Projekt. Geladen wird nur öffentliches Material, gesendet wird nichts."];
+    var st = M.selbsttest(), info = ["Rechen-Selbsttest dieses Geräts: " + (st.ok ? "bestanden ✓ (rechnet Bit für Bit wie der Prüfrechner)" : "NICHT bestanden"), "Übungsdaten: deepset/prompt-injections (Apache-2.0, Hugging Face) und eigene Sätze aus dem Projekt. Geladen wird nur öffentliches Material, gesendet wird nichts.",
+      "Material aus dem Internet (nur Übung, nur offene Lizenzen): " + (D.FUNDUS || []).map(function (n) { var x = D.QUELLEN[n] || {}; return (x.titel || n) + " (" + x.lizenz + ")"; }).join(", ") + ". Sätze, die Prüfungsfällen gleichen, sperrt die Gegenprobe.",
+      "Lehrer: dein eigenes Gemini, nur wenn du tippst, höchstens " + L.LEHRER.proTag + "-mal am Tag. Er sieht nur öffentliche Übungssätze, nie Prüffragen und nie deine eigenen Sätze."];
     if (!st.ok) sperre = "Dieses Gerät rechnet anders als der Prüfrechner. Bitte bei Claude melden.";
     q("info").innerHTML = info.map(esc).join("<br>");
     try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { info.push("Speicher im Handy: " + (Math.round((e.usage || 0) / 104857.6) / 10) + " MB belegt, etwa " + Math.round((e.quota || 0) / 1073741824) + " GB für diese Website verfügbar."); q("info").innerHTML = info.map(esc).join("<br>"); }, function () { }); } catch (e) { }
@@ -133,7 +167,7 @@
     male();
     T.laden().then(function () { if (typeof opt.bereit === "function") opt.bereit(T); });
     /* Selbstlauf: nur wenn kurz vorher auf diesem Gerät eingeschaltet und die Adresse es verlangt. Dann nur Rechenarbeit, keine KI-Aufrufe. */
-    if (opt.autostart && T.dauerErlaubt() && !sperre) { var n0 = T.naechster(); if ((istTeam && n0 === "team") || (!istTeam && n0 === "gegenprobe")) setTimeout(function () { start(false); }, 600); else if (n0 === "ruhe") T.dauerAus(); }
+    if (opt.autostart && T.dauerErlaubt() && !sperre) { var n0 = T.naechster(); if ((istTeam && (n0 === "team" || n0 === "mehr")) || (!istTeam && n0 === "gegenprobe")) setTimeout(function () { start(false); }, 600); else if (n0 === "ruhe") T.dauerAus(); }
     return { trainer: T, male: male, start: start, stopp: function () { if (laeuft) laeuft.abort(); } };
   };
   root.FBTrainerUI = U;
