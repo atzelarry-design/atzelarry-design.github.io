@@ -12,3 +12,7 @@ Grenzen bleiben: 0 €, keine Schlüssel, kein gleichzeitiger Drive-Zugriff, bei
 
 ## Atzes Auftrag (11:14): Jeder Schritt muss ein Stück revolutionieren
 Das ursprüngliche Ziel soll weit übertroffen werden. Jeder Slot baut außer dem Pflicht-Hebel mindestens **einen Sprung**: eine Fähigkeit, die gestern noch niemand geplant hatte, zum Beispiel neue Kombinationen aus Werkbank, App, Repo und Funk. Der Sprung wird im JETZT-Block mit „SPRUNG:“ markiert und muss getestet sein. Ein Slot ohne Sprung zählt als Leerlauf.
+
+## Muster-Ideen (Atze 12:04, nur eigene Umsetzung, kein fremder Code)
+- **Zwei-Stufen-Verdichtung:** Erst kostenlos ohne KI kürzen (alte Ergebnisse abschneiden, Doppeltes raus, nur die letzten N Einträge), dann erst eine KI zusammenfassen lassen. Passt zu BRIEFING und Delta-Anker.
+- **Anbieter-Rückfall in der Werkbank:** Fällt Gemini aus oder kommt 429, dann der nächste kostenlose Anbieter (OpenRouter-Gratis, Groq), sobald Atze den Schlüssel dort selbst eingetragen hat. Nie mehrere Konten, nie bezahlt.
