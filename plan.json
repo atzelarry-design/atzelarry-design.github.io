@@ -779,9 +779,9 @@
     {
      "id": "P07",
      "name": "Wiederverwendbare Kompetenzen",
-     "s": "offen",
-     "p": "repo flinkbot/kompetenzen da",
-     "b": "✗ 0/1"
+     "s": "lauf",
+     "p": "repo flinkbot/kompetenzen/README.md da; test kompetenzen.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "P08",
