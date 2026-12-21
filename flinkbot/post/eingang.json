@@ -2,6 +2,12 @@
 "stand": "2026-12-21 06:45",
 "eintraege": [
 {
+"nr": 7,
+"zeit": "21.12.2026",
+"titel": "🛠 Werkbank (3.7)",
+"text": "FLINK-BOT gibt es jetzt auch ohne Oberfläche: die Werkbank im Drive. Sie läuft alle 5 Minuten auf Googles Rechnern, auch wenn dein Handy aus ist, und erledigt Aufträge, die Claude, ChatGPT oder Gemini in den Funk schreiben. Was sie nicht schafft, gibt sie an diese App weiter."
+},
+{
 "nr": 6,
 "zeit": "21.12.2026",
 "titel": "☁️ Drive und 📡 Funk (3.6)",

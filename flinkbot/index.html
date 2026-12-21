@@ -288,7 +288,7 @@ body.einfach .pro{display:none !important}
 <script src="schwarm.js"></script>
 <script src="sammlung.js"></script>
 <script>
-var VERSION = "3.6 Beta";
+var VERSION = "3.7 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -1442,7 +1442,9 @@ function funkTakt(){
   if(FUNK.laeuft || !gToken() || !navigator.onLine) return Promise.resolve(0);
   FUNK.laeuft = true; FUNK.zeit = Date.now(); var neu = 0;
   return funkLesen().then(function(t){
-    var heute = new Date().toISOString().slice(0, 10), tag = lies("fb_funk_tag", {}), anz = tag.d === heute ? tag.n : 0;
+    var heute = new Date().toISOString().slice(0, 10), tag = lies("fb_funk_tag", {}), anz = tag.d === heute ? tag.n : 0, holen = [];
+    var res = {}, rre = /IN ARBEIT: (A-[A-Za-z0-9-]+) · (\d{4}-\d\d-\d\dT[\d:.]+Z)/g, rm; while((rm = rre.exec(t))) res[rm[1]] = Date.parse(rm[2]);
+    var werkbank = /\(Werkbank\)|FLINK-BOT Werkbank \(/.test(t), gesehen = lies("fb_funk_gesehen", {}), jetzt = Date.now();
     var ab = t.indexOf("--- EINTRÄGE ---");
     funkBloecke(ab >= 0 ? t.slice(ab) : t).forEach(function(b){
       if(/<dein Name>|<der Auftrag|<deine Antwort/.test(b.zeilen.join("\n"))) return;
@@ -1459,13 +1461,21 @@ function funkTakt(){
       } else if(b.typ === "auftrag"){
         var roh = b.zeilen.join("\n"), au = aufLesen(roh, "KI");
         if(!/^\s*Nr\s*:/im.test(roh)) au.nr = "A-F" + funkHash(au.text);
-        if(t.indexOf("Auf Auftrag: " + au.nr) >= 0) return;
+        if(t.indexOf("Auf Auftrag: " + au.nr) >= 0 || t.indexOf("WEITER ANS HANDY: " + au.nr) >= 0) return;
         if(lies("fb_auftraege", []).some(function(x){ return x.nr === au.nr; })) return;
+        if(res[au.nr] && jetzt - res[au.nr] < 30 * 60000) return;
+        var fuerHandy = /^\s*An\s*:\s*(Handy|iPhone|App)/im.test(roh);
+        if(!gesehen[au.nr]) gesehen[au.nr] = jetzt;
+        if(werkbank && !fuerHandy && jetzt - gesehen[au.nr] < 6 * 60000) return;
         if(anz >= 20) return; anz++;
-        au.quelle = "funk"; aufDazu([au]); neu++;
+        au.quelle = "funk"; holen.push(au);
       }
     });
-    schreib("fb_funk_tag", {d: heute, n: anz});
+    var gk = Object.keys(gesehen); if(gk.length > 100) gk.sort(function(a, b){ return gesehen[a] - gesehen[b]; }).slice(0, gk.length - 100).forEach(function(k){ delete gesehen[k]; });
+    schreib("fb_funk_gesehen", gesehen); schreib("fb_funk_tag", {d: heute, n: anz});
+    if(holen.length) return funkSchreiben(holen.map(function(a){ return "⏳ IN ARBEIT: " + a.nr + " · " + new Date().toISOString() + " (Handy)"; }).join("\n")).then(function(){ aufDazu(holen); neu += holen.length; return t; }, function(){ return t; });
+    return t;
+  }).then(function(t){
     if(neu){ sichern(); FUNK.neu = true; schreib("fb_funk_neu", (lies("fb_funk_neu", 0) || 0) + neu); postPunkt(); if($("ov_post").classList.contains("offen")){ postZettelZeige(); aufZeige(); } }
     schreib("fb_funk_zuletzt", Date.now()); googleZeige();
     return aufLauf(3);

@@ -1,0 +1,112 @@
+/* Labortest der Werkbank: Google Apps Script wird nachgebaut (Drive, Docs, Gemini, OpenRouter, Trigger, Eigenschaften). */
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const W = path.join(__dirname, "..", "werkbank");
+let ok = 0, n = 0; const t = (name, b) => { n++; if (b) ok++; else console.log("FEHLT: " + name); };
+function welt(o) {
+  o = o || {};
+  const D = { doc: o.doc === undefined ? null : o.doc, id: "DOC9", docsAus: !!o.docsAus, voll: new Set(o.voll || []), log: [], trig: [], props: Object.assign({ GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST" }, o.props || {}), rufe: [] };
+  const antwort = (code, text) => ({ getResponseCode: () => code, getContentText: () => text });
+  function holen(url, p) {
+    p = p || {}; const m = (p.method || "get").toLowerCase(), body = p.payload ? (typeof p.payload === "string" ? p.payload : Buffer.from(p.payload).toString("utf8")) : "";
+    D.rufe.push(m + " " + url.split("?")[0]);
+    if (url.includes("googleapis.com/drive/v3/files/") && url.includes("?fields=id,trashed")) return D.doc === null ? antwort(404, "{}") : antwort(200, JSON.stringify({ id: D.id, trashed: false }));
+    if (url.includes("/drive/v3/files?q=")) return antwort(200, JSON.stringify({ files: D.doc === null ? [] : [{ id: D.id }] }));
+    if (url.includes("upload/drive/v3/files?uploadType=multipart")) { D.doc = body.split("\r\n\r\n")[2].split("\r\n--")[0]; return antwort(200, JSON.stringify({ id: D.id })); }
+    if (url.includes("/export?mimeType=text/plain")) return D.doc === null ? antwort(404, "") : antwort(200, "\ufeff" + D.doc.replace(/\n/g, "\r\n"));
+    if (url.includes("uploadType=media") && m === "patch") { D.doc = body; return antwort(200, "{}"); }
+    if (url.includes("docs.googleapis.com")) { if (D.docsAus) return antwort(403, "{}"); D.doc += JSON.parse(body).requests[0].insertText.text; return antwort(200, "{}"); }
+    if (url.startsWith("https://generativelanguage.googleapis.com/v1beta/models?")) return antwort(200, JSON.stringify({ models: ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemma-3-27b-it", "gemini-3-pro"].map((x) => ({ name: "models/" + x })) }));
+    if (url.includes(":generateContent")) {
+      const mod = decodeURIComponent(url.split("/models/")[1].split(":")[0]), b = JSON.parse(body), txt = b.contents[0].parts[0].text;
+      D.log.push({ mod, sys: !!b.system_instruction, txt });
+      if (D.voll.has(mod) || D.voll.has("*")) return antwort(429, "{}");
+      const out = txt.includes("unabhängige Gehirne haben Vorschläge") ? "Zusammengeführt: 3 Prüffragen mit Lösung.\n\nBESTE: A" : "Vorschlag von " + mod;
+      return antwort(200, JSON.stringify({ candidates: [{ content: { parts: [{ text: out }] } }] }));
+    }
+    if (url === "https://openrouter.ai/api/v1/models") return antwort(200, JSON.stringify({ data: [{ id: "meta-llama/llama-3.3-70b-instruct:free" }, { id: "openai/gpt-4o" }] }));
+    if (url.includes("openrouter.ai/api/v1/chat/completions")) { const b = JSON.parse(body); if (D.voll.has("*")) return antwort(429, "{}"); return antwort(200, JSON.stringify({ choices: [{ message: { content: "Vorschlag von " + b.model } }] })); }
+    return antwort(404, "{}");
+  }
+  const props = { getProperty: (k) => (k in D.props ? D.props[k] : null), setProperty: (k, v) => { D.props[k] = String(v); } };
+  const ctx = {
+    console, JSON, Date, Math, Object, String, Number, Array, Error, RegExp, encodeURIComponent, decodeURIComponent, parseInt, Buffer,
+    PropertiesService: { getScriptProperties: () => props },
+    UrlFetchApp: { fetch: (u, p) => holen(u, p), fetchAll: (l) => l.map((r) => holen(r.url, r)) },
+    ScriptApp: { getOAuthToken: () => "ya29.TOKENTOKENTOKENTOKENTOKEN", getProjectTriggers: () => D.trig, deleteTrigger: (x) => { D.trig = D.trig.filter((y) => y !== x); },
+      newTrigger: (f) => ({ timeBased: () => ({ everyMinutes: (mi) => ({ create: () => { D.trig.push({ getHandlerFunction: () => f, mi }); } }) }) }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => !D.gesperrt, releaseLock: () => {} }) },
+    Utilities: { getUuid: () => "1234abcd-0000-0000-0000-1234567890ab", newBlob: (s) => ({ getBytes: () => Buffer.from(s, "utf8") }), formatDate: () => "20261221-073000" },
+    Logger: { log: (x) => D.logger = (D.logger || []).concat([x]) },
+    ContentService: { createTextOutput: (s) => ({ s, setMimeType: function () { return this; } }), MimeType: { JSON: "json" } }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(W, "Schwarm.gs"), "utf8"), ctx);
+  vm.runInContext(fs.readFileSync(path.join(W, "Werkbank.gs"), "utf8"), ctx);
+  return { D, ctx };
+}
+const AUF = (x) => "\nAUFTRAG AN FLINK-BOT\nVon: Claude\nArt: Testfragen\n" + (x || "Schreibe 3 Prüffragen zur Prozentrechnung mit Lösung.") + "\n=== ENDE ===\n";
+// 1 Einrichten
+let { D, ctx } = welt();
+ctx.einrichten();
+t("Funk angelegt mit Kopf", D.doc && D.doc.startsWith("FLINK-BOT FUNK"));
+t("Trigger alle 5 Minuten, genau einer", D.trig.length === 1 && D.trig[0].mi === 5);
+ctx.einrichten(); t("Zweites Einrichten: immer noch ein Trigger", D.trig.length === 1);
+t("Geheimwort angelegt", /^[0-9a-f]{24}$/.test(D.props.GEHEIM));
+t("Muster im Kopf nicht als Auftrag", !D.doc.includes("IN ARBEIT"));
+const kopfApp = require("fs").readFileSync(path.join(__dirname, "..", "index.html"), "utf8").match(/var FUNK_KOPF = ("(?:[^"\\]|\\.)*");/)[1];
+t("Kopf identisch mit der App", D.doc.startsWith(JSON.parse(kopfApp).trim().slice(0, 300)));
+// 2 Auftrag erledigen
+D.doc += AUF();
+let r = ctx.takt();
+t("Auftrag erledigt", /erledigt/.test(r) && D.doc.includes("=== FLINK-BOT ERGEBNIS ===") && D.doc.includes("Zusammengeführt: 3 Prüffragen"));
+const EIN = () => D.doc.split("--- EINTRÄGE ---")[1];
+t("Reserviert vor der Arbeit", EIN().indexOf("IN ARBEIT: A-F") >= 0 && EIN().indexOf("IN ARBEIT: A-F") < EIN().indexOf("=== FLINK-BOT ERGEBNIS ==="));
+t("BESTE-Zeile entfernt", !/BESTE:/.test(D.doc));
+t("Gemini Pro nie gefragt", !D.log.some((x) => /pro/.test(x.mod)));
+t("Gemma ohne system_instruction", D.log.filter((x) => /gemma/.test(x.mod)).every((x) => !x.sys));
+t("Bestenliste gespeichert", JSON.parse(D.props.BUCH).m && Object.keys(JSON.parse(D.props.BUCH).m).length >= 2);
+r = ctx.takt(); t("Zweiter Takt: nichts doppelt", r === "nichts Neues" && EIN().split("=== FLINK-BOT ERGEBNIS ===").length === 2);
+// 3 An Handy bleibt liegen
+D.doc += "\nAUFTRAG AN FLINK-BOT\nAn: Handy\nVon: Claude\nArt: Entwurf\nNur fürs Handy.\n=== ENDE ===\n";
+r = ctx.takt(); t("An: Handy bleibt fürs iPhone", r === "nichts Neues");
+// 4 Alle voll -> ans Handy
+({ D, ctx } = welt({ voll: ["*"] })); ctx.einrichten(); D.doc += AUF("Fasse den Text zusammen: Hallo Welt.");
+r = ctx.takt(); t("Alle voll: ans Handy weitergegeben", /ans Handy/.test(r) && D.doc.includes("WEITER ANS HANDY: A-F") && /Nr: A-F\w+-H\nAn: Handy/.test(D.doc));
+r = ctx.takt(); t("Weitergegebenes nicht nochmal", r === "nichts Neues");
+// 5 Kein Schlüssel -> ans Handy, Hinweis
+({ D, ctx } = welt({ props: { GEMINI_KEY: "" } })); ctx.einrichten(); D.doc += AUF();
+t("Kein Schlüssel: Hinweis im Log", D.logger.some((x) => /Noch kein Schlüssel/.test(x)));
+ctx.takt(); t("Kein Schlüssel: ans Handy", D.doc.includes("Kein Schlüssel in der Werkbank"));
+// 6 Fremde Reservierung respektieren, alte freigeben
+({ D, ctx } = welt()); ctx.einrichten();
+D.doc += "\nAUFTRAG AN FLINK-BOT\nNr: A-TEST-1\nVon: Claude\nArt: Entwurf\nSchreib einen Satz.\n=== ENDE ===\n⏳ IN ARBEIT: A-TEST-1 · " + new Date().toISOString() + " (Handy)\n";
+t("Frische Reservierung respektiert", ctx.takt() === "nichts Neues");
+D.doc = D.doc.replace(/IN ARBEIT: A-TEST-1 · [^ ]+/, "IN ARBEIT: A-TEST-1 · " + new Date(Date.now() - 31 * 60000).toISOString());
+t("Alte Reservierung (31 Min) wird übernommen", /A-TEST-1 erledigt/.test(ctx.takt()));
+// 7 Höchstens 3 pro Takt, Tageslimit
+({ D, ctx } = welt()); ctx.einrichten(); for (let i = 0; i < 5; i++) D.doc += AUF("Aufgabe Nummer " + i);
+r = ctx.takt(); t("Höchstens 3 pro Takt", r.split(";").length === 3);
+D.props.TAG = JSON.stringify({ d: new Date().toISOString().slice(0, 10), n: 40 }); t("Tageslimit 40 greift", ctx.takt() === "nichts Neues");
+// 8 Docs-Schnittstelle aus -> Umweg, Inhalt bleibt
+({ D, ctx } = welt({ docsAus: true })); ctx.einrichten(); D.doc += AUF(); const vor = D.doc.trim(); ctx.takt();
+t("Umweg: alter Inhalt bleibt, Ergebnis dazu", D.doc.startsWith(vor.slice(0, 400)) && D.doc.includes("=== FLINK-BOT ERGEBNIS ===") && D.props.UMWEG === "true");
+// 9 Schlüssel nie im Funk
+({ D, ctx } = welt()); ctx.einrichten(); D.doc += AUF("Mein Schlüssel AIzaSyGEHEIMGEHEIMGEHEIMGEHEIM123 bitte prüfen"); ctx.takt();
+const nachAuftrag = D.doc.split("bitte prüfen\n=== ENDE ===")[1] || "";
+t("Werkbank schreibt nie Schlüssel in den Funk", nachAuftrag.includes("=== FLINK-BOT ERGEBNIS ===") && !/AIzaSy|ya29\./.test(nachAuftrag));
+t("Schlüssel geht nicht an die Gehirne", D.log.every((x) => !/AIzaSyGEHEIM/.test(x.txt)));
+// 10 Sperre
+D.gesperrt = true; t("Läuft nicht doppelt (Sperre)", ctx.takt() === "läuft schon"); D.gesperrt = false;
+// 11 iPhone-Eingang
+({ D, ctx } = welt()); ctx.einrichten();
+let a = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: "falsch", auftrag: "Hallo" }) } }).s); t("Falsches Geheimwort abgelehnt", !a.ok);
+a = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Schreib mir drei Reime auf Haus." }) } }).s);
+t("Richtiges Geheimwort: Auftrag im Funk", a.ok && /^A-I/.test(a.nr) && D.doc.includes("Nr: " + a.nr));
+let g = JSON.parse(ctx.doGet({ parameter: { geheim: D.props.GEHEIM, nr: a.nr } }).s); t("Abholen vorher: wartet", g.ok && !g.fertig && g.hinweis === "wartet");
+ctx.takt(); g = JSON.parse(ctx.doGet({ parameter: { geheim: D.props.GEHEIM, nr: a.nr } }).s);
+t("Abholen nachher: Ergebnis", g.fertig && /Zusammengeführt/.test(g.ergebnis) && !/=== ENDE/.test(g.ergebnis));
+g = JSON.parse(ctx.doGet({ parameter: { geheim: "", nr: a.nr } }).s); t("Abholen ohne Geheimwort abgelehnt", !g.ok);
+// 12 Gelöschter Funk wird neu angelegt
+D.doc = null; ctx.takt(); t("Gelöschter Funk neu angelegt", D.doc && D.doc.startsWith("FLINK-BOT FUNK"));
+console.log(ok + " von " + n + " Werkbank-Tests bestanden");
+process.exit(ok === n ? 0 : 1);
