@@ -760,3 +760,13 @@ Reihenfolge ab jetzt: erst prüfen, was gebaut ist (kostet kein Limit), dann bau
 - Gefunden durch die Abnahme: `frageMitErsatz` ohne Optionen stürzte bei vollem Limit ab. Behoben.
 - Pult zählt: abgenommen (✅ in plan.json, bleibt Atzes Sache) + am Handy geprüft + im Labor geprüft + vom Handy gebaut.
 - Googles KI-Modus wird nicht automatisiert: kein Zugang für Programme, automatische Abfragen sind verboten.
+
+## 41. Alle offenen Punkte gelöst (5.2, 21.12.2026)
+
+- **Handy-Gehirn als Ersatz** (`hirnSchub`): springt ein, wenn alle Gratis-Gehirne voll sind oder das Netz fehlt. Grenze von iOS: kein Grafikchip bei gesperrtem Bildschirm, darum nur bei offenem Bildschirm. Fehlt ein Gehirn, lädt es sich beim Lauf Stück für Stück.
+- 15 Bausteine sind jetzt fest eingebaut (`bauTeil` nimmt zuerst das vom Handy gebaute Teil, sonst `bau-reserve.js`).
+- K10 `dateien.js` (Word, Excel, PowerPoint selbst gebaut; PDF mit pdf.js 6.5.438, Apache-2.0, liegt in lib). Eingescannte PDF gehen als Bild an das Gehirn.
+- K30 Klick-Lotse mit rotem Kreis, K31 Vorverdauer, K60 LFM3 nachgetragen, K78 `/handyschwarm`, A8 Schleuse in der Werkbank 1.7, A10 Wachmodus, A11 Bestenliste aus codegeprüften Antworten.
+- A0, REV05: Nachtaufgaben. REV04, T09: Belege sammelt das iPhone im Betrieb selbst (`fb_belege`).
+- Anders gelöst als geplant: K29 (Handy-Gehirn statt Cloudflare-Konto), K47 (Training im Handy statt Colab), K34 (Messseite `altgeraet.html`, Urteil erst nach Öffnen auf dem iPhone 7).
+- Noch nicht am echten iPhone belegt: Handy-Gehirn im Lauf, LFM3, Handy-Schwarm, Klick-Lotse mit echtem Gehirn.

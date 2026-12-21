@@ -16,6 +16,7 @@
     { id: "Qwen3.5-2B-q4f16_1-MLC", name: "Qwen 3.5 · 2 B", von: "Alibaba", mb: 2245, kann: "Denken, kleiner" },
     { id: "Hermes-3-Llama-3.2-3B-q4f16_1-MLC", name: "Hermes 3 · 3 B", von: "Nous Research", mb: 2264, kann: "Allrounder" },
     { id: "LFM2.5-1.2B-Instruct-q4f16_1-MLC", name: "LFM 2.5 · 1,2 B", von: "Liquid AI", mb: 1001, kann: "sehr schnell, kurze Antworten" },
+    { id: "LFM3-1.7B-q4f16_1-MLC", name: "LFM 3 · 1,7 B", von: "Liquid AI", mb: 991, kann: "neu, schnell und klein" },
     { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", name: "Qwen 2.5 · 1,5 B", von: "Alibaba", mb: 1630, kann: "klein und sicher" },
     { id: "Qwen3.5-0.8B-q4f16_1-MLC", name: "Qwen 3.5 · 0,8 B", von: "Alibaba", mb: 1629, kann: "winzig, für den Notfall" }
   ];
@@ -47,7 +48,14 @@
   };
 
   function warte(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  /* K60: Das Handy-KI-Programm kennt LFM3 noch nicht. Gewichte und Programmteil gibt es beim selben Anbieter, also tragen wir es nach. */
+  F.erweitern = function (webllm) {
+    var l = webllm && webllm.prebuiltAppConfig && webllm.prebuiltAppConfig.model_list, neu = "LFM3-1.7B-q4f16_1-MLC"; if (!l || l.some(function (m) { return m.model_id === neu; })) return webllm;
+    var v = l.filter(function (m) { return m.model_id === "LFM2.5-1.2B-Instruct-q4f16_1-MLC"; })[0]; if (!v) return webllm;
+    l.push(Object.assign({}, v, { model: "https://huggingface.co/mlc-ai/" + neu, model_id: neu, model_lib: v.model_lib.replace(/[^/]+$/, "LFM3-1.7B-q4f16_1_cs256-webgpu.wasm"), vram_required_MB: 1400 })); return webllm;
+  };
   F.eintrag = function (webllm, id) {
+    F.erweitern(webllm);
     var r = webllm.prebuiltAppConfig.model_list.filter(function (m) { return m.model_id === id; })[0];
     if (!r) throw new Error("Gehirn " + id + " unbekannt");
     return r;

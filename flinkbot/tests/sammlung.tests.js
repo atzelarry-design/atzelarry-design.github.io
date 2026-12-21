@@ -10,7 +10,8 @@ t("Adresse wie das Handy-KI-Programm", function () {
   ist(F.basis("https://huggingface.co/mlc-ai/x/"), "https://huggingface.co/mlc-ai/x/resolve/main/");
   ist(F.basis("https://huggingface.co/mlc-ai/x/resolve/abc/"), "https://huggingface.co/mlc-ai/x/resolve/abc/");
 });
-t("Acht Gehirne, jedes mit Größe und Stärke", function () { ist(F.MODELLE.length, 8); ist(F.MODELLE.every((m) => m.id && m.name && m.mb > 500 && m.kann), true); ist(F.MODELLE[0].id, G); });
+t("LFM3 wird nachgetragen, genau einmal", function () { const w = { prebuiltAppConfig: { model_list: [{ model_id: "LFM2.5-1.2B-Instruct-q4f16_1-MLC", model_lib: "https://x.test/a/b.wasm", overrides: {} }] } }; F.erweitern(w); F.erweitern(w); ist(w.prebuiltAppConfig.model_list.length, 2); ist(w.prebuiltAppConfig.model_list[1].model_lib, "https://x.test/a/LFM3-1.7B-q4f16_1_cs256-webgpu.wasm"); });
+t("Neun Gehirne, jedes mit Größe und Stärke", function () { ist(F.MODELLE.length, 9); ist(F.MODELLE.every((m) => m.id && m.name && m.mb > 500 && m.kann), true); ist(F.MODELLE[0].id, G); });
 t("Absturz-Gedächtnis: gilt je Umgebung 7 Tage, nach zwei Abstürzen überall", function () {
   let a = F.absturzBuchen({}, { modell: Q, zeit: J, umgebung: "Fenster innerhalb einer App" });
   ist(F.abgestuerzt(a, Q, "Fenster innerhalb einer App", J + 1), true); ist(F.abgestuerzt(a, Q, "Home-Bildschirm-App", J + 1), false, "andere Umgebung darf es versuchen");

@@ -227,7 +227,7 @@ t("Sprint ohne FUNK_ID, Funk vorhanden: gefunden und benutzt", /erledigt/.test(r
 // 20 KI-Status (1.5): doGet?ki=1 – Kurzschrift, ohne Geheimwort, nie Drive, kein Inhalt
 ({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 12:10"; vorher = D.rufe.length;
 let ks = ctx.doGet({ parameter: { ki: "1" } }).s;
-t("KI-Status: ohne Geheimwort erreichbar, Kurzschrift-Zeilen", /^FB\|Werkbank 1\.6;/.test(ks) && /\nFENSTER\|9-15\/25-35;zu\n/.test(ks) && /\nOFFEN\|-\n/.test(ks) && /\nSTOPP\|0\n/.test(ks));
+t("KI-Status: ohne Geheimwort erreichbar, Kurzschrift-Zeilen", /^FB\|Werkbank 1\.7;/.test(ks) && /\nFENSTER\|9-15\/25-35;zu\n/.test(ks) && /\nOFFEN\|-\n/.test(ks) && /\nSTOPP\|0\n/.test(ks));
 t("KI-Status: kein Drive- und kein Netz-Zugriff", D.rufe.length === vorher);
 D.doc += AUF("Status eins") + "\nAUFTRAG AN FLINK-BOT\nNr: A-CLAUDE-1299\nVon: Claude\nArt: Entwurf\nZweiter wartet.\n=== ENDE ===\n";
 D.uhr = "2026-12-21 12:26"; r = ctx.takt(); vorher = D.rufe.length; ks = ctx.doGet({ parameter: { ki: "1" } }).s;
@@ -287,7 +287,7 @@ SPRINT(); vorher = D.rufe.length; D.uhr = "2026-12-21 12:26"; r = ctx.takt();
 t("Handschlag: ohne Anlass kein Schreibzug", r === "nichts Neues" && zaehl(vorher, "docs.googleapis.com") === 0 && !D.props.HAND);
 D.doc += "\nHANDSCHLAG?\n"; vorher = D.rufe.length; D.uhr = "2026-12-21 13:26"; r = ctx.takt();
 const hc = JSON.parse(D.props.HAND).c[0], rueck = hc.split("").reverse().join("");
-t("Handschlag: auf Frage stellt die Werkbank einen Code und nennt ihre Fassung", /Handschlag gestellt/.test(r) && new RegExp("\\nHANDSCHLAG " + hc + " · Werkbank 1\\.6 · KIs: ").test(D.doc) && zaehl(vorher, "docs.googleapis.com") === 1 && !D.doc.includes(rueck + "“"));
+t("Handschlag: auf Frage stellt die Werkbank einen Code und nennt ihre Fassung", /Handschlag gestellt/.test(r) && new RegExp("\\nHANDSCHLAG " + hc + " · Werkbank 1\\.7 · KIs: ").test(D.doc) && zaehl(vorher, "docs.googleapis.com") === 1 && !D.doc.includes(rueck + "“"));
 D.doc += "\nHANDSCHLAG ChatGPT " + rueck + "\nHANDSCHLAG Gemini " + hc + "\n"; vorher = D.rufe.length; D.uhr = "2026-12-21 14:26"; r = ctx.takt();
 t("Handschlag: richtige Antwort wird bestätigt, die abgeschriebene nicht", new RegExp("\\nKI\\|ChatGPT;liest\\+schreibt ✓;Handschlag " + hc + ";14:26 \\(von der Werkbank geprüft, ohne KI\\)").test(D.doc) && !/KI\|Gemini/.test(D.doc) && /Handschlag ✓ ChatGPT/.test(r) && zaehl(vorher, "docs.googleapis.com") === 1);
 ks = ctx.doGet({ parameter: { ki: "1" } }).s;
@@ -295,7 +295,7 @@ t("Handschlag: KI-Status nennt bewiesene KIs", /\nKIS\|ChatGPT@14:26;Handschlag 
 D.props.FENSTER = "9-18/25-35"; vorher = D.rufe.length; D.uhr = "2026-12-21 15:26"; r = ctx.takt();
 t("Handschlag: keine doppelte Bestätigung, keine neue Aufgabe ohne Frage", r === "nichts Neues" && zaehl(vorher, "docs.googleapis.com") === 0 && D.doc.split("KI|ChatGPT").length === 2);
 SPRINT({ props: { GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST" } }); D.doc += AUF("Mit Lebenszeichen"); vorher = D.rufe.length; D.uhr = "2026-12-21 13:26"; r = ctx.takt();
-t("Handschlag: reist im Sprint einmal pro Stunde im selben Schreibzug mit (Lebenszeichen mit Fassung)", r.split(";").length === 1 && /erledigt/.test(r) && /\nHANDSCHLAG [A-Z2-9]{4} · Werkbank 1\.6 · /.test(D.doc) && zaehl(vorher, "docs.googleapis.com") === 1);
+t("Handschlag: reist im Sprint einmal pro Stunde im selben Schreibzug mit (Lebenszeichen mit Fassung)", r.split(";").length === 1 && /erledigt/.test(r) && /\nHANDSCHLAG [A-Z2-9]{4} · Werkbank 1\.7 · /.test(D.doc) && zaehl(vorher, "docs.googleapis.com") === 1);
 ({ D, ctx } = welt()); ctx.einrichten(); D.doc += "\nHANDSCHLAG?\n"; r = ctx.takt();
 t("Handschlag: außerhalb des Sprints nur mit Eigenschaft HANDSCHLAG = an", r === "nichts Neues" && !/HANDSCHLAG [A-Z2-9]{4} ·/.test(D.doc) && (D.props.HANDSCHLAG = "an", /Handschlag gestellt/.test(ctx.takt())));
 // 24b Staffel-Wächter (1.6): fehlt der Staffelstab der laufenden Stunde, meldet es die Werkbank einmal
@@ -338,5 +338,11 @@ t("Heilung: steht eine andere Freigabe im Repo, wird die Sperre gelöst und die 
 const vg = ctx.WB_VORGAENGER; let vgOk = ctx.wbFassungOk(vg);
 try { const cp = require("child_process"), cr = require("crypto"), zeig = (d) => cr.createHash("sha256").update(cp.execFileSync("git", ["show", vg.commit + ":flinkbot/werkbank/" + d], { cwd: path.join(__dirname, "..", ".."), stdio: ["ignore", "pipe", "ignore"] })).digest("hex"); vgOk = vgOk && zeig("Schwarm.gs") === vg.teile[0].sha256 && zeig("Werkbank.gs") === vg.teile[1].sha256; } catch (e) { /* ohne Git-Verlauf nur die Form */ }
 t("Schleudersitz: die eingebaute Vorgänger-Fassung ist eine echte frühere Freigabe", vgOk);
+// 26 Privat-Schleuse (1.7)
+{ const w = welt(); w.ctx.einrichten(); w.D.props.SPERRWOERTER = "Musterdorf"; w.D.doc += AUF("Schreibe an max.muster@beispiel.de in Musterdorf, IBAN DE89370400440532013000"); w.ctx.takt();
+  t("A8: Mail, IBAN und Sperrwort gehen nie an die Gehirne", w.D.log.length > 0 && w.D.log.every((x) => !/max\.muster|Musterdorf|DE8937/.test(x.txt)) && w.D.log.some((x) => /\[MAIL_1\]/.test(x.txt)));
+  const z = w.ctx.wbSchleuse("a@b.de und a@b.de und c@d.de"); t("A8: gleicher Wert, gleicher Platzhalter, Rückweg stimmt", z.n === 2 && w.ctx.wbZurueck(z.t, z.karte) === "a@b.de und a@b.de und c@d.de"); }
+{ const w = welt(); w.ctx.einrichten(); w.D.doc += AUF("Privat: ja\nMein Tagebuch vom Montag"); w.ctx.takt(); t("A8: Privat: ja geht nie an ein Gehirn, Antwort sagt warum", w.D.log.every((x) => !/Tagebuch/.test(x.txt)) && /als privat markiert/.test(w.D.doc)); }
+{ const S = require("../schleuse.js"), w = welt(); t("A8: Muster gleich wie in der App", JSON.stringify(S.muster()) === JSON.stringify(w.ctx.WB_PRIVAT.map((m) => [m[0], m[1].source]))); }
 console.log(ok + " von " + n + " Werkbank-Tests bestanden");
 process.exit(ok === n ? 0 : 1);

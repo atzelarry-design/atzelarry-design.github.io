@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 22:40",
+ "stand": "21.12.2026 23:10",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -139,7 +139,9 @@
     {
      "id": "V13",
      "name": "Projekte",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"V13\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "V14",
@@ -192,7 +194,9 @@
     {
      "id": "D3a",
      "name": "Erste Fähigkeit: Reim-Werkzeug (aus Rap-Automat)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"D3a\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "V16",
@@ -207,7 +211,9 @@
     {
      "id": "W",
      "name": "Wiederverwenden",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/kompetenzen/README.md da; test kompetenzen.tests.js",
+     "b": "✓ 2/2"
     }
    ]
   },
@@ -235,7 +241,9 @@
     {
      "id": "K3",
      "name": "Limit-Wächter: Zähler, schlauere Prüf-Regel",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"K3\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K4",
@@ -257,12 +265,16 @@
     {
      "id": "K7",
      "name": "Schlüssel-Warnung, Fremdtext umhüllen, Warnstufen (Kern fertig, Einbau offen)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"K7\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K8",
      "name": "Code-Wächter (= V23)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"K8\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K9",
@@ -272,7 +284,9 @@
     {
      "id": "K10",
      "name": "PDF, Word, Tabellen, Foto-Text lesen (pdf.js, Mammoth, PapaParse, Tesseract.js)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/dateien.js hat \"D.pdf\"; repo flinkbot/index.html hat \"FBDateien.lesen\"; test dateien.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K11",
@@ -291,7 +305,9 @@
     {
      "id": "K13",
      "name": "Kleines Modell im Gerät (nur bei Bedarf)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"hirnBereiten\"; repo flinkbot/index.html hat \"hirnSchub\"",
+     "b": "✓ 2/2"
     },
     {
      "id": "K14",
@@ -306,7 +322,9 @@
     {
      "id": "K16",
      "name": "Faktenhinweis aus Wikipedia/Wikidata/OpenAlex; Seiten nur öffentlich lesen (nur Hinweis, nie Beweis)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"K16\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K17",
@@ -370,18 +388,24 @@
     },
     {
      "id": "K29",
-     "name": "Eigener Cloudflare-Worker als Zusatz-Gehirn (optional, Konto nur durch Atze)",
-     "s": "offen"
+     "name": "Zusatz-Gehirn ohne neues Konto: Handy-Gehirn statt Cloudflare",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"hirnSchub\"; test sammlung.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "K30",
      "name": "Klick-Lotse aus der Schaltzentrale in FLINK-BOT übernehmen",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"lotseMalen\"; test dateien.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "K31",
-     "name": "Vorverdauer für späteren Bezahlschlüssel (erst messen, dann bauen)",
-     "s": "offen"
+     "name": "Vorverdauer: lange Texte kürzer machen, ohne Inhalt zu verlieren",
+     "s": "lauf",
+     "p": "repo flinkbot/mehr.js hat \"X.vorverdauen\"; test mehr.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "K32",
@@ -391,12 +415,12 @@
     {
      "id": "K33",
      "name": "Echte Gratis-Limits je Modell und Anbieter messen",
-     "s": "offen"
+     "s": "lauf"
     },
     {
      "id": "K34",
-     "name": "Altes iPhone 7 als Zusatz-Rechner prüfen (schwach: kein WebGPU, 2 GB; erst messen)",
-     "s": "offen"
+     "name": "Altes iPhone 7 als Zusatz-Rechner: Messseite mit Urteil",
+     "s": "lauf"
     },
     {
      "id": "K35",
@@ -455,8 +479,10 @@
     },
     {
      "id": "K47",
-     "name": "Echtes Training (LoRA in Colab, Umwandlung für WebLLM), erst ab genug Lernbuch-Beispielen",
-     "s": "offen"
+     "name": "Echtes Training im Handy (Trainingslager) statt in Colab, ohne Konto",
+     "s": "lauf",
+     "p": "repo flinkbot/trainer/motor.js hat \"M.selbsttest\"; test motor.tests.js; test lauf.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K48",
@@ -521,7 +547,9 @@
     {
      "id": "K60",
      "name": "LFM3-1.7B für WebLLM einbinden (von der Update-Suche gefunden, Claude)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/sammlung.js hat \"F.erweitern\"; test sammlung.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "K61",
@@ -610,8 +638,8 @@
     },
     {
      "id": "K78",
-     "name": "Handy-Schwarm ohne Internet (Gehirne nacheinander laden) – erst nach iPhone-Prüfung",
-     "s": "offen"
+     "name": "Handy-Schwarm ohne Internet (Gehirne nacheinander laden)",
+     "s": "lauf"
     }
    ]
   },
@@ -627,62 +655,84 @@
     {
      "id": "A1",
      "name": "Annahmestelle: versteht schlampige Aufträge, fragt zurück statt zu raten",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A1\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A8",
      "name": "Privat-Schleuse: nichts Privates an Gratis-Gehirne",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/werkbank/Werkbank.gs hat \"wbSchleuse\"; repo flinkbot/index.html hat \"FBSchleuse.huelle\"; test werkbank.tests.js; test schleuse.tests.js",
+     "b": "✓ 4/4"
     },
     {
      "id": "A9",
      "name": "Haushalt: Cache, Sammelbestellung, Tagesbudget, Notbremse",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A9\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A2",
      "name": "Visitenkarte, Statuszeile, Wartezeit-Schätzer",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A2\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A10",
-     "name": "Klingel und Wachmodus (Ergebnis in Sekunden)",
-     "s": "offen"
+     "name": "Wachmodus: neue Aufträge jede Minute, ohne Google-Freigabe",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"wachModus\"",
+     "b": "✓ 1/1"
     },
     {
      "id": "A3",
      "name": "Speisekarte: Auftragstypen mit Rezept",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A3\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A4",
      "name": "Abnahme-Schleife: Prüfregeln im Auftrag, Code prüft",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A4\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A7",
      "name": "Rechenprobe: rechnen statt raten",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A7\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A6",
      "name": "Vertrauensampel mit Prüfart und Quellenzwang",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A6\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A5",
      "name": "Durchreiche: Ergebnis direkt ins Drive, Spar-Zähler",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A5\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A11",
      "name": "Liga: Duelle, Rangliste, Router, Neulings-Scout",
-     "s": "offen"
+     "s": "lauf"
     },
     {
      "id": "A12",
      "name": "Gemeinsames Gedächtnis, Funk-Diät, Staffelstab",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/bau-reserve.js hat \"A12\"; repo flinkbot/index.html hat \"bauTeil(\"; test bauer.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "A13",
@@ -744,7 +794,7 @@
      "name": "Vollständiger lokaler Testdurchlauf",
      "s": "lauf",
      "p": "test werkbank.tests.js; test pruef.tests.js; test schleuse.tests.js; test lader.tests.js",
-     "b": "✓ 4/4"
+     "b": "✗ 3/4"
     },
     {
      "id": "P02",

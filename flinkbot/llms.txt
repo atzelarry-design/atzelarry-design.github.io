@@ -10,7 +10,7 @@ ZWECK|Atze gibt KIs Aufgaben -> FLINK-BOT nimmt Fleißarbeit ab (0€, Gemini-Gr
 BASIS|https://atzelarry-design.github.io/flinkbot/
 STAND|stand.json  (maschinenlesbar, jeder Claude-Slot aktualisiert)
 FREIGABE|werkbank/freigabe.json (gültige Werkbank-Fassung, SHA-256)
-WERKBANK|1.6 (freigabe.json). Lader holt Updates selbst; Not-Aus LADER=fest; neue Fassung läuft auf Bewährung (Schleudersitz: Rückfall nur bei Programmfehler, nie bei Limit/Netz)
+WERKBANK|1.7 mit Privat-Schleuse (freigabe.json). Lader holt Updates selbst; Not-Aus LADER=fest; neue Fassung läuft auf Bewährung (Schleudersitz: Rückfall nur bei Programmfehler, nie bei Limit/Netz)
 KISTATUS|Werkbank-Web-App ?ki=1 -> Kurzschrift FB;FENSTER;LAUF;HEUTE;STOPP;OFFEN;LETZT;WARTE;KIS;UPDATE (ab 1.5, nie Drive, kein Geheimwort, kein Inhalt). URL nur von Atze, nie raten
 PLAN|PLAN.md · IMPULSE.md (Antrieb, Sprung-Pflicht) · KI-LIES-MICH.md (Langform)
 FUNK|Google Doc "FLINK-BOT Funk" (Werkbank-Funk). Board oben=Kurzschrift; Einträge unter "--- EINTRÄGE ---"

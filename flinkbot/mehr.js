@@ -122,6 +122,14 @@
   /* Ist der Fehler vorübergehend (Netz, Limit, Überlast, Zeit)? Dann zählt er nie als Fehlversuch. */
   X.voruebergehend = function (t, online) { return online === false || /fetch|network|netz|load failed|verbindung|abort|abgebrochen|zeit|timeout|limit|quota|\b(408|409|425|429|5\d\d)\b|überlast|overload|unavailable|exhausted/i.test(String(t || "")); };
   /* Wartezeit nach n Fehlern in Folge: 1, 2, 5, 10, dann immer 15 Minuten */
+  /* K31 Vorverdauer: gleicher Inhalt, weniger Tokens. Entfernt nur Leerraum, Trennlinien und Kopf-/Fußzeilen, die sich ab dem dritten Mal wiederholen. Code bleibt unberührt. */
+  X.vorverdauen = function (t) {
+    t = String(t || ""); if (t.length < 1500 || /```|^\s*(def |function |class |import |#include|<\/?[a-z]+[ >])/m.test(t)) return { text: t, gespart: 0 };
+    var da = {}, neu = t.replace(/\r/g, "").split("\n").map(function (z) { return z.replace(/[ \t\u00a0]+/g, " ").trim(); }).filter(function (z) {
+      if (/^[-_=*.· ]{4,}$/.test(z)) return false; var k = z.replace(/\d+/g, "#"); if (z.length < 4 || /\|/.test(z) || !/\p{L}{3}/u.test(z)) return true; da[k] = (da[k] || 0) + 1; return da[k] < 3 || !/seite|page|©|copyright|vertraulich|www\.|https?:/i.test(z);
+    }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    return { text: neu, gespart: t.length - neu.length };
+  };
   X.grund = function (t) { t = String(t || ""); return /quota|limit|exceeded|exhausted|\b429\b/i.test(t) ? "Das Gratis-Limit ist gerade erreicht" : /overload|unavailable|\b503\b/i.test(t) ? "Das Gratis-Gehirn ist überlastet" : /failed to fetch|load failed|network/i.test(t) ? "Das Netz war kurz weg" : t.slice(0, 80); };
   X.wartezeit = function (n) { return [0, 1, 2, 5, 10, 15][Math.min(5, Math.max(0, n | 0))] * 60000; };
   /* Leises Rauschen als WAV, damit das iPhone die App als Tonwiedergabe wach hält. Ende und Anfang gehen weich ineinander über. */
