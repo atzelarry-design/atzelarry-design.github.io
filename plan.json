@@ -794,7 +794,7 @@
      "name": "Vollständiger lokaler Testdurchlauf",
      "s": "lauf",
      "p": "test werkbank.tests.js; test pruef.tests.js; test schleuse.tests.js; test lader.tests.js",
-     "b": "✗ 3/4"
+     "b": "✓ 4/4"
     },
     {
      "id": "P02",
