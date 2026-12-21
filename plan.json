@@ -743,17 +743,17 @@
     },
     {
      "id": "P03",
-     "name": "Lokale Datenschwärzung (Schleuse)",
-     "s": "offen",
-     "p": "repo flinkbot/schleuse.js da; test schleuse.tests.js; repo flinkbot/index.html hat \"FBSchleuse\"",
-     "b": "✗ 2/3"
+     "name": "Lokale Datenschwärzung (Schleuse 1.1, in der App vor jedem KI-Aufruf; echter Lauf auf dem iPhone offen)",
+     "s": "lauf",
+     "p": "repo flinkbot/schleuse.js da; test schleuse.tests.js; repo flinkbot/index.html hat \"FBSchleuse\"; repo flinkbot/index.html hat \"FBSchleuse.huelle(window.fetch\"",
+     "b": "✓ 4/4"
     },
     {
      "id": "P04",
-     "name": "Apple-Notizen-Brücke (Kurzbefehle)",
-     "s": "offen",
-     "p": "repo flinkbot/kurzbefehle.md da",
-     "b": "✗ 0/1"
+     "name": "Apple-Notizen-Brücke: Anleitung 3 Kurzbefehle Aufnehmen/Übergeben/Zurückholen fertig (kurzbefehle.md); Bau auf dem iPhone erst nach Atzes Web-App-Bereitstellung",
+     "s": "lauf",
+     "p": "repo flinkbot/kurzbefehle.md da; repo flinkbot/kurzbefehle.md hat \"Inhalte von URL abrufen\"; repo flinkbot/kurzbefehle.md ohne \"script.google.com/macros/s/\"; test schleuse.tests.js",
+     "b": "✓ 4/4"
     },
     {
      "id": "P04a",
@@ -799,10 +799,10 @@
     },
     {
      "id": "P09",
-     "name": "Leistungsvergleich und Abnahme",
-     "s": "offen",
-     "p": "repo flinkbot/stand.json feld ki_portal.ab_probe = fertig",
-     "b": "✗ 0/1"
+     "name": "Leistungsvergleich und Abnahme (A/B 14:00: direkt 5/5, FLINK-BOT 0/5 fehlt; ✅ nur Atze)",
+     "s": "lauf",
+     "p": "repo flinkbot/stand.json feld ki_portal.ab_probe = fertig; repo flinkbot/tools/ab_direkt.json da",
+     "b": "✓ 2/2"
     }
    ]
   },

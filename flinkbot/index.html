@@ -108,7 +108,7 @@ body.einfach .pro{display:none !important}
 <body>
 <header>
   <button class="ib" id="mk" onclick="seite(true)" aria-label="Menü">☰</button>
-  <h1><b>FLINK</b>-BOT</h1>
+  <h1><b>FLINK</b>-BOT<span id="schleuse_ampel" title="Schleuse: Privates wird vor jedem KI-Aufruf geschwärzt" style="font-size:12px;margin-left:6px;font-weight:normal">🟢</span></h1>
   <button class="ib" onclick="neuerChat()" aria-label="Neues Gespräch">＋</button>
 </header>
 <div id="wunsch" style="display:none;position:fixed;inset:0;z-index:60;background:var(--k);overflow:auto;-webkit-overflow-scrolling:touch">
@@ -178,6 +178,9 @@ body.einfach .pro{display:none !important}
     <label for="merk">So verstehe ich dich</label>
     <div class="kl">Gilt in jedem Gespräch. Das ist mein Wissen darüber, wie du arbeitest. Du kannst es ändern oder im Chat schreiben: „Merke dir: …“</div>
     <textarea class="e" id="merk" rows="6"></textarea>
+    <label for="sperr">Sperrwörter für die Schleuse</label>
+    <div class="kl">Namen, Adressen, alles Private, je Zeile eins. Wird vor jedem KI-Aufruf durch Platzhalter ersetzt und in der Antwort wieder eingesetzt. Mail, Telefon, IBAN, Karte und Schlüssel erkennt die Schleuse selbst. Bleibt nur auf diesem Gerät.</div>
+    <textarea class="e" id="sperr" rows="3" autocomplete="off"></textarea>
     <label>Dein Name (für die Begrüßung)</label>
     <input type="text" id="name" autocomplete="off">
     <div class="zeile"><input type="checkbox" id="werkstatt"><span>Alle Werkzeuge einblenden (Team, Selbst-Update, Änderungswunsch und mehr)</span></div>
@@ -287,6 +290,7 @@ body.einfach .pro{display:none !important}
 <script src="team.js"></script>
 <script src="schwarm.js"></script>
 <script src="sammlung.js"></script>
+<script src="schleuse.js"></script>
 <script>
 var VERSION = "3.7 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
@@ -318,6 +322,11 @@ function darmokSystem(frageT){
 function $(i){ return document.getElementById(i); }
 function lies(k, std){ try{ var v = localStorage.getItem(k); return v === null ? std : JSON.parse(v); }catch(e){ return std; } }
 function schreib(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+/* ---------- Schleuse (POCKET P03): vor jedem KI-Aufruf Privates schwärzen, Antwort zurücksetzen, Ampel zeigen ---------- */
+var SCHLEUSE_KARTE = {};
+function schleuseAmpel(n){ var a = $("schleuse_ampel"); if(a){ a.textContent = n ? "🟡" + n : "🟢"; a.title = n ? "Schleuse: " + n + " private Stellen vor dem Senden geschwärzt" : "Schleuse: nichts Privates gefunden"; } }
+function schleuseZurueck(t){ return window.FBSchleuse ? FBSchleuse.zurueck(t, SCHLEUSE_KARTE) : t; }
+if(window.FBSchleuse) window.fetch = FBSchleuse.huelle(window.fetch.bind(window), function(){ return lies("fb_sperr", ""); }, SCHLEUSE_KARTE, schleuseAmpel);
 function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 var CHATS = lies("fb_chats", {}), AKT = lies("fb_akt", null), ANH = null, LAUF = null, CB = {}, CBN = 0;
@@ -480,11 +489,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", "Atze"); $("werkstatt").checked = !EINFACH; $("schwarmauto").checked = lies("fb_schwarm_an", true); schwarmZeige(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ $("sperr").value = lies("fb_sperr", ""); umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", "Atze"); $("werkstatt").checked = !EINFACH; $("schwarmauto").checked = lies("fb_schwarm_an", true); schwarmZeige(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_key", $("key").value.trim()); schreib("fb_schwarm_an", $("schwarmauto").checked); SCHWARM = null; schreib("fb_schwarm_liste", null); schreib("fb_name", $("name").value.trim().slice(0, 30)); EINFACH = !$("werkstatt").checked; schreib("fb_einfach", EINFACH); document.body.classList.toggle("einfach", EINFACH); zeige(); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_sperr", $("sperr").value.slice(0, 4000)); schreib("fb_key", $("key").value.trim()); schreib("fb_schwarm_an", $("schwarmauto").checked); SCHWARM = null; schreib("fb_schwarm_liste", null); schreib("fb_name", $("name").value.trim().slice(0, 30)); EINFACH = !$("werkstatt").checked; schreib("fb_einfach", EINFACH); document.body.classList.toggle("einfach", EINFACH); zeige(); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -538,8 +547,8 @@ function frage(c, anh, bot, signal, opt){
       function weiter(){
         return leser.read().then(function(x){
           if(x.value) puf += dek.decode(x.value, {stream: true});
-          var z = puf.split("\n"); puf = z.pop(); z.forEach(teil); malen(bot);
-          if(x.done){ teil(puf); if(!bot.t.trim()) throw new Error("Leere Antwort"); bot.br = "gemini"; return; }
+          var z = puf.split("\n"); puf = z.pop(); z.forEach(teil); bot.t = schleuseZurueck(bot.t); malen(bot);
+          if(x.done){ teil(puf); bot.t = schleuseZurueck(bot.t); if(!bot.t.trim()) throw new Error("Leere Antwort"); bot.br = "gemini"; return; }
           return weiter();
         });
       }

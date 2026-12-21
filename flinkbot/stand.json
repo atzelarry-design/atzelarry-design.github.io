@@ -1,6 +1,6 @@
 {
  "projekt": "FLINK-BOT",
- "stand": "2026-12-21T13:15+01:00",
+ "stand": "2026-12-21T14:15+01:00",
  "version": "2.4 Beta",
  "url": "https://atzelarry-design.github.io/flinkbot/",
  "zeitraum": {
@@ -52,7 +52,7 @@
  "tests": {
   "kern": "112/112",
   "selbst": "12/12",
-  "team": "12/12",
+  "team": "13/13",
   "mutanten": "102/102",
   "reihenfolgen": 6,
   "gesamttest_iphone": "167/167 (19:38)",
@@ -61,7 +61,8 @@
   "schwarm": "15/15",
   "pruef": "39/39",
   "ab": "27/27",
-  "schleuse": "11/11"
+  "schleuse": "26/26",
+  "kompetenzen": "7/7"
  },
  "plan": {
   "vom_morgen": {
@@ -97,7 +98,9 @@
   "vergleich_mit_claude",
   "gehirn_pruefsatz(absturz_im_app_fenster,neuer_versuch_offen)",
   "cloud_kette_mit_echten_schluesseln(gemini_429,kein_openrouter_key)",
-  "selbstupdate_team_umbau_mit_echten_gehirnen"
+  "selbstupdate_team_umbau_mit_echten_gehirnen",
+  "schleuse_auf_iphone",
+  "ab_flinkbot_seite(5_fehlt)"
  ],
  "ziel": "wie Claude Max fuer 0 EUR",
  "ziel_erreicht": false,
@@ -111,7 +114,11 @@
   "funk_board": "Kurzschrift seit 12:1x",
   "naechste_stufe": "c) Auftrags-Router",
   "briefing_grenzwaechter": true,
-  "ab_probe": "werkzeug_bereit",
-  "ab_werkzeug": "node flinkbot/tools/ab.js --messen <funk.txt> <direkt.json>"
+  "ab_probe": "fertig",
+  "ab_werkzeug": "node flinkbot/tools/ab.js --messen <funk.txt> <direkt.json>",
+  "ab_ergebnis": "14:12 direkt 5/5; FLINK-BOT 0/5 (5 fehlt: kein Ergebnis im Funk, GEMINI_KEY fehlt); Werkzeugtests sind kein Leistungsbeleg",
+  "schleuse": "1.1 in index.html vor jedem KI-Aufruf (Sperrwörter nur lokal, Ampel); echter Lauf auf dem iPhone offen",
+  "werkbank_1_6_echt": "13:28 BELEG-PRÜFUNG ✓5/5 + ✓3/3, HANDSCHLAG BCV8",
+  "kurzbefehle": "Anleitung kurzbefehle.md (Aufnehmen/Übergeben/Zurückholen); wartet auf Atzes Web-App-Bereitstellung"
  }
 }

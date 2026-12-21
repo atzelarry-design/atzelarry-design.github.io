@@ -82,7 +82,7 @@ async function lauf(){
   gr=gruppe('3b. Schwarm und Handy-Gehirne');await liste(gr,(window.FBSchwarmTests||[]).concat(window.FBSammlungTests||[]));zaehle(gr.ende());
   // 4 Dateien
   gr=gruppe('4. Alle Dateien erreichbar');
-  var dat=['index.html','kern.js','selbst.js','team.js','schwarm.js','sammlung.js','sw.js','manifest.json','icon-180.png','gehirn.html','gehirne.html','selbsttest.html','geraetetest.html','gesamttest.html','stand.html','stand.json','lib/web-llm-0.2.89.js','lib/web-llm-0.2.89.sha256'];
+  var dat=['index.html','kern.js','selbst.js','team.js','schwarm.js','sammlung.js','schleuse.js','sw.js','manifest.json','icon-180.png','gehirn.html','gehirne.html','selbsttest.html','geraetetest.html','gesamttest.html','stand.html','stand.json','lib/web-llm-0.2.89.js','lib/web-llm-0.2.89.sha256'];
   var buf={};
   for(var d=0;d<dat.length;d++){try{var r=await holen(dat[d]);if(r.ok){buf[dat[d]]=await r.arrayBuffer();gr.zeile('ok',dat[d]+' ('+Math.round(buf[dat[d]].byteLength/1024)+' KB)');}else gr.zeile('bad',dat[d]+' antwortet '+r.status);}catch(e){gr.zeile('bad',dat[d]+' nicht ladbar');}}
   try{var soll=new TextDecoder().decode(buf['lib/web-llm-0.2.89.sha256']).trim().split(/\s+/)[0],ist=await hex(buf['lib/web-llm-0.2.89.js']);gr.zeile(soll===ist?'ok':'bad','Handy-KI-Programm ist unverändert (Prüfsumme)'+(soll===ist?'':' – ABWEICHUNG'));}catch(e){gr.zeile('bad','Prüfsumme nicht prüfbar');}

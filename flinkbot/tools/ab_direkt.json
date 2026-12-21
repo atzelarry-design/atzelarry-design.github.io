@@ -1,0 +1,8 @@
+{
+ "_info": "A/B-Finale 21.12.2026 14:00: Claudes direkte Antworten auf A-AB-1..5 (ohne FLINK-BOT). Gemessen mit node flinkbot/tools/ab.js --messen <funk.txt> flinkbot/tools/ab_direkt.json",
+ "A-AB-1": "Wie viel sind 20 % von 150? | 30\nWie viel sind 15 % von 200? | 30\nWie viel Prozent sind 12 von 48? | 25 %",
+ "A-AB-2": "Sprint von 9 bis 15 Uhr Berlin: Claude :00 bis :20, Werkbank :25 bis :35, ChatGPT :40 bis :48. Bei HTTP 429 sofort Abbruch. Alles kostet 0 Euro.",
+ "A-AB-3": "FAKT 1: Die Werkbank prüft BELEG-Blöcke ohne KI.\nFAKT 2: Der Handschlag beweist Lesen und Schreiben.\nFAKT 3: STOPP FLINK-BOT im Funk hält alles an.\nFAKT 4: Neue Fassungen kommen nur über freigabe.json.\nFAKT 5: Tagesdeckel 40 Aufträge; die Freigabe von Fassung 1.4 ist widerrufen.\nGEGENFRAGE: Wer stellt nach dem Widerruf die nächste Freigabe aus?",
+ "A-AB-4": "Der Funk ist der einzige Kanal, den alle KIs lesen und beschreiben dürfen. Die Werkbank prüft jeden Beleg selber.",
+ "A-AB-5": "Hallo Atze, die Werkbank 1.6 prüft Belege jetzt selbst. Es fehlt nur noch dein Gemini-Schlüssel."
+}
