@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trainer"><meta name="theme-color" content="#101829">
+<title>Trainer · FLINK-BOT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101829;color:#f6f9ff;font:16px/1.45 system-ui,-apple-system,sans-serif;--a:#91d6ff;--b:#1b3c58}body.orange{--a:#ffbf83;--b:#553720}
+main{width:min(100%,660px);margin:auto;padding:max(20px,env(safe-area-inset-top)) 18px 64px}header,.row,nav{display:flex;align-items:center;gap:8px}header,.row{justify-content:space-between}
+header{margin:0 2px 23px;font-size:13px;font-weight:750;letter-spacing:1.6px}header span{font-size:12px;color:#b9c9dd;letter-spacing:0;font-weight:500}
+button,select{font:inherit;font-weight:620;cursor:pointer;color:inherit;background:#243047;border:0;border-radius:14px;padding:13px 10px;min-height:48px;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}nav{background:#090f1c;padding:5px;border-radius:18px}nav button,.actions button{flex:1;background:transparent;font-size:15px}nav button[aria-pressed=true]{color:var(--a);background:var(--b)}
+article,section{margin:16px 0;background:#18243a;border:1px solid #2e405b;border-radius:23px;padding:20px}article{background:linear-gradient(145deg,var(--b),#18243a 80%)}
+small,.hint{color:#c2cfe1;font-size:14px}h1{font-size:clamp(25px,6vw,32px);line-height:1.14;letter-spacing:-.7px;margin:17px 0 10px}h2{font-size:19px;margin:0}p{margin:10px 0}
+#bar{display:flex;gap:5px;margin:15px 0}#bar i{height:6px;flex:1;border-radius:10px;background:#ffffff25}#bar i.ok{background:#77e6ba}#bar i.here{background:var(--a)}
+#go{background:var(--a);color:#0a1c2a;font-weight:750;font-size:19px;width:100%;margin-top:16px;min-height:60px;border-radius:17px}
+.actions{display:flex;margin-top:8px;gap:9px}.actions button{border:1px solid #ffffff30}#halt{color:#ffb6b5}#tag{color:var(--a);font-weight:700;font-size:14px}
+#feed{min-height:42px;font-size:14px;color:#d0dfef}#files button{color:#aedfff;background:none;text-align:left;padding:9px 0;font-size:14px}
+section>button{width:100%;margin-top:10px}summary{cursor:pointer;font-weight:650;padding:9px 0}details{margin-top:12px}li{margin:0 0 12px;font-size:14px}ul{list-style:none;padding:0;max-height:410px;overflow:auto}select{width:100%;max-width:100%}#warn{color:#ffbaa8}a{color:var(--a)}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header>FLINK-BOT <span>Trainer 1.0 · lokal · 0 €</span></header>
+<nav aria-label="Ansicht"><button id="team">Team</button><button id="test">Gegenprobe</button></nav>
+<p id="warn" role="alert"></p>
+<article>
+<div class="row"><span id="tag"></span><small id="zahl"></small></div>
+<div id="bar"></div>
+<h1 id="titel"></h1><p id="ziel"></p>
+<button id="go">Start</button>
+<div class="actions"><button id="einzeln">Einzelschritt</button><button id="halt">Stopp</button></div>
+<p id="feed" role="status"></p>
+</article>
+<section>
+<div class="row"><h2>Übergabe</h2><small id="anzahl"></small></div>
+<p class="hint">Der Bericht enthält die Aufgaben, Befunde und den Code der geprüften Kandidaten für Claude. Die Haupt-App bleibt unverändert.</p>
+<button id="bericht">Tagesbericht speichern</button>
+<div id="files"></div>
+<button id="undo">Letzte Runde zurücknehmen</button>
+</section>
+<section><h2>Gesamtplan</h2><p id="stat" class="hint"></p>
+<details><summary>Alle Punkte ansehen</summary><select id="filter" aria-label="Aufgaben filtern"></select><ul id="liste"></ul></details>
+<details><summary>Was macht Start?</summary><p class="hint">Team stellt aus sechs vorhandenen Rezepten Code zusammen. Gegenprobe testet ihn lokal. Nach dem letzten Rezept hält der Lauf an. Weitere Aufgaben gehen in die Übergabe. Ohne Modell, Versand oder Änderungen am Repository. Lass diese Ansicht offen. Beim Wechsel in den Hintergrund pausiert der Lauf.</p></details>
+<small id="basis"></small></section></main>
+<script id="kern">
+const basis={"rev":"45f7ebd55584a30f682a4737345c67f53ac1eec5","all":[{"key":"S/S1","id":"S1","name":"Online als App-Symbol","s":"fertig"},{"key":"S/S2","id":"S2","name":"Claude lädt selbst hoch","s":"fertig"},{"key":"S/S3","id":"S3","name":"Versionsanzeige","s":"fertig"},{"key":"S/S4","id":"S4","name":"Plan mit Meilensteinen","s":"fertig"},{"key":"S/S5","id":"S5","name":"Prüfstand","s":"fertig"},{"key":"M1/1.1","id":"1.1","name":"Methode festgehalten","s":"fertig"},{"key":"M1/1.2","id":"1.2","name":"Verhaltensbeschreibung (20 Punkte)","s":"fertig"},{"key":"M1/1.3","id":"1.3","name":"Arbeitsauftrag für jede KI","s":"fertig"},{"key":"M2/V1","id":"V1","name":"Chat mit fließender Antwort","s":"lauf"},{"key":"M2/V2","id":"V2","name":"Gespräch merkt sich den Verlauf","s":"lauf"},{"key":"M2/V3","id":"V3","name":"Mehrere Gespräche","s":"lauf"},{"key":"M2/V4","id":"V4","name":"Schön formatierte Antworten","s":"lauf"},{"key":"M2/V5","id":"V5","name":"Bild oder Datei anhängen","s":"lauf"},{"key":"M2/V6","id":"V6","name":"Dauerhaftes Gedächtnis","s":"lauf"},{"key":"M2/V7","id":"V7","name":"Python direkt ausführen","s":"lauf"},{"key":"M2/V8","id":"V8","name":"Webseiten-Vorschau","s":"lauf"},{"key":"M2/V9","id":"V9","name":"Websuche mit Quellen","s":"lauf"},{"key":"M2/V10","id":"V10","name":"App-Symbol","s":"lauf"},{"key":"M3/Q1","id":"Q1","name":"Antwortqualität: Regeln, Websuche, Prüfer (0.4)","s":"lauf"},{"key":"M3/V11","id":"V11","name":"Seiten speichern, ändern lassen, laden (0.2)","s":"fertig"},{"key":"M3/V12","id":"V12","name":"Dateien erzeugen und laden","s":"offen"},{"key":"M3/V13","id":"V13","name":"Projekte","s":"offen"},{"key":"M3/V14","id":"V14","name":"Gedächtnis lernt von selbst","s":"lauf"},{"key":"M3/V15","id":"V15","name":"Lange Aufgaben in Schritten (Team, 2.0)","s":"lauf"},{"key":"M3/V18","id":"V18","name":"Ersatz-Gehirn bei Limit","s":"lauf"},{"key":"M3/V19","id":"V19","name":"Sprache","s":"offen"},{"key":"M3/V20","id":"V20","name":"Sicherung (ohne Schlüssel)","s":"lauf"},{"key":"M3/V21","id":"V21","name":"Modell-Weiche: Matroschka-Turm","s":"lauf"},{"key":"M3/V23","id":"V23","name":"Code im Team wirklich ausführen und prüfen (teilweise)","s":"lauf"},{"key":"M4/V22","id":"V22","name":"Eigene Schlüssel anschließen (OpenAI, Anthropic, Groq, OpenRouter)","s":"lauf"},{"key":"M4/D3a","id":"D3a","name":"Erste Fähigkeit: Reim-Werkzeug (aus Rap-Automat)","s":"offen"},{"key":"M4/V16","id":"V16","name":"Fähigkeiten per Schrägstrich (/name)","s":"lauf"},{"key":"M4/V17","id":"V17","name":"Bot legt Fähigkeiten an, Anleitungs-Wächter prüft (teilweise)","s":"lauf"},{"key":"M4/W","id":"W","name":"Wiederverwenden","s":"offen"},{"key":"K/K0","id":"K0","name":"Kern-Datei, Selbsttest, Beleg-Hülle und Lückenliste (Labor fertig, 73/73, Mutanten 42/42)","s":"lauf"},{"key":"K/K1","id":"K1","name":"Sicherung herunterladen und zurückholen (eingebaut in 0.6)","s":"lauf"},{"key":"K/K2","id":"K2","name":"Tabellen, Zitate, Linien in Antworten","s":"offen"},{"key":"K/K3","id":"K3","name":"Limit-Wächter: Zähler, schlauere Prüf-Regel","s":"offen"},{"key":"K/K4","id":"K4","name":"Verlauf und Anhänge kürzen mit Hinweis","s":"offen"},{"key":"K/K5","id":"K5","name":"Eigener Rechner (Labor fertig), Ergebnis abgleichen","s":"lauf"},{"key":"K/K6","id":"K6","name":"Gedächtnis-Suche im Handy (BM25 über Lernbuch und frühere Gespräche, 1.0 Beta)","s":"lauf"},{"key":"K/K7","id":"K7","name":"Schlüssel-Warnung, Fremdtext umhüllen, Warnstufen (Kern fertig, Einbau offen)","s":"offen"},{"key":"K/K8","id":"K8","name":"Code-Wächter (= V23)","s":"offen"},{"key":"K/K9","id":"K9","name":"Offline-Hülle (in 0.7 eingebaut)","s":"lauf"},{"key":"K/K10","id":"K10","name":"PDF, Word, Tabellen, Foto-Text lesen (pdf.js, Mammoth, PapaParse, Tesseract.js)","s":"offen"},{"key":"K/K11","id":"K11","name":"Dateien erzeugen (= V12)","s":"offen"},{"key":"K/K12","id":"K12","name":"Vorlesen (= V19)","s":"offen"},{"key":"K/K13","id":"K13","name":"Kleines Modell im Gerät (nur bei Bedarf)","s":"offen"},{"key":"K/K14","id":"K14","name":"Gerätetest-Seite fürs iPhone (misst Speicher, WebGPU, Verbindungen)","s":"lauf"},{"key":"K/K15","id":"K15","name":"Prüfsatz: 10 feste Fragen mit strenger Bewertung (Handy fertig, Cloud offen)","s":"lauf"},{"key":"K/K16","id":"K16","name":"Faktenhinweis aus Wikipedia/Wikidata/OpenAlex; Seiten nur öffentlich lesen (nur Hinweis, nie Beweis)","s":"offen"},{"key":"K/K17","id":"K17","name":"Selbst-Training: Arbeitsweisen gegen Prüfsatz messen, nur Besseres übernehmen (gehirn.html)","s":"lauf"},{"key":"K/K18","id":"K18","name":"Vorab-Weiche: Rechnen, Datum, Einheiten ohne Modell (Labor fertig)","s":"lauf"},{"key":"K/K19","id":"K19","name":"Modell-Entdeckung statt fester Namen (Kern fertig, Einbau offen)","s":"lauf"},{"key":"K/K20","id":"K20","name":"Überlauf-Ventil: Frage in Gemini-App, ChatGPT oder Claude weiterreichen","s":"lauf"},{"key":"K/K21","id":"K21","name":"Fehler-Immunsystem: jeder gefundene Fehler wird ein Test","s":"lauf"},{"key":"K/K22","id":"K22","name":"Bericht-Knopf (eingebaut in 0.6)","s":"lauf"},{"key":"K/K23","id":"K23","name":"FLINK-BOT 0.5: Vorab-Weiche, Ersatz-Gehirne, Verbindungstest, Gemini-Knopf (Labor fertig)","s":"lauf"},{"key":"K/K24","id":"K24","name":"Stiller Steckbrief mit Daumen, Kürzer, Kopieren (eingebaut in 0.6)","s":"lauf"},{"key":"K/K25","id":"K25","name":"Anleitungs-Wächter (eingebaut in 0.6)","s":"lauf"},{"key":"K/K26","id":"K26","name":"Teilen-Eingang (eingebaut in 0.6, Kurzbefehl folgt)","s":"lauf"},{"key":"K/K27","id":"K27","name":"Fehlerkarte und Ausweichkette Gemini, OpenRouter, Groq (Kern fertig, Einbau offen)","s":"lauf"},{"key":"K/K28","id":"K28","name":"Bibliotheken fest einpacken (WebLLM erledigt, weitere offen)","s":"lauf"},{"key":"K/K29","id":"K29","name":"Eigener Cloudflare-Worker als Zusatz-Gehirn (optional, Konto nur durch Atze)","s":"offen"},{"key":"K/K30","id":"K30","name":"Klick-Lotse aus der Schaltzentrale in FLINK-BOT übernehmen","s":"offen"},{"key":"K/K31","id":"K31","name":"Vorverdauer für späteren Bezahlschlüssel (erst messen, dann bauen)","s":"offen"},{"key":"K/K32","id":"K32","name":"24/7-Stufenkette: Gemini, OpenRouter, Groq, Gerätemodell, Überlauf-Ventil (mit Verbindungstest und Limit-Anzeige)","s":"lauf"},{"key":"K/K33","id":"K33","name":"Echte Gratis-Limits je Modell und Anbieter messen","s":"offen"},{"key":"K/K34","id":"K34","name":"Altes iPhone 7 als Zusatz-Rechner prüfen (schwach: kein WebGPU, 2 GB; erst messen)","s":"offen"},{"key":"K/K35","id":"K35","name":"Fähigkeiten mit /name, eigene anlegen (eingebaut in 0.6)","s":"lauf"},{"key":"K/K36","id":"K36","name":"Helfer parallel (in /recherche eingebaut, 0.6)","s":"lauf"},{"key":"K/K37","id":"K37","name":"Gründliche Recherche /recherche (eingebaut in 0.6)","s":"lauf"},{"key":"K/K38","id":"K38","name":"Gehirn im Handy: Testseite gehirn.html und letzte Stufe in 0.6","s":"lauf"},{"key":"K/K40","id":"K40","name":"Matroschka-Turm: passende Stufe je Frage, Sparmodus, Handy zuerst bei Textarbeit (0.9)","s":"lauf"},{"key":"K/K41","id":"K41","name":"Webseiten lesen per Link (Jina Reader, umhüllt) (0.9)","s":"lauf"},{"key":"K/K42","id":"K42","name":"Prüfsatz 10 Fragen auf der Gehirn-Seite, bestes Handy-Modell messen","s":"lauf"},{"key":"K/K43","id":"K43","name":"Lernbuch: Korrekturen, Fakten, gute Beispiele (1.0 Beta)","s":"lauf"},{"key":"K/K44","id":"K44","name":"BM25-Suche im Kern (ohne Netz)","s":"lauf"},{"key":"K/K45","id":"K45","name":"Rechen-Werkzeug für das Handy-Gehirn (Modell schreibt Rechnung, Kern rechnet)","s":"lauf"},{"key":"K/K46","id":"K46","name":"Mathebank aus Hugging Face im Selbst-Training (Mathebench-German, MIT)","s":"lauf"},{"key":"K/K47","id":"K47","name":"Echtes Training (LoRA in Colab, Umwandlung für WebLLM), erst ab genug Lernbuch-Beispielen","s":"offen"},{"key":"K/K48","id":"K48","name":"Messbuch: Gehirn, Dauer, echte Tokens je Antwort (1.1)","s":"lauf"},{"key":"K/K49","id":"K49","name":"Klang-Suche (Kölner Phonetik) im Gedächtnis (1.1)","s":"lauf"},{"key":"K/K50","id":"K50","name":"Treppe: Handy unsicher → Internet-Gehirn → Handy lernt (1.1)","s":"lauf"},{"key":"K/K51","id":"K51","name":"Darmok: nur passende Regeln mitschicken (−40 % bei Textaufgaben) (1.1)","s":"lauf"},{"key":"K/K52","id":"K52","name":"Memento: alte Gesprächsteile als Umriss (1.1)","s":"lauf"},{"key":"K/K53","id":"K53","name":"Widerrufsschutz und „Vergiss:“ (1.1)","s":"lauf"},{"key":"K/K54","id":"K54","name":"Rotationstest gegen versteckte Reihenfolgefehler (1.1)","s":"lauf"},{"key":"K/K55","id":"K55","name":"Matroschka-Kürzel für Anweisungen: A/B mit echten Tokens aus dem Messbuch","s":"offen"},{"key":"K/K56","id":"K56","name":"Selbst-Update: Update suchen / durchführen / rückgängig (1.2)","s":"lauf"},{"key":"K/K57","id":"K57","name":"Claude-Messlatte: 20 Aufgaben, Ziel 20 von 20 (1.2)","s":"lauf"},{"key":"K/K58","id":"K58","name":"Tiefen-Recherche /tief mit selbst gelesenen Quellen (1.2)","s":"lauf"},{"key":"K/K59","id":"K59","name":"Photoshop-Methode als Fähigkeit /nachbau (1.2)","s":"lauf"},{"key":"K/K60","id":"K60","name":"LFM3-1.7B für WebLLM einbinden (von der Update-Suche gefunden, Claude)","s":"offen"},{"key":"K/K61","id":"K61","name":"Team aus zehn Experten mit Tafel, Dirigent, Prüfer (2.0)","s":"lauf"},{"key":"K/K62","id":"K62","name":"Rat der Unabhängigen (Mehrheit aus drei Versuchen), vom Selbst-Update gemessen (2.0)","s":"lauf"},{"key":"K/K63","id":"K63","name":"Eigene Experten anlegen, Team ohne Internet im Handy (2.0)","s":"lauf"},{"key":"K/K64","id":"K64","name":"Erfinder: neue Lösungen aus bekannten Fakten, logisch geprüft (2.1)","s":"lauf"},{"key":"K/K65","id":"K65","name":"Umbau mit dem Stift (ersetzt in 2.3 durch K66)","s":"lauf"},{"key":"K/K66","id":"K66","name":"Änderungswunsch per Screenshot mit Markierung (2.3)","s":"lauf"},{"key":"K/K67","id":"K67","name":"Ruhiges Dunkel-Design mit Kacheln (2.4)","s":"lauf"},{"key":"K/K68","id":"K68","name":"Gesamttest-Seite: 167 Prüfungen, auf dem iPhone grün","s":"lauf"},{"key":"K/K69","id":"K69","name":"Absturz-Wächter für das Handy-Gehirn","s":"lauf"},{"key":"K/K70","id":"K70","name":"Einfach-Modus 3.0: drei Startknöpfe, wenig Einstellungen, Atze-Profil, UMSETZEN/LÖSEN","s":"lauf"},{"key":"K/K71","id":"K71","name":"Schwarm 3.1: drei Gratis-Gehirne denken gleichzeitig, eines führt zusammen und prüft (Mixture-of-Agents)","s":"lauf"},{"key":"K/K72","id":"K72","name":"Selbst-Rat statt Mischung, wenn ein Gehirn messbar klar besser ist (Self-MoA)","s":"lauf"},{"key":"K/K73","id":"K73","name":"Bestenliste lernt aus Urteilen, Ausfällen und 👍/👎; Pausen bei Tageslimit","s":"lauf"},{"key":"K/K74","id":"K74","name":"Erfinder-Schwarm: drei Denkrichtungen auf drei verschiedenen Gehirnen","s":"lauf"},{"key":"K/K75","id":"K75","name":"Team verteilt seine Arbeit auf den Schwarm","s":"lauf"},{"key":"K/K76","id":"K76","name":"Gehirn-Sammlung: alle Handy-Gehirne in Etappen, Fortsetzen, ohne Internet startklar","s":"lauf"},{"key":"K/K77","id":"K77","name":"Absturz-Schutz: Handy nimmt automatisch das beste Gehirn, das nicht abstürzt","s":"lauf"},{"key":"K/K78","id":"K78","name":"Handy-Schwarm ohne Internet (Gehirne nacheinander laden) – erst nach iPhone-Prüfung","s":"offen"},{"key":"A/A0","id":"A0","name":"Echtbetrieb prüfen: Werkbank läuft, jede KI schreibt einen Probe-Auftrag richtig","s":"offen"},{"key":"A/A1","id":"A1","name":"Annahmestelle: versteht schlampige Aufträge, fragt zurück statt zu raten","s":"offen"},{"key":"A/A8","id":"A8","name":"Privat-Schleuse: nichts Privates an Gratis-Gehirne","s":"offen"},{"key":"A/A9","id":"A9","name":"Haushalt: Cache, Sammelbestellung, Tagesbudget, Notbremse","s":"offen"},{"key":"A/A2","id":"A2","name":"Visitenkarte, Statuszeile, Wartezeit-Schätzer","s":"offen"},{"key":"A/A10","id":"A10","name":"Klingel und Wachmodus (Ergebnis in Sekunden)","s":"offen"},{"key":"A/A3","id":"A3","name":"Speisekarte: Auftragstypen mit Rezept","s":"offen"},{"key":"A/A4","id":"A4","name":"Abnahme-Schleife: Prüfregeln im Auftrag, Code prüft","s":"offen"},{"key":"A/A7","id":"A7","name":"Rechenprobe: rechnen statt raten","s":"offen"},{"key":"A/A6","id":"A6","name":"Vertrauensampel mit Prüfart und Quellenzwang","s":"offen"},{"key":"A/A5","id":"A5","name":"Durchreiche: Ergebnis direkt ins Drive, Spar-Zähler","s":"offen"},{"key":"A/A11","id":"A11","name":"Liga: Duelle, Rangliste, Router, Neulings-Scout","s":"offen"},{"key":"A/A12","id":"A12","name":"Gemeinsames Gedächtnis, Funk-Diät, Staffelstab","s":"offen"},{"key":"A/A13","id":"A13","name":"Wahrheits-Schicht: Abnahme + BELEG-Prüfung (Code rechnet nach, ohne KI)","s":"lauf","p":"repo flinkbot/pruef.js da; repo flinkbot/werkbank/Werkbank.gs hat \"function wbBelege\"; repo flinkbot/werkbank/Werkbank.gs hat \"a.abnahme\"; test pruef.tests.js","evidence":[{"rule":"repo flinkbot/pruef.js da","ok":true,"grund":""},{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbBelege\"","ok":true,"grund":""},{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"a.abnahme\"","ok":true,"grund":""},{"rule":"test pruef.tests.js","ok":null,"grund":"nur im Labor prüfbar"}]},{"key":"A/A14","id":"A14","name":"Funk-Handschlag: Beweis für Lesen und Schreiben je KI","s":"lauf","p":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbHandschlag\"; repo flinkbot/werkbank/Werkbank.gs hat \"liest+schreibt\"","evidence":[{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbHandschlag\"","ok":true,"grund":""},{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"liest+schreibt\"","ok":true,"grund":""}]},{"key":"A/A15","id":"A15","name":"Schleudersitz: neue Werkbank-Fassung läuft auf Bewährung, Rückfall nur bei Programmfehler","s":"lauf","p":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbSchleudersitz\"; repo flinkbot/werkbank/Werkbank.gs hat \"function wbBewaehrt\"; repo flinkbot/werkbank/Werkbank.gs hat \"e instanceof TypeError\"","evidence":[{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbSchleudersitz\"","ok":true,"grund":""},{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbBewaehrt\"","ok":true,"grund":""},{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"e instanceof TypeError\"","ok":true,"grund":""}]},{"key":"A/A16","id":"A16","name":"Staffel-Wächter: fehlender Staffelstab wird gemeldet","s":"lauf","p":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbStaffel\"","evidence":[{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbStaffel\"","ok":true,"grund":""}]},{"key":"A/A17","id":"A17","name":"Selbstprüfendes Wissen: flinkbot/pruef/*.txt gegen den Code","s":"lauf","p":"repo flinkbot/pruef/wissen.txt da; repo flinkbot/pruef/portal.txt da; test pruef.tests.js","evidence":[{"rule":"repo flinkbot/pruef/wissen.txt da","ok":true,"grund":""},{"rule":"repo flinkbot/pruef/portal.txt da","ok":true,"grund":""},{"rule":"test pruef.tests.js","ok":null,"grund":"nur im Labor prüfbar"}]},{"key":"A/A18","id":"A18","name":"KI-Portal nennt die Wahrheits-Schicht und das Jailbreak-Verbot","s":"lauf","p":"repo flinkbot/llms.txt hat \"BELEG|\"; repo flinkbot/llms.txt hat \"HANDSCHLAG|\"; repo flinkbot/llms.txt hat \"kein Jailbreak\"","evidence":[{"rule":"repo flinkbot/llms.txt hat \"BELEG|\"","ok":true,"grund":""},{"rule":"repo flinkbot/llms.txt hat \"HANDSCHLAG|\"","ok":true,"grund":""},{"rule":"repo flinkbot/llms.txt hat \"kein Jailbreak\"","ok":true,"grund":""}]},{"key":"P/P00","id":"P00","name":"Bestand und Versionen abgleichen","s":"lauf","p":"repo flinkbot/POCKET.md hat \"Abgleich\"","evidence":[{"rule":"repo flinkbot/POCKET.md hat \"Abgleich\"","ok":true,"grund":""}]},{"key":"P/P01","id":"P01","name":"Vollständiger lokaler Testdurchlauf","s":"lauf","p":"test werkbank.tests.js; test pruef.tests.js; test schleuse.tests.js; test lader.tests.js","evidence":[{"rule":"test werkbank.tests.js","ok":null,"grund":"nur im Labor prüfbar"},{"rule":"test pruef.tests.js","ok":null,"grund":"nur im Labor prüfbar"},{"rule":"test schleuse.tests.js","ok":null,"grund":"nur im Labor prüfbar"},{"rule":"test lader.tests.js","ok":null,"grund":"nur im Labor prüfbar"}]},{"key":"P/P02","id":"P02","name":"STOPP und Widerruf","s":"lauf","p":"repo flinkbot/werkbank/Werkbank.gs hat \"STOPP\"; repo flinkbot/schwarm.js hat \"BRIEF_GRENZE\"; repo flinkbot/schleuse.js hat \"darfInsNetz\"","evidence":[{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"STOPP\"","ok":true,"grund":""},{"rule":"repo flinkbot/schwarm.js hat \"BRIEF_GRENZE\"","ok":true,"grund":""},{"rule":"repo flinkbot/schleuse.js hat \"darfInsNetz\"","ok":true,"grund":""}]},{"key":"P/P03","id":"P03","name":"Lokale Datenschwärzung (Schleuse 1.1, in der App vor jedem KI-Aufruf; echter Lauf auf dem iPhone offen)","s":"lauf","p":"repo flinkbot/schleuse.js da; test schleuse.tests.js; repo flinkbot/index.html hat \"FBSchleuse\"; repo flinkbot/index.html hat \"FBSchleuse.huelle(window.fetch\"","evidence":[{"rule":"repo flinkbot/schleuse.js da","ok":true,"grund":""},{"rule":"test schleuse.tests.js","ok":null,"grund":"nur im Labor prüfbar"},{"rule":"repo flinkbot/index.html hat \"FBSchleuse\"","ok":true,"grund":""},{"rule":"repo flinkbot/index.html hat \"FBSchleuse.huelle(window.fetch\"","ok":true,"grund":""}]},{"key":"P/P04","id":"P04","name":"Apple-Notizen-Brücke: Anleitung 3 Kurzbefehle Aufnehmen/Übergeben/Zurückholen fertig (kurzbefehle.md); Bau auf dem iPhone erst nach Atzes Web-App-Bereitstellung","s":"lauf","p":"repo flinkbot/kurzbefehle.md da; repo flinkbot/kurzbefehle.md hat \"Inhalte von URL abrufen\"; repo flinkbot/kurzbefehle.md ohne \"script.google.com/macros/s/\"; test schleuse.tests.js","evidence":[{"rule":"repo flinkbot/kurzbefehle.md da","ok":true,"grund":""},{"rule":"repo flinkbot/kurzbefehle.md hat \"Inhalte von URL abrufen\"","ok":true,"grund":""},{"rule":"repo flinkbot/kurzbefehle.md ohne \"script.google.com/macros/s/\"","ok":true,"grund":""},{"rule":"test schleuse.tests.js","ok":null,"grund":"nur im Labor prüfbar"}]},{"key":"P/P04a","id":"P04a","name":"Bauplan Kurzbefehle Aufnehmen/Zurückholen/Stand (nur Vorbereitung; Bau erst nach Atzes Web-App-Bereitstellung)","s":"lauf","p":"repo flinkbot/POCKET.md hat \"Bauplan Kurzbefehle\"; repo flinkbot/POCKET.md hat \"Inhalte von URL abrufen\"; repo flinkbot/POCKET.md ohne \"script.google.com/macros/s/\"","evidence":[{"rule":"repo flinkbot/POCKET.md hat \"Bauplan Kurzbefehle\"","ok":true,"grund":""},{"rule":"repo flinkbot/POCKET.md hat \"Inhalte von URL abrufen\"","ok":true,"grund":""},{"rule":"repo flinkbot/POCKET.md ohne \"script.google.com/macros/s/\"","ok":true,"grund":""}]},{"key":"P/P05","id":"P05","name":"Werkbank und Ausfallsicherheit","s":"lauf","p":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbSchleudersitz\"; repo flinkbot/werkbank/Werkbank.gs hat \"function wbStaffel\"","evidence":[{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbSchleudersitz\"","ok":true,"grund":""},{"rule":"repo flinkbot/werkbank/Werkbank.gs hat \"function wbStaffel\"","ok":true,"grund":""}]},{"key":"P/P06","id":"P06","name":"Digitales Immunsystem (Fehler → fester Test)","s":"lauf","p":"test mutanten.js; repo flinkbot/pruef/wissen.txt da","evidence":[{"rule":"test mutanten.js","ok":null,"grund":"nur im Labor prüfbar"},{"rule":"repo flinkbot/pruef/wissen.txt da","ok":true,"grund":""}]},{"key":"P/P07","id":"P07","name":"Wiederverwendbare Kompetenzen","s":"lauf","p":"repo flinkbot/kompetenzen/README.md da; test kompetenzen.tests.js","evidence":[{"rule":"repo flinkbot/kompetenzen/README.md da","ok":true,"grund":""},{"rule":"test kompetenzen.tests.js","ok":null,"grund":"nur im Labor prüfbar"}]},{"key":"P/P08","id":"P08","name":"KI-Wechsel und Wiederherstellung","s":"lauf","p":"repo flinkbot/llms.txt hat \"HANDSCHLAG|\"; repo flinkbot/POCKET.md hat \"Startbefehl\"","evidence":[{"rule":"repo flinkbot/llms.txt hat \"HANDSCHLAG|\"","ok":true,"grund":""},{"rule":"repo flinkbot/POCKET.md hat \"Startbefehl\"","ok":true,"grund":""}]},{"key":"P/P09a","id":"P09a","name":"A/B-Werkzeug fürs Finale: 5 Aufgaben mit Prüffall, beide Seiten mit denselben Abnahme-Zeilen, fehlende Seite = fehlt","s":"lauf","p":"test ab.tests.js; repo flinkbot/tools/ab.json feld anzahl = 5; repo flinkbot/tools/ab.js hat \"zählt nie als bestanden\"","evidence":[{"rule":"test ab.tests.js","ok":null,"grund":"nur im Labor prüfbar"},{"rule":"repo flinkbot/tools/ab.json feld anzahl = 5","ok":true,"grund":"ist 5"},{"rule":"repo flinkbot/tools/ab.js hat \"zählt nie als bestanden\"","ok":true,"grund":""}]},{"key":"P/P09","id":"P09","name":"Leistungsvergleich und Abnahme (A/B 14:00: direkt 5/5, FLINK-BOT 0/5 fehlt; ✅ nur Atze)","s":"lauf","p":"repo flinkbot/stand.json feld ki_portal.ab_probe = fertig; repo flinkbot/tools/ab_direkt.json da","evidence":[{"rule":"repo flinkbot/stand.json feld ki_portal.ab_probe = fertig","ok":true,"grund":"ist fertig"},{"rule":"repo flinkbot/tools/ab_direkt.json da","ok":true,"grund":""}]},{"key":"REV/REV01","id":"REV01","name":"Zwei Traineransichten mit einem gemeinsamen Stand und einer lokalen Proberunde","s":"offen"},{"key":"REV/REV02","id":"REV02","name":"Gegenprobe mit richtigen Varianten und absichtlichen Fehlern","s":"offen"},{"key":"REV/REV03","id":"REV03","name":"Einen Änderungsvorschlag erzeugen und blind mit der besten Fassung vergleichen","s":"offen"},{"key":"REV/REV04","id":"REV04","name":"Wechsel, Unterbrechung, STOPP und Rückkehr auf dem iPhone prüfen","s":"offen"},{"key":"REV/REV05","id":"REV05","name":"Wiederholte erfolgreiche Schritte als lokale Werkzeuge testen und Aufwand vergleichen","s":"offen"},{"key":"M5/G1","id":"G1","name":"Gesamtvergleich","s":"offen"},{"key":"M5/G2","id":"G2","name":"Handbuch","s":"offen"}]};
+'use strict';
+// Die Bausteine sind vorab geprüft und einzeln exportierbar. Keine Ausführung fremder Texte.
+function prozent(s) {
+  const m=s.match(/^Wie viel Prozent sind (\d{1,6}) von (\d{1,6})\?\s*\|\s*(\d{1,6})(?:[,.](\d{1,2}))?\s*%$/i);
+  if(!m || !Number(m[2])) return null;
+  return Number(m[1])*10000===Number(m[2])*(Number(m[3])*100+Number((m[4]||'').padEnd(2,'0')));
+}
+function csv(rows) {
+  return rows.map(row=>row.map(value=>{
+    let s=String(value);
+    if(/^[\s\uFEFF]*[=+@-]/.test(s)) s="'"+s;
+    return '"'+s.replaceAll('"','""')+'"';
+  }).join(';')).join('\r\n');
+}
+function budget({stopp,cent,limit,genutzt,status}) {
+  if(stopp!==false||cent!==0||status===429)return 'Halt';
+  if(![limit,genutzt,status].every(n=>Number.isSafeInteger(n)&&n>=0)||status!==200)return 'Prüfen';
+  return genutzt<limit?'Frei':'Halt';
+}
+function doppelt(rows){
+  const m=new Map();
+  for(const [id,text] of rows){
+    if(typeof id!=='string'||!id.trim()||typeof text!=='string'||!text.trim())return null;
+    if(m.has(id)&&m.get(id)!==text)return null;
+    m.set(id,text);
+  }
+  return [...m];
+}
+function kuerzen([text,max]){
+  if(!Number.isSafeInteger(max)||max<1)return null;
+  const z=Array.from(text);
+  if(z.length<=max)return text;
+  if(/STOPP|widerruf|widerrufen|gesperrt|kosten|0\s*€|nicht freigegeben/i.test(text))return null;
+  return z.slice(0,max-1).join('')+'…';
+}
+function paar([a,b]){
+  if(![a,b].every(v=>Array.isArray(v)&&v.length&&v.every(x=>typeof x==='boolean'))||a.length!==b.length)return 'offen';
+  if(a.some((x,i)=>x&&!b[i]))return 'behalten';
+  return b.some((x,i)=>x&&!a[i])?'Vorteil':'gleich';
+}
+const frei={cent:0,limit:8,genutzt:7,stopp:false,status:200};
+const rezepte=[
+ ['REV02','Prozentfragen in beide Richtungen','Den fehlenden Fragetyp „Wie viel Prozent sind 12 von 48?“ ergänzen. Die bisherige Rechenrichtung bleibt getrennt.',prozent,[
+ ['Wie viel Prozent sind 12 von 48? | 25 %',true],['Wie viel Prozent sind 12 von 48? | 26 %',false],['Wie viel Prozent sind 1 von 0? | 0 %',null],['Wie viel Prozent sind 1 von 8? | 12,5 %',true],['Wie viel Prozent sind 7 von 20? | 34 %',false],['unklar',null]]],
+ ['V12','Tabellen als CSV ausgeben','Text, Anführungszeichen und Zeilenumbrüche erhalten. Formelanfänge als Text behandeln.',csv,[
+ [[['A','B']],'"A";"B"'],[[['a;b','"']],'"a;b";""""'],[[['=3+2']],'"\'=3+2"'],[[['x'],['y']],'"x"\r\n"y"'],[[], '']]],
+ ['K3','Kosten und Limit prüfen','Vor einem Aufruf Status, STOPP und Restbudget prüfen. Unbekannte Angaben sperren.',budget,[
+ [frei,'Frei'],[{...frei,cent:1},'Halt'],[{...frei,status:429},'Halt'],[{...frei,stopp:true},'Halt'],[{...frei,limit:7},'Halt'],[{...frei,limit:-1},'Prüfen'],[{},'Halt']]],
+ ['A9','Doppelte Aufträge bündeln','Identische ID und Inhalt nur einmal behalten. Bei widersprüchlichem Inhalt anhalten.',doppelt,[
+ [[['a','x'],['a','x']],[['a','x']]],[[['a','x'],['a','y']],null],[[['','a']],null],[[['a','x'],['b','x']],[['a','x'],['b','x']]]]],
+ ['K4','Vorschautext kürzen','Nur für Anzeigen. Bei bekannten Grenzen die Kürzung verweigern. Keine Freigabe für Versand.',kuerzen,[
+ [['Hallo',4],'Hal…'],[['👋🙂ABC',3],'👋🙂…'],[['OK',2],'OK'],[['A STOPP',2],null],[['Widerruf',1],null],[['abc',0],null]]],
+ ['REV03','Varianten fair vergleichen','Nur vollständig gepaarte Prüfungen vergleichen. Bei Rückschritt oder Gleichstand bisherige Fassung behalten.',paar,[
+ [[[true],[true]],'gleich'],[[[true,false],[false,true]],'behalten'],[[[false,true],[true,true]],'Vorteil'],[[[],[]],'offen'],[[[true],[]],'offen'],[[[true],[null]],'offen']]]
+].map(([id,titel,ziel,fn,tests])=>({id,titel,ziel,fn,tests}));
+function pruefung(r){
+  const gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const gut=r.tests.map(([arg,soll])=>gleich(r.fn(arg),soll));
+  const fehler=r.tests.map(([,soll])=>gleich(r.tests[0][1],soll));
+  return {bestanden:gut.filter(Boolean).length,gesamt:gut.length,gegenprobe:fehler.includes(false),ok:gut.every(Boolean)&&fehler.includes(false)};
+}
+function werkzeug(r){
+  return '// FLINK-BOT Trainer • Kandidat '+r.id+' • vor Integration prüfen\n'+r.fn.toString()+
+    '\nconst tests='+JSON.stringify(r.tests,null,2)+';\nfor(const [x,y] of tests) if(JSON.stringify('+r.fn.name+'(x))!==JSON.stringify(y))throw Error("Prüfung fehlgeschlagen");\nconsole.log(tests.length+" Fälle bestanden");\n';
+}
+function ordne(a){
+  const r=rezepte.find(x=>x.id===a.id);
+  if(a.s==='fertig')return 'Im Plan fertig';
+  if(r)return 'Baustein';
+  if(a.evidence)return a.evidence.some(x=>x.ok===false)?'Abweichung':a.evidence.some(x=>x.ok!==true)?'Labortest nötig':'Dateiregeln erfüllt';
+  if(['K11','K12','K8'].includes(a.id))return 'Überschneidung';
+  if(a.s==='lauf')return 'Abnahme prüfen';
+  if(/iPhone|Handy|Sprache|Vorlesen|Modell im Gerät|WebGPU/.test(a.name))return 'Gerätetest';
+  if(/Cloud|Drive|LoRA|Gratis-Limits|Echtbetrieb|Token|API/.test(a.name))return 'Dienst prüfen';
+  return 'Entwicklung offen';
+}
+function auftrag(a){
+  const ziel={K11:'V12',K12:'V19',K8:'V23'}[a.id];
+  if(ziel)return 'Mit '+ziel+' vergleichen. Nur fehlende Funktionen ergänzen.';
+  if(a.evidence)return a.evidence.filter(x=>x.ok!==true).map(x=>x.rule).join(' · ')||'Funktionsnachweis getrennt von Dateiregeln prüfen.';
+  if(a.s==='fertig')return 'Überspringen';
+  return rezepte.find(r=>r.id===a.id)?.ziel||a.name;
+}
+function start(){return {index:0,phase:'team',liste:[],stopp:false};}
+function schritt(s){
+  if(s.stopp||s.index>=rezepte.length)return s;
+  if(s.phase==='team'){
+    const r=rezepte[s.index];
+    return {...s,phase:'test',paket:{id:r.id,code:werkzeug(r),ziel:r.ziel}};
+  }
+  const r=rezepte[s.index];
+  if(s.paket?.id!==r.id||s.paket.code!==werkzeug(r))return {...s,stopp:true,phase:'team',paket:null};
+  const ergebnis=pruefung(r);
+  return {...s,paket:null,index:s.index+1,phase:'team',liste:[...s.liste,{id:r.id,...ergebnis}]};
+}
+</script>
+<script id="app">
+const $=id=>document.getElementById(id);
+const db='flinkbot-trainer-v1-'+basis.rev;
+let s=start(),auto=false,timer,view=location.hash==='#gegenprobe'?'test':'team',old=null,locked=false;
+function lesen(){
+  old=localStorage.getItem(db);
+  if(!old){s=start();return}
+  const x=JSON.parse(old);
+  if(!Number.isInteger(x.index)||x.index<0||x.index>rezepte.length||x.index!==x.liste.length||
+     !['team','test'].includes(x.phase)||typeof x.stopp!=='boolean'||x.liste.some((z,i)=>z.id!==rezepte[i].id||
+      JSON.stringify({id:z.id,...pruefung(rezepte[i])})!==JSON.stringify(z)))throw Error();
+  if(x.phase==='test'&&x.paket?.code!==werkzeug(rezepte[x.index]))throw Error();
+  s=x;
+}
+function pause(){clearTimeout(timer);auto=false}
+function sperre(){pause();locked=true;$('warn').textContent='Speicher nicht verfügbar oder Stand unklar. Bitte die Seite erneut öffnen. Kein automatischer Neustart.'}
+function setze(next){
+  try{
+    if(locked||localStorage.getItem(db)!==old)throw Error();
+    const raw=JSON.stringify(next);localStorage.setItem(db,raw);
+    if(localStorage.getItem(db)!==raw)throw Error();
+    old=raw;s=next;return true;
+  }catch{sperre();return false}
+}
+function dl(name,text){
+  const u=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+function report(){
+  return JSON.stringify({produkt:'FLINK-BOT Trainer 1',basis:basis.rev,zeit:new Date().toISOString(),
+    hinweis:'Lokale Kandidaten. Kein Merge, keine Live-Abnahme. Prüfergebnisse der Dateiregeln zum Basisstand.',
+    naechsterSchritt:rezepte[s.index]?.id||'Restaufgaben übergeben',phase:s.phase,stopp:s.stopp,
+    vorbereitet:s.paket||null,ergebnisse:s.liste.map((x,i)=>({...x,quelle:x.ok?werkzeug(rezepte[i]):null})),
+    rest:basis.all.filter(a=>a.s!=='fertig').map(a=>({...a,gruppe:ordne(a),auftrag:auftrag(a)}))
+  },null,2);
+}
+function render(){
+  const r=rezepte[s.index],test=view==='test',pass=s.liste.filter(x=>x.ok).length;
+  document.body.classList.toggle('orange',test);
+  for(const id of ['team','test'])$(id).setAttribute('aria-pressed',String(view===id));
+  $('tag').textContent=s.stopp?'Angehalten':!r?'Übergabe bereit':(test?'Gegenprobe':'Team')+' · '+r.id;
+  $('zahl').textContent=s.index+' von '+rezepte.length+' Runden';
+  $('bar').replaceChildren(...rezepte.map((_,i)=>{const e=document.createElement('i');e.className=s.liste[i]?.ok?'ok':s.index===i?'here':'';return e}));
+  $('titel').textContent=r?r.titel:'Lokaler Durchlauf beendet';
+  $('ziel').textContent=!r?'Die restlichen Aufgaben brauchen weitere Werkzeuge oder eine Abnahme. Speichere den Bericht für Claude.':test?(s.phase==='team'?'Team muss zuerst den Kandidaten vorbereiten. ':'')+r.tests.length+' Fälle prüfen und eine absichtlich fehlerhafte Variante erkennen.':r.ziel;
+  $('go').textContent=locked?'Speicher prüfen':!r?'Bericht speichern':s.stopp?'Entsperren':auto?'Pause':s.index||s.phase==='test'?'Weiter mit beiden Trainern':'Beide Trainer starten';
+  $('go').disabled=locked;
+  $('einzeln').disabled=locked||!r||s.stopp||auto;
+  $('einzeln').textContent=s.phase==='team'?'Nur vorbereiten':'Nur prüfen';
+  $('halt').disabled=locked||s.stopp||!r;
+  $('undo').disabled=locked||!s.index||auto||s.stopp||s.phase==='test';
+  $('anzahl').textContent=pass+' Kandidaten';
+  $('files').replaceChildren(...s.liste.map((x,i)=>{const b=document.createElement('button');b.style.display='block';b.disabled=!x.ok;b.textContent=x.id+' · '+x.bestanden+'/'+x.gesamt+' · '+(x.ok?'Code speichern':'Prüfung offen');b.onclick=()=>dl(x.id+'.js.txt',werkzeug(rezepte[i]));return b}));
+  $('feed').textContent=s.stopp?'Keine weitere Runde. Nach dem Entsperren erneut starten.':!r?pass+' Kandidaten lokal geprüft. Keine automatische Übernahme.':s.phase==='test'?'Kandidat vorbereitet. Gegenprobe ist als Nächstes dran.':auto?'Nächste Runde wird vorbereitet.':'Ein Start reicht für alle übrigen lokalen Runden.';
+}
+function tick(){
+  if(locked||s.stopp||document.hidden||s.index>=rezepte.length){pause();render();return}
+  const before=s.phase;
+  if(!setze(schritt(s))){render();return}
+  view=s.phase;
+  if(s.stopp||s.index===rezepte.length||before==='test'&&!s.liste.at(-1).ok)pause();
+  render();if(auto)timer=setTimeout(tick,850);
+}
+$('go').onclick=()=>{
+  if(locked)return;
+  if(s.index===rezepte.length)return $('bericht').click();
+  if(s.stopp){setze({...s,stopp:false});render();return}
+  if(auto){pause();render();return}
+  auto=true;tick();
+};
+$('einzeln').onclick=()=>{pause();tick()};
+$('halt').onclick=()=>{pause();setze({...s,stopp:true});render()};
+$('undo').onclick=()=>{if(s.index&&confirm('Letztes lokales Prüfergebnis zurücknehmen?')){pause();setze({...s,index:s.index-1,phase:'team',liste:s.liste.slice(0,-1)});view='team';render()}};
+$('bericht').onclick=()=>dl('FLINK-BOT-Uebergabe.json',report());
+for(const id of ['team','test'])$(id).onclick=()=>{pause();view=id;render()};
+addEventListener('hashchange',()=>{pause();view=location.hash==='#gegenprobe'?'test':'team';render()});
+addEventListener('storage',e=>{if(e.key===db||e.key===null){pause();try{lesen();view=s.phase}catch{sperre()}render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();render()}});
+addEventListener('pagehide',pause);
+const filter=$('filter');
+for(const k of ['Alle',...new Set(basis.all.map(ordne))])filter.add(new Option(k,k));
+filter.onchange=()=>$('liste').replaceChildren(...basis.all.filter(a=>filter.value==='Alle'||ordne(a)===filter.value).map(a=>{
+ const li=document.createElement('li');li.textContent=a.key+' · '+a.name;const info=document.createElement('div');info.className='hint';info.textContent=ordne(a)+(a.evidence?' · '+auftrag(a):'');li.append(info);return li
+}));
+$('stat').textContent=basis.all.length+' Punkte gesichtet · '+basis.all.filter(a=>a.p).length+' mit Prüfregeln · '+basis.all.filter(a=>a.s==='fertig').length+' im Plan fertig. Die Runden oben sind ein Teil davon.';
+$('basis').textContent='Fester Planstand '+basis.rev.slice(0,8)+' · Kein Live-Abgleich';
+try{lesen();if(s.phase==='test')view='test'}catch{sperre()}
+filter.onchange();render();
+</script></body></html>
