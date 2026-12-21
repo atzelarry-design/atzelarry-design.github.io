@@ -1,10 +1,10 @@
 /* FLINK-BOT Werkbank – Lader. Holt den Programmtext der Werkbank aus Atzes GitHub-Repo, festgenagelt auf eine Fassung (Commit)
    und geprüft per Fingerabdruck (SHA-256). Stimmt der Fingerabdruck nicht, läuft nichts. Neue Fassung = nur diese drei Werte ändern. */
 var WB_LADER = {
-  commit: "f7c123e81ab13b10b68b1f08e93f161f74f11d24",
+  commit: "a1d9756f51e88e39e482db30d01fc8174548e596",
   teile: [
     {datei: "Schwarm.gs", sha256: "4371227dc55acbf5b2bd3d9f28393244fb9f71a94e19a3b72edcb25462ce4609"},
-    {datei: "Werkbank.gs", sha256: "ae99d433f32275a94613480ebb66f04e68d4f000560281529a8a995142565f20"}
+    {datei: "Werkbank.gs", sha256: "a3e2d9f53167a92bac7094a3ff2e5255331a10ee9396d86617b51e65dc46b53c"}
   ]
 };
 var WB_GLOBAL = typeof globalThis !== "undefined" ? globalThis : this;
