@@ -1349,7 +1349,7 @@ function postPunkt(){
 }
 
 /* ☁️ Google Drive: Anmeldung per Weiterleitung (nur Zugriff auf selbst angelegte Dateien, Bereich drive.file). Das Zugangs-Token liegt nur in diesem Gerät (fb_gtoken, nie in Sicherungen) und läuft nach etwa einer Stunde ab. */
-var G_ID = "558344465272-i77lo0t8ri5bpo66ufle5kinq0914khi.apps.googleusercontent.com", G_URI = "https://atzelarry-design.github.io/flinkbot/", G_ORDNER = "FLINK-BOT Ablage";
+var G_ID = "558344465272-i77lo0t8ri5bpo66ufle5kinq0914khi.apps.googleusercontent.com", G_URI = "https://atzelarry-design.github.io/flinkbot", G_ORDNER = "FLINK-BOT Ablage";
 function gToken(){ var t = lies("fb_gtoken", null); return t && t.t && t.bis > Date.now() + 30000 ? t.t : ""; }
 function gRueckkehr(){
   var h = location.hash || ""; if(h.indexOf("access_token=") < 0 && h.indexOf("error=") < 0) return;
