@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FLINK-BOT · Plan</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#f2f2f7;font:17px/1.4 -apple-system,system-ui,"Helvetica Neue",Arial,sans-serif}
+main{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+h1{font-size:24px;margin:6px 0 4px}
+.stand{color:#8e8e93;font-size:13px;margin-bottom:16px}
+.karte{background:#1c1c1e;border-radius:18px;padding:16px 18px;margin:12px 0}
+.klein{color:#8e8e93;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.gross{font-size:26px;font-weight:700;margin:4px 0 2px}
+.zeile{color:#aeaeb2;font-size:15px;margin-top:2px}
+.balken{height:10px;border-radius:6px;background:#3a3a3c;overflow:hidden;margin-top:12px}
+.balken div{height:100%;background:#6ee7b7;width:0}
+.schritt{font-size:18px;font-weight:600;margin-top:4px}
+.knopf{display:block;width:100%;margin-top:20px;padding:20px;border-radius:18px;background:#4da3ff;color:#001a33;font-weight:700;font-size:20px;text-align:center;text-decoration:none}
+.hinweis{color:#8e8e93;font-size:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Plan</h1>
+  <div class="stand" id="stand">Lädt …</div>
+
+  <div class="karte">
+    <div class="klein">Fortschritt</div>
+    <div class="gross" id="fort">–</div>
+    <div class="zeile" id="fortZeile"></div>
+    <div class="balken"><div id="balken"></div></div>
+  </div>
+
+  <div class="karte">
+    <div class="klein">Als Nächstes</div>
+    <div class="schritt" id="naechst">–</div>
+    <div class="zeile" id="naechstEtappe"></div>
+  </div>
+
+  <div class="karte">
+    <div class="klein">Zeit bis Mittwoch, 23:59</div>
+    <div class="gross" id="rest">–</div>
+    <div class="zeile" id="laeufe"></div>
+  </div>
+
+  <div class="karte">
+    <div class="klein">Letzter Lauf</div>
+    <div class="zeile" id="lauf">Lädt …</div>
+  </div>
+
+  <a class="knopf" href="../#trainer">Training öffnen</a>
+  <p class="hinweis">Der Dauerlauf braucht dein Handy nicht. Er läuft alle 2 Stunden in der Cloud. Hier siehst du nur den Stand.</p>
+</main>
+<script>
+(function(){
+  var ENDE = new Date('2026-12-23T23:59:00+01:00');
+  function $(id){ return document.getElementById(id); }
+  function laden(url){
+    var sep = url.indexOf('?') < 0 ? '?' : '&';
+    return fetch(url + sep + 't=' + Date.now(), {cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function alleSchritte(plan){
+    var liste = [];
+    (plan.etappen || []).forEach(function(e){
+      (e.schritte || []).forEach(function(s){
+        liste.push({etappe: e.name, id: s.id, name: s.name, s: s.s});
+      });
+    });
+    return liste;
+  }
+  function zeigePlan(plan){
+    var liste = alleSchritte(plan);
+    var summe = liste.length;
+    var fertig = liste.filter(function(x){ return x.s === 'fertig'; }).length;
+    var laufend = liste.filter(function(x){ return x.s === 'lauf'; }).length;
+    var offen = summe - fertig - laufend;
+    $('stand').textContent = 'Stand: ' + (plan.stand || 'unbekannt');
+    $('fort').textContent = fertig + ' von ' + summe + ' fertig';
+    $('fortZeile').textContent = laufend + ' laufen gerade, ' + offen + ' offen';
+    $('balken').style.width = (summe ? Math.round(100 * fertig / summe) : 0) + '%';
+    var naechster = liste.filter(function(x){ return x.s !== 'fertig'; })[0];
+    if(naechster){
+      $('naechst').textContent = naechster.id + ' · ' + naechster.name;
+      $('naechstEtappe').textContent = naechster.etappe;
+    } else {
+      $('naechst').textContent = 'Alles fertig';
+      $('naechstEtappe').textContent = '';
+    }
+  }
+  function zeigeRest(){
+    var ms = ENDE.getTime() - Date.now();
+    if(ms <= 0){
+      $('rest').textContent = 'Zeit ist um';
+      $('laeufe').textContent = '';
+      return;
+    }
+    var min = Math.floor(ms / 60000);
+    var tage = Math.floor(min / 1440);
+    var std = Math.floor((min % 1440) / 60);
+    var m = min % 60;
+    $('rest').textContent = (tage ? tage + (tage === 1 ? ' Tag ' : ' Tage ') : '') + std + ' Std. ' + m + ' Min.';
+    $('laeufe').textContent = 'Noch etwa ' + Math.floor(min / 120) + ' Läufe, alle 2 Stunden';
+  }
+  function zeigeLauf(l){
+    var x = l && l.letzter_lauf;
+    $('lauf').textContent = x ? ((x.zeit || '') + ' · ' + (x.ergebnis || '')) : 'Noch kein Lauf';
+  }
+  function neu(){
+    laden('../../plan.json').then(zeigePlan).catch(function(){
+      $('stand').textContent = 'Plan konnte nicht geladen werden';
+    });
+    laden('../lauf.json').then(zeigeLauf).catch(function(){
+      $('lauf').textContent = 'Noch kein Lauf';
+    });
+    zeigeRest();
+  }
+  neu();
+  setInterval(zeigeRest, 60000);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) neu();
+  });
+})();
+</script>
+</body>
+</html>
