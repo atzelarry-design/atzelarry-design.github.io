@@ -7,7 +7,7 @@ const P = require('../pruef.js');
 const S = require('../schleuse.js');
 const T = require('./pruef.js');
 const basis = path.resolve(__dirname, '..');
-const erlaubt = new Set(['arbeit.tests.js','pruef.tests.js','ab.tests.js','kompetenzen.tests.js',
+const erlaubt = new Set(['giesserei.tests.js','arbeit.tests.js','pruef.tests.js','ab.tests.js','kompetenzen.tests.js',
   'werkbank.tests.js','lader.tests.js','schleuse.tests.js','mutanten.js']);
 
 function einmal(test) {
@@ -81,6 +81,7 @@ function bericht() {
   welt.test = lauf.test;
   const plan = planStand(JSON.parse(fs.readFileSync(path.join(T.ROOT,'plan.json'),'utf8')),welt);
   const arbeit = welt.test("arbeit.tests.js");
+  const giesserei = welt.test("giesserei.tests.js");
   const wissen = [];
   const dir = path.join(basis,'pruef');
   for (const datei of fs.readdirSync(dir).filter(x=>x.endsWith('.txt')).sort()) {
@@ -91,7 +92,7 @@ function bericht() {
       wissen.push({ort:datei+':'+(i+1),ok:r.ok,grund:r.gruende});
     });
   }
-  return {plan,arbeit,wissen:{gesamt:wissen.length,offen:wissen.filter(x=>!x.ok)},...lauf.bilanz()};
+  return {plan,arbeit,giesserei,wissen:{gesamt:wissen.length,offen:wissen.filter(x=>!x.ok)},...lauf.bilanz()};
 }
 
 module.exports = {einmal,pruefen,planStand,rueckruf,stapel,bericht};
@@ -107,6 +108,7 @@ if (require.main === module) {
       if (modus === '--json') console.log(JSON.stringify(b,null,2));
       else {
         console.log('Lokaler Prüfstand | keine Live-Abnahme | Post-Simulation '+(b.arbeit === true?'OK':'offen oder fehlerhaft'));
+        console.log('Gießerei '+(b.giesserei===true?'OK':'offen oder fehlerhaft'));
         console.log('Plan '+p.bestanden+'/'+p.geprueft+' | ohne Prüfregel '+p.ohneRegel+
           ' | Wissen '+(w.gesamt-w.offen.length)+'/'+w.gesamt);
         console.log('Testaufrufe '+b.anfragen+' | Programme '+b.programme+' | wiederverwendet '+b.wiederverwendet);
@@ -115,7 +117,7 @@ if (require.main === module) {
         if (p.abweichend.length) console.log('Abweichende gespeicherte Belege:',p.abweichend.join(', '));
         if (p.offen.length) console.log('Erster offener Prüfpunkt:',p.offen[0].id);
       }
-      if (b.arbeit !== true || !p.geprueft || !w.gesamt || w.offen.length || p.offen.length || p.abweichend.length) process.exitCode=1;
+      if (b.giesserei !== true || b.arbeit !== true || !p.geprueft || !w.gesamt || w.offen.length || p.offen.length || p.abweichend.length) process.exitCode=1;
     } else throw Error('Modus');
   } catch { console.error('Eingabe oder Projektdateien prüfen. Modi: --stand, --json, --stapel'); process.exitCode=2; }
 }
