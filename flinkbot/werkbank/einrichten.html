@@ -22,6 +22,43 @@ code{background:#0f0d0b;padding:1px 5px;border-radius:5px}
 
 <div class="schritt"><b class="n">3</b><b>Lader einfügen</b>
 <p>Hier kopieren, dann im Editor den ganzen Text in <code>Code.gs</code> markieren, ersetzen und mit 💾 speichern.</p>
+<h3>Nur falls schon ein alter Lader drin ist</h3>
+<p>Statt alles zu löschen: Kopieren, in Code.gs ganz ans Ende nach der letzten Zeile tippen, Einfügen, speichern.</p>
+<button onclick="kopie('erw',this)">📋 Erweiterung kopieren</button>
+<pre id="erw">/* FLINK-BOT Erweiterung: macht den alten Lader selbst aktualisierend. Einfach ganz unten anhängen. */
+WB_LADER = {
+  commit: &quot;a1d9756f51e88e39e482db30d01fc8174548e596&quot;,
+  teile: [
+    {datei: &quot;Schwarm.gs&quot;, sha256: &quot;4371227dc55acbf5b2bd3d9f28393244fb9f71a94e19a3b72edcb25462ce4609&quot;},
+    {datei: &quot;Werkbank.gs&quot;, sha256: &quot;a3e2d9f53167a92bac7094a3ff2e5255331a10ee9396d86617b51e65dc46b53c&quot;}
+  ]
+};
+var WB_REPO = &quot;https://raw.githubusercontent.com/atzelarry-design/atzelarry-design.github.io/&quot;;
+function wbFreigabe_(){
+  try{
+    if(String(PropertiesService.getScriptProperties().getProperty(&quot;LADER&quot;) || &quot;&quot;).trim().toLowerCase() === &quot;fest&quot;) return WB_LADER;
+    var cache = CacheService.getScriptCache(), roh = cache.get(&quot;wb_freigabe&quot;);
+    if(!roh){ var r = UrlFetchApp.fetch(WB_REPO + &quot;main/flinkbot/werkbank/freigabe.json&quot;, {muteHttpExceptions: true}); if(r.getResponseCode() !== 200) return WB_LADER; roh = r.getContentText(&quot;UTF-8&quot;); try{ cache.put(&quot;wb_freigabe&quot;, roh, 600); }catch(e){} }
+    var f = JSON.parse(roh), namen = [&quot;Schwarm.gs&quot;, &quot;Werkbank.gs&quot;];
+    if(!/^[0-9a-f]{40}$/.test(f.commit) || !Array.isArray(f.teile) || f.teile.length !== 2) return WB_LADER;
+    for(var i = 0; i &lt; 2; i++) if(f.teile[i].datei !== namen[i] || !/^[0-9a-f]{64}$/.test(f.teile[i].sha256)) return WB_LADER;
+    return {commit: f.commit, teile: [{datei: namen[0], sha256: f.teile[0].sha256}, {datei: namen[1], sha256: f.teile[1].sha256}]};
+  }catch(e){ return WB_LADER; }
+}
+function wbLaden_(){
+  if(WB_GLOBAL.WB_VERSION) return;
+  var fg = wbFreigabe_();
+  fg.teile.forEach(function(t){
+    var url = WB_REPO + fg.commit + &quot;/flinkbot/werkbank/&quot; + t.datei;
+    var cache = CacheService.getScriptCache(), code = cache.get(&quot;wb_&quot; + t.sha256);
+    if(!code){ var r = UrlFetchApp.fetch(url, {muteHttpExceptions: true}); if(r.getResponseCode() !== 200) throw new Error(&quot;Werkbank-Teil nicht erreichbar: &quot; + t.datei + &quot; (&quot; + r.getResponseCode() + &quot;)&quot;); code = r.getContentText(&quot;UTF-8&quot;); }
+    var fp = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, code, Utilities.Charset.UTF_8).map(function(b){ return (&quot;0&quot; + ((b + 256) % 256).toString(16)).slice(-2); }).join(&quot;&quot;);
+    if(fp !== t.sha256) throw new Error(&quot;Fingerabdruck falsch bei &quot; + t.datei + &quot;. Aus Sicherheit läuft nichts.&quot;);
+    try{ cache.put(&quot;wb_&quot; + t.sha256, code, 21600); }catch(e){}
+    (0, eval)(code);
+  });
+}
+</pre>
 <button onclick="kopie('lader',this)">📋 Lader kopieren</button>
 <pre id="lader">/* FLINK-BOT Werkbank – Lader 2 (selbst aktualisierend). Nur einmal einfügen, danach nie wieder.
    Holt alle 10 Minuten die Freigabe (freigabe.json im Repo): welche Fassung (Commit) gilt und welche Fingerabdrücke (SHA-256).
@@ -97,7 +134,7 @@ function doGet(e){ var eigen = doGet; wbLaden_(); return WB_GLOBAL.doGet === eig
 
 <p class="kl">Sicherheit: Der Lader holt den Programmtext aus deinem Repo, nur in der freigegebenen Fassung, und prüft jeden Fingerabdruck. Stimmt einer nicht, läuft nichts. Neue Fassungen holt er selbst, du musst nie wieder etwas einfügen. Zugriff nur auf Dateien, die FLINK-BOT selbst anlegt.</p>
 <script>
-function kopie(id, b){ var t = document.getElementById(id).textContent; var ok = function(){ b.textContent = "✓ Kopiert"; setTimeout(function(){ b.textContent = id === "lader" ? "📋 Lader kopieren" : "📋 Manifest kopieren"; }, 2000); };
+function kopie(id, b){ var t = document.getElementById(id).textContent; var ok = function(){ b.textContent = "✓ Kopiert"; setTimeout(function(){ b.textContent = id === "erw" ? "📋 Erweiterung kopieren" : id === "lader" ? "📋 Lader kopieren" : "📋 Manifest kopieren"; }, 2000); };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function(){ b.textContent = "Bitte Text unten gedrückt halten und kopieren"; });
   else b.textContent = "Bitte Text unten gedrückt halten und kopieren"; }
 </script>
