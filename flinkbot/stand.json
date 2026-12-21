@@ -56,7 +56,7 @@
   "mutanten": "102/102",
   "reihenfolgen": 6,
   "gesamttest_iphone": "167/167 (19:38)",
-  "werkbank": "92/92",
+  "werkbank": "93/93",
   "lader": "14/14",
   "schwarm": "15/15"
  },
@@ -103,9 +103,10 @@
   "einstieg": "llms.txt",
   "format": "KURZSCHRIFT v1",
   "werkbank": "1.5",
-  "freigabe": "de368f2",
+  "freigabe": "c1f39ad",
   "ki_status": "doGet?ki=1 (Kurzschrift, ohne Drive)",
   "funk_board": "Kurzschrift seit 12:1x",
-  "naechste_stufe": "c) Auftrags-Router"
+  "naechste_stufe": "c) Auftrags-Router",
+  "briefing_grenzwaechter": true
  }
 }
