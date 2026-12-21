@@ -443,23 +443,24 @@ function neuInfo(zeige){
   box.classList.add("offen");
 }
 window.addEventListener("load", function(){ if(lies("rt_gesehen", "") !== VERSION && !/^#trainer/.test(location.hash)) neuInfo(true); });
+function handyBau(){ var b = lies("fb_bau", {}), n = lies("fb_nacht", {}), o = {}; Object.keys(b).forEach(function(k){ if(b[k] && b[k].code) o[k] = 1; }); Object.keys(n).forEach(function(k){ if(n[k] && n[k].bericht){ o[k] = 1; if(k === "T10") o.REV03 = 1; } }); return o; }
 var SYM = {fertig:"✅", lauf:"🟡", offen:"⬜", blockiert:"⛔"};
 function planLaden(){
   var box = document.getElementById("planbox");
   fetch("plan.json?v=" + Date.now()).then(function(r){ return r.json(); }).then(function(p){
-    var ges = 0, fert = 0;
-    p.etappen.forEach(function(e){ e.schritte.forEach(function(x){ ges++; if(x.s === "fertig") fert++; }); });
+    var ges = 0, fert = 0, hb = handyBau(), hn = 0;
+    p.etappen.forEach(function(e){ e.schritte.forEach(function(x){ ges++; if(x.s === "fertig") fert++; if(x.s === "offen" && hb[x.id]) hn++; }); });
     var proz = Math.round(100 * fert / ges);
     var h = '<div class="pl-jetzt"><b>Jetzt dran</b><br>' + esc(p.jetzt) + '</div>' + (p.link ? '<a href="' + esc(p.link.url) + '" style="display:block;text-align:center;padding:13px;border-radius:12px;background:var(--a);color:#0b1d1a;font-weight:600;text-decoration:none;margin:10px 0">' + esc(p.link.text) + '</a>' : '') +
-      '<p style="margin:8px 0 0"><b>' + fert + ' von ' + ges + ' Schritten geschafft (' + proz + ' %)</b></p>' +
+      '<p style="margin:8px 0 0"><b>' + fert + ' von ' + ges + ' Schritten geschafft (' + proz + ' %)</b>' + (hn ? '<br>📱 ' + hn + ' weitere hat dein Handy selbst gebaut' : '') + '</p>' +
       '<div class="pl-bar"><i style="width:' + proz + '%"></i></div>' +
       '<p class="klein">Ziel: ' + esc(p.ziel) + '<br>Stand: ' + esc(p.stand) + '</p>';
     p.etappen.forEach(function(e){
       var f = e.schritte.filter(function(x){ return x.s === "fertig"; }).length;
       h += '<div class="pl-e"><h3><span>' + esc(e.id + " · " + e.name) + '</span><span class="klein">' + f + '/' + e.schritte.length + '</span></h3>' +
-        e.schritte.map(function(x){ return '<div class="pl-s ' + x.s + '"><span>' + (SYM[x.s] || "⬜") + '</span><span>' + esc(x.id + "  " + x.name) + '</span></div>'; }).join("") + '</div>';
+        e.schritte.map(function(x){ return '<div class="pl-s ' + x.s + '"><span>' + (x.s === "offen" && hb[x.id] ? "📱" : SYM[x.s] || "⬜") + '</span><span>' + esc(x.id + "  " + x.name) + '</span></div>'; }).join("") + '</div>';
     });
-    h += '<p class="klein">✅ fertig · 🟡 in Arbeit · ⬜ offen · ⛔ blockiert</p>';
+    h += '<p class="klein">✅ fertig · 🟡 in Arbeit · ⬜ offen · 📱 vom Handy gebaut · ⛔ blockiert</p>';
     box.innerHTML = h;
   }).catch(function(){ box.innerHTML = '<p class="klein">Plan konnte nicht geladen werden (kein Internet?).</p>'; });
 }

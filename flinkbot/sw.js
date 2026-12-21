@@ -1,6 +1,6 @@
 /* Offline-Hülle FLINK-BOT: erst Netz (immer neueste Fassung), ohne Netz aus dem Speicher. Fremde Adressen werden nicht angefasst. */
-const NAME = "flinkbot-v16";
-const TEILE = ["./", "index.html", "kern.js", "selbst.js", "team.js", "schwarm.js", "sammlung.js", "schleuse.js", "mehr.js", "handbuch.html", "manifest.json", "icon-180.png", "icon-512.png", "gehirn.html", "gehirne.html", "post/eingang.json", "post/auftraege.json", "trainer/motor.js", "trainer/daten.js", "trainer/lauf.js", "trainer/ui.js", "trainer/material/waechter-ueben.json", "trainer/material/waechter-pruefung.json"];
+const NAME = "flinkbot-v17";
+const TEILE = ["./", "index.html", "kern.js", "selbst.js", "team.js", "schwarm.js", "sammlung.js", "schleuse.js", "mehr.js", "bauer.js", "bau-reserve.js", "handbuch.html", "manifest.json", "icon-180.png", "icon-512.png", "gehirn.html", "gehirne.html", "post/eingang.json", "post/auftraege.json", "trainer/motor.js", "trainer/daten.js", "trainer/lauf.js", "trainer/ui.js", "trainer/material/waechter-ueben.json", "trainer/material/waechter-pruefung.json"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(NAME).then((c) => c.addAll(TEILE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("flinkbot-") && x !== NAME).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

@@ -743,3 +743,10 @@ Kein iPhone-Lauf. Zwei Home-Bildschirm-Symbole haben getrennte Speicher, darum i
 - **Google:** Eingetragen ist die Rücksprung-Adresse ohne Schrägstrich am Ende. Nicht ändern.
 - **Offen:** Vorlesen, Teilen-Menü und Google-Rückkehr auf dem echten iPhone; Pult mit echten Gratis-Gehirnen.
 - **Dauerlauf (4.1):** Wie bei Musik-Apps hält laufende Tonwiedergabe die Seite wach. Einfacher Tonspieler in Endlosschleife (kein Web Audio), Audio-Sitzung „playback“, Stand auf dem Sperrbildschirm. Fristen und Takt nach echter Uhrzeit, getrieben von Uhr und Ton. Netz-, Limit- und Zeitfehler zählen nie als Fehlversuch. Nach Neustart geht es beim selben Schritt weiter; der Ton braucht dann einen Tipp. Im Browser belegt: Netz weg, fünf Netzfehler, Hänger, harter Abbruch. Offen: gesperrtes iPhone (Zähler „Gesperrt schon geschafft“ im Pult ist der Beleg).
+
+## 39. Werkstatt 5.0: Das Handy baut sich selbst (Claude, 21.12.2026 abends)
+- **Idee:** bauer.js enthält je Schritt einen Bauauftrag mit Beispielen und geheimen Prüfungen. Ein Gratis-Gehirn schreibt eine Funktion, die Sandbox prüft sie, bei Fehlern geht nur der Name des Falls zurück. Eingebaut wird nur im Gerät (fb_bau), nie im Repo. plan.json bleibt „offen“, bis eine KI-Sitzung oder Atze es bestätigt.
+- **Sandbox:** Rahmen ohne gleiche Herkunft, CSP ohne Netz, je Lauf ein eigener Arbeiter mit Frist. Bausteine laufen auch später nur dort.
+- **Bausteine:** A7 K7 K8 K3 V13 K16 A1 A2 A3 A4 A5 A6 A9 A12 D3a. Sie decken den Kern des Schritts für die App ab, nicht die Werkbank. **Nachtaufgaben:** G1 (Gehirn allein gegen FLINK-BOT, nicht gegen Claude), T10 mit REV03, K55, T12.
+- **Ersatzteile:** bau-reserve.js (von Claude) springt nach 6 Fehlversuchen ein und wird im Pult so benannt.
+- **Neuer Baustein:** Auftrag in bauer.js, Ersatzteil in bau-reserve.js, Einbaustelle in index.html, dann node flinkbot/tests/bauer.tests.js.

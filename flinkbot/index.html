@@ -65,6 +65,7 @@ footer{border-top:1px solid var(--r);padding:8px 10px calc(env(safe-area-inset-b
 .pk .gz{font-size:22px;font-weight:700;margin:4px 0 2px}
 .pk .bal{height:10px;border-radius:6px;background:var(--r);overflow:hidden;margin-top:10px}
 .pk .bal div{height:100%;background:#6ee7b7;width:0}
+.pz{margin:10px 0}.pz button{float:right;border:1px solid var(--r);background:var(--k);color:var(--m);border-radius:8px;padding:5px 9px;font-size:13px}.pk h4{margin:16px 0 4px}.pk summary{font-weight:600}
 .plos{display:block;width:100%;margin:14px 0 6px;padding:20px;border:0;border-radius:18px;background:#4da3ff;color:#001a33;font-weight:700;font-size:20px}
 .plos.an{background:#3a3a3c;color:#fff}
 .pmehr{display:block;width:100%;margin-top:14px;padding:12px;border:0;background:none;color:var(--t2,#8e8e93);font-size:15px;text-decoration:underline}
@@ -296,12 +297,13 @@ body.einfach .pro{display:none !important}
   <div class="okopf"><b>FLINK-BOT</b></div>
   <div class="inh">
     <div class="pk"><div class="kl2">Plan</div><div class="gz" id="p_plan">–</div><div class="kl" id="p_plan2"></div><div class="bal"><div id="p_bal1"></div></div></div>
-    <div class="pk"><div class="kl2">Bauvorschläge vom Handy</div><div class="gz" id="p_vor">–</div><div class="kl" id="p_vor2"></div><div class="bal"><div id="p_bal2"></div></div></div>
+    <div class="pk"><div class="kl2">Vom Handy selbst gebaut</div><div class="gz" id="p_vor">–</div><div class="kl" id="p_vor2"></div><div class="bal"><div id="p_bal2"></div></div></div>
     <div class="pk"><div class="kl2">Jetzt</div><div style="font-size:17px;font-weight:600;margin-top:4px" id="p_jetzt">Bereit.</div><div class="kl" id="p_jetzt2"></div></div>
-    <div class="pk"><div class="kl2">Zeit bis Mittwoch, 23:59</div><div class="gz" id="p_rest">–</div><div class="kl" id="p_rest2"></div></div>
+    <div class="pk"><div class="kl2">Noch zu tun</div><div class="gz" id="p_rest">–</div><div class="kl" id="p_rest2"></div></div>
     <button class="plos" id="p_los" onclick="pultLos()">▶ Los</button>
     <button class="plos an" id="p_google" style="display:none" onclick="googleKnopf()">Google verbinden</button>
     <div class="kl" id="p_tun">Auf „Los“ tippen, Handy sperren, weglegen. Du hörst ein leises Rauschen: Das hält die App wach. Andere Musik unterbricht es.</div>
+    <details class="pk"><summary>Was ist schon gebaut?</summary><div id="p_liste"></div></details>
     <a class="pmehr" style="text-align:center" href="handbuch.html">📖 Handbuch</a>
     <button class="pmehr" onclick="pult(false)">Alles andere anzeigen</button>
   </div>
@@ -322,12 +324,14 @@ body.einfach .pro{display:none !important}
 <script src="sammlung.js"></script>
 <script src="schleuse.js"></script>
 <script src="mehr.js"></script>
+<script src="bauer.js"></script>
+<script src="bau-reserve.js"></script>
 <script src="trainer/motor.js"></script>
 <script src="trainer/daten.js"></script>
 <script src="trainer/lauf.js"></script>
 <script src="trainer/ui.js"></script>
 <script>
-var VERSION = "4.1 Beta";
+var VERSION = "5.0 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -562,8 +566,8 @@ function frage(c, anh, bot, signal, opt){
     if(anh.daten) letzte.push({inline_data: {mime_type: anh.typ, data: anh.daten}});
     else letzte[0].text += "\n\n[Angehängte Datei " + anh.name + "]\n" + anh.text;
   }
-  var letzteFrage = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", aktuell = !opt.contents && FBKern.istAktuell(letzteFrage);
-  var modelle = STD_MODELLE.slice(), mitSuche = lies("fb_suche2", true) || aktuell;
+  var letzteFrage = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", aktuell = !opt.contents && !opt.ohneSuche && FBKern.istAktuell(letzteFrage);
+  var modelle = STD_MODELLE.slice(), mitSuche = !opt.ohneSuche && (lies("fb_suche2", true) || aktuell);
   if(aktuell){ opt = Object.assign({}, opt, {system: (opt.system || systemText()) + "\n\nWICHTIG: Diese Frage betrifft aktuelles Wissen. Dein Gedächtnis ist veraltet. Stütze dich nur auf die Websuche von heute. Wenn die Suche nichts Sicheres liefert, sag das offen."}); bot.s = bot.s || "🌐 Mit Websuche (Frage zu aktuellem Stand)"; }
   function versuch(i, suche, letzter){
     if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
@@ -1879,6 +1883,7 @@ function sendenKlick(){
     LAUF = null; $("senden").textContent = "↑"; $("senden").classList.remove("stopp");
     if(!sichern()){ /* Speicher voll: aelteste Gespraeche bleiben, nur Hinweis */ }
     zeige();
+    bauNach(c, bot, t, !!treffer);
   });
 }
 function hoehe(){ var f = $("feld"); f.style.height = "auto"; f.style.height = Math.min(f.scrollHeight, 140) + "px"; }
@@ -1942,7 +1947,7 @@ function pbAuftrag(x){
 }
 function pbNaechster(){
   var vor = pbVor(), auf = {}; lies("fb_auftraege", []).forEach(function(a){ auf[a.nr] = a; });
-  return pbSchritte(PB.plan).filter(function(x){ var a = auf[pbNr(x.id)]; return x.s === "offen" && !vor[x.id] && !(a && a.stand === "fehler"); })[0] || null;
+  return pbSchritte(PB.plan).filter(function(x){ var a = auf[pbNr(x.id)]; return x.s === "offen" && !bauKennt(x.id) && !vor[x.id] && !(a && a.stand === "fehler"); })[0] || null;
 }
 function pbEinsammeln(){
   var vor = pbVor(), neu = 0;
@@ -1958,11 +1963,11 @@ function pbNetz(){ return navigator.onLine && !!(schluessel() || EXTRA.some(func
 function pbJetzt(a, b){ $("p_jetzt").textContent = a; $("p_jetzt2").textContent = b || ""; }
 /* Ein Auftrag mit Frist. Netz-, Limit- und Zeitfehler zählen nie als Fehlversuch: der Auftrag bleibt offen und kommt wieder dran. */
 var PB_FRIST = 4 * 60000;
-function pbLauf(a){
+function pbLauf(a, fn){
   AUF.laeuft = true; PB.seit = Date.now(); a.stand = "arbeitet"; aufSpeichern(a);
   var kopie = Object.assign({}, a), alt = a.versuche || 0;
   var frist = new Promise(function(ok){ PB.abbruch = function(){ ok("zeit"); }; });
-  return Promise.race([aufEins(kopie).then(function(){ return "da"; }, function(e){ kopie.stand = "offen"; kopie.fehler = String(e && e.message || e); return "da"; }), frist]).then(function(wie){
+  return Promise.race([(fn || aufEins)(kopie).then(function(){ return "da"; }, function(e){ kopie.stand = "offen"; kopie.fehler = String(e && e.message || e); return "da"; }), frist]).then(function(wie){
     PB.abbruch = null; AUF.laeuft = false;
     if(wie === "zeit"){ a.stand = "offen"; a.fehler = "Zeit abgelaufen"; }
     else Object.assign(a, kopie);
@@ -1977,7 +1982,7 @@ function pbBlind(){ return lies("fb_pult_blind", {n: 0, zeit: 0}); }
 function pbPauseText(a){ return (a.fehler ? "Grund: " + String(a.fehler).slice(0, 80) + ". " : "") + "Nächster Versuch in " + Math.round(FBMehr.wartezeit(PB.pech) / 60000) + " Min. Nichts geht verloren."; }
 function pbKritik(vor){
   var auf = {}; lies("fb_auftraege", []).forEach(function(a){ auf[a.nr] = a; });
-  var ok = pbSchritte(PB.plan).filter(function(x){ var v = vor[x.id]; return x.s === "offen" && v && v.text && v.kritik === undefined; })[0];
+  var ok = pbSchritte(PB.plan).filter(function(x){ var v = vor[x.id]; return x.s === "offen" && !bauKennt(x.id) && v && v.text && v.kritik === undefined; })[0];
   return ok ? {x: ok, v: vor[ok.id]} : null;
 }
 function pultTakt(){
@@ -1991,6 +1996,7 @@ function pultTakt(){
   if(t.n >= PB_DECKEL){ pbJetzt("Tagesdeckel erreicht (" + PB_DECKEL + ").", "Morgen geht es weiter, wenn du „Los“ tippst."); return Promise.resolve(); }
   PB.laeuft = true;
   return pbPlan().then(function(){
+    var bau = bauTakt(t); if(bau) return bau;
     var vor = pbEinsammeln(), x = pbNaechster();
     if(x){
       pbJetzt("Schreibt Vorschlag für " + x.id + ".", x.name);
@@ -2013,10 +2019,10 @@ function pultTakt(){
         if(a2.stand === "erledigt" || a2.stand === "fehler"){ k.v.kritik = a2.stand === "erledigt" ? String(a2.ergebnis || "").slice(0, 2000) : "(keine Gegenlesung)"; schreib("fb_plan_vor", vor); pbJetzt("Gegenlesung für " + k.x.id + (a2.stand === "erledigt" ? " fertig." : " nicht möglich."), "Weiter mit dem Nächsten."); }
         else { pbJetzt("Gegenlesung für " + k.x.id + " hat nicht geklappt.", pbPauseText(a2)); } });
     }
-    pbJetzt("Alle offenen Schritte haben einen Vorschlag mit Gegenlesung.", "Sag Claude: „weiter“, dann baut er daraus.");
+    pbJetzt("Alles geschafft, was dein Handy allein kann.", "Unten steht, was gebaut wurde und was noch jemanden braucht.");
     PB.fertig = true;
   }).then(pbNachliefern).then(function(){ PB.laeuft = false;
-    if(PB.fertig){ PB.fertig = false; var blieb = $("p_jetzt").textContent; pultAus(blieb); if(document.visibilityState === "visible" && !PB.tr){ PB.tr = true; trainer(true, true); } return; } pultZeige(); }, function(){ PB.laeuft = false; pultZeige(); });
+    if(PB.fertig){ PB.fertig = false; var blieb = $("p_jetzt").textContent; pultAus(blieb); return; } pultZeige(); }, function(){ PB.laeuft = false; pultZeige(); });
 }
 /* 🔒 Weiterlaufen bei gesperrtem Bildschirm, wie eine Musik-App: ein einfacher Tonspieler (kein Web Audio, das legt iOS schlafen) mit leisem Rauschen in Endlosschleife.
    Solange er läuft, hält iOS die Seite wach. Sperrbildschirm zeigt den Stand und kann anhalten. Ton darf nur nach einem Tipp starten. */
@@ -2052,23 +2058,153 @@ function pultLos(){
 }
 function pultAus(grund){ PB.an = false; schreib("fb_pult_an", 0); clearInterval(PB.takt); tonAus(); if(PB.wach){ try{ PB.wach.release(); }catch(e){} PB.wach = null; } pbJetzt(grund || "Angehalten."); pultZeige(); }
 function pultZeige(){
-  var l = pbSchritte(PB.plan), su = l.length, fe = l.filter(function(x){ return x.s === "fertig"; }).length, lf = l.filter(function(x){ return x.s === "lauf"; }).length, of = l.filter(function(x){ return x.s === "offen"; }).length, vor = pbVor();
-  var vn = l.filter(function(x){ return x.s === "offen" && vor[x.id]; }).length, fu = Object.keys(vor).filter(function(k){ return vor[k].funk; }).length;
-  $("p_plan").textContent = su ? (fe + lf) + " von " + su + " angefangen oder fertig" : "Plan lädt …";
-  $("p_plan2").textContent = su ? fe + " ganz fertig, " + lf + " in Arbeit oder zu prüfen, " + of + " noch ungebaut." : "";
-  $("p_bal1").style.width = (su ? Math.round(100 * (fe + lf) / su) : 0) + "%";
-  $("p_vor").textContent = of ? vn + " von " + of : "–";
-  var t = pbTag(), rest = Math.max(0, of - vn), tage = Math.ceil(rest / PB_DECKEL);
-  $("p_vor2").textContent = (fu ? fu + " im Funk für Claude. " : "") + (vn - fu > 0 ? (vn - fu) + " warten auf die Google-Verbindung. " : "") + "Heute " + t.n + " von " + PB_DECKEL + "." + (rest ? " Noch etwa " + Math.max(1, Math.ceil(rest * 2 * 0.8 / 60)) + " Std. Laufzeit." : "");
-  $("p_bal2").style.width = (of ? Math.round(100 * vn / of) : 0) + "%";
-  var ms = PB_ENDE - Date.now(), mi = Math.max(0, Math.floor(ms / 60000));
-  $("p_rest").textContent = ms > 0 ? (Math.floor(mi / 1440) ? Math.floor(mi / 1440) + " T. " : "") + Math.floor(mi % 1440 / 60) + " Std. " + mi % 60 + " Min." : "Zeit ist um";
-  $("p_rest2").textContent = PB.an ? (tonLaeuft() ? "🔒 Läuft. Du kannst das Handy sperren und weglegen." : "Läuft, aber nur bei offenem Bildschirm. Tippe einmal irgendwo hin, dann darfst du sperren.") + (pbBlind().n ? " Gesperrt schon geschafft: " + pbBlind().n + "." : "") : "Steht. Tipp auf „Los“.";
+  var l = pbSchritte(PB.plan), su = l.length, fe = l.filter(function(x){ return x.s === "fertig"; }).length, lf = l.filter(function(x){ return x.s === "lauf"; }).length, vor = pbVor();
+  var offen = l.filter(function(x){ return x.s === "offen"; }), mein = offen.filter(function(x){ return bauKennt(x.id); }), da = mein.filter(function(x){ return bauFertig(x.id); }).length, rest = offen.length - mein.length, vn = offen.filter(function(x){ return !bauKennt(x.id) && vor[x.id]; }).length;
+  $("p_plan").textContent = su ? fe + " von " + su + " ganz fertig" : "Plan lädt …";
+  $("p_plan2").textContent = su ? lf + " weitere sind angefangen oder müssen noch geprüft werden, " + offen.length + " sind im Projekt noch offen." : "";
+  $("p_bal1").style.width = (su ? Math.round(100 * fe / su) : 0) + "%";
+  $("p_vor").textContent = mein.length ? da + " von " + mein.length + " Schritten" : "–";
+  var t = pbTag();
+  $("p_vor2").textContent = (rest ? "Für die anderen " + rest + " schreibt es Baupläne: " + vn + " von " + rest + ". " : "") + "Heute " + t.n + " Anfragen.";
+  $("p_bal2").style.width = (mein.length ? Math.round(100 * da / mein.length) : 0) + "%";
+  $("p_rest").textContent = BAU.rest === 0 ? "Fertig" : BAU.rest ? "etwa " + (BAU.rest < 90 ? BAU.rest + " Min." : Math.round(BAU.rest / 60) + " Std.") : "wird geschätzt";
+  $("p_rest2").textContent = PB.an ? (tonLaeuft() ? "🔒 Läuft. Du kannst das Handy sperren und weglegen." : "Läuft, aber nur bei offenem Bildschirm. Tippe einmal irgendwo hin, dann darfst du sperren.") + (pbBlind().n ? " Gesperrt schon geschafft: " + pbBlind().n + "." : "") : BAU.rest === 0 ? "" : "Steht. Tipp auf „Los“.";
   $("p_los").textContent = PB.an ? "⏸ Anhalten" : "▶ Los"; $("p_los").classList.toggle("an", PB.an);
-  if("mediaSession" in navigator && window.MediaMetadata && PB.an){ try{ navigator.mediaSession.metadata = new MediaMetadata({title: $("p_jetzt").textContent, artist: "FLINK-BOT · " + vn + " von " + of + " Vorschlägen", artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]}); navigator.mediaSession.playbackState = "playing"; }catch(e){} }
+  if("mediaSession" in navigator && window.MediaMetadata && PB.an){ try{ navigator.mediaSession.metadata = new MediaMetadata({title: $("p_jetzt").textContent, artist: "FLINK-BOT · " + da + " von " + mein.length + " Schritten gebaut", artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]}); navigator.mediaSession.playbackState = "playing"; }catch(e){} }
   $("p_google").style.display = gToken() ? "none" : "block";
-  $("p_google").textContent = lies("fb_gtoken", null) ? "Google neu verbinden (für den Funk)" : "Google verbinden (für den Funk)";
+  $("p_google").textContent = "Google verbinden (nur für Claude, nicht nötig)";
+  bauListe(); bauSchaetzen();
 }
+/* ---------- 5.0 Werkstatt: das Handy baut Bausteine selbst, prüft sie in der Sandbox und baut sie in dieses Gerät ein (bauer.js) ---------- */
+var BAU = {rest: null, box: null, html: ""};
+function bauBuch(){ return lies("fb_bau", {}); }
+function bauNacht(){ return lies("fb_nacht", {}); }
+function bauAufgabe(id){ return FBBau.NACHT.filter(function(a){ return a.id === id || (a.auch || []).indexOf(id) >= 0; })[0] || null; }
+function bauKennt(id){ return !!(window.FBBau && (FBBau.finde(id) || bauAufgabe(id))); }
+function bauDrin(id){ var x = FBBau.finde(id), e = bauBuch()[id]; return !!(x && e && e.code && e.ab === FBBau.abdruck(x)); }
+function bauFertig(id){ var a = bauAufgabe(id); return a ? !!(bauNacht()[a.id] || {}).bericht : bauDrin(id); }
+function bauSetz(id, e){ var b = bauBuch(); b[id] = e; schreib("fb_bau", b); }
+/* Baustein benutzen: gibt undefined, wenn er fehlt, aus ist oder stolpert. Wirft nie. */
+function bauRuf(id, ein){
+  var e = window.FBBau && bauDrin(id) ? bauBuch()[id] : null; if(!e || e.aus) return Promise.resolve(undefined);
+  return FBBau.lauf(e.code, [ein], 1500).then(function(r){ return r.erg && r.erg[0] && r.erg[0].ok ? r.erg[0].r : undefined; }, function(){ return undefined; });
+}
+function bauFrage(sys, temp){
+  return function(k){
+    var bot = {t: "", q: [], stumm: true}, opt = {temp: temp, keinHandy: true}; if(sys){ opt.system = sys; opt.ohneSuche = true; }
+    return frageMitErsatz({msgs: [{r: "user", t: k.p}]}, null, bot, (new AbortController()).signal, opt).then(function(){ if(!String(bot.t).trim()) throw new Error("keine Antwort"); k.stand = "erledigt"; k.ergebnis = bot.t; k.tok = bot.u ? bot.u.ein : 0; k.gut = 1; })
+      .catch(function(e){ k.stand = "offen"; k.fehler = String(e && e.message || e).slice(0, 160); });
+  };
+}
+function bauZeit(art, ms){ schreib("fb_bau_zeit", lies("fb_bau_zeit", []).concat([{art: art, ms: ms}]).slice(-40)); }
+/* Ein Schritt der Nacht: erst Bausteine, dann Nachtaufgaben, dann Training. null = nichts mehr zu tun. */
+function bauTakt(t){
+  if(!window.FBBau) return null;
+  var zaehl = function(){ t.n++; schreib("fb_plan_tag", t); };
+  if(BAU.box === null) return FBBau.lauf("function baustein(e){return e+1}", [1]).then(function(r){ BAU.box = !!(r.erg && r.erg[0].r === 2); }, function(){ BAU.box = false; }).then(function(){ PB.letzt = 0; pbJetzt("Werkstatt ist bereit.", BAU.box ? "" : "Dieser Browser lässt keine sichere Werkstatt zu. Bausteine werden übersprungen."); });
+  var buch = bauBuch(), x = BAU.box ? FBBau.LISTE.filter(function(y){ return !bauDrin(y.id); }).sort(function(a, b){ return ((buch[a.id] || {}).v || 0) - ((buch[b.id] || {}).v || 0); })[0] : null;
+  if(x){
+    var ab = FBBau.abdruck(x), e = buch[x.id] && buch[x.id].ab === ab ? buch[x.id] : {ab: ab, v: 0}, los = Date.now();
+    var ein = function(code, quelle, p){ bauSetz(x.id, {ab: ab, v: e.v, code: code, quelle: quelle, n: p.n, zeit: Date.now()}); pbJetzt("✅ „" + x.name + "“ gebaut und eingebaut.", p.n + " von " + p.n + " Prüfungen bestanden. " + x.nutzen); };
+    if(e.v >= FBBau.RESERVE_AB && window.FBBauReserve && FBBauReserve[x.id]) return FBBau.pruefen(x, FBBauReserve[x.id]).then(function(p){ if(p.ok) ein(FBBauReserve[x.id], "Claude", p); else { BAU.box = null; pbJetzt("Werkstatt startet neu.", ""); } });
+    pbJetzt("Baut „" + x.name + "“ (" + x.id + "), Versuch " + (e.v + 1) + ".", x.nutzen);
+    var neuAnfang = e.v % 3 === 0, k = {nr: "BAU-" + x.id, p: FBBau.prompt(x, neuAnfang ? null : e.letzter)};
+    return pbLauf(k, bauFrage(FBBau.SYSTEM, [0.2, 0.3, 0.5, 0.8, 0.3, 0.5][e.v % 6])).then(function(){
+      if(k.stand !== "erledigt"){ if(!FBMehr.voruebergehend(k.fehler, navigator.onLine)){ e.v++; bauSetz(x.id, e); } pbJetzt("„" + x.name + "“ wartet.", pbPauseText(k)); return; }
+      zaehl(); bauZeit("bau", Date.now() - los); var code = FBBau.codeAus(k.ergebnis);
+      if(!code){ e.v++; e.letzter = null; bauSetz(x.id, e); pbJetzt("„" + x.name + "“: keine brauchbare Antwort.", "Neuer Versuch kommt gleich."); return; }
+      return FBBau.pruefen(x, code).then(function(p){
+        if(p.ok){ ein(code, "Handy", p); return; }
+        if(p.geraet){ BAU.box = null; return; }
+        e.v++; e.letzter = {code: code, meldungen: p.meldungen}; bauSetz(x.id, e); pbJetzt("„" + x.name + "“: " + p.gut + " von " + p.n + " Prüfungen bestanden.", "Noch nicht gut genug. Das Handy verbessert es.");
+      });
+    });
+  }
+  var na = bauNacht(), a = FBBau.NACHT.filter(function(y){ return !(na[y.id] && na[y.id].bericht); })[0];
+  if(a){
+    var n = na[a.id] || {d: {}}, s = FBBau.naechsterSchritt(a, n.d), fert = Object.keys(n.d).filter(function(z){ return z.indexOf("t_") !== 0; }).length, sich = function(){ na[a.id] = n; schreib("fb_nacht", na); };
+    if(!s){ var er = a.ende(n.d); n.bericht = er.text; n.zeit = Date.now(); if(er.stil) schreib("fb_stil", FBBau.STILE[er.stil][1]); if(a.id === "T12" && er.saetze.length && WAECHTER){ er.saetze.forEach(function(z){ WAECHTER.eigenDazu(z[0], z[1]); }); schreib("fb_nacht_training", 6); } n.d = {}; sich(); pbJetzt("✅ " + a.name + " fertig.", er.text); return Promise.resolve(); }
+    var fertigS = function(txt, tok){ n.d[s.k] = String(txt).slice(0, 3000); if(tok) n.d["t_" + s.k] = tok; n.pech = 0; sich(); pbJetzt(a.name + ": Teil " + (fert + 1) + " erledigt.", s.p.slice(0, 90)); };
+    var kern = s.art === "flink" ? FBKern.weiche(s.p.replace(/ Nur die Zahl\.$/, ""), new Date()) : null; if(kern){ fertigS(kern.antwort); return Promise.resolve(); }
+    pbJetzt(a.name + ": Teil " + (fert + 1) + ".", s.p.slice(0, 90)); var kn = {nr: "NACHT-" + a.id, p: s.p}, lo = Date.now();
+    return pbLauf(kn, bauFrage(s.art === "flink" ? "" : "Antworte auf Deutsch, außer etwas anderes ist verlangt." + (s.s ? "\n" + s.s : ""), 0.3)).then(function(){
+      if(kn.stand === "erledigt"){ zaehl(); bauZeit("nacht", Date.now() - lo); fertigS(kn.ergebnis, s.tok && kn.tok); return; }
+      if(!FBMehr.voruebergehend(kn.fehler, navigator.onLine)){ n.pech = (n.pech || 0) + 1; if(n.pech >= 3){ fertigS(""); return; } sich(); }
+      pbJetzt(a.name + " wartet.", pbPauseText(kn));
+    });
+  }
+  var tr = lies("fb_nacht_training", 0);
+  if(tr > 0 && WAECHTER){
+    schreib("fb_nacht_training", tr - 1); var wer = WAECHTER.naechster(); if(wer === "ruhe"){ schreib("fb_nacht_training", 0); return WAECHTER.laden().then(function(){ pbJetzt("✅ Training fertig.", "Der Wächter hat mit den neuen Sätzen geübt."); }); }
+    pbJetzt("Wächter trainiert mit den neuen Sätzen.", wer === "team" ? "Trainer 1 übt." : "Trainer 2 rechnet nach.");
+    return Promise.resolve().then(function(){ return wer === "team" ? WAECHTER.team({melde: function(){}}) : WAECHTER.gegenprobe({melde: function(){}}); }).then(function(){}, function(){ pbJetzt("Training diesmal übersprungen.", "Das Übungsmaterial war nicht erreichbar."); });
+  }
+  return null;
+}
+function bauSchaetzen(){
+  if(!window.FBBau || !PB.plan) return; var off = [], na = bauNacht(), buch = bauBuch();
+  FBBau.LISTE.forEach(function(x){ if(!bauDrin(x.id)){ off.push("bau"); if(!(buch[x.id] || {}).v) off.push("bau"); } });
+  FBBau.NACHT.forEach(function(a){ var n = na[a.id] || {d: {}}; if(!n.bericht) a.schritte(n.d).forEach(function(s){ if(n.d[s.k] === undefined) off.push("nacht"); }); });
+  pbSchritte(PB.plan).forEach(function(x){ var v = pbVor()[x.id]; if(x.s === "offen" && !bauKennt(x.id)){ if(!v) off.push("plan", "plan"); else if(v.text && v.kritik === undefined) off.push("plan"); } });
+  if(!off.length){ BAU.rest = 0; return; }
+  var zt = lies("fb_bau_zeit", []).map(function(z){ return {art: z.art, ms: z.ms + 21000}; });
+  bauRuf("A2", {fertig: zt, offen: off}).then(function(r){ BAU.rest = r && r.minuten > 0 ? r.minuten : Math.max(1, Math.round(off.length * 0.8)); });
+}
+function bauAus(id){ var b = bauBuch(); if(!b[id]) return; b[id].aus = !b[id].aus; schreib("fb_bau", b); BAU.html = ""; bauListe(); }
+function bauListe(){
+  var el = $("p_liste"); if(!el || !window.FBBau) return; var b = bauBuch(), na = bauNacht();
+  var h = "<h4>Eingebaut oder in Arbeit</h4>" + FBBau.LISTE.map(function(x){ var e = b[x.id] || {}, d = bauDrin(x.id); return '<div class="pz">' + (d ? "✅ " : e.v ? "🔧 " : "⬜ ") + "<b>" + esc(x.name) + "</b> " + (d ? '<button onclick="bauAus(\'' + x.id + '\')">' + (e.aus ? "Einschalten" : "Ausschalten") + "</button>" : "") + '<div class="kl">' + esc(x.nutzen) + (d ? " " + e.n + " Prüfungen bestanden. " + (e.quelle === "Claude" ? "Ersatzteil von Claude." : "Vom Handy gebaut.") : e.v ? " " + e.v + " Versuche bisher." : "") + "</div></div>"; }).join("") +
+    "<h4>Nachtaufgaben</h4>" + FBBau.NACHT.map(function(a){ var n = na[a.id] || {}; return '<div class="pz">' + (n.bericht ? "✅ " : "⬜ ") + "<b>" + esc(a.name) + '</b><div class="kl">' + esc(n.bericht || "Kommt noch.") + "</div></div>"; }).join("") +
+    "<h4>Das kann das Handy nicht allein</h4>" + pbSchritte(PB.plan).filter(function(x){ return x.s === "offen" && !bauKennt(x.id); }).map(function(x){ return '<div class="pz">☝️ <b>' + esc(x.id) + '</b> <span class="kl">' + esc(x.name.slice(0, 90)) + ": " + esc(FBBau.BRAUCHT[x.id] || "braucht Claude") + "</span></div>"; }).join("");
+  if(h !== BAU.html){ BAU.html = h; el.innerHTML = h; }
+}
+/* ---------- Hier werden die Bausteine benutzt ---------- */
+function bauNach(c, bot, frageT, ausSpeicher){
+  if(bot.f || !bot.t || ausSpeicher || !window.FBBau) return Promise.resolve();
+  var code = (bot.t.match(/```[^\n]*\n([\s\S]*?)```/g) || []).join("\n").replace(/```[^\n]*/g, "");
+  return Promise.all([bauRuf("A7", bot.t), bauRuf("A4", {frage: frageT, antwort: bot.t}), code ? bauRuf("K8", code) : undefined, bauRuf("K7", frageT)]).then(function(r){
+    var h = [], w = {netz: "das Internet nutzen", speicher: "gespeicherte Daten lesen", loeschen: "Daten löschen", endlos: "endlos laufen"}, liste = Array.isArray(r[0]) ? r[0] : [];
+    liste.slice(0, 3).forEach(function(z){ if(z) h.push("🧮 Rechenfehler: „" + String(z.rechnung).slice(0, 60) + "“. Richtig ist " + String(z.richtig).replace(".", ",") + "."); });
+    if(r[1] && r[1].ok === false) h.push("📏 Zu lang: " + r[1].ist + " statt höchstens " + r[1].grenze + " Wörter.");
+    if(Array.isArray(r[2]) && r[2].length) h.push("🔎 Dieser Code kann " + r[2].map(function(z){ return w[z] || ""; }).filter(Boolean).join(", ") + ".");
+    if(r[3] && r[3].warnung) h.push("🔑 In deiner Nachricht stand etwas wie: " + String(r[3].art).slice(0, 30) + ". Ändere es lieber.");
+    return bauRuf("A6", {fehler: liste.length, unsicher: FBKern.unsicher(bot.t), quellen: (bot.q || []).length}).then(function(a){
+      if(a && a.farbe) bot.s = (bot.s ? bot.s + " · " : "") + ({rot: "🔴", gelb: "🟡", gruen: "🟢"}[a.farbe] || "") + " " + String(a.grund).slice(0, 60);
+      if(h.length) bot.h = (bot.h ? bot.h + " " : "") + h.join(" "); if(h.length || a){ sichern(); if(!LAUF) zeige(); }
+    });
+  });
+}
+function bauSagt(t, antwort, titel){
+  if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: titel || t.slice(0, 40), zeit: Date.now(), msgs: []}; }
+  CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: antwort, q: [], s: "Vom eigenen Baustein (ohne KI)"}); CHATS[AKT].zeit = Date.now(); $("feld").value = ""; hoehe(); sichern(); zeige();
+}
+/* Befehle, die ein Baustein beantwortet. Ergibt Promise<true>, wenn erledigt, sonst false/null: dann geht es normal weiter. */
+function bauBefehl(t){
+  var m; if(!window.FBBau || ANH) return null;
+  if((m = t.match(/^projekt:\s*(.{1,40})$/i)) && bauDrin("V13")){ if(!AKT) bauSagt(t, "Neues Gespräch im Projekt „" + m[1].trim() + "“.", m[1].trim()); else bauSagt(t, "Dieses Gespräch gehört jetzt zum Projekt „" + m[1].trim() + "“."); CHATS[AKT].projekt = m[1].trim(); sichern(); return Promise.resolve(true); }
+  if(/^projekte\s*[?!.]?$/i.test(t) && bauDrin("V13")) return bauRuf("V13", Object.keys(CHATS).map(function(k){ var c = CHATS[k]; return {titel: c.titel || "Gespräch", projekt: c.projekt || "", zeit: c.zeit || 0}; })).then(function(r){ if(!Array.isArray(r)) return false; bauSagt(t, r.map(function(p){ return "**" + p.projekt + "** (" + p.anzahl + ")\n" + p.titel.slice(0, 10).map(function(z){ return "- " + z; }).join("\n"); }).join("\n\n") || "Noch keine Gespräche.", "Projekte"); return true; });
+  if(/^staffelstab\s*[.!]?$/i.test(t) && bauDrin("A12")) return pbPlan().then(function(){ var l = pbSchritte(PB.plan), o = l.filter(function(x){ return x.s === "offen" && !(bauKennt(x.id) && bauFertig(x.id)); }); return bauRuf("A12", {stand: "FLINK-BOT " + VERSION, fertig: FBBau.LISTE.filter(function(x){ return bauDrin(x.id); }).map(function(x){ return x.name; }), offen: o.map(function(x){ return x.id; }), naechster: o[0] ? o[0].id + " " + o[0].name.slice(0, 80) : "" }); }).then(function(r){ if(typeof r !== "string") return false; bauSagt(t, r, "Staffelstab"); return true; });
+  if(/^prüfe? (mal |bitte )?die fakten/i.test(t) && bauDrin("K16") && AKT && CHATS[AKT]){ var ms = CHATS[AKT].msgs, i = ms.length - 1; while(i > 0 && !(ms[i].r === "bot" && ms[i].t && !ms[i].f)) i--; if(i > 0) return wikiKontext(ms[i - 1].t, true).then(function(w){ if(!w) return bauSagt(t, "Dazu habe ich bei Wikipedia nichts gefunden."), true; return bauRuf("K16", {antwort: ms[i].t, quelle: w}).then(function(r){ if(!r || !r.gefunden) return false; bauSagt(t, r.gefunden.length + r.offen.length ? (r.gefunden.length ? "✅ Diese Jahre stehen auch bei Wikipedia: " + r.gefunden.join(", ") + ".\n" : "") + (r.offen.length ? "❓ Diese nicht gefunden: " + r.offen.join(", ") + ". Das heißt nicht, dass sie falsch sind." : "") : "In der letzten Antwort steht keine Jahreszahl."); return true; }); }); }
+  if((m = t.match(/^\/auftrag\s+([\s\S]+)/i)) && bauDrin("A1")) return bauRuf("A1", m[1]).then(function(r){ if(!r || typeof r.text !== "string") return false; if(!r.text){ bauSagt(t, "Mir fehlt noch, was zu tun ist. Schreib es einfach hinter „/auftrag“."); return true; } if(!String(r.art || "").trim()) r.art = "Erledigen"; return (r.art === "Erledigen" ? bauRuf("A3", r.text) : Promise.resolve(r.art)).then(function(art){ aufDazu([{nr: aufNr(), art: String(art || r.art).slice(0, 40), von: String(r.von).slice(0, 40), text: postGlatt(r.text).slice(0, 6000), stand: "offen", zeit: Date.now()}]); bauSagt(t, "Auftrag angenommen (" + (art || r.art) + "). Das Ergebnis steht gleich unter Post im Auftragsbuch."); aufLauf(3); return true; }); });
+  if((m = t.match(/^reime? auf\s+([A-Za-zÄÖÜäöüß]{2,30})\s*[.!?]?$/i)) && bauDrin("D3a") && navigator.onLine){ var k = {p: "Nenne 50 deutsche Wörter, die sich auf „" + m[1] + "“ reimen könnten. Nur echte Wörter, ein Wort je Zeile, sonst nichts."}; $("feld").value = "Suche Reime …"; return bauFrage("Du bist ein deutsches Reimlexikon.", 0.7)(k).then(function(){ $("feld").value = t; if(!k.gut) return false; return bauRuf("D3a", {wort: m[1], liste: k.ergebnis.split(/[\n,]+/).map(function(z){ return z.replace(/^[\s\d.)*•-]+|[\s.]+$/g, ""); }).filter(function(z){ return /^[A-Za-zÄÖÜäöüß]{2,30}$/.test(z); })}); }).then(function(r){ if(!Array.isArray(r) || !r.length) return false; bauSagt(t, "**Reime auf " + m[1] + ":** " + r.slice(0, 40).join(", ")); return true; }); }
+  /* A9: gleiche Frage in anderen Worten? Dann Antwort aus dem Speicher */
+  if(!/^\//.test(t) && t.length < 300 && bauDrin("A9") && !cacheHol(t) && !(AKT && CHATS[AKT] && CHATS[AKT].msgs.length)){ var ca = lies("fb_cache", {}), ks = Object.keys(ca).filter(function(z){ return Date.now() - ca[z].z < 864e5; }); if(ks.length) return bauRuf("A9", {frage: t, alte: ks}).then(function(i){ if(typeof i === "number" && ks[i]){ ca[norm(t)] = ca[ks[i]]; schreib("fb_cache", ca); } return false; }); }
+  return null;
+}
+var sendenGrund = sendenKlick, BEF = false;
+sendenKlick = function(){
+  if(BEF) return; var t = $("feld").value.trim(), p = !LAUF && t ? bauBefehl(t) : null; if(!p) return sendenGrund();
+  BEF = true; p.then(function(ja){ BEF = false; if(!ja) sendenGrund(); }, function(){ BEF = false; $("feld").value = t; sendenGrund(); });
+};
+var aufEinsGrund = aufEins;
+aufEins = function(a){ var st = lies("fb_stil", ""); if(!st || a.plan) return aufEinsGrund(a); var k = Object.assign({}, a, {text: a.text + "\n\n" + st}); return aufEinsGrund(k).then(function(){ var tx = a.text; Object.assign(a, k); a.text = tx; }); };
+var einstGrund = einst;
+einst = function(auf){
+  einstGrund(auf); if(!auf || !window.FBBau) return; var m = lies("fb_mess", []), g = {}; m.forEach(function(x){ if(FBKern.OHNE_LIMIT.indexOf(x.s) < 0) g[x.s] = 200; });
+  Promise.all([bauRuf("K3", {jetzt: Date.now(), log: m.map(function(x){ return {s: x.s, z: x.z}; }), grenzen: g}), bauRuf("A5", lies("fb_auftraege", []).filter(function(a){ return a.stand === "erledigt"; }).map(function(a){ return {zeichen: String(a.ergebnis || "").length}; }))]).then(function(r){
+    var z = ""; if(Array.isArray(r[0]) && r[0].length) z += " Letzte 24 Stunden: " + r[0].map(function(x){ return ({rot: "🔴", gelb: "🟡", gruen: "🟢"}[x.ampel] || "") + " " + x.s + " " + x.heute + "×"; }).join(", ") + " (Richtwert 200)."; if(r[1] && r[1].tokens) z += " " + r[1].text + "."; if(z) $("messinfo").textContent += z;
+  });
+};
 function pult(auf){ $("ov_pult").classList.toggle("offen", !!auf); if(auf){ pbPlan().then(function(){ pbEinsammeln(); pultZeige(); }); clearInterval(PB.uhr); PB.uhr = setInterval(pultZeige, 30000); } else clearInterval(PB.uhr); }
 document.addEventListener("visibilitychange", function(){ if(PB.an && document.visibilityState === "visible"){ pbWach(); PB.puls = 0; pbPuls(); pultZeige(); } });
 waechterStart();

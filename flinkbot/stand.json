@@ -1,7 +1,7 @@
 {
  "projekt": "FLINK-BOT",
- "stand": "2026-12-21T20:55+01:00",
- "version": "4.1 Beta",
+ "stand": "2026-12-21T21:06+01:00",
+ "version": "5.0 Beta",
  "url": "https://atzelarry-design.github.io/flinkbot/",
  "zeitraum": {
   "erster_prototyp": "14:47",
@@ -68,7 +68,8 @@
   "trainer_mutanten": "41/41",
   "trainer_browser": "Chrome im iPhone-Format, lokal und gegen die echte Website: Training, Wechsel, Gegenprobe, Schummler-Test 9/9, Selbstlauf bis zur Ruhe (21.12. 17:57)",
   "gesamttest_labor": "206/206",
-  "mehr": "19/19"
+  "mehr": "19/19",
+  "bauer": "38/38"
  },
  "plan": {
   "vom_morgen": {
@@ -138,5 +139,6 @@
   "iphone": "offen (nur Atze kann es zeigen)",
   "grenzen": "Der Wächter ist klein: etwa 3 von 4 Umlenk-Versuchen der Probe. Die Rezepte wurden an denselben öffentlichen Daten ausgewählt; die Probe ist darum nur eingeschränkt unabhängig."
  },
- "pult": "FLINK-BOT startet mit dem Pult: ein Los-Knopf. Das Handy schreibt Bauvorschläge (Gratis-Gehirn) für offene Plan-Schritte, liest sie gegen, legt sie in den Funk und übt danach. Eingebaut wird nur nach Prüfung durch Claude."
+ "pult": "FLINK-BOT startet mit dem Pult: ein Los-Knopf. Das Handy schreibt Bauvorschläge (Gratis-Gehirn) für offene Plan-Schritte, liest sie gegen, legt sie in den Funk und übt danach. Eingebaut wird nur nach Prüfung durch Claude.",
+ "werkstatt": "FLINK-BOT baut 15 Bausteine und 4 Nachtaufgaben (zusammen 20 Plan-Schritte) selbst auf dem Handy: Gratis-Gehirn schreibt, Sandbox prüft, Einbau nur im Gerät. Ganze Nacht simuliert in WebKit 26.6 und Chrome; echtes Gratis-Gehirn auf dem iPhone offen."
 }
