@@ -1,10 +1,10 @@
 {
- "stand": "21.12.2026 17:58",
- "jetzt": "Atze: In FLINK-BOT auf „🏋️ Training“ tippen und dann immer dem großen Knopf folgen. FLINK-BOT übt (Trainer 1), die Schaltzentrale rechnet nach (Trainer 2).",
+ "stand": "21.12.2026 20:40",
+ "jetzt": "Atze: FLINK-BOT öffnen und auf „Los“ tippen. Das Handy schreibt Bauvorschläge für die offenen Plan-Schritte und übt danach. Zum Einbauen sagst du Claude „weiter“.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
-  "text": "🏋️ Training in FLINK-BOT starten",
-  "url": "flinkbot/#trainer"
+  "text": "▶ FLINK-BOT öffnen",
+  "url": "flinkbot/"
  },
  "etappen": [
   {

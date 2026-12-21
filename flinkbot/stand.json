@@ -1,7 +1,7 @@
 {
  "projekt": "FLINK-BOT",
- "stand": "2026-12-21T17:58+01:00",
- "version": "3.8 Beta",
+ "stand": "2026-12-21T20:45+01:00",
+ "version": "3.9 Beta",
  "url": "https://atzelarry-design.github.io/flinkbot/",
  "zeitraum": {
   "erster_prototyp": "14:47",
@@ -67,7 +67,7 @@
   "lauf": "24/24",
   "trainer_mutanten": "41/41",
   "trainer_browser": "Chrome im iPhone-Format, lokal und gegen die echte Website: Training, Wechsel, Gegenprobe, Schummler-Test 9/9, Selbstlauf bis zur Ruhe (21.12. 17:57)",
-  "gesamttest_labor": "203/203 (Chrome, 21.12. 17:50; auf dem iPhone neu zu zeigen)"
+  "gesamttest_labor": "204/204"
  },
  "plan": {
   "vom_morgen": {
@@ -136,5 +136,6 @@
   "nachrechnen": "node flinkbot/tools/trainer.js --karte '<KARTE>'",
   "iphone": "offen (nur Atze kann es zeigen)",
   "grenzen": "Der Wächter ist klein: etwa 3 von 4 Umlenk-Versuchen der Probe. Die Rezepte wurden an denselben öffentlichen Daten ausgewählt; die Probe ist darum nur eingeschränkt unabhängig."
- }
+ },
+ "pult": "FLINK-BOT startet mit dem Pult: ein Los-Knopf. Das Handy schreibt Bauvorschläge (Gratis-Gehirn) für offene Plan-Schritte, liest sie gegen, legt sie in den Funk und übt danach. Eingebaut wird nur nach Prüfung durch Claude."
 }

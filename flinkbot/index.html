@@ -58,6 +58,15 @@ footer{border-top:1px solid var(--r);padding:8px 10px calc(env(safe-area-inset-b
 .ch .x{color:var(--m)}
 .ov{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column}
 .ov.offen{display:flex}
+.pult .inh{max-width:520px;margin:0 auto;width:100%}
+.pk{background:var(--k2);border-radius:18px;padding:14px 16px;margin:10px 0}
+.pk .kl2{color:var(--t2,#8e8e93);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.pk .gz{font-size:24px;font-weight:700;margin:4px 0 2px}
+.pk .bal{height:10px;border-radius:6px;background:var(--r);overflow:hidden;margin-top:10px}
+.pk .bal div{height:100%;background:#6ee7b7;width:0}
+.plos{display:block;width:100%;margin:14px 0 6px;padding:20px;border:0;border-radius:18px;background:#4da3ff;color:#001a33;font-weight:700;font-size:20px}
+.plos.an{background:#3a3a3c;color:#fff}
+.pmehr{display:block;width:100%;margin-top:14px;padding:12px;border:0;background:none;color:var(--t2,#8e8e93);font-size:15px;text-decoration:underline}
 .ov .okopf{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;border-bottom:1px solid var(--r)}
 .ov .okopf b{flex:1}
 .ov .inh{flex:1;overflow-y:auto;padding:14px}
@@ -282,6 +291,19 @@ body.einfach .pro{display:none !important}
   <div class="okopf"><b>🏋️ Trainingslager</b><button class="ib" onclick="trainer(false)">✕</button></div>
   <div class="inh" id="tr_feld"><div class="kl">Das Trainingslager konnte nicht geladen werden. Bitte die Seite einmal neu öffnen.</div></div>
 </div>
+<div class="ov pult" id="ov_pult">
+  <div class="okopf"><b>FLINK-BOT</b></div>
+  <div class="inh">
+    <div class="pk"><div class="kl2">Plan</div><div class="gz" id="p_plan">–</div><div class="kl" id="p_plan2"></div><div class="bal"><div id="p_bal1"></div></div></div>
+    <div class="pk"><div class="kl2">Bauvorschläge vom Handy</div><div class="gz" id="p_vor">–</div><div class="kl" id="p_vor2"></div><div class="bal"><div id="p_bal2"></div></div></div>
+    <div class="pk"><div class="kl2">Jetzt</div><div style="font-size:17px;font-weight:600;margin-top:4px" id="p_jetzt">Bereit.</div><div class="kl" id="p_jetzt2"></div></div>
+    <div class="pk"><div class="kl2">Zeit bis Mittwoch, 23:59</div><div class="gz" id="p_rest">–</div><div class="kl" id="p_rest2"></div></div>
+    <button class="plos" id="p_los" onclick="pultLos()">▶ Los</button>
+    <button class="plos an" id="p_google" style="display:none" onclick="googleKnopf()">Google verbinden</button>
+    <div class="kl" id="p_tun">Einmal am Tag auf „Los“ tippen. Dann das Handy offen und am Strom liegen lassen.</div>
+    <button class="pmehr" onclick="pult(false)">Alles andere anzeigen</button>
+  </div>
+</div>
 <div class="ov" id="ov_sk">
   <div class="okopf"><b>Meine Seiten</b><button class="ib" onclick="seiten(false)">✕</button></div>
   <div class="inh" id="skliste"></div>
@@ -302,7 +324,7 @@ body.einfach .pro{display:none !important}
 <script src="trainer/lauf.js"></script>
 <script src="trainer/ui.js"></script>
 <script>
-var VERSION = "3.8 Beta";
+var VERSION = "3.9 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -1869,10 +1891,111 @@ function trainer(auf, auto){
   else if(auf && TR) TR.male();
   $("ov_tr").classList.toggle("offen", !!auf);
 }
+
+/* ▶ Pult: die schlanke Startansicht. Ein Knopf. Das Handy schreibt nacheinander Bauvorschläge für die offenen Plan-Schritte (Gratis-Gehirn),
+   legt sie in den Funk und übt danach im Trainingslager. Ins Projekt schreibt nur eine KI-Sitzung (Claude), die die Vorschläge prüft. */
+var PB = {pause: 0, tr: false, an: false, takt: null, uhr: null, wach: null, plan: null, laeuft: false}, PB_ENDE = new Date("2026-12-23T23:59:00+01:00").getTime(), PB_DECKEL = 400, PB_TAKT = 90000;
+function pbNr(id){ return "A-PLAN-" + String(id).replace(/[^A-Za-z0-9]/g, "-").slice(0, 30); }
+function pbVor(){ return lies("fb_plan_vor", {}); }
+function pbPlan(){ return fetch("../plan.json", {cache: "no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ PB.plan = j; return j; }, function(){ return PB.plan; }); }
+function pbSchritte(j){ var l = []; ((j && j.etappen) || []).forEach(function(e){ (e.schritte || []).forEach(function(x){ l.push({id: x.id, name: x.name, s: x.s, etappe: e.name}); }); }); return l; }
+function pbTag(){ var h = new Date().toISOString().slice(0, 10), t = lies("fb_plan_tag", {}); return t.d === h ? t : {d: h, n: 0}; }
+function pbAuftrag(x){
+  return {nr: pbNr(x.id), art: "Entwurf", von: "Plan", stand: "offen", zeit: Date.now(), plan: x.id,
+    text: "Bauvorschlag für den Plan-Schritt " + x.id + " „" + x.name + "“ (Etappe: " + x.etappe + ").\nFLINK-BOT ist eine kostenlose Web-App: eine HTML-Datei mit JavaScript, läuft im iPhone-Browser, ohne eigenen Server, ohne bezahlte Dienste, keine Schlüssel im Code.\nSchreibe höchstens 250 Wörter, genau in dieser Gliederung:\n1. Ziel: ein Satz.\n2. Bauen: höchstens 8 kurze Punkte, was genau gebaut oder geändert wird.\n3. Abnahme: woran man ohne KI prüfen kann, dass es fertig ist.\n4. Risiken: höchstens 3 Punkte.\nWenn der Schritt schon erledigt wirkt oder unklar ist, sag das in einem Satz."};
+}
+function pbNaechster(){
+  var vor = pbVor(), auf = {}; lies("fb_auftraege", []).forEach(function(a){ auf[a.nr] = a; });
+  return pbSchritte(PB.plan).filter(function(x){ var a = auf[pbNr(x.id)]; return x.s !== "fertig" && !vor[x.id] && !(a && a.stand === "fehler"); })[0] || null;
+}
+function pbEinsammeln(){
+  var vor = pbVor(), neu = 0;
+  lies("fb_auftraege", []).forEach(function(a){ if(a.plan && !/^K-/.test(a.plan) && a.stand === "erledigt" && !vor[a.plan]){ vor[a.plan] = {nr: a.nr, zeit: a.fertig || Date.now(), funk: !!a.abgelegt, text: String(a.ergebnis || "").slice(0, 4000)}; neu++; } });
+  if(neu) schreib("fb_plan_vor", vor); return vor;
+}
+function pbNachliefern(){
+  if(!gToken()) return Promise.resolve(0);
+  var vor = pbVor(), offen = Object.keys(vor).filter(function(k){ return !vor[k].funk && vor[k].text && vor[k].kritik !== undefined; }).slice(0, 5);
+  return offen.reduce(function(p, k){ return p.then(function(){ var v = vor[k]; return funkSchreiben(["=== FLINK-BOT ERGEBNIS ===", "Auf Auftrag: " + v.nr, "Von: FLINK-BOT (Pult, Version " + VERSION + ")", "An: Claude", "Art: Entwurf (Plan-Schritt " + k + ")", "Hinweis: Kostenlose Gehirne haben das gemacht. Bitte prüfen.", "", "--- BAUVORSCHLAG ---", v.text, "", "--- GEGENLESUNG ---", v.kritik || "(keine)", "=== ENDE ==="].join("\n")).then(function(){ v.funk = true; schreib("fb_plan_vor", vor); }, function(){}); }); }, Promise.resolve());
+}
+function pbNetz(){ return navigator.onLine && !!(schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })); }
+function pbJetzt(a, b){ $("p_jetzt").textContent = a; $("p_jetzt2").textContent = b || ""; }
+function pbLauf(a){
+  AUF.laeuft = true; a.stand = "arbeitet"; aufSpeichern(a);
+  return aufEins(a).then(function(){ delete a.ablegen; aufSpeichern(a); AUF.laeuft = false; aufZeige(); return a; }, function(){ AUF.laeuft = false; return a; });
+}
+function pbKritik(vor){
+  var auf = {}; lies("fb_auftraege", []).forEach(function(a){ auf[a.nr] = a; });
+  var ok = pbSchritte(PB.plan).filter(function(x){ var v = vor[x.id]; return x.s !== "fertig" && v && v.text && v.kritik === undefined; })[0];
+  return ok ? {x: ok, v: vor[ok.id]} : null;
+}
+function pultTakt(){
+  if(!PB.an || PB.laeuft) return Promise.resolve();
+  if(Date.now() > PB_ENDE){ pultAus("Die zwei Tage sind um. Sag Claude: „weiter“."); return Promise.resolve(); }
+  if(Date.now() < PB.pause){ return Promise.resolve(); }
+  if(!pbNetz()){ pbJetzt("Wartet auf Netz und Gehirn-Schlüssel.", "Ohne Schlüssel kann das Handy keine Vorschläge schreiben. Unter „Alles andere anzeigen“ → Einstellungen eintragen."); return Promise.resolve(); }
+  var t = pbTag();
+  if(t.n >= PB_DECKEL){ pbJetzt("Tagesdeckel erreicht (" + PB_DECKEL + ").", "Morgen geht es weiter, wenn du „Los“ tippst."); return Promise.resolve(); }
+  PB.laeuft = true;
+  return pbPlan().then(function(){
+    var vor = pbEinsammeln(), x = pbNaechster();
+    if(x){
+      pbJetzt("Schreibt Vorschlag für " + x.id + ".", x.name);
+      aufDazu([pbAuftrag(x)]);
+      var a = lies("fb_auftraege", []).filter(function(y){ return y.nr === pbNr(x.id); })[0];
+      if(!a){ vor[x.id] = {nr: pbNr(x.id), zeit: Date.now(), funk: true, text: "", kritik: "", uebersprungen: true}; schreib("fb_plan_vor", vor); pbJetzt("Vorschlag für " + x.id + " übersprungen.", "Der Wächter hat den Auftrag abgelehnt."); return; }
+      return pbLauf(a).then(function(){ pbEinsammeln(); t.n++; schreib("fb_plan_tag", t);
+        if(a.stand === "erledigt") pbJetzt("Vorschlag für " + x.id + " fertig.", "Danach liest ein zweiter Durchgang gegen.");
+        else { PB.pause = Date.now() + 5 * 60000; pbJetzt("Vorschlag für " + x.id + " hat nicht geklappt.", (a.fehler ? "Grund: " + a.fehler + ". " : "") + "Pause 5 Minuten, dann nächster Versuch."); } });
+    }
+    var k = pbKritik(vor);
+    if(k){
+      pbJetzt("Liest Vorschlag für " + k.x.id + " gegen.", k.x.name);
+      var ka = {nr: "A-PLAN-K-" + String(k.x.id).replace(/[^A-Za-z0-9]/g, "-").slice(0, 28), art: "Gegenlesen", von: "Plan", stand: "offen", zeit: Date.now(), plan: "K-" + k.x.id,
+        text: "Lies diesen Bauvorschlag kritisch gegen. Antworte in höchstens 120 Wörtern: 1. Was fehlt oder ist unklar? 2. Was könnte kaputtgehen? 3. Ist der Schritt für eine kostenlose iPhone-Web-App ohne Server realistisch (ja/nein, warum)?\n\nVORSCHLAG für " + k.x.id + " „" + k.x.name + "“:\n" + String(k.v.text).slice(0, 3000)};
+      aufDazu([ka]);
+      var a2 = lies("fb_auftraege", []).filter(function(y){ return y.nr === ka.nr; })[0];
+      if(!a2){ k.v.kritik = "(Gegenlesung vom Wächter abgelehnt)"; schreib("fb_plan_vor", vor); return; }
+      return pbLauf(a2).then(function(){ t.n++; schreib("fb_plan_tag", t);
+        if(a2.stand === "erledigt" || a2.stand === "fehler"){ k.v.kritik = a2.stand === "erledigt" ? String(a2.ergebnis || "").slice(0, 2000) : "(keine Gegenlesung)"; schreib("fb_plan_vor", vor); pbJetzt("Gegenlesung für " + k.x.id + (a2.stand === "erledigt" ? " fertig." : " nicht möglich."), "Weiter mit dem Nächsten."); }
+        else { PB.pause = Date.now() + 5 * 60000; pbJetzt("Gegenlesung für " + k.x.id + " hat nicht geklappt.", "Pause 5 Minuten, dann nächster Versuch."); } });
+    }
+    pbJetzt("Alle offenen Schritte haben einen Vorschlag mit Gegenlesung.", "Jetzt übt das Handy. Sag Claude: „weiter“, dann baut er daraus.");
+    if(!PB.tr){ PB.tr = true; trainer(true, true); }
+  }).then(pbNachliefern).then(function(){ PB.laeuft = false; pultZeige(); }, function(){ PB.laeuft = false; pultZeige(); });
+}
+function pbWach(){ if(PB.an && navigator.wakeLock && !PB.wach) navigator.wakeLock.request("screen").then(function(l){ PB.wach = l; l.addEventListener && l.addEventListener("release", function(){ PB.wach = null; }); }, function(){}); }
+function pultLos(){
+  if(PB.an){ pultAus("Angehalten."); return; }
+  PB.an = true; schreib("fb_pult_an", Date.now()); pbWach();
+  clearInterval(PB.takt); PB.takt = setInterval(pultTakt, PB_TAKT);
+  pultZeige(); pultTakt();
+}
+function pultAus(grund){ PB.an = false; schreib("fb_pult_an", 0); clearInterval(PB.takt); if(PB.wach){ try{ PB.wach.release(); }catch(e){} PB.wach = null; } pbJetzt(grund || "Angehalten."); pultZeige(); }
+function pultZeige(){
+  var l = pbSchritte(PB.plan), su = l.length, fe = l.filter(function(x){ return x.s === "fertig"; }).length, of = su - fe, vor = pbVor();
+  var vn = l.filter(function(x){ return x.s !== "fertig" && vor[x.id]; }).length, fu = Object.keys(vor).filter(function(k){ return vor[k].funk; }).length;
+  $("p_plan").textContent = su ? fe + " von " + su + " fertig" : "Plan lädt …";
+  $("p_plan2").textContent = su ? of + " Schritte noch offen. Ins Projekt eingebaut wird nur nach Prüfung durch Claude." : "";
+  $("p_bal1").style.width = (su ? Math.round(100 * fe / su) : 0) + "%";
+  $("p_vor").textContent = of ? vn + " von " + of : "–";
+  var t = pbTag(), rest = Math.max(0, of - vn), tage = Math.ceil(rest / PB_DECKEL);
+  $("p_vor2").textContent = (fu ? fu + " im Funk für Claude. " : "") + (vn - fu > 0 ? (vn - fu) + " warten auf die Google-Verbindung. " : "") + "Heute " + t.n + " von " + PB_DECKEL + "." + (rest ? " Noch etwa " + Math.max(1, Math.ceil(rest * 2 * 1.7 / 60)) + " Std. Laufzeit." : "");
+  $("p_bal2").style.width = (of ? Math.round(100 * vn / of) : 0) + "%";
+  var ms = PB_ENDE - Date.now(), mi = Math.max(0, Math.floor(ms / 60000));
+  $("p_rest").textContent = ms > 0 ? (Math.floor(mi / 1440) ? Math.floor(mi / 1440) + " T. " : "") + Math.floor(mi % 1440 / 60) + " Std. " + mi % 60 + " Min." : "Zeit ist um";
+  $("p_rest2").textContent = PB.an ? "Läuft. Bildschirm bleibt an." : "Steht. Tipp auf „Los“.";
+  $("p_los").textContent = PB.an ? "⏸ Anhalten" : "▶ Los"; $("p_los").classList.toggle("an", PB.an);
+  $("p_google").style.display = gToken() ? "none" : "block";
+  $("p_google").textContent = lies("fb_gtoken", null) ? "Google neu verbinden (für den Funk)" : "Google verbinden (für den Funk)";
+}
+function pult(auf){ $("ov_pult").classList.toggle("offen", !!auf); if(auf){ pbPlan().then(function(){ pbEinsammeln(); pultZeige(); }); clearInterval(PB.uhr); PB.uhr = setInterval(pultZeige, 30000); } else clearInterval(PB.uhr); }
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && PB.an){ pbWach(); if(!PB.laeuft) pultTakt(); } });
 waechterStart();
 gRueckkehr();
 zeige();
 if(/^#trainer/.test(location.hash)){ var trAuto = /=auto/.test(location.hash); try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} trainer(true, trAuto); }
+else if(!/[?&]alles=1/.test(location.search)){ pult(true); if(lies("fb_pult_an", 0) && Date.now() - lies("fb_pult_an", 0) < 26 * 3600000) setTimeout(pultLos, 3000); }
 schreib("fb_auftraege", lies("fb_auftraege", []).map(function(a){ if(a.stand === "arbeitet") a.stand = "offen"; return a; }));
 postHolen().then(aufHolen).then(function(){ postPunkt(); if(lies("fb_auftrag_auto", true)) setTimeout(function(){ aufLauf(3); }, 2500); if(gToken()) setTimeout(funkTakt, 4000); });
 setInterval(function(){ if(document.visibilityState === "visible" && gToken()) funkTakt(); }, 60000);
