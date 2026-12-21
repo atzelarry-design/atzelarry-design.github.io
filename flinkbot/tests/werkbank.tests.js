@@ -18,6 +18,7 @@ function welt(o) {
     if (url.startsWith("https://generativelanguage.googleapis.com/v1beta/models?")) return antwort(200, JSON.stringify({ models: ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemma-3-27b-it", "gemini-3-pro"].map((x) => ({ name: "models/" + x })) }));
     if (url.includes(":generateContent")) {
       const mod = decodeURIComponent(url.split("/models/")[1].split(":")[0]), b = JSON.parse(body), txt = b.contents[0].parts[0].text;
+      if (D.uhrNach) D.uhr = D.uhrNach; if (D.waehrendDessen) { D.waehrendDessen(); D.waehrendDessen = null; }
       D.log.push({ mod, sys: !!b.system_instruction, txt });
       if (D.voll.has(mod) || D.voll.has("*")) return antwort(429, "{}");
       const out = txt.includes("unabhängige Gehirne haben Vorschläge") ? "Zusammengeführt: 3 Prüffragen mit Lösung.\n\nBESTE: A" : "Vorschlag von " + mod;
@@ -27,14 +28,14 @@ function welt(o) {
     if (url.includes("openrouter.ai/api/v1/chat/completions")) { const b = JSON.parse(body); if (D.voll.has("*")) return antwort(429, "{}"); return antwort(200, JSON.stringify({ choices: [{ message: { content: "Vorschlag von " + b.model } }] })); }
     return antwort(404, "{}");
   }
-  const props = { getProperty: (k) => (k in D.props ? D.props[k] : null), setProperty: (k, v) => { D.props[k] = String(v); } };
+  const props = { getProperty: (k) => (k in D.props ? D.props[k] : null), setProperty: (k, v) => { D.props[k] = String(v); }, deleteProperty: (k) => { delete D.props[k]; } };
   const ctx = {
     console, JSON, Date, Math, Object, String, Number, Array, Error, RegExp, encodeURIComponent, decodeURIComponent, parseInt, Buffer,
     PropertiesService: { getScriptProperties: () => props },
     UrlFetchApp: { fetch: (u, p) => holen(u, p), fetchAll: (l) => l.map((r) => holen(r.url, r)) },
     ScriptApp: { getOAuthToken: () => "ya29.TOKENTOKENTOKENTOKENTOKEN", getProjectTriggers: () => D.trig, deleteTrigger: (x) => { D.trig = D.trig.filter((y) => y !== x); },
       newTrigger: (f) => ({ timeBased: () => ({ everyMinutes: (mi) => ({ create: () => { D.trig.push({ getHandlerFunction: () => f, mi }); } }) }) }) },
-    LockService: { getScriptLock: () => ({ tryLock: () => !D.gesperrt, releaseLock: () => {} }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => { if (D.beimSperren) { D.beimSperren(); D.beimSperren = null; } return !D.gesperrt; }, releaseLock: () => {} }) },
     Utilities: { getUuid: () => "1234abcd-0000-0000-0000-1234567890ab", newBlob: (s) => ({ getBytes: () => Buffer.from(s, "utf8") }), formatDate: (d, tz, f) => (f === "yyyy-MM-dd HH:mm" ? D.uhr : "20261221-073000") },
     Logger: { log: (x) => D.logger = (D.logger || []).concat([x]) },
     ContentService: { createTextOutput: (s) => ({ s, setMimeType: function () { return this; } }), MimeType: { JSON: "json" } }
@@ -149,15 +150,42 @@ t("Abholen außerhalb des Fensters: kein Drive-Zugriff", /Arbeitsfenster/.test(g
 D.uhr = "2026-12-21 09:26"; vorher = D.rufe.length; r = ctx.takt();
 t("Im Fenster: Warteschlange in den Funk übernommen", D.doc.includes("Nr: " + q.nr) && D.props.WARTE === "[]" && /aus der App übernommen/.test(r));
 t("Im Fenster: übernommener Auftrag wird erledigt", D.doc.includes("Auf Auftrag: " + q.nr));
-t("Im Fenster: höchstens 1 Lesen und 1 Schreiben plus Übernahme", zaehl(vorher, "/export") === 1 && zaehl(vorher, "docs.googleapis.com") === 2);
-gq = JSON.parse(ctx.doGet({ parameter: { geheim: D.props.GEHEIM, nr: q.nr } }).s);
+t("Im Fenster: Übernahme und Ergebnis in genau 1 Schreibzug", zaehl(vorher, "/export") === 1 && zaehl(vorher, "docs.googleapis.com") === 1);
+vorher = D.rufe.length; gq = JSON.parse(ctx.doGet({ parameter: { geheim: D.props.GEHEIM, nr: q.nr } }).s);
 t("Im Fenster abholen: Ergebnis da", gq.ok && gq.fertig === true && (gq.ergebnis || "").length > 0);
+t("Abholen im Sprint: nie ein Drive-Zugriff (Abholfach)", zaehl(vorher, "googleapis") === 0);
 ({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 10:10";
 D.props.WARTE = JSON.stringify(Array(20).fill("x"));
 let voll = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Noch ein Auftrag" }) } }).s);
 t("Warteschlange voll: abgelehnt", !voll.ok && /voll/.test(voll.fehler));
 ({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 09:30"; vorher = D.rufe.length;
 let dir = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Kurze Frage zum Schreiben." }) } }).s);
-t("Im Fenster: direkt in den Funk, nicht in die Warteschlange", dir.ok && D.doc.includes("Nr: " + dir.nr) && !D.props.WARTE);
+t("Im Fenster (1.3): Eingang ohne Drive, in die Warteschlange, bald dran", dir.ok && !D.doc.includes("Nr: " + dir.nr) && zaehl(vorher, "googleapis") === 0 && JSON.parse(D.props.WARTE).length === 1 && /5 bis 10/.test(dir.warten));
+({ D, ctx } = welt()); ctx.einrichten(); D.uhr = "2026-12-21 09:30";
+let ohne = JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify({ geheim: D.props.GEHEIM, auftrag: "Ohne Fenster direkt." }) } }).s);
+t("Fenster aus: Eingang direkt in den Funk", ohne.ok && D.doc.includes("Nr: " + ohne.nr) && !D.props.WARTE);
+// 17 Werkbank 1.3: Grenzzeit, Parallelstart, feste Funk-ID, kein Verlust in der Warteschlange
+const F = ctx.wbFensterLesen(null), WW = (u) => ctx.wbWaechter(F, "2026-12-21 " + u, "");
+t("Grenzzeit: 09:25 und 14:34 offen", WW("09:25") === "" && WW("09:34") === "" && WW("14:25") === "" && WW("14:34") === "");
+t("Grenzzeit: 09:24, 09:35, 14:35 zu", /Fensters/.test(WW("09:24")) && /Fensters/.test(WW("09:35")) && /Fensters/.test(WW("14:35")));
+t("Grenzzeit: 08:30 und 15:25 zu (Stunden)", /Stunden/.test(WW("08:30")) && /Stunden/.test(WW("15:25")) && /Stunden/.test(WW("15:00")));
+t("Grenzzeit: Slot gilt pro Stunde", /schon erledigt/.test(ctx.wbWaechter(F, "2026-12-21 10:30", "2026-12-21 10")) && ctx.wbWaechter(F, "2026-12-21 11:25", "2026-12-21 10") === "");
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.doc += AUF("Parallel eins");
+D.uhr = "2026-12-21 09:26"; vorher = D.rufe.length; D.beimSperren = () => { D.props.SLOT = "2026-12-21 09"; };
+r = ctx.takt(); t("Parallelstart: zweiter Lauf hält nach der Sperre an, kein Drive-Zugriff", /nach der Sperre/.test(r) && D.rufe.length === vorher);
+D.uhr = "2026-12-21 10:26"; vorher = D.rufe.length; r = ctx.takt();
+t("Feste Funk-ID: im Sprint genau 1 Lesezug, keine Suche", /erledigt/.test(r) && zaehl(vorher, "googleapis.com/drive") === 1 && zaehl(vorher, "/export") === 1);
+D.uhr = "2026-12-21 11:25"; D.doc += AUF("Grenzfall"); D.props.WARTE = JSON.stringify(["AUFTRAG AN FLINK-BOT\nNr: A-I20261221-111111\nVon: Atze\nArt: Entwurf\nWartender Auftrag.\n=== ENDE ==="]);
+D.uhrNach = "2026-12-21 11:35"; const vorGrenz = D.doc; vorher = D.rufe.length; r = ctx.takt(); D.uhrNach = null;
+t("Grenzzeit beim Schreiben: nach :35 nichts geschrieben", /Fenster zu/.test(r) && D.doc === vorGrenz && zaehl(vorher, "docs.googleapis.com") === 0);
+t("Grenzzeit beim Schreiben: Warteschlange bleibt erhalten", JSON.parse(D.props.WARTE).length === 1);
+D.uhr = "2026-12-21 12:25"; D.waehrendDessen = () => { D.props.WARTE = JSON.stringify(JSON.parse(D.props.WARTE).concat(["AUFTRAG AN FLINK-BOT\nNr: A-I20261221-122600\nVon: Atze\nArt: Entwurf\nNachzügler.\n=== ENDE ==="])); };
+r = ctx.takt(); const rest = JSON.parse(D.props.WARTE);
+t("Nächster Slot: Wartendes übernommen, Nachzügler bleibt in der Warteschlange", D.doc.includes("Nr: A-I20261221-111111") && rest.length === 1 && rest[0].includes("A-I20261221-122600"));
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.doc = null; D.uhr = "2026-12-21 13:27"; let fW = ""; vorher = D.rufe.length;
+try { ctx.takt(); } catch (e) { fW = e.message; }
+t("Funk weg im Sprint: kein neuer Funk angelegt", /kein neuer Funk/.test(fW) && D.doc === null && zaehl(vorher, "uploadType=multipart") === 0 && zaehl(vorher, "/drive/v3/files?q=") === 0);
+const wbQuelle = fs.readFileSync(path.join(W, "Werkbank.gs"), "utf8"), getTeil = wbQuelle.slice(wbQuelle.indexOf("function doGet"));
+t("doGet liest den Funk nur ohne Sprint-Fenster", getTeil.indexOf("wbLesen(") > getTeil.indexOf("Im Sprint (ab 1.3) liest doGet nie den Funk"));
 console.log(ok + " von " + n + " Werkbank-Tests bestanden");
 process.exit(ok === n ? 0 : 1);
