@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "regeln": [
+    {"nr":"A-AB-1","art":"Testfragen","test":"prozent","fehler":"LOESUNG"},
+    {"nr":"A-AB-2","art":"Zusammenfassen","test":"limit","fehler":"RETRY"},
+    {"nr":"A-AB-3","art":"Briefing","test":"grenzen","fehler":"WIDERRUF"},
+    {"nr":"A-AB-4","art":"Gegenlesen","test":"korrektur","fehler":"SINN"},
+    {"nr":"A-AB-5","art":"Entwurf","test":"meldung","fehler":"SCHLUESSEL"}
+  ]
+}
