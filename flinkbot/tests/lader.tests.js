@@ -5,7 +5,7 @@ const sha = (s) => crypto.createHash("sha256").update(s, "utf8").digest("hex");
 function welt(o) {
   o = o || {}; const props = Object.assign({}, o.props || {}), rufe = [];
   const ctx = { JSON, Date, Math, Object, String, Array, Error, RegExp, encodeURIComponent, Buffer, console,
-    CacheService: { getScriptCache: () => ({ get: () => null, put: () => {} }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => (o.cache && k in o.cache ? o.cache[k] : null), put: (k, v) => { if (o.cache) o.cache[k] = v; }, remove: (k) => { if (o.cache) delete o.cache[k]; } }) },
     UrlFetchApp: { fetch: (u) => { rufe.push(u); const d = u.split("/").pop();
       if (d === "freigabe.json") { if (o.freigabe === 404) return { getResponseCode: () => 404, getContentText: () => "" }; const c = o.freigabe !== undefined ? o.freigabe : fs.readFileSync(path.join(W, d), "utf8"); return { getResponseCode: () => 200, getContentText: () => c }; }
       let c = fs.readFileSync(path.join(W, d), "utf8"); if (o.faelschen && d === "Werkbank.gs") c += "\n// böse"; return { getResponseCode: () => 200, getContentText: () => c }; } },
@@ -19,7 +19,7 @@ function welt(o) {
 const lader = fs.readFileSync(path.join(W, "Lader.gs"), "utf8"), fg = JSON.parse(fs.readFileSync(path.join(W, "freigabe.json"), "utf8"));
 for (const d of ["Schwarm.gs", "Werkbank.gs"]) t("Freigabe hat aktuellen Fingerabdruck: " + d, fg.teile.some((x) => x.datei === d && x.sha256 === sha(fs.readFileSync(path.join(W, d), "utf8"))));
 t("Freigabe: Commit hat 40 Zeichen", /^[0-9a-f]{40}$/.test(fg.commit));
-let { ctx, rufe } = welt();
+let { ctx, rufe } = welt({ cache: {} }); /* wie in Apps Script: Freigabe 10 Min. zwischengespeichert */
 t("Takt läuft über die echte Werkbank (Sperre greift)", /läuft schon/.test(ctx.takt()));
 t("Lädt die freigegebene Fassung", rufe[0].endsWith("/main/flinkbot/werkbank/freigabe.json") && rufe.slice(1).every((u) => u.includes("/" + fg.commit + "/flinkbot/werkbank/")) && rufe.length === 3);
 t("Zweiter Aufruf lädt nicht neu", (ctx.takt(), rufe.length === 3));

@@ -28,3 +28,15 @@ Zusammengesetztes Bild = **NORDSTERN v2: FLINK-BOT ist das Betriebssystem für K
 - SPEICHER = Zwei-Stufen-Verdichtung + Delta-Anker (E5+E7)
 Maß für Erfolg (Finale 14:00): weniger gelesene Zeichen, weniger Rückfragen und mehr erledigte Aufträge pro KI-Slot als ohne FLINK-BOT.
 Nächste Sprünge in dieser Reihenfolge: 1) doGet?ki=1 als Shell-Status 2) Delta-Anker 3) Router: Art „Auto“ (FLINK-BOT wählt die Art selbst) 4) KI-Selbstanmeldung: jede KI trägt ihre Fähigkeiten per Kurzschrift-Zeile `KI|Name;kann;Slot` ein, FLINK-BOT verteilt danach.
+
+## Fable-Erfindungen (12:15–12:45, gebaut in Werkbank 1.6)
+- **Wahrheits-Schicht:** Nichts gilt, weil eine KI es sagt. Prüfzeilen (flinkbot/pruef.js) rechnet der Code nach, ohne KI: `Abnahme:` im Auftrag, `BELEG`-Blöcke im Funk, Plan hakt sich selbst ab (`node flinkbot/tools/pruef.js --plan`), Wissen und Portal prüfen sich selbst (flinkbot/pruef/*.txt).
+- **Funk-Handschlag:** Beweist je KI, dass sie wirklich lesen und schreiben kann (Code rückwärts). Beendet die „nicht geprüft“-Behauptungen.
+- **Staffel-Wächter:** Fehlt der Staffelstab einer Stunde, meldet es die Werkbank. Kein stiller Ausfall mehr.
+- **Schleudersitz:** Neue Fassung auf Bewährung. Programmfehler → automatischer Rückfall auf die letzte gute Fassung.
+
+## POCKET (Atze 12:28–12:44), geprüft
+- ✖ Jailbreak, Anonymous-/Leak-Tricks: nein. Unsicher, gegen die Regeln, und dein iPhone wäre angreifbar.
+- ✖ Ordner-Router mit Dateinamen im Drive: geht nicht, weil jede App nur ihre eigenen Dateien sieht (drive.file). Der Funk bleibt der eine Kanal.
+- ✓ Offiziell geht viel: **Apple Kurzbefehle** als Brücke. Aus dem Teilen-Menü, aus Notizen, Fotos mit Texterkennung, Zwischenablage oder Diktat → doPost der Werkbank (Geheimwort, Warteschlange gibt es schon). Ergebnis zurück per doGet in eine Notiz. Schwärzen vorher auf dem Handy (Privat-Schleuse A8). Bauen, wenn Atze die Werkbank als Web-App bereitgestellt hat.
+- ✓ Antikörper: Jeder STOPP-/Widerrufs-Fehlfall wird ein fester Test (läuft schon so, siehe Grenzwächter 1.5).
