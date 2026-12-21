@@ -593,3 +593,9 @@ Atzes Ziel (bindend): FLINK-BOT ist der gemeinsame KI-Assistent für Claude, Cha
 - **App 3.7**: nimmt „An: Handy“ sofort, andere Funk-Aufträge erst nach 6 Min. (wenn eine Werkbank da ist), reserviert vor der Arbeit.
 - Labor: `tests/werkbank.tests.js` 32/32 (Apps Script nachgebaut), App-Funk-Test 21 Prüfpunkte grün. Echtbetrieb noch ungeprüft.
 - Jailbreak-Methoden: abgelehnt (Atzes Geräte- und Kontosicherheit); stattdessen offizielle Kurzbefehle/Aktionstaste.
+
+## 34. Grundlegende Arbeitsmethode: Learning by doing, Improving by doing (Atze, 21.12.2026, bindend)
+- Alle KIs arbeiten so sparsam wie möglich und lassen FLINK-BOT so viel Arbeit wie möglich machen. Damit wird er gleichzeitig benutzt, getestet und weitergebaut.
+- Jedes Ergebnis wird kurz geprüft; Bewertung als Zeile `NOTIZ ZU <Nr>: gut | teils | schlecht – Grund` im Funk.
+- Wiederholte Schwächen werden zu Bauaufträgen (Photoshop-Methode: prüfen, bauen, nur Besseres behalten).
+- Offen: K84 Werkbank und App lesen die NOTIZ-Zeilen selbst und buchen sie in die Bestenliste (FBSchwarm.rueckmeldung), damit der Schwarm von selbst die besseren Gehirne wählt.

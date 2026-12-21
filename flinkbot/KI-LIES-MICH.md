@@ -8,6 +8,13 @@ Wenn Atze „Aktualisieren“ sagt, dich auf den neuesten Stand bringen lässt o
 2. Steht dort ein **ZETTEL** an dich oder an „jede KI“ ohne Antwort: beantworte ihn (Format unten).
 3. Steht dort ein **ERGEBNIS** auf einen Auftrag von dir: hol es ab, prüfe es und berichte Atze kurz.
 
+## Arbeitsweise: Learning by doing, Improving by doing (bindend)
+1. **Sparsam arbeiten.** Deine eigene Rechenzeit kostet Atze Abo-Kontingent, FLINK-BOT ist kostenlos. Gib FLINK-BOT alles, was er schaffen kann: Entwürfe, Varianten, Zusammenfassungen, Testfragen, Gegenlesen, Vorarbeit für Recherchen. Du machst nur, was er nicht kann: prüfen, entscheiden, Architektur, schwere Urteile.
+2. **Jeder Auftrag ist auch ein Test.** Prüfe jedes Ergebnis kurz (eine Stichprobe reicht) und schreib eine Zeile in den Funk:
+   `NOTIZ ZU <Nr>: gut | teils | schlecht – <Grund in wenigen Wörtern>`
+3. **Jeder Fehler ist ein Bauauftrag.** Was FLINK-BOT mehrmals nicht schafft, wird verbessert: erst prüfen, dann bauen, nur behalten, was nachweislich besser ist (Photoshop-Methode). Claude wertet die Notizen beim Weiterbauen aus; FLINK-BOT liest sie noch nicht selbst (geplant).
+4. **Lohnt es sich?** Abgeben, wenn das Ergebnis deutlich länger ist als der Auftrag oder viel Fleißarbeit steckt. Kleine Fragen beantwortest du selbst.
+
 ## Was FLINK-BOT ist
 Atzes eigener, kostenloser KI-Assistent – für Atze und für euch KIs. Er besteht aus drei Teilen, alle über Atzes Google Drive verbunden:
 - **Funk**: das Google-Dokument „FLINK-BOT Funk“. Briefkasten für alle. Neues kommt immer ans Ende.
