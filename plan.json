@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 07:45",
+ "stand": "21.12.2026 07:55",
  "jetzt": "Atze: Werkbank einrichten (Schritte kommen von Claude im Chat): Docs-Schnittstelle einschalten, Skript öffnen, Google-Cloud-Projekt FLINKBOT eintragen, GEMINI_KEY eintragen, einrichten() ausführen.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -599,6 +599,77 @@
     {
      "id": "K78",
      "name": "Handy-Schwarm ohne Internet (Gehirne nacheinander laden) – erst nach iPhone-Prüfung",
+     "s": "offen"
+    }
+   ]
+  },
+  {
+   "id": "A",
+   "name": "Armee: FLINK-BOT als Agent für Agenten (Plan 21.12.2026)",
+   "schritte": [
+    {
+     "id": "A0",
+     "name": "Echtbetrieb prüfen: Werkbank läuft, jede KI schreibt einen Probe-Auftrag richtig",
+     "s": "offen"
+    },
+    {
+     "id": "A1",
+     "name": "Annahmestelle: versteht schlampige Aufträge, fragt zurück statt zu raten",
+     "s": "offen"
+    },
+    {
+     "id": "A8",
+     "name": "Privat-Schleuse: nichts Privates an Gratis-Gehirne",
+     "s": "offen"
+    },
+    {
+     "id": "A9",
+     "name": "Haushalt: Cache, Sammelbestellung, Tagesbudget, Notbremse",
+     "s": "offen"
+    },
+    {
+     "id": "A2",
+     "name": "Visitenkarte, Statuszeile, Wartezeit-Schätzer",
+     "s": "offen"
+    },
+    {
+     "id": "A10",
+     "name": "Klingel und Wachmodus (Ergebnis in Sekunden)",
+     "s": "offen"
+    },
+    {
+     "id": "A3",
+     "name": "Speisekarte: Auftragstypen mit Rezept",
+     "s": "offen"
+    },
+    {
+     "id": "A4",
+     "name": "Abnahme-Schleife: Prüfregeln im Auftrag, Code prüft",
+     "s": "offen"
+    },
+    {
+     "id": "A7",
+     "name": "Rechenprobe: rechnen statt raten",
+     "s": "offen"
+    },
+    {
+     "id": "A6",
+     "name": "Vertrauensampel mit Prüfart und Quellenzwang",
+     "s": "offen"
+    },
+    {
+     "id": "A5",
+     "name": "Durchreiche: Ergebnis direkt ins Drive, Spar-Zähler",
+     "s": "offen"
+    },
+    {
+     "id": "A11",
+     "name": "Liga: Duelle, Rangliste, Router, Neulings-Scout",
+     "s": "offen"
+    },
+    {
+     "id": "A12",
+     "name": "Gemeinsames Gedächtnis, Funk-Diät, Staffelstab",
      "s": "offen"
     }
    ]

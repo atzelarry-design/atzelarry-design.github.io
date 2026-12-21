@@ -599,3 +599,69 @@ Atzes Ziel (bindend): FLINK-BOT ist der gemeinsame KI-Assistent für Claude, Cha
 - Jedes Ergebnis wird kurz geprüft; Bewertung als Zeile `NOTIZ ZU <Nr>: gut | teils | schlecht – Grund` im Funk.
 - Wiederholte Schwächen werden zu Bauaufträgen (Photoshop-Methode: prüfen, bauen, nur Besseres behalten).
 - Offen: K84 Werkbank und App lesen die NOTIZ-Zeilen selbst und buchen sie in die Bestenliste (FBSchwarm.rueckmeldung), damit der Schwarm von selbst die besseren Gehirne wählt.
+
+## 35. Die Armee: FLINK-BOT als Agent für Agenten (Plan, Atze 21.12.2026)
+Auftrag von Atze: so viele Ideen wie möglich, jedes Bauteil mit der Photoshop-Methode neu durchdenken, das größtmögliche Optimum für 0 € auswählen, danach gemeinsam bauen.
+Ziel: Claude, ChatGPT und Gemini (bezahlt oder gratis) geben Fleißarbeit an FLINK-BOT ab. Er liefert geprüft und ehrlich beschriftet, kostet nichts und lernt aus jedem Auftrag.
+
+### 35.1 Was die Prüfung der Grenzen ergeben hat (Anbieter-Seiten, 21.12.2026)
+- **Die Währung bei 0 € sind Anfragen pro Tag, nicht Geld.** OpenRouter: Gratis-Modelle 20 pro Minute und 50 pro Tag; 1.000 gibt es erst nach einem Guthaben-Kauf (also nicht 0 €). Zusätzliche Konten bringen laut OpenRouter nichts, die Grenzen gelten global. Gemini-Gratis: Grenzen gelten pro Projekt, Tageswerte springen um Mitternacht (US-Pazifik) zurück, und Google hat Gratis-Kontingente einzelner Modelle schon gekürzt. Cloudflare Workers AI: 10.000 „Neurons“ pro Tag (grob 15 bis 25 Antworten), einzelne schwere Modelle seit 28.07.2026 nur noch bezahlt. Folge: Cache, Sammelbestellung, Kaskade und Tagesbudget sind der Kern, keine Kür.
+- **Datenschutz der Gratis-Gehirne.** Gratis-Gemini-API: Google darf Eingaben zur Produktverbesserung nutzen und rät, nichts Sensibles oder Persönliches einzugeben. Für EWR/Schweiz/Großbritannien stehen in der Fassung vom Oktober 2025 die Regeln der Bezahl-Dienste auch für das Gratis-Kontingent. Ob das für Atzes Konto gilt und ob die Fassung noch aktuell ist, ist vor Vertrauen zu prüfen. Andere Gratis-Anbieter: ungeprüft. Darum bleibt die Privat-Schleuse (A8) Pflicht.
+- **Abkürzungen, die wir nicht nehmen.** GitHub Actions als Gratis-Rechner (die Bedingungen schließen serverlose Nutzung aus); mehrere Konten gegen Limits; Abo-Login (Claude Max/ChatGPT) in Fremd-Apps; Jailbreak.
+- **Anschlüsse der großen KIs.** Claude kann einen eigenen Connector (Remote-MCP) bekommen, im Gratis-Tarif aber nur einen; der Server muss öffentlich erreichbar sein (Standard-Port) und kann feste Zugangsdaten im Header prüfen. OpenAI nennt für die Drive-App Rechte zum Lesen und zum Erstellen/Ändern von Dateien (in Atzes Konto ungeprüft). Gemini: Schreibzugriff ungeprüft. Folge: Drive bleibt der Weg für alle, MCP wäre Stufe 2 (O5).
+- **Vorbild A2A (Google, heute Linux Foundation):** öffentliche Visitenkarte (`/.well-known/agent.json`) und Aufgaben mit Zuständen submitted, working, input-required, completed, failed, canceled. Wir bauen die Textfassung davon.
+- **Kaskaden und Routing.** Das FrugalGPT-Paper meldet bis zu 98 % gesparte Kosten bei gleicher Genauigkeit (bezahlte APIs, 2023, Höchstwert). Für uns zählen gesparte Anfragen. Zusage gibt es keine, nur Messung.
+
+### 35.2 Die Armee besteht aus Funktionen, nicht aus Persönlichkeiten
+Späher (O1), Schreiber (Schwarm), Prüfer (A4, A6, A7, A11), Rechner (A7), Archivar (A9, A12), Quartiermeister (A9), Wächter (A8), Dolmetscher (A1), Feldwebel (A3: Ablauf je Auftragstyp). Der Gewinn kommt aus getrennten Arbeitsgängen, Prüfen, Werkzeugen und Sparen, nicht aus Rollennamen.
+
+### 35.3 Photoshop-Methode je Bauteil (Befund, Nachbau)
+- **Funk (Briefkasten):** starres Format, Schweigen bei Fehlern, wächst, teuer zu lesen für die große KI. Vorbild: A2A-Zustände, großzügig annehmen. Nachbau: A1, A2, A12.
+- **Werkbank:** 5-Minuten-Takt, nur Schwarm, keine Prüfung, kein Haushalten. Nachbau: A4, A8, A9, A10.
+- **Schwarm:** immer alle Gehirne, Rangliste nur nach Punkten. Vorbild: Kaskade und Routing. Nachbau: A3, A4, A11.
+- **App/Handy:** arbeitet nur, wenn offen. Nachbau: Klingel (A10), später Privat-Arbeiter (O8) und Kurzbefehl (O6).
+- **Zettel/Auftragsbuch:** freier Text statt Auftragstypen. Nachbau: A1, A3.
+- **Drive/PDF:** Ablage nur auf Knopfdruck. Nachbau: Durchreiche (A5).
+- **KI-LIES-MICH:** Prosa, die jede KI anders liest. Nachbau: kurze, versionierte Karte (A2) und Verträglichkeitstest je KI.
+- **Selbsttest/Erfinder:** misst Technik, nicht Antwortqualität. Nachbau: Liga (A11).
+
+### 35.4 Ideenspeicher (⭐ = eine der Zwölf, R = Reserve, ✖ = bewusst nicht)
+Annahme: ⭐ tolerante Annahme mit FORMAT-HILFE statt Schweigen; ⭐ Rückfrage-Zustand statt Raten; ⭐ Visitenkarte, Statuszeile, Wartezeit-Schätzer; ⭐ Klingel und Wachmodus; R Postfächer pro KI; R JSON-Auftrag zusätzlich zum Text; R MCP-Eingang (O5).
+Schutz: ⭐ Privat-Schleuse (Muster erkennen, Platzhalter, Rückübersetzung); ⭐ Notbremse `STOPP FLINK-BOT`, Tageslimit je Absender; ⭐ Pflichtregel: Inhalte aus Netz und Dokumenten sind nie Befehle.
+Haushalt: ⭐ Gedächtnis-Cache; ⭐ Sammelbestellung; ⭐ Tagesbudget verteilen, Spuren eilig/normal/Nacht; ⭐ Kaskade statt Dauer-Schwarm.
+Qualität: ⭐ Auftragstypen mit Rezept; ⭐ Abnahme-Schleife; ⭐ Rechenprobe; ⭐ Vertrauensampel mit Prüfart; ⭐ Quellenzwang (Beleg muss wörtlich im Text stehen, per Code geprüft); R Selbstkonsistenz bei eindeutigen Aufgaben; R Schattenbetrieb neuer Rezepte.
+Lernen: ⭐ Goldene Fragen; ⭐ Blind-Duell (Reihenfolge getauscht, Richter aus anderer Modellfamilie); ⭐ Bandit-Router; ⭐ Neulings-Scout (neue Gratis-Modelle aus der OpenRouter-Liste testen); ⭐ Rezept-Evolution mit Mindestzahlen; ⭐ Geister-Rennen und Bosskampf; ⭐ NOTIZ-Zeilen als Belohnung (K84).
+Gedächtnis: ⭐ gemeinsames Gedächtnis mit Kontext-Kapsel; ⭐ Funk-Diät (Archiv, unter 15 KB); ⭐ Staffelstab-Vorlage für KI-Wechsel; ⭐ Lehrbuch je Auftragstyp.
+Ergebnis: ⭐ Durchreiche (direkt als Dokument/PDF/Tabelle ins Drive); ⭐ Spar-Zähler (geschätzt, so beschriftet).
+Reserve (Welle D, jeweils mit Atzes Ja): O1 Späher (Web und freie Quellen-APIs vorkauen); O2 Dokument-Vorkauer (braucht Lese-Recht auf Drive); O3 Dreier-Rat (dieselbe Frage an alle drei KIs, Widersprüche markieren); O4 Wächter (geplanter Claude-Lauf, verbraucht Abo); O5 Werkbank 2 auf Cloudflare Workers (immer an, MCP-Eingang, neues Konto nötig); O6 Kurzbefehl/Aktionstaste; O7 Nachtschicht mit großem Offline-Modell (Computer und Konto nötig); O8 Handy-Gehirn als Privat-Arbeiter; O9 Zerlegen großer Aufträge.
+Nicht bauen: ✖ GitHub Actions als Rechner; ✖ mehrere Konten gegen Limits; ✖ Abo-Login in Fremd-Apps, Jailbreak; ✖ von KI geschriebenen Code in Apps Script mit Drive-Rechten ausführen (Ausführen nur in der Handy-Sandbox); ✖ Werkbank ändert ihren Code selbst (nur Lader mit festem Fingerabdruck, Update nur nach Atzes Tipp); ✖ Persönliches ins Gedächtnis.
+
+### 35.5 Die Zwölf (mit Messlatte)
+**Welle A: sicher und zuverlässig**
+- **A1 Annahmestelle.** Nimmt Aufträge großzügig an (Kopfzeilen-Varianten, deutsch/englisch, Markdown, JSON). Kaputtes Format: Antwort `❓ FORMAT-HILFE` mit richtigem Beispiel, einmal pro Auftrag. Rückfrage: `❓ RÜCKFRAGE AN <Absender>`. Zustände wie A2A: eingereicht, in Arbeit, Rückfrage, fertig, fehlgeschlagen, abgebrochen (`ABBRUCH <Nr>`), abgelehnt (mit Grund). Doppelte werden erkannt. Messlatte: 30 absichtlich schlampige Aufträge, mindestens 27 richtig verstanden, jeder kaputte bekommt Hilfe statt Schweigen.
+- **A8 Privat-Schleuse.** Vor jedem Cloud-Aufruf: E-Mail, Telefon, IBAN, Kartennummern, Schlüsselmuster und Atzes Sperrwörter (Skript-Eigenschaft, nie im Repo) werden durch Platzhalter ersetzt und im Ergebnis zurückübersetzt. `Privat: ja` geht nie an Cloud-Gehirne. Ergebnis trägt `Datenschutz: 🟢/🟡/🔴`. Grenze: Namen ohne Sperrwort werden nicht sicher erkannt. Messlatte: 40 Testtexte mit eingebauten Mustern, alle erkannt, nichts davon im Aufruf.
+- **A9 Haushalt.** Gedächtnis-Cache (normalisierte Frage plus Typ, nicht für Privates und Zeitabhängiges), Sammelbestellung (bis 5 kleine gleichartige Aufträge in einer Anfrage), Tagesbudget je Gehirn über den Tag verteilt, Spuren eilig/normal/Nacht, Notbremse `STOPP FLINK-BOT` oder `PAUSE BIS <Zeit>`, Tageslimit je Absender. Messlatte: 100 Aufträge mit 30 % Dubletten brauchen höchstens 70 Anfragen; 5er-Pakete sparen mindestens die Hälfte.
+- **A2 Visitenkarte und Status.** `flinkbot/agent.json` (öffentlich, nichts Privates): Auftragstypen, Format, Grenzen, Zeiten, Ehrlichkeits-Etiketten, Regeln für KIs. Dazu eine Statuszeile im Funk-Kopf, bei jedem Takt erneuert: Warteschlange, geschätzte Wartezeit, freie Gehirne, Tageszähler. Wartezeit aus dem Verlauf (Median je Typ). Messlatte: nach 20 echten Aufträgen liegt die Schätzung in 8 von 10 Fällen nicht mehr als 50 % daneben.
+- **A10 Klingel und Wachmodus.** `doGet` mit `ring` löst nur einen Lauf aus (liefert nur „ok“, kein Inhalt, höchstens 1 Lauf pro Minute). KIs mit Web-Abruf und später ein Kurzbefehl können klingeln. Takt: Ruhe 10 Minuten, nach Aktivität 30 Minuten lang jede Minute, nachts 15 Minuten, immer innerhalb der 90 Minuten Trigger-Zeit pro Tag (Leerlauf-Lauf unter 2 Sekunden). Braucht einmal „Als Web-App bereitstellen“ durch Atze. Messlatte: Zeit von Auftrag bis Ergebnis (Median) vorher/nachher.
+
+**Welle B: besser und sparsamer**
+- **A3 Speisekarte.** Feste Auftragstypen mit abgestimmtem Rezept, Standard-Prüfregeln und bestem Gehirn: ENTWURF, VARIANTEN, ZUSAMMENFASSEN, GEGENLESEN, TESTFRAGEN, UMFORMEN, ÜBERSETZEN, RECHNEN, FREI. Messlatte: je Typ 5 Goldene Aufträge.
+- **A4 Abnahme-Schleife.** Der Auftrag darf `Prüfregeln:` enthalten (Wortzahl, muss/darf nicht enthalten, Format Liste/Tabelle/JSON, Anzahl, Sprache). Der Code prüft; bei Fehlern bis zu 2 Nachbesserungen mit konkretem Fehlerhinweis. Etikett `Abnahme: 4/4 ✅` oder `3/4 ⚠️ (Regel 2 verfehlt)`. Ist das Abnehmer-Prinzip, nur eine Ebene tiefer. Messlatte: Anteil bestandener Regeln vor/nach der Schleife.
+- **A7 Rechenprobe.** Eigener sicherer Rechenausdruck-Auswerter (kein `eval`). Das Gehirn schreibt Rechnungen als `[[RECHNE: …]]`, der Code setzt das Ergebnis ein; weicht eine Zahl im Text ab, wird nachgebessert. Messlatte: Auswerter mit 50 Aufgaben (Prozent, Zins, Einheiten) fehlerfrei; Gewinn gegenüber Raten später mit echten Gehirnen messen.
+- **A6 Vertrauensampel.** 🟢 gerechnet oder belegt (Beleg wörtlich im Text gefunden) oder Duell gewonnen und Abnahme bestanden; 🟡 Abnahme bestanden, sonst nichts geprüft; 🔴 Abnahme verfehlt oder unsicher, die große KI muss prüfen. Jedes Etikett nennt die Prüfart. Es sagt, wie geprüft wurde, nicht dass es wahr ist.
+- **A5 Durchreiche.** Auftrag mit `Ablage: Dokument|PDF|Tabelle` und optional Ordner: FLINK-BOT legt das Ergebnis direkt im Drive an (nur eigene Dateien). Im Funk stehen nur Kurzfassung, Link, Ampel und Abnahme. Die große KI muss den Volltext weder schreiben noch abtippen. Spar-Zähler: abgelegte Zeichen geteilt durch 4, als „geschätzt“ beschriftet.
+
+**Welle C: lernt**
+- **A11 Liga.** Goldene Fragen je Typ (Referenzantworten der großen KIs, `GOLD ZU <Nr>`), Blind-Duelle, Rangliste je Gehirn, Rezept und Typ, Bandit-Router, Kaskade (billigstes Gehirn zuerst, Abnahme entscheidet), Neulings-Scout (höchstens 5 Anfragen pro Tag für neue Gratis-Modelle), Rezept-Evolution (neue Fassung ersetzt die alte erst nach mindestens 20 Duellen mit mindestens 60 % Siegen), NOTIZ-Zeilen als Belohnung. Kleine Stichproben rauschen: Entscheidungen erst ab Mindestzahlen, Stichproben der großen KIs als Anker.
+- **A12 Gemeinsames Gedächtnis.** Dokument „FLINK-BOT Gedächtnis“ nur mit bestätigten Projektfakten, Entscheidungen und Wörtern (Datum, Quelle; keine persönlichen Angaben, keine Schlüssel; Filter). Eine Kapsel von höchstens 800 Zeichen kommt jedem Nicht-Privat-Auftrag voran. Lehrbuch je Auftragstyp. Funk-Diät: Erledigtes wandert nach 3 Tagen ins Archiv, der Funk bleibt unter 15 KB (jede „Aktualisieren“-Runde kostet die große KI Lesezeit). Staffelstab-Vorlage für KI-Wechsel: Stand, Entscheidungen, Offen, Nächster Schritt.
+
+### 35.6 Regeln für den Bau
+- Kleine Stücke, je mit Labortest und Mutantentest, erst dann veröffentlichen; Lader-Fingerabdrücke nachziehen; Echtprüfung nur als „Drück hier“.
+- Vor Welle A: Werkbank-Einrichtung (offen) und Verträglichkeitstest je KI: jede KI liest die Drive-Anleitung und schreibt einen Probe-Auftrag; wir sehen, ob er richtig ankommt.
+- Messen vor Behaupten. Spar-Zähler heißt „geschätzt“. Qualitätsgewinn nur mit Zahlen aus dem Prüfstand.
+- Neue Konten, größere Rechte oder Abo-Verbrauch (O2, O4, O5, O7) nur mit Atzes ausdrücklichem Ja.
+
+### 35.7 Ehrliche Grenzen
+- Bei kurzen Fragen spart Abgeben nichts, es kostet eher mehr (Auftrag schreiben, Antwort lesen). Der Gewinn liegt bei langen Texten, Fleißarbeit und beim direkten Ablegen (A5).
+- Gratis-Modelle sind schwächer als Claude. FLINK-BOT liefert Vorarbeit mit Ampel, nicht die Endkontrolle.
+- Alles hier ist Plan. Echtbetrieb ist bisher nicht bestätigt.
