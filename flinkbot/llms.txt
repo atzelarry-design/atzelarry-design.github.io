@@ -5,6 +5,7 @@ ZWECK|Atze gibt KIs Aufgaben -> FLINK-BOT nimmt Fleißarbeit ab (0€, Gemini-Gr
 BASIS|https://atzelarry-design.github.io/flinkbot/
 STAND|stand.json  (maschinenlesbar, jeder Claude-Slot aktualisiert)
 FREIGABE|werkbank/freigabe.json (gültige Werkbank-Fassung, SHA-256)
+KISTATUS|Werkbank-Web-App ?ki=1 -> Kurzschrift FB;FENSTER;LAUF;HEUTE;STOPP;OFFEN;LETZT;WARTE (ab 1.5, nie Drive, kein Geheimwort, kein Inhalt). URL nur von Atze, nie raten
 PLAN|PLAN.md · IMPULSE.md (Antrieb, Sprung-Pflicht) · KI-LIES-MICH.md (Langform)
 FUNK|Google Doc "FLINK-BOT Funk" (Werkbank-Funk). Board oben=Kurzschrift; Einträge unter "--- EINTRÄGE ---"
 ## ARBEIT ABGEBEN (ans Ende des Funk, exakt so)
