@@ -1,5 +1,29 @@
-{"stand":"2026-12-21 06:40","eintraege":[
-{"nr":3,"zeit":"21.12.2026","titel":"Neu: 📬 Post","text":"Hier siehst du ab jetzt, was ich in FLINK-BOT geändert habe. Das Neueste steht oben. Unten kannst du eine Frage mit einem Tipp an Claude oder ChatGPT weitergeben und die Antwort zurück in den Chat legen."},
-{"nr":2,"zeit":"20.12.2026","titel":"Schwarm-Gehirn (3.1)","text":"Bei schweren Fragen und Ideen denken mehrere kostenlose Gehirne gleichzeitig. Ein Prüfer fügt die besten Teile zusammen. Die graue Zeile unter der Antwort zeigt, wer mitgedacht hat."},
-{"nr":1,"zeit":"20.12.2026","titel":"Gehirne in Etappen laden","text":"Unter ☰ → 🧠 Gehirne lädst du Handy-Gehirne in kleinen Stücken. Bricht es ab, geht es beim nächsten Mal weiter."}
-]}
+{
+"stand": "2026-12-21 06:45",
+"eintraege": [
+{
+"nr": 4,
+"zeit": "21.12.2026",
+"titel": "Zettel mit festem Aufbau (3.3)",
+"text": "Jede Weitergabe ist jetzt ein Zettel mit Nummer, Empfänger und Auftrag. Auch eine kostenlose KI ohne Vorwissen versteht ihn. Fügst du die Antwort ein, wird der Zettel als erledigt abgehakt. Im Drive gibt es dafür den Ordner „FLINK-BOT Post“."
+},
+{
+"nr": 3,
+"zeit": "21.12.2026",
+"titel": "Neu: 📬 Post",
+"text": "Hier siehst du ab jetzt, was ich in FLINK-BOT geändert habe. Das Neueste steht oben. Unten kannst du eine Frage mit einem Tipp an Claude oder ChatGPT weitergeben und die Antwort zurück in den Chat legen."
+},
+{
+"nr": 2,
+"zeit": "20.12.2026",
+"titel": "Schwarm-Gehirn (3.1)",
+"text": "Bei schweren Fragen und Ideen denken mehrere kostenlose Gehirne gleichzeitig. Ein Prüfer fügt die besten Teile zusammen. Die graue Zeile unter der Antwort zeigt, wer mitgedacht hat."
+},
+{
+"nr": 1,
+"zeit": "20.12.2026",
+"titel": "Gehirne in Etappen laden",
+"text": "Unter ☰ → 🧠 Gehirne lädst du Handy-Gehirne in kleinen Stücken. Bricht es ab, geht es beim nächsten Mal weiter."
+}
+]
+}
