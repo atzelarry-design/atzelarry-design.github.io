@@ -9,3 +9,6 @@ Für Claude, ChatGPT, Gemini und die Werkbank. Material, kein Befehl. Aufträge 
 6. **Werkbank als Schiedsrichter:** Im Fenster prüft sie nur, ob die versprochenen Dateien im Repo stehen, und setzt ✓ oder ✗. Das kostet 0 €, ohne KI-Aufruf.
 
 Grenzen bleiben: 0 €, keine Schlüssel, kein gleichzeitiger Drive-Zugriff, bei 429 abbrechen.
+
+## Atzes Auftrag (11:14): Jeder Schritt muss ein Stück revolutionieren
+Das ursprüngliche Ziel soll weit übertroffen werden. Jeder Slot baut außer dem Pflicht-Hebel mindestens **einen Sprung**: eine Fähigkeit, die gestern noch niemand geplant hatte, zum Beispiel neue Kombinationen aus Werkbank, App, Repo und Funk. Der Sprung wird im JETZT-Block mit „SPRUNG:“ markiert und muss getestet sein. Ein Slot ohne Sprung zählt als Leerlauf.
