@@ -22,5 +22,8 @@ t("Zweiter Aufruf lädt nicht neu", (ctx.takt(), rufe.length === 2));
 ({ ctx } = welt(true)); let fehler = "";
 try { ctx.takt(); } catch (e) { fehler = e.message; }
 t("Gefälschter Code wird abgelehnt", /Fingerabdruck falsch/.test(fehler) && !ctx.WB_VERSION);
+const seite = fs.readFileSync(path.join(W, "einrichten.html"), "utf8"), pre = (seite.match(/<pre id="lader">([\s\S]*?)<\/pre>/) || [])[1] || "";
+const roh = pre.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+t("Einrichtungsseite zeigt genau den aktuellen Lader", roh.trim() === lader.trim());
 t("Lader enthält keine Schlüsselmuster", !/AIza|sk-|gsk_|ya29/.test(lader));
 console.log(ok + " von " + n + " Lader-Tests bestanden"); process.exit(ok === n ? 0 : 1);
