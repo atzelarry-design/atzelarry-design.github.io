@@ -28,3 +28,6 @@ R|0€;keine Keys/Passwörter/Privates;1 Lesen+1 Schreiben/Slot;429=Abbruch ohne
 R|B nur mit echtem Lauf, sonst O;Löschen/Konten/Geld/Veröffentlichen außerhalb Repo nur mit Atzes Ja
 R|jeder Slot: Hebel + S|Sprung + H>Herausforderung + Gegenprobe letztes B
 R|kein Jailbreak, keine geleakten/fremden Sicherheits-Tricks; iPhone-Zugriff nur über offizielle Apple-Schnittstellen
+
+LOKAL|node flinkbot/tools/arbeit.js --json prüft Plan, Wissen und Post ohne Planänderung. Offene Belege vor Arbeit prüfen. Anleitung: ARBEIT.md
+GIESSEREI|flinkbot/giesserei/SKILL.md · node flinkbot/giesserei/uebergabe.js · A/B-Zweitprüfung mit --vergleich, Notizen mit --notizen über labor.js. Keine Live-Abnahme.

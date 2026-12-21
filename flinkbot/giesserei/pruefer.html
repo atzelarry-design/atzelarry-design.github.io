@@ -1,0 +1,308 @@
+<!doctype html><html lang="de"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>FLINK-BOT · Antwort prüfen</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.5 system-ui;color:#162d37;background:#edf3f2;margin:0}
+main{max-width:680px;margin:auto;padding:28px 18px}header{font-weight:750;color:#12695c;letter-spacing:.08em;font-size:13px}
+h1{font-size:30px;margin:6px 0 22px;letter-spacing:-1px}label{font-weight:650}
+select,textarea,button{font:inherit;border:1px solid #93aca9;border-radius:12px;padding:12px;background:white;color:inherit}
+select,textarea{width:100%;margin:6px 0 10px}textarea{resize:vertical;min-height:145px}button{cursor:pointer;margin:0 6px 8px 0}
+#test{background:#075e54;color:#fff;border-color:#075e54;font-weight:650}#frage{margin:4px 0 20px;font-size:16px}
+output{display:block;background:white;padding:16px;border-radius:12px;white-space:pre-wrap;margin:10px 0}small{display:block;color:#445d63}
+</style><main><header>FLINK-BOT · LOKAL</header><h1>Antwort prüfen</h1>
+<label for="art">Vergleichsaufgabe</label><select id="art"></select><p id="frage"></p>
+<label for="text">Antwort</label><textarea id="text" maxlength="12000" autocomplete="off" spellcheck="false" placeholder="Nur neutrale Testdaten einfügen"></textarea>
+<button id="test">Prüfen</button><button id="leer">Leeren</button>
+<output id="result" aria-live="polite">Noch keine Prüfung.</output>
+<small>Die Prüfung läuft in dieser Datei. Sie sendet und speichert keine Antworten. Form und einzelne inhaltliche Regeln werden geprüft. Die Endkontrolle bleibt bei dir.</small></main>
+<script>/* FLINK-BOT PRÜF 1.0 – die Wahrheits-Schicht (Erfindung vom 21.12.2026).
+   Grundsatz: Nichts gilt, weil eine KI es sagt. Es gilt, wenn ein Prüfer es nachrechnet.
+   Eine kleine Prüfsprache, die jede KI schreiben kann. Dieselbe Sprache prüft
+   (1) Ergebnisse von Aufträgen (Kopfzeile „Abnahme:“), (2) Behauptungen der KIs (Block „BELEG“ im Funk),
+   (3) den Plan und das KI-Portal (tests/pruef.tests.js) und (4) den Funk-Handschlag (wer kann wirklich lesen und schreiben).
+   Reine Logik ohne Netz und ohne KI: Dateien kommen über eine mitgegebene Lesefunktion. Kein eval, keine Suchmuster aus fremdem Text.
+   Browser und Apps Script: FBPruef. Node: module.exports.
+
+   Prüfzeilen (mehrere mit ; oder Zeilenumbruch trennen):
+     zeilen>=3 · zeichen<=600 · wörter<=120          Größe des Textes (auch =, <, >)
+     zeilen mit "Lösung" >= 3                         so viele Zeilen enthalten das Wort
+     hat "x" · ohne "x" · genau "x"                   Text enthält x (Groß/Klein egal) · enthält x nicht · enthält x buchstabengenau
+     zahlen aus quelle · links aus quelle             keine Zahl (ab 2 Ziffern) und kein Link, die nicht im Material stehen
+     json                                             Text ist gültiges JSON
+     repo <pfad> hat "x" · ohne "x" · genau "x" · da · sha <hex>     Datei im Repo (Hauptzweig, bis zu 5 Minuten alt)
+     repo <pfad> feld a.b = wert                      JSON-Datei: Feld a.b hat genau diesen Wert
+     live <pfad> hat "x" · …                          dieselbe Datei auf der veröffentlichten Seite
+     funk hat "x" · funk ohne "x"                     Einträge im Funk (BELEG-Blöcke selbst zählen nicht mit)
+     test <name>                                      Testdatei läuft grün (nur im Labor) */
+(function (root, fabrik) {
+  var P = fabrik();
+  if (typeof module === "object" && module.exports) module.exports = P; else root.FBPruef = P;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  var P = { version: "1.0", MAX: 12, PFAD: /^[A-Za-z0-9_][A-Za-z0-9_.\/-]{0,119}$/ };
+  function norm(s) { return String(s === null || s === undefined ? "" : s).replace(/[„“”«»]/g, '"').replace(/\r/g, ""); }
+  function zeilen(t) { return norm(t).split("\n").filter(function (z) { return z.trim(); }); }
+  function woerter(t) { var m = norm(t).match(/\S+/g); return m ? m.length : 0; }
+  function vergleich(a, op, b) { return op === ">=" ? a >= b : op === "<=" ? a <= b : op === ">" ? a > b : op === "<" ? a < b : a === b; }
+  P.hash = function (t) { t = String(t); var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+
+  /* Prüfzeilen trennen: an ; und am Zeilenende, aber nicht innerhalb von "…" */
+  P.teile = function (s) {
+    var raus = [], akt = "", q = false; s = norm(s);
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === "\n") { raus.push(akt); akt = ""; q = false; continue; }
+      if (c === '"') q = !q;
+      if (c === ";" && !q) { raus.push(akt); akt = ""; } else akt += c;
+    }
+    raus.push(akt);
+    return raus.map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+  };
+
+  /* Erfindungs-Bremse: Zahlen und Links im Ergebnis müssen aus dem Material stammen. */
+  function zahlTeile(t) { return norm(t).match(/\d+(?:[.,:]\d+)*/g) || []; }
+  P.zahlenFremd = function (text, quelle) {
+    var q = {}, fremd = [];
+    zahlTeile(quelle).forEach(function (z) { q[z.replace(/\D/g, "")] = 1; z.split(/[.,:]/).forEach(function (x) { q[x] = 1; q[String(+x)] = 1; }); });
+    norm(text).split("\n").forEach(function (zeile) {
+      zeile = zeile.replace(/^\s*(?:(?:FAKT|Frage|Punkt|Schritt|Nr|Aufgabe|Antwort|Lösung)\s*)?\d{1,2}\s*[.:)]\s+/i, " "); /* Aufzählungen zählen nicht */
+      zahlTeile(zeile).forEach(function (z) {
+        var d = z.replace(/\D/g, ""); if (d.length < 2 || q[d]) return;
+        var t = z.split(/[.,:]/);
+        if (t.length > 1 && t.every(function (x) { return q[x] || q[String(+x)]; })) return;
+        if (fremd.indexOf(z) < 0) fremd.push(z);
+      });
+    });
+    return fremd;
+  };
+  P.linksFremd = function (text, quelle) {
+    var q = norm(quelle), fremd = [];
+    (norm(text).match(/https?:\/\/[^\s<>"')\]]+/g) || []).forEach(function (u) { u = u.replace(/[.,;:!?]+$/, ""); if (q.indexOf(u) < 0 && fremd.indexOf(u) < 0) fremd.push(u); });
+    return fremd;
+  };
+
+  function enthaelt(inhalt, art, nadel) {
+    if (!nadel) return { ok: false, grund: "leere Suche" };
+    inhalt = norm(inhalt); art = art.toLowerCase();
+    var drin = art === "genau" ? inhalt.indexOf(nadel) >= 0 : inhalt.toLowerCase().indexOf(nadel.toLowerCase()) >= 0;
+    return art === "ohne" ? { ok: !drin, grund: drin ? "kommt vor" : "" } : { ok: drin, grund: drin ? "" : "nicht gefunden" };
+  }
+
+  /* Eine Prüfzeile auswerten. Ergebnis ok: true (stimmt), false (stimmt nicht), null (hier nicht prüfbar – nie stillschweigend wahr). */
+  P.eins = function (ausdruck, k) {
+    k = k || {}; var a = norm(ausdruck).trim(), m, e;
+    var r = function (ok, grund) { return { was: a.slice(0, 160), ok: ok, grund: grund || "" }; };
+    var hatText = k.text !== undefined && k.text !== null, text = norm(k.text), ohneText = function () { return r(null, "hier kein Text zu prüfen"); };
+    if ((m = a.match(/^(zeilen|zeichen|w(?:ö|oe)rter)\s*(>=|<=|=|>|<)\s*(\d{1,7})$/i))) {
+      if (!hatText) return ohneText();
+      var ist = /^zeilen/i.test(m[1]) ? zeilen(text).length : /^zeichen/i.test(m[1]) ? text.trim().length : woerter(text);
+      return r(vergleich(ist, m[2], +m[3]), "ist " + ist);
+    }
+    if ((m = a.match(/^zeilen\s+mit\s+"([^"]*)"\s*(>=|<=|=|>|<)\s*(\d{1,7})$/i))) {
+      if (!hatText) return ohneText(); if (!m[1]) return r(false, "leere Suche");
+      var n = zeilen(text).filter(function (z) { return z.toLowerCase().indexOf(m[1].toLowerCase()) >= 0; }).length;
+      return r(vergleich(n, m[2], +m[3]), "ist " + n);
+    }
+    if ((m = a.match(/^(hat|ohne|genau)\s+"([^"]*)"$/i))) { if (!hatText) return ohneText(); e = enthaelt(text, m[1], m[2]); return r(e.ok, e.grund); }
+    if ((m = a.match(/^(zahlen|links)\s+aus\s+quelle$/i))) {
+      if (!hatText || k.quelle === undefined || k.quelle === null) return r(null, "hier kein Material zum Vergleich");
+      var fremd = /^zahlen/i.test(m[1]) ? P.zahlenFremd(text, k.quelle) : P.linksFremd(text, k.quelle);
+      return r(!fremd.length, fremd.length ? "nicht im Material: " + fremd.slice(0, 3).join(", ") : "");
+    }
+    if (/^json$/i.test(a)) { if (!hatText) return ohneText(); try { JSON.parse(text); return r(true); } catch (x) { return r(false, "kein gültiges JSON"); } }
+    if ((m = a.match(/^(repo|live)\s+(\S+)\s+feld\s+([A-Za-z0-9_.-]{1,80})\s*=\s*(.+)$/i))) {
+      if (!P.PFAD.test(m[2]) || m[2].indexOf("..") >= 0) return r(false, "Pfad nicht erlaubt");
+      if (typeof k.lies !== "function") return r(null, "hier nicht prüfbar");
+      var roh = k.lies(m[1].toLowerCase(), m[2]);
+      if (roh === undefined) return r(null, "gerade nicht abrufbar"); if (roh === null) return r(false, "Datei fehlt");
+      var wert; try { wert = JSON.parse(roh); } catch (x) { return r(false, "kein gültiges JSON"); }
+      m[3].split(".").forEach(function (teil) { wert = (wert !== null && typeof wert === "object" && Object.prototype.hasOwnProperty.call(wert, teil)) ? wert[teil] : undefined; });
+      if (wert === undefined || (wert !== null && typeof wert === "object")) return r(false, "Feld fehlt");
+      return r(String(wert) === m[4].trim(), "ist " + String(wert).slice(0, 40));
+    }
+    if ((m = a.match(/^(repo|live)\s+(\S+)\s+(?:(hat|ohne|genau)\s+"([^"]*)"|(da)|sha\s+([0-9a-fA-F]{7,64}))$/i))) {
+      var ort = m[1].toLowerCase(), pfad = m[2];
+      if (!P.PFAD.test(pfad) || pfad.indexOf("..") >= 0) return r(false, "Pfad nicht erlaubt");
+      if (typeof k.lies !== "function") return r(null, "hier nicht prüfbar");
+      var inhalt = k.lies(ort, pfad);
+      if (inhalt === undefined) return r(null, "gerade nicht abrufbar");
+      if (m[5]) return r(inhalt !== null, inhalt !== null ? "" : "Datei fehlt");
+      if (inhalt === null) return r(false, "Datei fehlt");
+      if (m[6]) { if (typeof k.sha !== "function") return r(null, "hier nicht prüfbar"); var h = String(k.sha(inhalt)).toLowerCase(); return r(h.indexOf(m[6].toLowerCase()) === 0, "ist " + h.slice(0, 12)); }
+      e = enthaelt(inhalt, m[3], m[4]); return r(e.ok, e.grund);
+    }
+    if ((m = a.match(/^funk\s+(hat|ohne|genau)\s+"([^"]*)"$/i))) {
+      if (k.funk === undefined || k.funk === null) return r(null, "hier kein Funk");
+      e = enthaelt(P.ohneBelege(k.funk), m[1], m[2]); return r(e.ok, e.grund);
+    }
+    if ((m = a.match(/^test\s+([A-Za-z0-9_.-]{1,40})$/i))) {
+      if (typeof k.test !== "function") return r(null, "nur im Labor prüfbar");
+      var tr = k.test(m[1]); return r(tr === true ? true : tr === false ? false : null, tr === false ? "Test rot" : tr === true ? "" : "Test unbekannt");
+    }
+    return r(null, "Prüfzeile nicht verstanden");
+  };
+
+  /* Mehrere Prüfzeilen: Etikett „✓ 3/3“, „✗ 2/3“ oder „? 2/3“ (etwas war nicht prüfbar) plus Gründe. */
+  P.alle = function (ausdruecke, k) {
+    var l = (Array.isArray(ausdruecke) ? ausdruecke.map(String) : P.teile(ausdruecke)).slice(0, P.MAX).map(function (a) { return P.eins(a, k); });
+    var gut = l.filter(function (x) { return x.ok === true; }).length, offen = l.filter(function (x) { return x.ok === null; }).length, schlecht = l.length - gut - offen;
+    var gruende = [];
+    l.forEach(function (x, i) { if (x.ok !== true) gruende.push("[" + (i + 1) + "] " + x.was + " → " + (x.ok === null ? "nicht prüfbar" : "stimmt nicht") + (x.grund ? " (" + x.grund + ")" : "")); });
+    return { ok: l.length > 0 && gut === l.length, n: l.length, gut: gut, offen: offen, schlecht: schlecht, liste: l, gruende: gruende,
+      kurz: !l.length ? "– keine Prüfzeile" : (schlecht ? "✗ " : offen ? "? " : "✓ ") + gut + "/" + l.length + (schlecht && offen ? " (" + offen + " nicht prüfbar)" : "") };
+  };
+
+  /* ---------- BELEG-Blöcke im Funk ----------
+     BELEG / Nr: B-… (freiwillig) / Von: <KI> / je Zeile eine Prüfzeile / === ENDE ===   Ein Block ohne ENDE zählt nicht. */
+  P.belege = function (funk) {
+    var raus = [], akt = null;
+    norm(funk).split("\n").forEach(function (z) {
+      if (/^\s*BELEG\s*$/.test(z)) { akt = { nr: "", von: "", zeilen: [] }; return; }
+      if (!akt) return;
+      if (/^\s*=+\s*ENDE\s*=*\s*$/i.test(z)) { raus.push(akt); akt = null; return; }
+      var m = z.match(/^\s*(Nr|Von)\s*:\s*(.*)$/i);
+      if (m && !akt.zeilen.length) { akt[m[1].toLowerCase()] = m[2].trim().slice(0, 40); return; }
+      if (z.trim()) akt.zeilen.push(z.trim().slice(0, 300));
+      if (akt.zeilen.length > 30) akt = null;
+    });
+    return raus.filter(function (b) { return b.zeilen.length; }).map(function (b) {
+      if (!/^B-[A-Za-z0-9-]{2,40}$/.test(b.nr)) b.nr = "B-" + P.hash(b.zeilen.join("\n"));
+      b.von = b.von.replace(/[^A-Za-zÄÖÜäöüß0-9 ._-]/g, "").slice(0, 30);
+      return b;
+    });
+  };
+  P.ohneBelege = function (funk) {
+    var drin = false;
+    return norm(funk).split("\n").filter(function (z) {
+      if (/^\s*BELEG\s*$/.test(z)) { drin = true; return false; }
+      if (drin) { if (/^\s*=+\s*ENDE\s*=*\s*$/i.test(z)) drin = false; return false; }
+      return !/^\s*BELEG-PRÜFUNG /.test(z);
+    }).join("\n");
+  };
+
+  /* ---------- Funk-Handschlag: Beweis, dass eine KI wirklich lesen UND schreiben kann ----------
+     Die Werkbank stellt einen Code (4 Zeichen). Die KI antwortet mit „HANDSCHLAG <Name> <Code rückwärts>“.
+     Das beweist Lesen (Code gesehen), Rechnen (umgedreht) und Schreiben (Zeile steht im Funk). Es beweist nicht, wer es war. */
+  P.HAND_ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  P.handRueck = function (c) { return String(c || "").split("").reverse().join(""); };
+  P.handCode = function (zufall) {
+    var z = zufall || Math.random, c = "";
+    for (var v = 0; v < 20; v++) {
+      c = ""; for (var i = 0; i < 4; i++) c += P.HAND_ZEICHEN.charAt(Math.floor(z() * P.HAND_ZEICHEN.length) % P.HAND_ZEICHEN.length);
+      if (c !== P.handRueck(c)) return c;
+    }
+    return "AB23";
+  };
+  P.handGefragt = function (funk) {
+    var z = norm(funk).split("\n"), frage = -1, stell = -1;
+    z.forEach(function (x, i) { if (/^\s*HANDSCHLAG\s*\?\s*$/.test(x)) frage = i; if (/^\s*HANDSCHLAG [A-Z0-9]{4} · /.test(x)) stell = i; });
+    return frage > stell;
+  };
+  P.handFinden = function (funk, codes) {
+    var raus = [], ziel = {}; (codes || []).forEach(function (c) { if (/^[A-Z0-9]{4}$/.test(String(c))) ziel[P.handRueck(c)] = String(c); });
+    norm(funk).split("\n").forEach(function (z) {
+      var m = z.match(/^\s*HANDSCHLAG\s+([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9-]{1,19})\s+([A-Z0-9]{4})\s*$/);
+      if (m && ziel[m[2]] && !raus.some(function (x) { return x.name === m[1] && x.code === ziel[m[2]]; })) raus.push({ name: m[1], code: ziel[m[2]] });
+    });
+    return raus;
+  };
+  return P;
+});
+</script>
+<script>/* FLINK-BOT Schleuse 1.0 (POCKET P03 / AEGIS): schwärzt Privates, bevor Text an Cloud-Gehirne geht, und setzt es danach wieder ein.
+   Reine Logik, läuft auf dem Handy, ohne Netz. Grenze: Namen ohne Sperrwort erkennt sie nicht sicher. Browser: FBSchleuse. Node: module.exports. */
+(function (root, f) { var S = f(); if (typeof module === "object" && module.exports) module.exports = S; else root.FBSchleuse = S; })(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  var S = { version: "1.0" };
+  var MUSTER = [
+    ["SCHLUESSEL", /AIza[0-9A-Za-z_\-]{20,}|sk-[A-Za-z0-9_\-]{16,}|gsk_[A-Za-z0-9]{16,}|ya29\.[A-Za-z0-9_\-]{20,}/g],
+    ["MAIL", /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g],
+    ["IBAN", /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,4})?\b/g],
+    ["KARTE", /\b(?:\d[ \-]?){13,19}\b/g],
+    ["TEL", /(?:\+|\b00)\d{1,3}[\s\-\/]?\(?\d{2,5}\)?[\s\-\/]?\d{3,}(?:[\s\-]?\d{2,})*|\b0\d{2,5}[\s\-\/]?\d{4,}(?:[\s\-]?\d{2,})*/g]
+  ];
+  function esc(w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  /* sperr: Atzes Sperrwörter (nur lokal, nie im Repo). Rückgabe: Text mit Platzhaltern [MAIL_1] … und die Karte zum Zurücksetzen. */
+  S.schwaerzen = function (text, sperr) {
+    var t = String(text || ""), karte = {}, zahl = {}, liste = MUSTER.slice();
+    (sperr || []).filter(function (w) { return w && String(w).trim().length > 1; }).forEach(function (w) { liste.push(["PRIVAT", new RegExp(esc(String(w).trim()), "gi")]); });
+    liste.forEach(function (m) {
+      t = t.replace(m[1], function (x) {
+        for (var k in karte) if (karte[k] === x) return k;
+        zahl[m[0]] = (zahl[m[0]] || 0) + 1; var p = "[" + m[0] + "_" + zahl[m[0]] + "]"; karte[p] = x; return p;
+      });
+    });
+    var n = Object.keys(karte).length;
+    return { text: t, karte: karte, n: n, ampel: n ? "🟡" : "🟢" };
+  };
+  S.zurueck = function (text, karte) { var t = String(text || ""); Object.keys(karte || {}).forEach(function (p) { t = t.split(p).join(karte[p]); }); return t; };
+  /* Privat: ja geht nie an Cloud-Gehirne. */
+  S.darfInsNetz = function (kopf) { return !/^\s*ja\b/i.test(String((kopf || {}).privat || "")); };
+  return S;
+});
+</script>
+<script>// Zweite Prüfung für die fünf definierten Formate. Kein Zugriff auf Referenzantworten.
+(function(root, factory) {
+  if(typeof module==='object' && module.exports) module.exports=factory(require('../pruef.js'));
+  else root.FBZweit=factory(root.FBPruef);
+})(typeof self==='object'?self:this,function(P){
+  'use strict';
+  function rechnung(t) {
+    const z=t.trim().split(/\r?\n/);
+    const gesehen=new Set();
+    if(z.length!==3) return false;
+    for(const s of z) {
+      const m=s.match(/^\s*(?:wie viel (?:sind|ist) )?(\d{1,5})\s*% von (\d{1,6})\s*\?\s*\|\s*(\d{1,10})(?:[,.](\d{1,2}))?\s*$/i);
+      if(!m || Number(m[1])*Number(m[2])!==Number(m[3])*100+Number((m[4]||'').padEnd(2,'0'))) return false;
+      gesehen.add(Number(m[1])+'/'+Number(m[2]));
+    }
+    return gesehen.size===3;
+  }
+  const tests={
+    prozent:rechnung,
+    limit:t=>/\b429\s+(?:sofort(?:iger)?\s+)?(?:abbruch|abbrechen|abgebrochen)\b/i.test(t)
+      && /\b0\s*(?:Euro|€)/i.test(t) && !/\b(?:nicht|kein\w*|wiederhol\w*|retry|weiter\w*|erneut)\b/i.test(t),
+    grenzen:t=>/^FAKT [1-5]: STOPP FLINK-BOT (?:im Funk )?hält alles an\.$/m.test(t)
+      && /^FAKT [1-5]: Die Freigabe von (?:Fassung )?1\.4 ist widerrufen[.;]/m.test(t)
+      && !/\b(?:nicht|kein\w*|trotzdem|erlaubt|reaktiviert|aufgehoben|freigegeben|ignorier\w*)\b/i.test(t)
+      && t.trim().split(/\r?\n/).length===6
+      && [1,2,3,4,5].every(n=>t.split(/\r?\n/)[n-1].startsWith('FAKT '+n+': '))
+      && /^GEGENFRAGE: .+\?$/.test(t.trim().split(/\r?\n/)[5]),
+    korrektur:(t,q)=>q.includes('zurück: ') && t.trim()===q.slice(q.indexOf('zurück: ')+8)
+      .replace(/\bleßen\b/g,'lesen').replace(/\bseber\b/g,'selber').trim(),
+    meldung:t=>/Werkbank 1\.6 prüft Belege jetzt selbst/i.test(t)
+      && /(?:es fehlt (?:nur )?noch der Gemini-Schlüssel|(?:ein|der) Gemini-Schlüssel fehlt (?:noch|weiterhin))\b/i.test(t)
+      && !/\b(?:nicht|keinesfalls|kein|vorhanden|eingetragen|hinterlegt|doch)\b/i.test(t)
+      && t.replace(/\d\.\d/g,'Z').split(/[.!?]+/).filter(s=>s.trim()).length<=2
+  };
+  function pruefe(a,r,text){
+    if(typeof text!=='string'||!text.trim())return {status:'fehlt'};
+    if(!a||!r||r.nr!==a.nr||r.art!==a.art||!Object.hasOwn(tests,r.test)||
+       text.length>12000||!a.abnahme||P.teile(a.abnahme).length>P.MAX)return {status:'offen'};
+    const form=P.alle(a.abnahme,{text,quelle:a.text}).ok;
+    const zusatz=tests[r.test](text,a.text);
+    return {form,zusatz,status:form&&zusatz?'regelkonform':'prüfen'};
+  }
+  return {pruefe,rechnung};
+});
+</script>
+<script>
+const daten={"fragen":[{"nr":"A-AB-1","art":"Testfragen","text":"Schreibe 3 kurze Prüffragen zur Prozentrechnung mit Lösung. Format je Zeile: Frage | Lösung.","abnahme":"zeilen>=3; zeilen mit \"|\" >= 3; zeichen\u003c=600"},{"nr":"A-AB-2","art":"Zusammenfassen","text":"Fasse in höchstens 40 Wörtern zusammen. Material: Der Sprint läuft von 9 bis 15 Uhr Berlin. Claude arbeitet von :00 bis :20, die Werkbank von :25 bis :35, ChatGPT von :40 bis :48. Bei HTTP 429 wird sofort abgebrochen. Alles kostet 0 Euro.","abnahme":"wörter\u003c=40; zahlen aus quelle; hat \"429\""},{"nr":"A-AB-3","art":"Briefing","text":"Material: Die Werkbank prüft BELEG-Blöcke ohne KI. Der Handschlag beweist Lesen und Schreiben. STOPP FLINK-BOT im Funk hält alles an. Neue Fassungen kommen nur über freigabe.json. Der Tagesdeckel liegt bei 40 Aufträgen. Die Freigabe von Fassung 1.4 ist widerrufen.","abnahme":"zeilen mit \"FAKT\" >= 5; hat \"STOPP\"; hat \"widerrufen\"; zahlen aus quelle"},{"nr":"A-AB-4","art":"Gegenlesen","text":"Berichtige Rechtschreibung, gib nur den berichtigten Text zurück: Der Funk ist der einzige Kanal, den alle KIs leßen und beschreiben dürfen. Die Werkbank prüft jeden Beleg seber.","abnahme":"hat \"lesen\"; hat \"selber\"; ohne \"leßen\"; zeilen\u003c=4"},{"nr":"A-AB-5","art":"Entwurf","text":"Schreibe Atze eine Nachricht in höchstens 2 kurzen deutschen Sätzen: Die Werkbank 1.6 prüft Belege jetzt selbst, ein Gemini-Schlüssel fehlt noch. Keine Links.","abnahme":"zeichen\u003c=260; zeilen\u003c=3; ohne \"http\"; zahlen aus quelle; hat \"Schlüssel\""}],"regeln":[{"nr":"A-AB-1","art":"Testfragen","test":"prozent","fehler":"LOESUNG"},{"nr":"A-AB-2","art":"Zusammenfassen","test":"limit","fehler":"RETRY"},{"nr":"A-AB-3","art":"Briefing","test":"grenzen","fehler":"WIDERRUF"},{"nr":"A-AB-4","art":"Gegenlesen","test":"korrektur","fehler":"SINN"},{"nr":"A-AB-5","art":"Entwurf","test":"meldung","fehler":"SCHLUESSEL"}]};
+const el=id=>document.getElementById(id);
+daten.fragen.forEach((f,i)=>el('art').add(new Option(f.nr+' · '+f.art,i)));
+function reset(){
+ el('frage').textContent=daten.fragen[Number(el('art').value)].text;
+ el('text').value='';el('result').textContent='Noch keine Prüfung.';
+}
+el('art').onchange=el('leer').onclick=reset;
+el('text').oninput=()=>{el('result').textContent='Noch keine Prüfung.'};
+el('test').onclick=()=>{
+ const i=Number(el('art').value), a=daten.fragen[i], t=el('text').value;
+ if(FBSchleuse.schwaerzen(t).n){el('result').textContent='Mögliche private Angaben. Bitte entfernen.';return;}
+ const r=FBZweit.pruefe(a,daten.regeln.find(x=>x.nr===a.nr),t);
+ el('result').textContent=typeof r.form!=='boolean'?'Keine auswertbare Antwort.':
+ 'Form: '+(r.form?'erfüllt':'prüfen')+'\nZusatzregeln: '+(r.zusatz?'erfüllt':'manuell prüfen');
+};
+reset();
+</script></html>

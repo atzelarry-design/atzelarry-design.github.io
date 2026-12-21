@@ -1,0 +1,83 @@
+'use strict';
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const A=require('../tools/arbeit.js');
+const quelle='[PERSON_1] bittet um Rueckruf.';
+const gut='Bitte rufen Sie [PERSON_1] zurück.';
+const status=t=>A.rueckruf(quelle,t).status;
+assert.equal(A.rueckruf(quelle).text,gut);
+assert.equal(status(gut),'passt');
+assert.equal(status(gut.replace('zurück','zurueck')),'passt');
+for(const t of ['Mira','[PERSON_2]','[PERSON_1] unter 12345','[PERSON_1] um 7 Uhr','[PERSON_1] nicht'])
+  assert.equal(status(gut.replace('[PERSON_1]',t)),'manuell');
+assert.equal(status(gut+' Danke.'),'manuell');
+assert.equal(status('a@example.invalid'),'gesperrt');
+const a={id:'a',art:'Rueckruf',quelle,stopp:false};
+assert.throws(()=>A.stapel([a,a]));
+assert.equal(A.stapel([{...a,stopp:true}])[0].status,'gesperrt');
+assert.equal(A.stapel([{...a,extra:true}])[0].status,'gesperrt');
+let n=0;
+const cache=A.einmal(()=>{n++;return false});
+assert.equal(cache.test('../a'),null);
+assert.equal(cache.test('ab.tests.js'),false);
+assert.equal(cache.test('ab.tests.js'),false);
+assert.equal(n,1);
+assert.equal(A.pruefen(Array(13).fill('hat "a"').join(';'),{text:'a'}).ok,false);
+const plan={etappen:[{id:'P',schritte:[{id:'01',p:'hat "a"',s:'offen'}]}]};
+assert.equal(A.planStand(plan,{text:'a'}).bestanden,1);
+assert.equal(plan.etappen[0].schritte[0].s,'offen');
+
+// Echte Post-Funktionen mit Ersatz für DOM, Speicher, Uhr und Transport.
+const html=fs.readFileSync(require.resolve('../index.html'),'utf8');
+assert.match(html, /id="post_verlauf">/);
+assert.match(html, /src="schleuse.js"/);
+const felder={}, out=[], logs=[];
+const $=id=>felder[id] ||= {value:'',checked:false};
+const c={$,VERSION:'test',CHATS:{},AKT:null,FBSchleuse:require('../schleuse.js'),
+  gToken:()=>'',lies:()=>[],schreib:(k,v)=>logs.push(v),postTeilen:t=>out.push(t)};
+c.window=c;
+vm.createContext(c);
+vm.runInContext(html.slice(html.indexOf('function postGlatt('),html.indexOf('function postTeilen(')),c);
+c.postZettelZeige=()=>{};
+$('post_frage').value='Bitte a@example.invalid prüfen';
+c.postSenden();
+const preview=$('post_kopie').value;
+assert.match(preview,/\[MAIL_1\]/);
+assert.ok(!preview.includes('@'));
+c.postVerwerfen(); c.postFreigeben();
+c.postSenden(); $('post_frage').value='neu'; c.postFreigeben();
+$('post_frage').value='sk-'+'x'.repeat(22); c.postSenden(); c.postFreigeben();
+assert.equal(out.length,0);
+$('post_frage').value='a@example.invalid';
+c.postSenden(); const expected=$('post_kopie').value;
+c.postFreigeben(); c.postFreigeben();
+assert.deepEqual(out,[expected]);
+assert.ok(!JSON.stringify(logs).includes('example.invalid'));
+c.postSenden(); c.gToken=()=>'demo'; c.postFreigeben();
+assert.equal(out.length,1);
+let calls=0;
+c.funkId=()=>Promise.resolve('probe');
+c.fetch=()=>{calls++;return Promise.resolve({ok:false,status:429})};
+const start=html.indexOf('function funkSchreiben(');
+vm.runInContext(html.slice(start,html.indexOf('\n}',start)+2),c);
+c.postSenden(); c.postFreigeben();
+setImmediate(()=>{
+  assert.equal(calls,1);
+  assert.match($('post_info').textContent,/unbestätigt/);
+  c.FBSchleuse=null; c.postSenden(); c.postFreigeben();
+  assert.equal(out.length,1);
+  assert.equal(c.postEntwurf,null);
+  console.log('Arbeitshilfe, Rückruf und Post-Simulation bestanden');
+});
+const chat={...c,window:null,CHATS:{},AKT:null,hoehe(){},sichern(){},zeige(){},post(){},
+  FRAG_RE:/^frag (Claude) (.*)$/,FUNK_RE:/^Funk/,DRIVE_RE:/^Drive/,FBSchleuse:require('../schleuse.js')};
+chat.window=chat;
+chat.confirm=()=>false;
+vm.createContext(chat);
+const f=html.indexOf('function funkBefehl(');
+vm.runInContext(html.slice(html.indexOf('function postGlatt('),html.indexOf('function postTeilen('))+
+  html.slice(f,html.indexOf('\n}',f)+2),chat);
+assert.equal(chat.funkBefehl('frag Claude a@example.invalid'),true);
+assert.equal($('post_an').value,'Claude');
+assert.match($('post_kopie').value,/\[MAIL_1\]/);
+assert.equal(chat.funkBefehl('Funk: Diese Nachricht ist nur eine Probe.'),true);
+assert.equal(calls,0);
