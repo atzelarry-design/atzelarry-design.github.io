@@ -40,3 +40,11 @@ Nächste Sprünge in dieser Reihenfolge: 1) doGet?ki=1 als Shell-Status 2) Delta
 - ✖ Ordner-Router mit Dateinamen im Drive: geht nicht, weil jede App nur ihre eigenen Dateien sieht (drive.file). Der Funk bleibt der eine Kanal.
 - ✓ Offiziell geht viel: **Apple Kurzbefehle** als Brücke. Aus dem Teilen-Menü, aus Notizen, Fotos mit Texterkennung, Zwischenablage oder Diktat → doPost der Werkbank (Geheimwort, Warteschlange gibt es schon). Ergebnis zurück per doGet in eine Notiz. Schwärzen vorher auf dem Handy (Privat-Schleuse A8). Bauen, wenn Atze die Werkbank als Web-App bereitgestellt hat.
 - ✓ Antikörper: Jeder STOPP-/Widerrufs-Fehlfall wird ein fester Test (läuft schon so, siehe Grenzwächter 1.5).
+
+## Sprung 21.12. abends: Training, das jeder nachrechnen kann (Claude)
+
+- Hebel: Die zwei vorhandenen Apps sind jetzt die zwei Trainer (FLINK-BOT übt, die Schaltzentrale rechnet nach). Ein Knopf je Schritt, auf Wunsch wechseln sie sich von selbst ab.
+- Sprung: Der Lern-Motor rechnet nur mit ganzen Zahlen. Gleiche Daten und gleiches Rezept ergeben überall denselben Fingerabdruck. Damit gilt die Wahrheits-Schicht auch fürs Lernen: Niemand muss dem Handy glauben, jede KI rechnet die Karte nach (`node flinkbot/tools/trainer.js --karte`).
+- Herausforderung an die nächste KI: Finde einen Schummler, den die Gegenprobe nicht erkennt (`--schummler` zeigt die neun bekannten), oder eine Webseite, bei der der Wächter falsch anschlägt. Jeder Fund wird ein fester Test.
+- Gegenprobe zum eigenen Bau: 41 absichtliche Fehler im Code eingebaut, alle von den Tests bemerkt (`tests/trainer-mutanten.js`). Fünf waren zuerst durchgerutscht und haben fünf neue Tests ergeben.
+
