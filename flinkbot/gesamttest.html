@@ -112,6 +112,8 @@ async function lauf(){
     try{var tst=w.FBMotor.selbsttest();p('Lern-Motor: dieses Gerät rechnet Bit für Bit wie der Prüfrechner',tst.ok===true,'Fingerabdruck '+String(tst.abdruck).slice(0,16));}catch(e){p('Lern-Motor: Selbsttest',false,String(e&&e.message||e));}
     try{p('Prüfsumme SHA-256 im Motor stimmt',w.FBMotor.sha256('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');}catch(e){p('Prüfsumme SHA-256 im Motor',false);}
     try{w.trainer(true);p('Training öffnet sich mit einem großen Knopf',dok.getElementById('ov_tr').classList.contains('offen')&&!!dok.querySelector('#tr_feld .tr-haupt'));w.trainer(false);p('…und schließt sich wieder',!dok.getElementById('ov_tr').classList.contains('offen'));}catch(e){p('Training öffnet sich',false,String(e&&e.message||e));}
+    try{var tb=w.md('| A | B |\n|---|--:|\n| 1 | <b>x</b> |\n\n> Zitat\n\n---');p('Tabelle, Zitat und Linie werden gezeichnet, fremdes HTML bleibt Text',/<table>/.test(tb)&&/<blockquote>Zitat/.test(tb)&&/<hr>/.test(tb)&&tb.indexOf('<b>x')<0);}catch(e){p('Tabelle, Zitat und Linie werden gezeichnet',false,String(e));}
+    p('Antworten haben den Datei-Knopf, das Handbuch ist da',/dateiWahl/.test(w.blase({r:'bot',t:'Hallo'},0))&&!!dok.querySelector('a[href="handbuch.html"]'));
     p('Pult: ein großer Los-Knopf, Plan-Fortschritt und Bauvorschläge sind da',!!dok.getElementById('p_los')&&!!dok.getElementById('p_plan')&&!!dok.getElementById('p_vor')&&typeof w.pultLos==='function'&&typeof w.pultTakt==='function');
     p('Menüpunkt 📬 Post vorhanden',!!dok.getElementById('postKnopf')&&!!dok.getElementById('ov_post'));
     p('Menüpunkt 🧠 Gehirne sichtbar',!!dok.getElementById('gehirneKnopf')&&w.getComputedStyle(dok.getElementById('gehirneKnopf')).display!=='none');

@@ -467,7 +467,7 @@
     var putz = function (s, n) { return String(s || "").replace(SCHLUESSEL_MUSTER, "[SCHLÜSSEL ENTFERNT]").slice(0, n); };
     var e = { a: eintrag.a, f: putz(eintrag.f, 300), t: putz(eintrag.t, eintrag.a === "beispiel" ? 800 : 500), z: jetzt || Date.now() };
     if (!e.t.trim()) return b;
-    b = b.filter(function (x) { return !(x.a === e.a && x.f === e.f && x.t === e.t); });
+    b = b.filter(function (x) { if (!(x.a === e.a && x.f === e.f && x.t === e.t)) return true; if (x.g) e.g = x.g; if (x.s) e.s = x.s; return false; });
     b.push(e);
     while (b.length > 300) { var i = -1; for (var k = 0; k < b.length; k++) if (b[k].a === "beispiel") { i = k; break; } b.splice(i >= 0 ? i : 0, 1); }
     return b;
@@ -609,19 +609,31 @@
     return { buch: b.filter(function (x, i) { return !weg[i]; }), entfernt: Object.keys(weg).length };
   };
   K.lernAuswahl = function (buch, frage, budget) {
-    var b = Array.isArray(buch) ? buch : [], max = budget || 1200, wissen = [], beispiele = [], laenge = 0;
+    var b = (Array.isArray(buch) ? buch : []).filter(function (x) { return x && !x.aus; }), max = budget || 1200, wissen = [], beispiele = [], laenge = 0, genutzt = [];
     var datum = function (z) { var d = new Date(z || 0); return d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear(); };
     var fk = b.filter(function (x) { return x.a !== "beispiel"; }), bs = b.filter(function (x) { return x.a === "beispiel"; });
     K.bm25(fk.map(function (x) { return x.f + " " + x.t; }), frage, 4, { klang: true }).map(function (r) { return fk[r.i]; })
       .sort(function (a, c) { return (c.z || 0) - (a.z || 0); }).forEach(function (x) {
         var z = (x.a === "korrektur" ? "Korrektur des Nutzers vom " + datum(x.z) + (x.f ? " zu »" + x.f.slice(0, 80) + "«" : "") + ": " : "Fakt vom Nutzer (" + datum(x.z) + "): ") + x.t;
-        if (laenge + z.length <= max) { wissen.push(z); laenge += z.length; }
+        if (laenge + z.length <= max) { wissen.push(z); laenge += z.length; genutzt.push(K.lernId(x)); }
       });
     K.bm25(bs.map(function (x) { return x.f; }), frage, 2, { klang: true }).forEach(function (r) {
       var x = bs[r.i], z = "Frage: " + x.f + "\n" + (x.q === "lehrer" ? "Antwort des starken Gehirns: " : "Gute Antwort: ") + x.t;
-      if (laenge + z.length <= max) { beispiele.push(z); laenge += z.length; }
+      if (laenge + z.length <= max) { beispiele.push(z); laenge += z.length; genutzt.push(K.lernId(x)); }
     });
-    return { wissen: wissen, beispiele: beispiele };
+    return { wissen: wissen, beispiele: beispiele, genutzt: genutzt };
+  };
+  /* ---------- T11: Lernbuch lernt aus 👍 und 👎. Zähler je Eintrag, keine KI schreibt um. Nur Beispiele schalten sich ab; was der Nutzer selbst gesagt hat, bleibt immer an. ---------- */
+  K.lernId = function (x) { var s = (x.a || "") + "|" + (x.f || "") + "|" + (x.t || ""), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36) + "-" + s.length; };
+  K.lernWerten = function (buch, ids, gut) {
+    var da = {}; (ids || []).forEach(function (i) { da[i] = 1; });
+    return (Array.isArray(buch) ? buch : []).map(function (x) {
+      if (!x || !da[K.lernId(x)]) return x;
+      var y = {}; for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) y[k] = x[k];
+      if (gut) y.g = (y.g || 0) + 1; else y.s = (y.s || 0) + 1;
+      if (y.a === "beispiel" && (y.s || 0) - (y.g || 0) >= 2) y.aus = 1; else delete y.aus;
+      return y;
+    });
   };
   /* ---------- K48: Messbuch: welches Gehirn hat geantwortet, wie viele Tokens, wie schnell ---------- */
   K.OHNE_LIMIT = ["kern", "speicher", "handy"];

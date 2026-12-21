@@ -1,6 +1,6 @@
 {
- "stand": "21.12.2026 20:40",
- "jetzt": "Atze: FLINK-BOT öffnen und auf „Los“ tippen. Das Handy schreibt Bauvorschläge für die offenen Plan-Schritte und übt danach. Zum Einbauen sagst du Claude „weiter“.",
+ "stand": "21.12.2026 20:45",
+ "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Zum Einbauen der Vorschläge sagst du Claude „weiter“.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "▶ FLINK-BOT öffnen",
@@ -132,7 +132,9 @@
     {
      "id": "V12",
      "name": "Dateien erzeugen und laden",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/mehr.js hat \"X.datei\"; repo flinkbot/index.html hat \"dateiWahl\"; test mehr.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "V13",
@@ -157,7 +159,9 @@
     {
      "id": "V19",
      "name": "Sprache",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/mehr.js hat \"X.sprechText\"; repo flinkbot/index.html hat \"vorlesen(\"; test mehr.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "V20",
@@ -224,7 +228,9 @@
     {
      "id": "K2",
      "name": "Tabellen, Zitate, Linien in Antworten",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/mehr.js hat \"X.tabelle\"; repo flinkbot/index.html hat \"FBMehr.tabelle\"; test mehr.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K3",
@@ -234,7 +240,9 @@
     {
      "id": "K4",
      "name": "Verlauf und Anhänge kürzen mit Hinweis",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/mehr.js hat \"X.gekuerzt\"; repo flinkbot/index.html hat \"FBMehr.gekuerzt\"; test mehr.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K5",
@@ -269,12 +277,16 @@
     {
      "id": "K11",
      "name": "Dateien erzeugen (= V12)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/mehr.js hat \"X.docx\"; repo flinkbot/index.html hat \"dateiMachen\"; test mehr.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K12",
      "name": "Vorlesen (= V19)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/mehr.js hat \"X.sprechText\"; repo flinkbot/index.html hat \"speechSynthesis\"; test mehr.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "K13",
@@ -813,12 +825,16 @@
     {
      "id": "REV01",
      "name": "Zwei Traineransichten mit einem gemeinsamen Stand und einer lokalen Proberunde",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/trainer/ui.js da; repo flinkbot/trainer/lauf.js hat \"gegenprobe\"; test lauf.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "REV02",
      "name": "Gegenprobe mit richtigen Varianten und absichtlichen Fehlern",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/trainer/lauf.js hat \"schummler\"; test motor.tests.js; test lauf.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "REV03",
@@ -910,7 +926,9 @@
     {
      "id": "T11",
      "name": "Lernbuch lernt aus jedem 👍 und 👎: Zähler je Eintrag, Schädliches schaltet sich selbst ab (ohne dass eine KI das Lernbuch umschreibt)",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/kern.js hat \"K.lernWerten\"; repo flinkbot/index.html hat \"FBKern.lernWerten\"; test mehr.tests.js",
+     "b": "✓ 3/3"
     },
     {
      "id": "T12",
@@ -931,7 +949,9 @@
     {
      "id": "G2",
      "name": "Handbuch",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/handbuch.html da; repo flinkbot/handbuch.html hat \"Jeden Tag\"; repo flinkbot/index.html hat \"handbuch.html\"",
+     "b": "✓ 3/3"
     }
    ]
   }

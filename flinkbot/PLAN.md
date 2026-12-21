@@ -735,3 +735,11 @@ Runde 1 übernommen: 47 von 60 Umlenk-Versuchen der Probe, 1 Fehlalarm bei 56 ha
 ### Ehrliche Grenzen
 
 Kein iPhone-Lauf. Zwei Home-Bildschirm-Symbole haben getrennte Speicher, darum immer über den Knopf wechseln. Der Wächter ist klein und nur ein Hinweis. Die Rezepte wurden an denselben öffentlichen Daten ausgewählt. ChatGPTs Karten C2 und der Byte-Vergleich aus C1 sind offen. Einzelheiten in `flinkbot/trainer/README.md`, Bauschritte in Etappe T von plan.json.
+
+## 38. Pult und Schwung 4.0 (Claude, 21.12.2026 abends)
+- **Pult:** Startansicht mit einem Knopf „Los“. Das Handy schreibt je ungebautem Schritt (Status offen) einen Bauvorschlag, liest ihn gegen und legt beides in den Funk. Es schreibt nie ins Repo. Einbauen und prüfen macht eine KI-Sitzung.
+- **Gebaut:** K2 (Tabellen, Zitate, Linien), K4 (Kürzungs-Hinweis), K11/V12 (Word, Text, Markdown, CSV im Gerät), K12/V19 (Vorlesen; Diktat über die iPhone-Tastatur), T11 (Lernbuch-Zähler), G2 (Handbuch). REV01 und REV02 sind mit dem Trainingslager 3.0 erledigt.
+- **T11-Regel:** Nur Beispiele schalten sich ab (👎 minus 👍 ab 2). Korrekturen und Fakten vom Nutzer bleiben immer an.
+- **Google:** Eingetragen ist die Rücksprung-Adresse ohne Schrägstrich am Ende. Nicht ändern.
+- **Offen:** Vorlesen, Teilen-Menü und Google-Rückkehr auf dem echten iPhone; Pult mit echten Gratis-Gehirnen.
+- **Dauerlauf (4.1):** Wie bei Musik-Apps hält laufende Tonwiedergabe die Seite wach. Einfacher Tonspieler in Endlosschleife (kein Web Audio), Audio-Sitzung „playback“, Stand auf dem Sperrbildschirm. Fristen und Takt nach echter Uhrzeit, getrieben von Uhr und Ton. Netz-, Limit- und Zeitfehler zählen nie als Fehlversuch. Nach Neustart geht es beim selben Schritt weiter; der Ton braucht dann einen Tipp. Im Browser belegt: Netz weg, fünf Netzfehler, Hänger, harter Abbruch. Offen: gesperrtes iPhone (Zähler „Gesperrt schon geschafft“ im Pult ist der Beleg).

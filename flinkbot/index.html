@@ -24,6 +24,7 @@ header h1 b{color:var(--a)}
 .msg.user{display:flex;justify-content:flex-end}
 .msg.user .bl{background:var(--k2);border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:88%;white-space:pre-wrap;word-break:break-word}
 .msg.bot .bl{word-break:break-word}
+.bl .tabr{overflow-x:auto;margin:0 0 10px;-webkit-overflow-scrolling:touch}.bl table{border-collapse:collapse;font-size:14px;min-width:60%}.bl th,.bl td{border:1px solid var(--r);padding:6px 9px;vertical-align:top}.bl th{background:var(--k2)}.bl blockquote{margin:0 0 10px;padding:2px 0 2px 12px;border-left:3px solid var(--a);color:var(--m)}.bl hr{border:0;border-top:1px solid var(--r);margin:14px 0}
 .bl p{margin:0 0 10px}.bl h3,.bl h4{margin:14px 0 6px;font-size:17px}.bl ul,.bl ol{margin:0 0 10px;padding-left:22px}
 .bl a{color:var(--a)}
 .bl code{background:var(--k2);padding:1px 5px;border-radius:5px;font:14px ui-monospace,Menlo,monospace}
@@ -61,7 +62,7 @@ footer{border-top:1px solid var(--r);padding:8px 10px calc(env(safe-area-inset-b
 .pult .inh{max-width:520px;margin:0 auto;width:100%}
 .pk{background:var(--k2);border-radius:18px;padding:14px 16px;margin:10px 0}
 .pk .kl2{color:var(--t2,#8e8e93);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.pk .gz{font-size:24px;font-weight:700;margin:4px 0 2px}
+.pk .gz{font-size:22px;font-weight:700;margin:4px 0 2px}
 .pk .bal{height:10px;border-radius:6px;background:var(--r);overflow:hidden;margin-top:10px}
 .pk .bal div{height:100%;background:#6ee7b7;width:0}
 .plos{display:block;width:100%;margin:14px 0 6px;padding:20px;border:0;border-radius:18px;background:#4da3ff;color:#001a33;font-weight:700;font-size:20px}
@@ -300,7 +301,8 @@ body.einfach .pro{display:none !important}
     <div class="pk"><div class="kl2">Zeit bis Mittwoch, 23:59</div><div class="gz" id="p_rest">–</div><div class="kl" id="p_rest2"></div></div>
     <button class="plos" id="p_los" onclick="pultLos()">▶ Los</button>
     <button class="plos an" id="p_google" style="display:none" onclick="googleKnopf()">Google verbinden</button>
-    <div class="kl" id="p_tun">Einmal am Tag auf „Los“ tippen. Dann das Handy offen und am Strom liegen lassen.</div>
+    <div class="kl" id="p_tun">Auf „Los“ tippen, Handy sperren, weglegen. Du hörst ein leises Rauschen: Das hält die App wach. Andere Musik unterbricht es.</div>
+    <a class="pmehr" style="text-align:center" href="handbuch.html">📖 Handbuch</a>
     <button class="pmehr" onclick="pult(false)">Alles andere anzeigen</button>
   </div>
 </div>
@@ -319,12 +321,13 @@ body.einfach .pro{display:none !important}
 <script src="schwarm.js"></script>
 <script src="sammlung.js"></script>
 <script src="schleuse.js"></script>
+<script src="mehr.js"></script>
 <script src="trainer/motor.js"></script>
 <script src="trainer/daten.js"></script>
 <script src="trainer/lauf.js"></script>
 <script src="trainer/ui.js"></script>
 <script>
-var VERSION = "3.9 Beta";
+var VERSION = "4.1 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -378,8 +381,12 @@ function mdText(t){
   function absEnde(){ if(abs.length){ h += "<p>" + abs.join("<br>") + "</p>"; abs = []; } }
   function lstEnde(){ if(lst){ h += "</" + lst + ">"; lst = null; } }
   for(var i = 0; i < z.length; i++){
-    var l = z[i], m;
-    if((m = l.match(/^(#{1,4})\s+(.*)/))){ absEnde(); lstEnde(); h += (m[1].length <= 2 ? "<h3>" : "<h4>") + inl(m[2]) + (m[1].length <= 2 ? "</h3>" : "</h4>"); }
+    var l = z[i], m, tab = window.FBMehr && FBMehr.tabelle(z, i), zi;
+    if(tab){ absEnde(); lstEnde(); var zl = function(r, e){ return "<tr>" + r.map(function(c, k){ return "<" + e + ' style="text-align:' + tab.ausr[k] + '">' + inl(c) + "</" + e + ">"; }).join("") + "</tr>"; };
+      h += '<div class="tabr"><table><thead>' + zl(tab.kopf, "th") + "</thead><tbody>" + tab.zeilen.map(function(r){ return zl(r, "td"); }).join("") + "</tbody></table></div>"; i = tab.ende - 1; }
+    else if(window.FBMehr && FBMehr.linie(l)){ absEnde(); lstEnde(); h += "<hr>"; }
+    else if(window.FBMehr && (zi = FBMehr.zitat(l)) !== null){ absEnde(); lstEnde(); var zt = [inl(zi)]; while(i + 1 < z.length && (zi = FBMehr.zitat(z[i + 1])) !== null){ zt.push(inl(zi)); i++; } h += "<blockquote>" + zt.join("<br>") + "</blockquote>"; }
+    else if((m = l.match(/^(#{1,4})\s+(.*)/))){ absEnde(); lstEnde(); h += (m[1].length <= 2 ? "<h3>" : "<h4>") + inl(m[2]) + (m[1].length <= 2 ? "</h3>" : "</h4>"); }
     else if((m = l.match(/^\s*[-*]\s+(.*)/))){ absEnde(); if(lst !== "ul"){ lstEnde(); h += "<ul>"; lst = "ul"; } h += "<li>" + inl(m[1]) + "</li>"; }
     else if((m = l.match(/^\s*\d+[.)]\s+(.*)/))){ absEnde(); if(lst !== "ol"){ lstEnde(); h += "<ol>"; lst = "ol"; } h += "<li>" + inl(m[1]) + "</li>"; }
     else if(!l.trim()){ absEnde(); lstEnde(); }
@@ -685,13 +692,38 @@ function weiterfragen(){
 /* ---------- 0.6: Signale, Steckbrief, Fähigkeiten, Speicher, Recherche, Handy-Gehirn, Sicherung, Bericht, Teilen ---------- */
 var SIG = [["hoch","👍"],["runter","👎"],["kuerzer","Kürzer"],["kompliziert","Zu kompliziert"],["kopiert","Kopieren"]];
 function aktKnoepfe(m, i){
-  return '<div class="akt">' + SIG.map(function(x){ return '<button class="' + ((m.sg || []).indexOf(x[0]) >= 0 ? "an" : "") + '" onclick="signal(' + i + ',\'' + x[0] + '\',this)">' + x[1] + '</button>'; }).join("") + '</div>';
+  return '<div class="akt">' + SIG.map(function(x){ return '<button class="' + ((m.sg || []).indexOf(x[0]) >= 0 ? "an" : "") + '" onclick="signal(' + i + ',\'' + x[0] + '\',this)">' + x[1] + '</button>'; }).join("") + (window.speechSynthesis ? '<button onclick="vorlesen(' + i + ',this)">' + (VORL.i === i && VORL.chat === AKT ? "■ Stopp" : "🔊 Vorlesen") + '</button>' : '') + '<button onclick="dateiWahl(' + i + ',this)">📄 Datei</button></div>';
+}
+/* K12/V19 Vorlesen: Stimme des Geräts, ohne Netz-Gehirn. Stücke nacheinander, zweiter Tipp stoppt. */
+var VORL = {i: -1, chat: "", nr: 0};
+function vorlesenStopp(){ VORL.nr++; VORL.i = -1; if(window.speechSynthesis) speechSynthesis.cancel(); document.querySelectorAll(".akt button").forEach(function(b){ if(b.textContent === "■ Stopp") b.textContent = "🔊 Vorlesen"; }); }
+function vorlesen(i, b){
+  var an = VORL.i === i && VORL.chat === AKT; vorlesenStopp(); if(an) return;
+  var c = CHATS[AKT]; if(!c || !c.msgs[i]) return;
+  var st = FBMehr.sprechText(c.msgs[i].t), nr = VORL.nr, k = 0; if(!st.length) return;
+  VORL.i = i; VORL.chat = AKT; b.textContent = "■ Stopp";
+  var stimme = speechSynthesis.getVoices().filter(function(v){ return /^de/i.test(v.lang); })[0];
+  (function weiter(){ if(nr !== VORL.nr) return; if(k >= st.length){ vorlesenStopp(); return; }
+    var u = new SpeechSynthesisUtterance(st[k++]); u.lang = "de-DE"; if(stimme) u.voice = stimme; u.onend = weiter; u.onerror = function(){ if(nr === VORL.nr) vorlesenStopp(); }; VORL.u = u; speechSynthesis.speak(u); })();
+}
+/* V12/K11 Antwort als Datei: entsteht im Gerät, geht ins Teilen-Menü oder in die Downloads */
+function dateiWahl(i, b){
+  var m = CHATS[AKT] && CHATS[AKT].msgs[i]; if(!m) return;
+  var l = [["docx", "Word"], ["txt", "Text"], ["md", "Markdown"]]; if(FBMehr.csv(m.t)) l.push(["csv", "Tabelle (CSV)"]);
+  b.outerHTML = l.map(function(x){ return '<button class="an" onclick="dateiMachen(' + i + ',\'' + x[0] + '\')">📄 ' + x[1] + '</button>'; }).join("");
+}
+function dateiMachen(i, art){
+  var m = CHATS[AKT] && CHATS[AKT].msgs[i]; if(!m) return;
+  var d = FBMehr.datei(m.t, art), f = null; try{ f = new File([d.inhalt], d.name, {type: d.typ}); }catch(e){}
+  var laden = function(){ var a = document.createElement("a"), u = URL.createObjectURL(new Blob([d.inhalt], {type: d.typ})); a.href = u; a.download = d.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); };
+  if(f && navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(function(e){ if(!e || e.name !== "AbortError") laden(); }); else laden();
 }
 function signal(i, art, b){
   var c = CHATS[AKT]; if(!c || !c.msgs[i]) return; var m = c.msgs[i]; m.sg = m.sg || [];
   if(art === "kopiert" && navigator.clipboard) navigator.clipboard.writeText(m.t);
   if(m.sg.indexOf(art) < 0){ m.sg.push(art); schreib("fb_signale", FBKern.signalBuchen(lies("fb_signale", null), art));
     if((art === "hoch" || art === "runter") && m.sw && !m.swb){ m.swb = art; schreib("fb_schwarm", FBSchwarm.rueckmeldung(lies("fb_schwarm", null), m.sw, art === "hoch")); }
+    if((art === "hoch" || art === "runter") && m.lb && m.lb.length) schreib("fb_lernbuch", FBKern.lernWerten(lies("fb_lernbuch", []), m.lb, art === "hoch"));
     if((art === "hoch" || art === "kopiert") && i > 0 && c.msgs[i - 1].r === "user") schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "beispiel", f: c.msgs[i - 1].t, t: m.t}));
     if(art === "runter" && i > 0) { var cc = lies("fb_cache", {}); delete cc[norm(c.msgs[i - 1].t || "")]; schreib("fb_cache", cc); } }
   b.classList.add("an"); if(art === "kopiert") b.textContent = "Kopiert ✓";
@@ -784,6 +816,8 @@ function lokalStart(bei){
 var LOKAL_BEI = null;
 function lernText(frage, fuerHandy){
   var r = FBKern.lernAuswahl(lies("fb_lernbuch", []), frage, fuerHandy ? 1100 : 1500), t = "";
+  var lc = AKT && CHATS[AKT], lm = lc && lc.msgs[lc.msgs.length - 1], lq = lc && lc.msgs[lc.msgs.length - 2];
+  if(lm && lm.r === "bot" && !lm.t && lq && lq.r === "user" && lq.t === frage){ lm.lb = lm.lb || []; (fuerHandy ? r.genutzt : r.genutzt.slice(0, r.wissen.length)).forEach(function(x){ if(lm.lb.indexOf(x) < 0) lm.lb.push(x); }); }
   if(r.wissen.length) t += (fuerHandy ? "GELERNT VOM NUTZER (hat Vorrang vor deinem Wissen):\n- " : "VOM NUTZER GELERNT (berücksichtigen; widerspricht eine aktuelle Suche, nenne beides offen):\n- ") + r.wissen.join("\n- ");
   if(fuerHandy && r.beispiele.length) t += (t ? "\n\n" : "") + "SO MAG DER NUTZER ANTWORTEN (Beispiele):\n" + r.beispiele.join("\n\n");
   return t;
@@ -1577,7 +1611,7 @@ function lernZeige(){
   b.forEach(function(x){ n[x.a] = (n[x.a] || 0) + 1; });
   $("lerninfo").textContent = b.length + " Einträge: " + n.korrektur + " Korrekturen, " + n.fakt + " Fakten, " + n.beispiel + " Beispiele.";
   $("lernliste").innerHTML = b.slice(-12).reverse().map(function(x, k){ var idx = b.length - 1 - k;
-    return '<div class="sk"><b>' + {korrektur: "Korrektur", fakt: "Fakt", beispiel: "Beispiel"}[x.a] + '</b><div class="kl">' + esc((x.f ? x.f.slice(0, 80) + " → " : "") + x.t.slice(0, 160)) + '</div><div class="zl"><button onclick="lernWeg(' + idx + ')">Löschen</button></div></div>'; }).join("");
+    return '<div class="sk"><b>' + {korrektur: "Korrektur", fakt: "Fakt", beispiel: "Beispiel"}[x.a] + '</b>' + (x.g || x.s ? ' <span class="kl">👍 ' + (x.g || 0) + ' 👎 ' + (x.s || 0) + (x.aus ? ' · abgeschaltet' : '') + '</span>' : '') + '<div class="kl">' + esc((x.f ? x.f.slice(0, 80) + " → " : "") + x.t.slice(0, 160)) + '</div><div class="zl"><button onclick="lernWeg(' + idx + ')">Löschen</button></div></div>'; }).join("");
 }
 function lernWeg(i){ var b = lies("fb_lernbuch", []); if(!b[i] || !confirm("Diesen Lernbuch-Eintrag löschen?")) return; b.splice(i, 1); schreib("fb_lernbuch", b); lernZeige(); }
 function lernAusgabe(){
@@ -1800,6 +1834,8 @@ function sendenKlick(){
   c.msgs.push(nutzerM);
   var link = (!anh && navigator.onLine) ? FBKern.urlAusText(t) : null;
   var bot = {r: "bot", t: "", q: []}; c.msgs.push(bot); c.zeit = Date.now();
+  var gek = FBMehr.gekuerzt(c.msgs.filter(function(m){ return m !== bot && !m.f; }), 8, 300);
+  if(gek) bot.h = "✂️ Langes Gespräch: " + (gek === 1 ? "eine ältere Nachricht geht" : gek + " ältere Nachrichten gehen") + " nur gekürzt mit. Für ein neues Thema lieber ein neues Gespräch starten.";
   if(korr) bot.h = "📒 Als Korrektur ins Lernbuch übernommen. Ab jetzt weiß ich das.";
   $("feld").value = ""; hoehe(); zeige(); MALT = 0; malen(bot);
   LAUF = new AbortController(); $("senden").textContent = "■"; $("senden").classList.add("stopp"); var T0 = Date.now();
@@ -1894,7 +1930,7 @@ function trainer(auf, auto){
 
 /* ▶ Pult: die schlanke Startansicht. Ein Knopf. Das Handy schreibt nacheinander Bauvorschläge für die offenen Plan-Schritte (Gratis-Gehirn),
    legt sie in den Funk und übt danach im Trainingslager. Ins Projekt schreibt nur eine KI-Sitzung (Claude), die die Vorschläge prüft. */
-var PB = {pause: 0, tr: false, an: false, takt: null, uhr: null, wach: null, plan: null, laeuft: false}, PB_ENDE = new Date("2026-12-23T23:59:00+01:00").getTime(), PB_DECKEL = 400, PB_TAKT = 90000;
+var PB = {pech: 0, pause: 0, tr: false, an: false, takt: null, uhr: null, wach: null, plan: null, laeuft: false}, PB_ENDE = new Date("2026-12-23T23:59:00+01:00").getTime(), PB_DECKEL = 400, PB_START = 1;
 function pbNr(id){ return "A-PLAN-" + String(id).replace(/[^A-Za-z0-9]/g, "-").slice(0, 30); }
 function pbVor(){ return lies("fb_plan_vor", {}); }
 function pbPlan(){ return fetch("../plan.json", {cache: "no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ PB.plan = j; return j; }, function(){ return PB.plan; }); }
@@ -1906,7 +1942,7 @@ function pbAuftrag(x){
 }
 function pbNaechster(){
   var vor = pbVor(), auf = {}; lies("fb_auftraege", []).forEach(function(a){ auf[a.nr] = a; });
-  return pbSchritte(PB.plan).filter(function(x){ var a = auf[pbNr(x.id)]; return x.s !== "fertig" && !vor[x.id] && !(a && a.stand === "fehler"); })[0] || null;
+  return pbSchritte(PB.plan).filter(function(x){ var a = auf[pbNr(x.id)]; return x.s === "offen" && !vor[x.id] && !(a && a.stand === "fehler"); })[0] || null;
 }
 function pbEinsammeln(){
   var vor = pbVor(), neu = 0;
@@ -1920,17 +1956,34 @@ function pbNachliefern(){
 }
 function pbNetz(){ return navigator.onLine && !!(schluessel() || EXTRA.some(function(x){ return lies(x.sp, ""); })); }
 function pbJetzt(a, b){ $("p_jetzt").textContent = a; $("p_jetzt2").textContent = b || ""; }
+/* Ein Auftrag mit Frist. Netz-, Limit- und Zeitfehler zählen nie als Fehlversuch: der Auftrag bleibt offen und kommt wieder dran. */
+var PB_FRIST = 4 * 60000;
 function pbLauf(a){
-  AUF.laeuft = true; a.stand = "arbeitet"; aufSpeichern(a);
-  return aufEins(a).then(function(){ delete a.ablegen; aufSpeichern(a); AUF.laeuft = false; aufZeige(); return a; }, function(){ AUF.laeuft = false; return a; });
+  AUF.laeuft = true; PB.seit = Date.now(); a.stand = "arbeitet"; aufSpeichern(a);
+  var kopie = Object.assign({}, a), alt = a.versuche || 0;
+  var frist = new Promise(function(ok){ PB.abbruch = function(){ ok("zeit"); }; });
+  return Promise.race([aufEins(kopie).then(function(){ return "da"; }, function(e){ kopie.stand = "offen"; kopie.fehler = String(e && e.message || e); return "da"; }), frist]).then(function(wie){
+    PB.abbruch = null; AUF.laeuft = false;
+    if(wie === "zeit"){ a.stand = "offen"; a.fehler = "Zeit abgelaufen"; }
+    else Object.assign(a, kopie);
+    if(a.stand !== "erledigt" && FBMehr.voruebergehend(a.fehler, navigator.onLine)){ a.stand = "offen"; a.versuche = alt; }
+    delete a.ablegen; aufSpeichern(a); aufZeige();
+    if(a.stand === "erledigt"){ PB.pech = 0; PB.pause = 0; if(document.visibilityState !== "visible"){ var bl = pbBlind(); bl.n++; bl.zeit = Date.now(); schreib("fb_pult_blind", bl); } }
+    else { PB.pech++; PB.pause = Date.now() + FBMehr.wartezeit(PB.pech); }
+    return a;
+  });
 }
+function pbBlind(){ return lies("fb_pult_blind", {n: 0, zeit: 0}); }
+function pbPauseText(a){ return (a.fehler ? "Grund: " + String(a.fehler).slice(0, 80) + ". " : "") + "Nächster Versuch in " + Math.round(FBMehr.wartezeit(PB.pech) / 60000) + " Min. Nichts geht verloren."; }
 function pbKritik(vor){
   var auf = {}; lies("fb_auftraege", []).forEach(function(a){ auf[a.nr] = a; });
-  var ok = pbSchritte(PB.plan).filter(function(x){ var v = vor[x.id]; return x.s !== "fertig" && v && v.text && v.kritik === undefined; })[0];
+  var ok = pbSchritte(PB.plan).filter(function(x){ var v = vor[x.id]; return x.s === "offen" && v && v.text && v.kritik === undefined; })[0];
   return ok ? {x: ok, v: vor[ok.id]} : null;
 }
 function pultTakt(){
   if(!PB.an || PB.laeuft) return Promise.resolve();
+  if(AUF.laeuft){ if(!PB.fremd) PB.fremd = Date.now(); if(Date.now() - PB.fremd < 10 * 60000) return Promise.resolve(); AUF.laeuft = false; } PB.fremd = 0;
+  if(!navigator.onLine){ pbJetzt("Kein Internet.", "Macht von selbst weiter, sobald es wieder da ist."); return Promise.resolve(); }
   if(Date.now() > PB_ENDE){ pultAus("Die zwei Tage sind um. Sag Claude: „weiter“."); return Promise.resolve(); }
   if(Date.now() < PB.pause){ return Promise.resolve(); }
   if(!pbNetz()){ pbJetzt("Wartet auf Netz und Gehirn-Schlüssel.", "Ohne Schlüssel kann das Handy keine Vorschläge schreiben. Unter „Alles andere anzeigen“ → Einstellungen eintragen."); return Promise.resolve(); }
@@ -1946,7 +1999,7 @@ function pultTakt(){
       if(!a){ vor[x.id] = {nr: pbNr(x.id), zeit: Date.now(), funk: true, text: "", kritik: "", uebersprungen: true}; schreib("fb_plan_vor", vor); pbJetzt("Vorschlag für " + x.id + " übersprungen.", "Der Wächter hat den Auftrag abgelehnt."); return; }
       return pbLauf(a).then(function(){ pbEinsammeln(); t.n++; schreib("fb_plan_tag", t);
         if(a.stand === "erledigt") pbJetzt("Vorschlag für " + x.id + " fertig.", "Danach liest ein zweiter Durchgang gegen.");
-        else { PB.pause = Date.now() + 5 * 60000; pbJetzt("Vorschlag für " + x.id + " hat nicht geklappt.", (a.fehler ? "Grund: " + a.fehler + ". " : "") + "Pause 5 Minuten, dann nächster Versuch."); } });
+        else { pbJetzt("Vorschlag für " + x.id + " hat nicht geklappt.", pbPauseText(a)); } });
     }
     var k = pbKritik(vor);
     if(k){
@@ -1958,44 +2011,71 @@ function pultTakt(){
       if(!a2){ k.v.kritik = "(Gegenlesung vom Wächter abgelehnt)"; schreib("fb_plan_vor", vor); return; }
       return pbLauf(a2).then(function(){ t.n++; schreib("fb_plan_tag", t);
         if(a2.stand === "erledigt" || a2.stand === "fehler"){ k.v.kritik = a2.stand === "erledigt" ? String(a2.ergebnis || "").slice(0, 2000) : "(keine Gegenlesung)"; schreib("fb_plan_vor", vor); pbJetzt("Gegenlesung für " + k.x.id + (a2.stand === "erledigt" ? " fertig." : " nicht möglich."), "Weiter mit dem Nächsten."); }
-        else { PB.pause = Date.now() + 5 * 60000; pbJetzt("Gegenlesung für " + k.x.id + " hat nicht geklappt.", "Pause 5 Minuten, dann nächster Versuch."); } });
+        else { pbJetzt("Gegenlesung für " + k.x.id + " hat nicht geklappt.", pbPauseText(a2)); } });
     }
-    pbJetzt("Alle offenen Schritte haben einen Vorschlag mit Gegenlesung.", "Jetzt übt das Handy. Sag Claude: „weiter“, dann baut er daraus.");
-    if(!PB.tr){ PB.tr = true; trainer(true, true); }
-  }).then(pbNachliefern).then(function(){ PB.laeuft = false; pultZeige(); }, function(){ PB.laeuft = false; pultZeige(); });
+    pbJetzt("Alle offenen Schritte haben einen Vorschlag mit Gegenlesung.", "Sag Claude: „weiter“, dann baut er daraus.");
+    PB.fertig = true;
+  }).then(pbNachliefern).then(function(){ PB.laeuft = false;
+    if(PB.fertig){ PB.fertig = false; var blieb = $("p_jetzt").textContent; pultAus(blieb); if(document.visibilityState === "visible" && !PB.tr){ PB.tr = true; trainer(true, true); } return; } pultZeige(); }, function(){ PB.laeuft = false; pultZeige(); });
 }
+/* 🔒 Weiterlaufen bei gesperrtem Bildschirm, wie eine Musik-App: ein einfacher Tonspieler (kein Web Audio, das legt iOS schlafen) mit leisem Rauschen in Endlosschleife.
+   Solange er läuft, hält iOS die Seite wach. Sperrbildschirm zeigt den Stand und kann anhalten. Ton darf nur nach einem Tipp starten. */
+var TON = {el: null, soll: false};
+function tonAn(){
+  TON.soll = true; try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  if(!TON.el){
+    var el = document.createElement("audio"); el.loop = true; el.preload = "auto"; el.setAttribute("playsinline", ""); el.src = URL.createObjectURL(new Blob([FBMehr.rauschen(60)], {type: "audio/wav"})); TON.el = el;
+    el.addEventListener("timeupdate", pbPuls); el.addEventListener("playing", pultZeige);
+    el.addEventListener("pause", function(){ pultZeige(); [500, 5000, 30000].forEach(function(ms){ setTimeout(function(){ if(TON.soll && TON.el.paused) TON.el.play().catch(function(){}); }, ms); }); });
+    if("mediaSession" in navigator){ try{ navigator.mediaSession.setActionHandler("pause", function(){ if(PB.an) pultAus("Vom Sperrbildschirm angehalten."); }); navigator.mediaSession.setActionHandler("play", function(){ if(!PB.an) pultLos(); else tonAn(); }); }catch(e){} }
+  }
+  return TON.el.play().catch(function(){ pultZeige(); });
+}
+function tonAus(){ TON.soll = false; if(TON.el) TON.el.pause(); }
+function tonLaeuft(){ return !!(TON.el && !TON.el.paused); }
+/* Puls: kommt vom Ton und von der Uhr. Prüft Frist und Takt nach echter Uhrzeit, damit eingefrorene Zeitgeber nichts blockieren. */
+function pbPuls(){
+  var j = Date.now(); if(!PB.an || j - (PB.puls || 0) < 1000) return; PB.puls = j;
+  if(PB.laeuft && PB.abbruch && j - PB.seit > PB_FRIST){ PB.abbruch(); return; }
+  if(!PB.laeuft && j - (PB.letzt || 0) >= (PB.pause > j ? 30000 : 20000)){ PB.letzt = j; pultTakt(); }
+}
+addEventListener("online", function(){ if(PB.an){ PB.pause = 0; PB.pech = 0; PB.letzt = 0; pbPuls(); } });
+document.addEventListener("pointerdown", function(){ if(PB.an && !tonLaeuft()) tonAn(); }, true);
 function pbWach(){ if(PB.an && navigator.wakeLock && !PB.wach) navigator.wakeLock.request("screen").then(function(l){ PB.wach = l; l.addEventListener && l.addEventListener("release", function(){ PB.wach = null; }); }, function(){}); }
 function pultLos(){
   if(PB.an){ pultAus("Angehalten."); return; }
-  PB.an = true; schreib("fb_pult_an", Date.now()); pbWach();
-  clearInterval(PB.takt); PB.takt = setInterval(pultTakt, PB_TAKT);
+  PB.an = true; PB.pause = 0; PB.pech = 0; schreib("fb_pult_an", Date.now()); pbWach(); tonAn();
+  schreib("fb_auftraege", lies("fb_auftraege", []).map(function(a){ if(a.plan && a.stand === "fehler"){ a.stand = "offen"; a.versuche = 0; } return a; }));
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
+  clearInterval(PB.takt); PB.takt = setInterval(pbPuls, 5000); PB.letzt = Date.now();
   pultZeige(); pultTakt();
 }
-function pultAus(grund){ PB.an = false; schreib("fb_pult_an", 0); clearInterval(PB.takt); if(PB.wach){ try{ PB.wach.release(); }catch(e){} PB.wach = null; } pbJetzt(grund || "Angehalten."); pultZeige(); }
+function pultAus(grund){ PB.an = false; schreib("fb_pult_an", 0); clearInterval(PB.takt); tonAus(); if(PB.wach){ try{ PB.wach.release(); }catch(e){} PB.wach = null; } pbJetzt(grund || "Angehalten."); pultZeige(); }
 function pultZeige(){
-  var l = pbSchritte(PB.plan), su = l.length, fe = l.filter(function(x){ return x.s === "fertig"; }).length, of = su - fe, vor = pbVor();
-  var vn = l.filter(function(x){ return x.s !== "fertig" && vor[x.id]; }).length, fu = Object.keys(vor).filter(function(k){ return vor[k].funk; }).length;
-  $("p_plan").textContent = su ? fe + " von " + su + " fertig" : "Plan lädt …";
-  $("p_plan2").textContent = su ? of + " Schritte noch offen. Ins Projekt eingebaut wird nur nach Prüfung durch Claude." : "";
-  $("p_bal1").style.width = (su ? Math.round(100 * fe / su) : 0) + "%";
+  var l = pbSchritte(PB.plan), su = l.length, fe = l.filter(function(x){ return x.s === "fertig"; }).length, lf = l.filter(function(x){ return x.s === "lauf"; }).length, of = l.filter(function(x){ return x.s === "offen"; }).length, vor = pbVor();
+  var vn = l.filter(function(x){ return x.s === "offen" && vor[x.id]; }).length, fu = Object.keys(vor).filter(function(k){ return vor[k].funk; }).length;
+  $("p_plan").textContent = su ? (fe + lf) + " von " + su + " angefangen oder fertig" : "Plan lädt …";
+  $("p_plan2").textContent = su ? fe + " ganz fertig, " + lf + " in Arbeit oder zu prüfen, " + of + " noch ungebaut." : "";
+  $("p_bal1").style.width = (su ? Math.round(100 * (fe + lf) / su) : 0) + "%";
   $("p_vor").textContent = of ? vn + " von " + of : "–";
   var t = pbTag(), rest = Math.max(0, of - vn), tage = Math.ceil(rest / PB_DECKEL);
-  $("p_vor2").textContent = (fu ? fu + " im Funk für Claude. " : "") + (vn - fu > 0 ? (vn - fu) + " warten auf die Google-Verbindung. " : "") + "Heute " + t.n + " von " + PB_DECKEL + "." + (rest ? " Noch etwa " + Math.max(1, Math.ceil(rest * 2 * 1.7 / 60)) + " Std. Laufzeit." : "");
+  $("p_vor2").textContent = (fu ? fu + " im Funk für Claude. " : "") + (vn - fu > 0 ? (vn - fu) + " warten auf die Google-Verbindung. " : "") + "Heute " + t.n + " von " + PB_DECKEL + "." + (rest ? " Noch etwa " + Math.max(1, Math.ceil(rest * 2 * 0.8 / 60)) + " Std. Laufzeit." : "");
   $("p_bal2").style.width = (of ? Math.round(100 * vn / of) : 0) + "%";
   var ms = PB_ENDE - Date.now(), mi = Math.max(0, Math.floor(ms / 60000));
   $("p_rest").textContent = ms > 0 ? (Math.floor(mi / 1440) ? Math.floor(mi / 1440) + " T. " : "") + Math.floor(mi % 1440 / 60) + " Std. " + mi % 60 + " Min." : "Zeit ist um";
-  $("p_rest2").textContent = PB.an ? "Läuft. Bildschirm bleibt an." : "Steht. Tipp auf „Los“.";
+  $("p_rest2").textContent = PB.an ? (tonLaeuft() ? "🔒 Läuft. Du kannst das Handy sperren und weglegen." : "Läuft, aber nur bei offenem Bildschirm. Tippe einmal irgendwo hin, dann darfst du sperren.") + (pbBlind().n ? " Gesperrt schon geschafft: " + pbBlind().n + "." : "") : "Steht. Tipp auf „Los“.";
   $("p_los").textContent = PB.an ? "⏸ Anhalten" : "▶ Los"; $("p_los").classList.toggle("an", PB.an);
+  if("mediaSession" in navigator && window.MediaMetadata && PB.an){ try{ navigator.mediaSession.metadata = new MediaMetadata({title: $("p_jetzt").textContent, artist: "FLINK-BOT · " + vn + " von " + of + " Vorschlägen", artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]}); navigator.mediaSession.playbackState = "playing"; }catch(e){} }
   $("p_google").style.display = gToken() ? "none" : "block";
   $("p_google").textContent = lies("fb_gtoken", null) ? "Google neu verbinden (für den Funk)" : "Google verbinden (für den Funk)";
 }
 function pult(auf){ $("ov_pult").classList.toggle("offen", !!auf); if(auf){ pbPlan().then(function(){ pbEinsammeln(); pultZeige(); }); clearInterval(PB.uhr); PB.uhr = setInterval(pultZeige, 30000); } else clearInterval(PB.uhr); }
-document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && PB.an){ pbWach(); if(!PB.laeuft) pultTakt(); } });
+document.addEventListener("visibilitychange", function(){ if(PB.an && document.visibilityState === "visible"){ pbWach(); PB.puls = 0; pbPuls(); pultZeige(); } });
 waechterStart();
 gRueckkehr();
 zeige();
 if(/^#trainer/.test(location.hash)){ var trAuto = /=auto/.test(location.hash); try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} trainer(true, trAuto); }
-else if(!/[?&]alles=1/.test(location.search)){ pult(true); if(lies("fb_pult_an", 0) && Date.now() - lies("fb_pult_an", 0) < 26 * 3600000) setTimeout(pultLos, 3000); }
+else if(!/[?&]alles=1/.test(location.search)){ pult(true); if(lies("fb_pult_an", 0) && Date.now() < PB_ENDE) setTimeout(function(){ if(!PB.an) pultLos(); }, 3000); }
 schreib("fb_auftraege", lies("fb_auftraege", []).map(function(a){ if(a.stand === "arbeitet") a.stand = "offen"; return a; }));
 postHolen().then(aufHolen).then(function(){ postPunkt(); if(lies("fb_auftrag_auto", true)) setTimeout(function(){ aufLauf(3); }, 2500); if(gToken()) setTimeout(funkTakt, 4000); });
 setInterval(function(){ if(document.visibilityState === "visible" && gToken()) funkTakt(); }, 60000);
