@@ -1,5 +1,8 @@
 # FLINK-BOT – Lies mich (für KIs: Claude, ChatGPT, Gemini u. a.)
 
+> KIs: zuerst flinkbot/llms.txt lesen (kompaktes KI-Portal).
+
+
 Du liest das, weil Atze dich auf sein Drive oder auf FLINK-BOT hingewiesen hat. Du brauchst kein Vorwissen.
 
 ## Merke dir das (gilt für jedes Gespräch mit Atze)

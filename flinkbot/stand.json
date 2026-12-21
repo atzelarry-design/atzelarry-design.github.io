@@ -95,5 +95,10 @@
  ],
  "ziel": "wie Claude Max fuer 0 EUR",
  "ziel_erreicht": false,
- "kosten_eur": 0
+ "kosten_eur": 0,
+ "ki_portal": {
+  "einstieg": "llms.txt",
+  "format": "KURZSCHRIFT v1",
+  "werkbank": "1.4"
+ }
 }
