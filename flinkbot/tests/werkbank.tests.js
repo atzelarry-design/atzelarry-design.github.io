@@ -218,5 +218,30 @@ t("Sprint ohne FUNK_ID und ohne Funk: nichts angelegt", /nie ein neuer Funk/.tes
 t("einrichten() im Sprint ohne Funk: nichts angelegt, Hinweis im Protokoll", ctx.einrichten() === "" && D.doc === null && !D.rufe.some((x) => x.includes("uploadType=multipart")) && (D.logger || []).some((x) => /nie ein neuer Funk/.test(x)));
 ({ D, ctx } = welt({ doc: "FLINK-BOT FUNK\n--- EINTRÄGE ---\n" + AUF() })); delete D.props.FENSTER; D.uhr = "2026-12-21 11:27"; r = ctx.takt();
 t("Sprint ohne FUNK_ID, Funk vorhanden: gefunden und benutzt", /erledigt/.test(r) && D.props.FUNK_ID === "DOC9" && !D.rufe.some((x) => x.includes("uploadType=multipart")));
+// 20 KI-Status (1.5): doGet?ki=1 – Kurzschrift, ohne Geheimwort, nie Drive, kein Inhalt
+({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 12:10"; vorher = D.rufe.length;
+let ks = ctx.doGet({ parameter: { ki: "1" } }).s;
+t("KI-Status: ohne Geheimwort erreichbar, Kurzschrift-Zeilen", /^FB\|Werkbank 1\.5;/.test(ks) && /\nFENSTER\|9-15\/25-35;zu\n/.test(ks) && /\nOFFEN\|-\n/.test(ks) && /\nSTOPP\|0\n/.test(ks));
+t("KI-Status: kein Drive- und kein Netz-Zugriff", D.rufe.length === vorher);
+D.doc += AUF("Status eins") + "\nAUFTRAG AN FLINK-BOT\nNr: A-CLAUDE-1299\nVon: Claude\nArt: Entwurf\nZweiter wartet.\n=== ENDE ===\n";
+D.uhr = "2026-12-21 12:26"; r = ctx.takt(); vorher = D.rufe.length; ks = ctx.doGet({ parameter: { ki: "1" } }).s;
+t("KI-Status nach dem Takt: letztes Ergebnis und offene Nummer", /\nLETZT\|A-F[0-9a-z]+:fertig\n/.test(ks) && /\nOFFEN\|A-CLAUDE-1299\n/.test(ks) && /\nLAUF\|2026-12-21 12:26\n/.test(ks) && /\nFENSTER\|9-15\/25-35;offen\n/.test(ks));
+t("KI-Status: kein Ergebnistext, kein Schlüssel, kein Geheimwort", !/Zusammengeführt|Vorschlag von|AIza|ya29/.test(ks) && !ks.includes(D.props.GEHEIM) && D.rufe.length === vorher);
+const kiEcht = D.props.KI; D.props.KI = JSON.stringify({ z: "x", o: ["A-X\nSTOPP"], l: ["<b>A-Y</b>"], s: 0 }); ks = ctx.doGet({ parameter: { ki: "1" } }).s;
+t("KI-Status: Fremdzeichen aus Eigenschaften werden entschärft", /\nOFFEN\|A-XSTOPP\n/.test(ks) && /\nLETZT\|bA-Yb\n/.test(ks) && !/^STOPP$/m.test(ks));
+D.props.KI = kiEcht; D.doc += "\nSTOPP FLINK-BOT\n"; D.uhr = "2026-12-21 13:26"; ctx.takt(); ks = ctx.doGet({ parameter: { ki: "1" } }).s;
+t("KI-Status zeigt STOPP, offene Nummer bleibt sichtbar", /\nSTOPP\|1\n/.test(ks) && /\nOFFEN\|A-CLAUDE-1299\n/.test(ks));
+t("Geheimwort-Wege unverändert: ohne ki und ohne Geheimwort abgelehnt", JSON.parse(ctx.doGet({ parameter: {} }).s).ok === false);
+// 21 Kurzschrift-Board (Atze 11:32): Parser liest Aufträge nur unter dem Marker; Board-Zeilen lösen weder STOPP noch Überspringen aus
+const BOARD = "ATZE: FLINK-BOT läuft, Werkbank 1.5 wartet auf den nächsten Slot.\nPORTAL|https://atzelarry-design.github.io/flinkbot/llms.txt\nJ@12:15/C\n+|doGet?ki=1\nO|A-CLAUDE-1288 Ergebnis\n>W@:25|A-CLAUDE-1288\nR|0€;STOPP FLINK-BOT=sofort aus;429=Abbruch\n"
+  + "AUFTRAG AN FLINK-BOT\nNr: A-KOEDER-1\nVon: Board\nArt: Entwurf\nDarf nie erledigt werden.\n=== ENDE ===\n\n";
+const kopfOhneErst = ctx.WB_KOPF;
+({ D, ctx } = welt({ doc: BOARD + kopfOhneErst + "\nAUFTRAG AN FLINK-BOT\nNr: A-CLAUDE-1288\nVon: Claude\nArt: Testfragen\nDrei Fragen.\n=== ENDE ===\n" }));
+D.props.FUNK_ID = "DOC9"; delete D.props.FENSTER; D.uhr = "2026-12-21 12:27"; r = ctx.takt();
+t("Board: Marker genau einmal", D.doc.split("--- EINTRÄGE ---").length === 2);
+t("Board: STOPP-Wort in Regelzeile hält nicht an", !/STOPP gesetzt/.test(r) && !ctx.wbStopp(BOARD.replace(/^AUFTRAG[\s\S]*$/m, "")));
+t("Board: Auftrag unter dem Marker erledigt, trotz Nennung im Board", D.doc.includes("Auf Auftrag: A-CLAUDE-1288"));
+t("Board: Köder-Auftrag oberhalb des Markers nie erledigt", !D.doc.includes("Auf Auftrag: A-KOEDER-1") && !D.doc.includes("WEITER ANS HANDY: A-KOEDER-1"));
+t("Board: Ergebnis landet am Ende, Board oben unverändert", D.doc.startsWith(BOARD) && D.doc.lastIndexOf("Auf Auftrag:") > D.doc.indexOf("--- EINTRÄGE ---"));
 console.log(ok + " von " + n + " Werkbank-Tests bestanden");
 process.exit(ok === n ? 0 : 1);
