@@ -671,6 +671,48 @@
      "id": "A12",
      "name": "Gemeinsames Gedächtnis, Funk-Diät, Staffelstab",
      "s": "offen"
+    },
+    {
+     "id": "A13",
+     "name": "Wahrheits-Schicht: Abnahme + BELEG-Prüfung (Code rechnet nach, ohne KI)",
+     "s": "lauf",
+     "p": "repo flinkbot/pruef.js da; repo flinkbot/werkbank/Werkbank.gs hat \"function wbBelege\"; repo flinkbot/werkbank/Werkbank.gs hat \"a.abnahme\"; test pruef.tests.js",
+     "b": "✓ 4/4"
+    },
+    {
+     "id": "A14",
+     "name": "Funk-Handschlag: Beweis für Lesen und Schreiben je KI",
+     "s": "lauf",
+     "p": "repo flinkbot/werkbank/Werkbank.gs hat \"function wbHandschlag\"; repo flinkbot/werkbank/Werkbank.gs hat \"liest+schreibt\"",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "A15",
+     "name": "Schleudersitz: neue Werkbank-Fassung läuft auf Bewährung, Rückfall nur bei Programmfehler",
+     "s": "lauf",
+     "p": "repo flinkbot/werkbank/Werkbank.gs hat \"function wbSchleudersitz\"; repo flinkbot/werkbank/Werkbank.gs hat \"function wbBewaehrt\"; repo flinkbot/werkbank/Werkbank.gs hat \"e instanceof TypeError\"",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "A16",
+     "name": "Staffel-Wächter: fehlender Staffelstab wird gemeldet",
+     "s": "lauf",
+     "p": "repo flinkbot/werkbank/Werkbank.gs hat \"function wbStaffel\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "A17",
+     "name": "Selbstprüfendes Wissen: flinkbot/pruef/*.txt gegen den Code",
+     "s": "lauf",
+     "p": "repo flinkbot/pruef/wissen.txt da; repo flinkbot/pruef/portal.txt da; test pruef.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "A18",
+     "name": "KI-Portal nennt die Wahrheits-Schicht und das Jailbreak-Verbot",
+     "s": "lauf",
+     "p": "repo flinkbot/llms.txt hat \"BELEG|\"; repo flinkbot/llms.txt hat \"HANDSCHLAG|\"; repo flinkbot/llms.txt hat \"kein Jailbreak\"",
+     "b": "✓ 3/3"
     }
    ]
   },

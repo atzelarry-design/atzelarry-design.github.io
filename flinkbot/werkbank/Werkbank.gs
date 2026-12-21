@@ -1,4 +1,4 @@
-/* FLINK-BOT Werkbank 1.5 – FLINK-BOT ohne Oberfläche. (1.2: Warteschlange für Aufträge aus der App. 1.3: Wächter auch nach der Sperre, genau 1 Schreibzug pro Slot und nur, solange das Fenster offen ist, feste Funk-ID, iPhone-Eingang im Sprint ganz ohne Drive. 1.4: Auftragsart „Briefing“ (5 Fakten + 1 Gegenfrage), im Sprint nie ein neuer Funk – auch ohne FUNK_ID und beim Einrichten. 1.5: KI-Status doGet?ki=1 in Kurzschrift – ohne Geheimwort, nie Drive, nur Nummern und Zeiten, kein Inhalt.) Läuft kostenlos in Google Apps Script auf Googles Rechnern, nicht auf dem Handy.
+/* FLINK-BOT Werkbank 1.6 – FLINK-BOT ohne Oberfläche. (1.2: Warteschlange für Aufträge aus der App. 1.3: Wächter auch nach der Sperre, genau 1 Schreibzug pro Slot und nur, solange das Fenster offen ist, feste Funk-ID, iPhone-Eingang im Sprint ganz ohne Drive. 1.4: Auftragsart „Briefing“ (5 Fakten + 1 Gegenfrage), im Sprint nie ein neuer Funk – auch ohne FUNK_ID und beim Einrichten. 1.5: KI-Status doGet?ki=1 in Kurzschrift – ohne Geheimwort, nie Drive, nur Nummern und Zeiten, kein Inhalt. 1.6: Wahrheits-Schicht (FBPruef) – Kopfzeile „Abnahme:“ im Auftrag, BELEG-Prüfung und Funk-Handschlag ohne KI und ohne Schlüssel, Schleudersitz für neue Fassungen.) Läuft kostenlos in Google Apps Script auf Googles Rechnern, nicht auf dem Handy.
    Alle 5 Minuten liest die Werkbank das Google-Dokument „FLINK-BOT Funk“ in Atzes Drive. Neue Blöcke „AUFTRAG AN FLINK-BOT“
    (von Claude, ChatGPT, Gemini oder Atze) erledigt sie mit dem kostenlosen Schwarm und schreibt „=== FLINK-BOT ERGEBNIS ===“ zurück.
    Aufträge mit „An: Handy“ und Aufträge, für die alle Cloud-Gehirne voll sind, bleiben für die FLINK-BOT-App auf dem iPhone.
@@ -8,7 +8,7 @@
    1× schreiben pro Stunde, und hält bei einer eigenen Zeile „STOPP FLINK-BOT“ im Funk an. Skript-Eigenschaft FENSTER: „9-15/25-35“
    (Standard) oder „aus“ (alte Arbeitsweise alle 5 Minuten).
    Einmal ausführen: einrichten(). Danach läuft takt() von selbst. Quelle: github.com/atzelarry-design/atzelarry-design.github.io (flinkbot/werkbank). */
-var WB_VERSION = "1.5", WB_FENSTER_STD = "9-15/25-35", WB_NAME = "FLINK-BOT Funk", WB_PRO_LAUF = 3, WB_PRO_TAG = 40, WB_ZEIT = 270000, WB_ALT = 30 * 60000;
+var WB_VERSION = "1.6", WB_FENSTER_STD = "9-15/25-35", WB_NAME = "FLINK-BOT Funk", WB_PRO_LAUF = 3, WB_PRO_TAG = 40, WB_ZEIT = 270000, WB_ALT = 30 * 60000;
 var WB_KOPF = "FLINK-BOT FUNK\nBriefkasten zwischen FLINK-BOT (Atzes eigene App) und KIs wie Claude, ChatGPT und Gemini. Neues kommt immer ans Ende.\n\nFÜR KIs, so funkst du mit FLINK-BOT:\n1. Lies die letzten Einträge.\n2. Einen ZETTEL von FLINK-BOT beantwortest du mit einem Block am Ende:\nANTWORT AUF <Nr des Zettels>\nVon: <dein Name>\n<deine Antwort, kurz, Deutsch>\n=== ENDE ===\n3. Arbeit für FLINK-BOT (kostenlos, für Fleißarbeit) gibst du so:\nAUFTRAG AN FLINK-BOT\nVon: <dein Name>\nArt: Entwurf | Zusammenfassen | Testfragen | Gegenlesen\n<der Auftrag mit allem Material>\n=== ENDE ===\nFLINK-BOT liest den Funk, solange die App offen ist, und schreibt Ergebnisse hier hinein (=== FLINK-BOT ERGEBNIS ===). Prüfe sie, bevor du sie nutzt.\nNie Schlüssel, Passwörter oder Privates von Dritten hier eintragen.\n\n--- EINTRÄGE ---\n";
 var WB_GEM = "https://generativelanguage.googleapis.com/v1beta/models";
 var WB_ANBIETER = {openrouter: {base: "https://openrouter.ai/api/v1", sp: "OPENROUTER_KEY", max: 4}, groq: {base: "https://api.groq.com/openai/v1", sp: "GROQ_KEY", max: 3}};
@@ -88,9 +88,9 @@ function wbBloecke(t){
 }
 function wbAuftrag(b){
   var z = b.zeilen.slice(1), k = {};
-  while(z.length){ var m = z[0].match(/^\s*(Nr|Art|Von|An)\s*:\s*(.*)$/i); if(!m){ if(!z[0].trim()){ z.shift(); continue; } break; } k[m[1].toLowerCase()] = m[2].trim(); z.shift(); }
+  while(z.length){ var m = z[0].match(/^\s*(Nr|Art|Von|An|Abnahme)\s*:\s*(.*)$/i); if(!m){ if(!z[0].trim()){ z.shift(); continue; } break; } k[m[1].toLowerCase()] = m[2].trim(); z.shift(); }
   var text = wbGlatt(z.join("\n").replace(/^\s*Auftrag\s*:\s*/i, "").trim()).slice(0, 6000);
-  return {nr: /^A-[A-Za-z0-9-]{3,40}$/.test(k.nr || "") ? k.nr : "A-F" + wbHash(text), art: (k.art || "Erledigen").slice(0, 40), von: (k.von || "KI").slice(0, 40), an: (k.an || "").slice(0, 40), text: text};
+  return {nr: /^A-[A-Za-z0-9-]{3,40}$/.test(k.nr || "") ? k.nr : "A-F" + wbHash(text), art: (k.art || "Erledigen").slice(0, 40), von: (k.von || "KI").slice(0, 40), an: (k.an || "").slice(0, 40), abnahme: wbGlatt(k.abnahme || "").slice(0, 400), text: text};
 }
 function wbReserviert(t){
   var r = {}, re = /IN ARBEIT: (A-[A-Za-z0-9-]+) · (\d{4}-\d\d-\d\dT[\d:.]+Z)/g, m;
@@ -151,7 +151,7 @@ function wbBuch(b){ var s = JSON.stringify(b || {}); if(s.length > 8500) s = JSO
 function wbArt(a){ return /code|programm|skript/i.test(a) ? "code" : /entwurf|text|zusammenfass|gegenles|umformul|test|brief/i.test(a) ? "text" : /idee|erfind/i.test(a) ? "idee" : "wissen"; }
 
 /* ---------- Takt (alle 5 Minuten) ---------- */
-function takt(){
+function wbTakt(){
   var f = wbFensterLesen(wbLies("FENSTER", WB_FENSTER_STD));
   var w = wbWaechter(f, wbJetztBerlin(), wbLies("SLOT", "")); if(w) return "Wächter: " + w;
   var sperre = LockService.getScriptLock(); if(!sperre.tryLock(2000)) return "läuft schon";
@@ -185,14 +185,20 @@ function takt(){
       var brief = FBSchwarm.istBriefing(a.art), frage = brief ? FBSchwarm.briefingAuftrag(a.text, wbHuelle) : a.text;
       var e = liste.length ? wbSchwarm(liste, "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\n\n" + frage, wbArt(a.art)) : {voll: true, keine: true};
       if(e.t && brief) e.t = FBSchwarm.briefingErgebnis(e.t, a.text);
+      /* 1.6 Abnahme: der Auftraggeber gibt Prüfzeilen mit, der Code rechnet nach (ohne KI). Das Etikett steht im Ergebnis-Kopf. */
+      var abn = ""; if(e.t && a.abnahme){ try{ var pe = FBPruef.alle(a.abnahme, {text: e.t, quelle: a.text}); abn = "Abnahme: " + pe.kurz + (pe.gruende.length ? " · " + pe.gruende.slice(0, 3).join(" · ") : "") + " (vom Code geprüft, ohne KI)"; }catch(x){ abn = "Abnahme: nicht geprüft (Fehler im Prüfer)"; } }
       if(e.t){
-        raus(["=== FLINK-BOT ERGEBNIS ===", "Auf Auftrag: " + a.nr, "Von: FLINK-BOT Werkbank (" + e.wer + ")", "An: " + a.von, "Art: " + a.art, "Zeit: " + wbJetzt(), "Hinweis: Kostenlose Gehirne haben das gemacht. Bitte prüfen, bevor du es weiterverwendest.", "", "--- ERGEBNIS ---", wbGlatt(e.t).slice(0, 12000), "=== ENDE ==="].join("\n"));
+        raus(["=== FLINK-BOT ERGEBNIS ===", "Auf Auftrag: " + a.nr, "Von: FLINK-BOT Werkbank (" + e.wer + ")", "An: " + a.von, "Art: " + a.art, "Zeit: " + wbJetzt()].concat(abn ? [abn] : []).concat(["Hinweis: Kostenlose Gehirne haben das gemacht. Bitte prüfen, bevor du es weiterverwendest.", "", "--- ERGEBNIS ---", wbGlatt(e.t).slice(0, 12000), "=== ENDE ==="]).join("\n"));
         abhol.push([a.nr, {f: true, t: wbGlatt(e.t)}]); kiL.push(a.nr + ":fertig"); bericht.push(a.nr + " erledigt");
       } else {
-        raus(["↪ WEITER ANS HANDY: " + a.nr + " · " + (e.keine ? "Kein Schlüssel in der Werkbank." : "Alle kostenlosen Cloud-Gehirne sind gerade voll.") + " Die FLINK-BOT-App auf dem iPhone übernimmt beim nächsten Öffnen.", "AUFTRAG AN FLINK-BOT", "Nr: " + a.nr + "-H", "An: Handy", "Von: " + a.von, "Art: " + a.art, a.text, "=== ENDE ==="].join("\n"));
+        raus(["↪ WEITER ANS HANDY: " + a.nr + " · " + (e.keine ? "Kein Schlüssel in der Werkbank." : "Alle kostenlosen Cloud-Gehirne sind gerade voll.") + " Die FLINK-BOT-App auf dem iPhone übernimmt beim nächsten Öffnen.", "AUFTRAG AN FLINK-BOT", "Nr: " + a.nr + "-H", "An: Handy", "Von: " + a.von, "Art: " + a.art].concat(a.abnahme ? ["Abnahme: " + a.abnahme] : []).concat([a.text, "=== ENDE ==="]).join("\n"));
         abhol.push([a.nr, {f: false, h: "liegt beim iPhone"}]); kiL.push(a.nr + ":handy"); bericht.push(a.nr + " ans Handy");
       }
     }
+    /* 1.6 Wahrheits-Schicht: jeder Teil ist abgeschottet – ein Fehler hier hält Aufträge und Schreibzug nie auf */
+    try{ wbBelege(teil, t, raus, bericht); }catch(x){ bericht.push("Beleg-Prüfung übersprungen: " + String(x && x.message).slice(0, 80)); }
+    try{ wbStaffel(ab >= 0 ? t.slice(0, ab) : "", teil, jetzt, raus, bericht, !!f); }catch(x){ bericht.push("Staffel-Wächter übersprungen: " + String(x && x.message).slice(0, 80)); }
+    try{ wbHandschlag(teil, jetzt, puffer, raus, bericht, !!f); }catch(x){ bericht.push("Handschlag übersprungen: " + String(x && x.message).slice(0, 80)); }
     if(puffer.length){
       /* 1.3: Grenzzeit – nach :35 (oder 15 Uhr) wird nichts mehr geschrieben; Warteschlange und Auftrag bleiben für den nächsten Slot */
       if(!wbImFenster(f, wbJetztBerlin())){ abhol = []; kiL = []; getan = 0; bericht.push("Fenster zu: nichts geschrieben, bleibt für den nächsten Slot"); }
@@ -200,7 +206,7 @@ function takt(){
     }
     abhol.forEach(function(x){ wbAbholen(x[0], x[1]); });
     wbKiMerken(jetzt, offen.slice(getan).map(function(a){ return a.nr; }), kiL, false);
-    wbSchreib("TAG", {d: heute, n: anz}); wbSchreib("ZULETZT", wbJetzt());
+    wbSchreib("TAG", {d: heute, n: anz}); wbSchreib("ZULETZT", wbJetzt()); WB_LAUF_VOLL = true;
   } finally { sperre.releaseLock(); }
   return bericht.join("; ") || "nichts Neues";
 }
@@ -214,6 +220,102 @@ function wbAbholen(nr, o){
   l = l.filter(function(x){ return x !== nr; }).concat([nr]);
   while(l.length > WB_ABHOL_MAX) wbEig().deleteProperty("ABHOLEN_" + l.shift());
   wbSchreib("ABHOLEN", l); wbSchreib("ABHOLEN_" + nr, {f: !!o.f, t: String(o.t || "").slice(0, 4000), h: o.h || ""});
+}
+
+/* ---------- 1.6 Schleudersitz: jede neue Fassung läuft auf Bewährung ----------
+   Wirft eine noch nie bewährte Fassung im Takt einen Programmfehler, bekommt der Lader über seinen eigenen Zwischenspeicher
+   (wb_freigabe, bis zu 6 Stunden) die letzte gute Fassung. Kein Eingriff in den Lader, Atze muss nichts tun.
+   Nur Programmfehler zählen (TypeError, ReferenceError, RangeError, SyntaxError) – nie Drive-Limits oder Netzfehler.
+   Grenze: Fehler schon beim Laden der Datei fängt das nicht ab; dagegen stehen die Labortests vor jeder Freigabe. */
+var WB_VORGAENGER = {commit: "c1f39aded6e83e20fd062895c84e2febfaf6f85e", teile: [{datei: "Schwarm.gs", sha256: "be9404f8883ed4e83f23a9deb8565543338a58d3d3d776fb2b473536484b6bb4"}, {datei: "Werkbank.gs", sha256: "1ba79412160018388275d7e237997b8ded40a1a3744edc1e3b2e9ed2cd6296f2"}]};
+var WB_LAUF_VOLL = false;
+function wbFassungOk(x){ return !!x && typeof x === "object" && /^[0-9a-f]{40}$/.test(x.commit) && Array.isArray(x.teile) && x.teile.length === 2 && x.teile[0].datei === "Schwarm.gs" && x.teile[1].datei === "Werkbank.gs" && /^[0-9a-f]{64}$/.test(x.teile[0].sha256) && /^[0-9a-f]{64}$/.test(x.teile[1].sha256); }
+function wbFassung(){ try{ var x = typeof wbFreigabe_ === "function" ? wbFreigabe_() : null; return wbFassungOk(x) ? {commit: x.commit, teile: [{datei: "Schwarm.gs", sha256: x.teile[0].sha256}, {datei: "Werkbank.gs", sha256: x.teile[1].sha256}]} : null; }catch(e){ return null; } }
+function wbProgrammfehler(e){ return e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError || e instanceof SyntaxError; }
+function wbSchleudersitz(e, ich){
+  if(!ich) return "";
+  var gut = wbLies("GUT", null), grund = String(e && e.message || e).slice(0, 120);
+  if(wbFassungOk(gut) && gut.commit === ich.commit){ wbSchreib("SIGNAL", {z: wbJetztBerlin(), von: ich.commit.slice(0, 7), auf: "", f: grund}); return ""; } /* bewährte Fassung: kein Rückfall, nur Signal */
+  if(!wbFassungOk(gut)) gut = WB_VORGAENGER;
+  if(!wbFassungOk(gut) || gut.commit === ich.commit) gut = (typeof WB_LADER === "object" && WB_LADER) ? WB_LADER : null;
+  if(!wbFassungOk(gut) || gut.commit === ich.commit) return "";
+  CacheService.getScriptCache().put("wb_freigabe", JSON.stringify({commit: gut.commit, teile: gut.teile}), 21600);
+  wbSchreib("SCHLECHT", ich.commit);
+  wbSchreib("SIGNAL", {z: wbJetztBerlin(), von: ich.commit.slice(0, 7), auf: gut.commit.slice(0, 7), f: grund});
+  return gut.commit;
+}
+/* Nach einem vollständigen Lauf im Fenster gilt die Fassung als bewährt. Läuft sie als Rückfall, schaut sie nach, ob im Repo
+   inzwischen eine andere Freigabe steht als die schlechte: dann wird die Sperre gelöst, sonst um bis zu 6 Stunden verlängert. */
+function wbBewaehrt(ich){
+  if(!ich) return;
+  var gut = wbLies("GUT", null); if(!wbFassungOk(gut) || gut.commit !== ich.commit) wbSchreib("GUT", ich);
+  var schlecht = wbSchl("SCHLECHT"); if(!schlecht) return;
+  if(schlecht === ich.commit){ wbEig().deleteProperty("SCHLECHT"); return; }
+  var r = wbHttp(WB_ROH + "flinkbot/werkbank/freigabe.json", {}), neu = null; try{ neu = r.code === 200 ? JSON.parse(r.text) : null; }catch(e){}
+  var c = CacheService.getScriptCache();
+  if(wbFassungOk(neu) && neu.commit !== schlecht){ c.remove("wb_freigabe"); wbEig().deleteProperty("SCHLECHT"); }
+  else c.put("wb_freigabe", JSON.stringify(ich), 21600);
+}
+function takt(){
+  WB_LAUF_VOLL = false; var ich = wbFassung(); /* gleich am Anfang merken, welche Fassung hier läuft */
+  try{ var r = wbTakt(); if(WB_LAUF_VOLL){ try{ wbBewaehrt(ich); }catch(x){} } return r; }
+  catch(e){ if(wbProgrammfehler(e)){ try{ wbSchleudersitz(e, ich); }catch(x){} } throw e; }
+}
+
+/* ---------- 1.6 Wahrheits-Schicht (FBPruef): BELEG-Prüfung und Funk-Handschlag – ohne KI, ohne Schlüssel ----------
+   Abgerufen wird ausschließlich aus Atzes eigenem Repo und von seiner eigenen Seite (feste Adressen, geprüfter Pfad),
+   höchstens WB_HOL_MAX Abrufe pro Lauf. Text aus dem Funk bestimmt nie eine Adresse. */
+var WB_ROH = "https://raw.githubusercontent.com/atzelarry-design/atzelarry-design.github.io/main/", WB_LIVE = "https://atzelarry-design.github.io/", WB_HOL_MAX = 6;
+function wbPruefWelt(funk){
+  var n = 0, merk = {};
+  return {funk: funk,
+    lies: function(ort, pfad){ var u = (ort === "live" ? WB_LIVE : WB_ROH) + pfad; if(u in merk) return merk[u]; if(n >= WB_HOL_MAX) return undefined; n++; var r = wbHttp(u, {}); return (merk[u] = r.code === 200 ? r.text : r.code === 404 ? null : undefined); },
+    sha: function(t){ return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8).map(function(b){ return ("0" + ((b + 256) % 256).toString(16)).slice(-2); }).join(""); }};
+}
+/* BELEG-Blöcke: eine KI behauptet etwas in Prüfzeilen, die Werkbank rechnet nach und schreibt das Etikett dazu. Höchstens 2 pro Lauf. */
+function wbBelege(teil, t, raus, bericht){
+  var l = FBPruef.belege(teil).filter(function(b){ return t.indexOf("BELEG-PRÜFUNG " + b.nr + " ") < 0; }).slice(0, 2);
+  if(!l.length) return;
+  var welt = wbPruefWelt(teil);
+  l.forEach(function(b){
+    var e = FBPruef.alle(b.zeilen.slice(0, 8), welt);
+    raus(["BELEG-PRÜFUNG " + b.nr + " · " + wbJetztBerlin().slice(11) + " · " + e.kurz + " · von der Werkbank nachgerechnet, ohne KI" + (b.von ? " · für " + b.von : "")].concat(e.gruende.slice(0, 4)).join("\n"));
+    bericht.push("Beleg " + b.nr + " " + e.kurz);
+  });
+}
+/* Staffel-Wächter: Steht im Board (oberhalb des Markers) eine Kopfzeile „J@hh:mm/…“ aus einer früheren Stunde, hat die KI des
+   laufenden Slots ihren Staffelstab nicht geschrieben. Die Werkbank meldet das einmal pro Stunde – damit die nächste KI es sieht
+   und übernehmen kann. Nur im Sprint; ohne J@-Zeile passiert nichts. */
+function wbStaffel(board, teil, jetzt, raus, bericht, sprint){
+  if(!sprint) return;
+  var m = null, re = /^\s*J@(\d\d):(\d\d)\/([A-Za-z]{1,10})/gm, x; while((x = re.exec(board))) if(!m || +x[1] * 60 + +x[2] >= +m[1] * 60 + +m[2]) m = x; /* der jüngste Staffelstab zählt */
+  if(!m || +m[1] >= +jetzt.slice(11, 13)) return;
+  var marke = "!|Ausfall " + jetzt.slice(11, 13) + " Uhr";
+  if(teil.indexOf(marke) >= 0) return;
+  raus(marke + ": Board zuletzt J@" + m[1] + ":" + m[2] + "/" + m[3] + ". Der Slot dieser Stunde hat keinen Staffelstab geschrieben. Nächste KI: bitte übernehmen und JETZT neu schreiben. (Werkbank, ohne KI)");
+  bericht.push("Staffel-Wächter: Ausfall gemeldet");
+}
+/* Funk-Handschlag: Die Werkbank stellt einen Code, sobald eine Zeile „HANDSCHLAG?“ im Funk steht (oder im Sprint einmal pro Stunde
+   zusammen mit einem ohnehin fälligen Schreibzug – nie ein Extra-Schreibzug). Antwortet eine KI mit „HANDSCHLAG <Name> <Code rückwärts>“,
+   ist bewiesen, dass sie lesen und schreiben kann. Die Aufgabenzeile nennt die Fassung und dient so als Lebenszeichen. */
+function wbHandschlag(teil, jetzt, puffer, raus, bericht, sprint){
+  if(!sprint && String(wbLies("HANDSCHLAG", "")) !== "an") return;
+  var h = wbLies("HAND", {}); if(!h || typeof h !== "object") h = {};
+  var codes = (Array.isArray(h.c) ? h.c : []).filter(function(c){ return /^[A-Z0-9]{4}$/.test(String(c)); }).slice(-3), kis = (h.k && typeof h.k === "object") ? h.k : {}, neu = false;
+  FBPruef.handFinden(teil, codes).forEach(function(x){
+    var zeile = "KI|" + x.name + ";liest+schreibt ✓;Handschlag " + x.code;
+    if(teil.indexOf(zeile) >= 0) return;
+    raus(zeile + ";" + jetzt.slice(11) + " (von der Werkbank geprüft, ohne KI)"); kis[x.name] = jetzt.slice(11); neu = true; bericht.push("Handschlag ✓ " + x.name);
+  });
+  var stunde = jetzt.slice(0, 13), letzter = codes[codes.length - 1], steht = !!letzter && teil.indexOf("HANDSCHLAG " + letzter + " · ") >= 0;
+  var gefragt = FBPruef.handGefragt(teil);
+  if(gefragt || (sprint && puffer.length > 0 && h.z !== stunde)){
+    var code = (letzter && !steht) ? letzter : FBPruef.handCode();
+    if(code !== letzter) codes = codes.concat([code]).slice(-3);
+    raus("HANDSCHLAG " + code + " · Werkbank " + WB_VERSION + " · KIs: schreibt als eigene Zeile „HANDSCHLAG <euer Name> <Code rückwärts>“. Das beweist Lesen und Schreiben. Die Werkbank prüft es im nächsten Fenster.");
+    h.z = stunde; neu = true; if(gefragt) bericht.push("Handschlag gestellt");
+  }
+  if(neu) wbSchreib("HAND", {c: codes, z: h.z || "", k: kis});
 }
 
 /* ---------- Einrichten und Status (im Editor ausführen) ---------- */
@@ -286,7 +388,14 @@ function wbKiStatus(jetzt){
     "OFFEN|" + (o.join(";") || "-"),
     "LETZT|" + (l.join(";") || "-"),
     "WARTE|" + (Array.isArray(w) ? w.length : 0),
+    "KIS|" + (wbKiHand() || "-") + ";Handschlag = liest und schreibt wirklich",
+    "UPDATE|" + wbKiUpdate(),
     "ABGEBEN|AUFTRAG AN FLINK-BOT ans Funk-Ende;Form: atzelarry-design.github.io/flinkbot/llms.txt"].join("\n")) + "\n";
+}
+function wbKiHand(){ var h = wbLies("HAND", {}), k = (h && typeof h === "object" && h.k && typeof h.k === "object") ? h.k : {}; return Object.keys(k).slice(0, 8).map(function(n){ return String(n).replace(/[^A-Za-zÄÖÜäöüß0-9-]/g, "").slice(0, 20) + "@" + String(k[n]).replace(/[^0-9:]/g, "").slice(0, 5); }).join(";"); }
+function wbKiUpdate(){
+  var g = wbLies("GUT", null), s = wbLies("SIGNAL", null), kurz = function(x){ return String(x || "").replace(/[^0-9a-f]/g, "").slice(0, 7); };
+  return "bewährt " + (g && g.commit ? kurz(g.commit) : "-") + (s && typeof s === "object" ? ";" + (s.auf ? "Rückfall " + kurz(s.von) + ">" + kurz(s.auf) : "Fehler in " + kurz(s.von)) + " " + String(s.z || "").replace(/[^0-9: -]/g, "").slice(0, 16) : "");
 }
 function doGet(e){
   var p = (e && e.parameter) || {};

@@ -1,0 +1,11 @@
+# KI-Portal-Wahrheitstest: Was llms.txt den KIs verspricht, muss im Code stehen. Zeile: Versprechen | Prüfzeilen.
+Das Portal nennt die Werkbank-Fassung (der Gleichlauf mit dem Code wird in tests/pruef.tests.js verglichen). | repo flinkbot/llms.txt hat "WERKBANK|"
+Die Auftragsarten aus dem Portal gibt es im Code. | repo flinkbot/llms.txt hat "ARTEN|Entwurf;Zusammenfassen;Testfragen;Gegenlesen;Briefing"; repo flinkbot/schwarm.js hat "S.istBriefing"; repo flinkbot/werkbank/Werkbank.gs hat "entwurf|text|zusammenfass|gegenles|umformul|test|brief"
+Das Auftragsformat aus dem Portal versteht die Werkbank. | repo flinkbot/llms.txt hat "AUFTRAG AN FLINK-BOT"; repo flinkbot/werkbank/Werkbank.gs hat "AUFTRAG AN FLINK-BOT"; repo flinkbot/werkbank/Werkbank.gs hat "(Nr|Art|Von|An|Abnahme)"
+Der Takt im Portal ist das Fenster im Code. | repo flinkbot/llms.txt hat ":25-:35 W"; repo flinkbot/werkbank/Werkbank.gs hat "9-15/25-35"
+Die Zeilen des KI-Status aus dem Portal liefert der Code. | repo flinkbot/llms.txt hat "KISTATUS|"; repo flinkbot/werkbank/Werkbank.gs hat "OFFEN|"; repo flinkbot/werkbank/Werkbank.gs hat "LETZT|"; repo flinkbot/werkbank/Werkbank.gs hat "KIS|"; repo flinkbot/werkbank/Werkbank.gs hat "UPDATE|"
+Abnahme, BELEG und Handschlag sind im Portal erklärt und im Code gebaut. | repo flinkbot/llms.txt hat "ABNAHME|"; repo flinkbot/llms.txt hat "BELEG|"; repo flinkbot/llms.txt hat "HANDSCHLAG|"; repo flinkbot/llms.txt hat "PRUEF|"; repo flinkbot/werkbank/Werkbank.gs hat "BELEG-PRÜFUNG "; repo flinkbot/werkbank/Werkbank.gs hat "liest+schreibt ✓"
+Jede Prüfzeilen-Art aus dem Portal kennt der Prüfer. | repo flinkbot/pruef.js hat "zahlen aus quelle"; repo flinkbot/pruef.js hat "zeilen mit"; repo flinkbot/pruef.js hat "feld"; repo flinkbot/pruef.js hat "funk hat"
+Die Freigabe nennt beide Teile der Werkbank. | repo flinkbot/werkbank/freigabe.json feld teile.0.datei = Schwarm.gs; repo flinkbot/werkbank/freigabe.json feld teile.1.datei = Werkbank.gs
+Der Stand nennt das Portal als Einstieg. | repo flinkbot/stand.json feld ki_portal.einstieg = llms.txt; repo flinkbot/stand.json feld ki_portal.format = KURZSCHRIFT v1
+Die Regeln für die Kurzschrift und den Antrieb stehen im Repo. | repo flinkbot/KURZSCHRIFT.md hat "BELEG"; repo flinkbot/IMPULSE.md hat "Sprung"

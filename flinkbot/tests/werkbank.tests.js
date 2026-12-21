@@ -4,7 +4,7 @@ const W = path.join(__dirname, "..", "werkbank");
 let ok = 0, n = 0; const t = (name, b) => { n++; if (b) ok++; else console.log("FEHLT: " + name); };
 function welt(o) {
   o = o || {};
-  const D = { doc: o.doc === undefined ? null : o.doc, id: "DOC9", docsAus: !!o.docsAus, docs429: !!o.docs429, uhr: o.uhr || "2026-12-21 09:30", voll: new Set(o.voll || []), log: [], trig: [], props: Object.assign({ GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST", FENSTER: "aus" }, o.props || {}), rufe: [], briefAntwort: o.briefAntwort || "" };
+  const D = { doc: o.doc === undefined ? null : o.doc, id: "DOC9", docsAus: !!o.docsAus, docs429: !!o.docs429, uhr: o.uhr || "2026-12-21 09:30", voll: new Set(o.voll || []), log: [], trig: [], props: Object.assign({ GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST", FENSTER: "aus" }, o.props || {}), rufe: [], briefAntwort: o.briefAntwort || "", cache: {}, cacheZeit: {} };
   const antwort = (code, text) => ({ getResponseCode: () => code, getContentText: () => text });
   function holen(url, p) {
     p = p || {}; const m = (p.method || "get").toLowerCase(), body = p.payload ? (typeof p.payload === "string" ? p.payload : Buffer.from(p.payload).toString("utf8")) : "";
@@ -27,6 +27,7 @@ function welt(o) {
     }
     if (url === "https://openrouter.ai/api/v1/models") return antwort(200, JSON.stringify({ data: [{ id: "meta-llama/llama-3.3-70b-instruct:free" }, { id: "openai/gpt-4o" }] }));
     if (url.includes("openrouter.ai/api/v1/chat/completions")) { const b = JSON.parse(body); if (D.voll.has("*")) return antwort(429, "{}"); return antwort(200, JSON.stringify({ choices: [{ message: { content: "Vorschlag von " + b.model } }] })); }
+    if (url.startsWith("https://raw.githubusercontent.com/atzelarry-design/atzelarry-design.github.io/main/")) { if (D.rohAus) return antwort(503, ""); const pf = url.split("/main/")[1]; if (D.roh && pf in D.roh) return antwort(200, D.roh[pf]); const f = path.join(__dirname, "..", "..", pf); return fs.existsSync(f) ? antwort(200, fs.readFileSync(f, "utf8")) : antwort(404, ""); }
     return antwort(404, "{}");
   }
   const props = { getProperty: (k) => (k in D.props ? D.props[k] : null), setProperty: (k, v) => { D.props[k] = String(v); }, deleteProperty: (k) => { delete D.props[k]; } };
@@ -37,7 +38,8 @@ function welt(o) {
     ScriptApp: { getOAuthToken: () => "ya29.TOKENTOKENTOKENTOKENTOKEN", getProjectTriggers: () => D.trig, deleteTrigger: (x) => { D.trig = D.trig.filter((y) => y !== x); },
       newTrigger: (f) => ({ timeBased: () => ({ everyMinutes: (mi) => ({ create: () => { D.trig.push({ getHandlerFunction: () => f, mi }); } }) }) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => { if (D.beimSperren) { D.beimSperren(); D.beimSperren = null; } return !D.gesperrt; }, releaseLock: () => {} }) },
-    Utilities: { getUuid: () => "1234abcd-0000-0000-0000-1234567890ab", newBlob: (s) => ({ getBytes: () => Buffer.from(s, "utf8") }), formatDate: (d, tz, f) => (f === "yyyy-MM-dd HH:mm" ? D.uhr : "20261221-073000") },
+    CacheService: { getScriptCache: () => ({ get: (k) => (k in D.cache ? D.cache[k] : null), put: (k, v, s) => { D.cache[k] = String(v); D.cacheZeit[k] = s; }, remove: (k) => { delete D.cache[k]; } }) },
+    Utilities: { DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 }, computeDigest: (a, s) => Array.from(require("crypto").createHash("sha256").update(s, "utf8").digest()).map((b) => (b > 127 ? b - 256 : b)), getUuid: () => "1234abcd-0000-0000-0000-1234567890ab", newBlob: (s) => ({ getBytes: () => Buffer.from(s, "utf8") }), formatDate: (d, tz, f) => (f === "yyyy-MM-dd HH:mm" ? D.uhr : "20261221-073000") },
     Logger: { log: (x) => D.logger = (D.logger || []).concat([x]) },
     ContentService: { createTextOutput: (s) => ({ s, setMimeType: function () { return this; } }), MimeType: { JSON: "json" } }
   };
@@ -225,7 +227,7 @@ t("Sprint ohne FUNK_ID, Funk vorhanden: gefunden und benutzt", /erledigt/.test(r
 // 20 KI-Status (1.5): doGet?ki=1 – Kurzschrift, ohne Geheimwort, nie Drive, kein Inhalt
 ({ D, ctx } = welt()); ctx.einrichten(); delete D.props.FENSTER; D.uhr = "2026-12-21 12:10"; vorher = D.rufe.length;
 let ks = ctx.doGet({ parameter: { ki: "1" } }).s;
-t("KI-Status: ohne Geheimwort erreichbar, Kurzschrift-Zeilen", /^FB\|Werkbank 1\.5;/.test(ks) && /\nFENSTER\|9-15\/25-35;zu\n/.test(ks) && /\nOFFEN\|-\n/.test(ks) && /\nSTOPP\|0\n/.test(ks));
+t("KI-Status: ohne Geheimwort erreichbar, Kurzschrift-Zeilen", /^FB\|Werkbank 1\.6;/.test(ks) && /\nFENSTER\|9-15\/25-35;zu\n/.test(ks) && /\nOFFEN\|-\n/.test(ks) && /\nSTOPP\|0\n/.test(ks));
 t("KI-Status: kein Drive- und kein Netz-Zugriff", D.rufe.length === vorher);
 D.doc += AUF("Status eins") + "\nAUFTRAG AN FLINK-BOT\nNr: A-CLAUDE-1299\nVon: Claude\nArt: Entwurf\nZweiter wartet.\n=== ENDE ===\n";
 D.uhr = "2026-12-21 12:26"; r = ctx.takt(); vorher = D.rufe.length; ks = ctx.doGet({ parameter: { ki: "1" } }).s;
@@ -247,5 +249,94 @@ t("Board: STOPP-Wort in Regelzeile hält nicht an", !/STOPP gesetzt/.test(r) && 
 t("Board: Auftrag unter dem Marker erledigt, trotz Nennung im Board", D.doc.includes("Auf Auftrag: A-CLAUDE-1288"));
 t("Board: Köder-Auftrag oberhalb des Markers nie erledigt", !D.doc.includes("Auf Auftrag: A-KOEDER-1") && !D.doc.includes("WEITER ANS HANDY: A-KOEDER-1"));
 t("Board: Ergebnis landet am Ende, Board oben unverändert", D.doc.startsWith(BOARD) && D.doc.lastIndexOf("Auf Auftrag:") > D.doc.indexOf("--- EINTRÄGE ---"));
+// 22 Wahrheits-Schicht (1.6): Abnahme im Auftrag – der Code rechnet nach, ohne KI
+({ D, ctx } = welt()); ctx.einrichten();
+D.doc += "\nAUFTRAG AN FLINK-BOT\nNr: A-CLAUDE-1601\nVon: Claude\nArt: Testfragen\nAbnahme: zeilen>=1; hat \"prüffragen\"; zahlen aus quelle\nSchreibe 3 Prüffragen zur Prozentrechnung mit Lösung.\n=== ENDE ===\n";
+r = ctx.takt();
+t("Abnahme bestanden: Etikett im Ergebnis-Kopf", /erledigt/.test(r) && /Auf Auftrag: A-CLAUDE-1601[\s\S]*?\nAbnahme: ✓ 3\/3 \(vom Code geprüft, ohne KI\)\nHinweis:/.test(D.doc));
+t("Abnahme-Zeile geht nie als Auftragstext an die Gehirne", D.log.length > 0 && D.log.every((x) => !/Abnahme:|zahlen aus quelle/.test(x.txt)));
+D.doc += "\nAUFTRAG AN FLINK-BOT\nNr: A-CLAUDE-1602\nVon: Claude\nArt: Entwurf\nAbnahme: hat \"Tabelle\"; zeilen>=5; mach es schön\nSchreibe etwas.\n=== ENDE ===\n";
+r = ctx.takt();
+t("Abnahme verfehlt: ehrliches Etikett mit Gründen, Unverständliches nie als bestanden", /Auf Auftrag: A-CLAUDE-1602[\s\S]*?\nAbnahme: ✗ 0\/3 \(1 nicht prüfbar\) · \[1\] hat "Tabelle" → stimmt nicht \(nicht gefunden\) · \[2\] zeilen>=5 → stimmt nicht \(ist 1\) · \[3\] mach es schön → nicht prüfbar/.test(D.doc));
+({ D, ctx } = welt()); ctx.einrichten(); D.doc += AUF(); ctx.takt();
+t("Ohne Abnahme-Zeile bleibt das Ergebnis wie bisher", D.doc.includes("=== FLINK-BOT ERGEBNIS ===") && !/Abnahme/.test(D.doc));
+({ D, ctx } = welt({ props: { GEMINI_KEY: "" } })); ctx.einrichten();
+D.doc += "\nAUFTRAG AN FLINK-BOT\nNr: A-CLAUDE-1603\nVon: Claude\nArt: Entwurf\nAbnahme: zeilen>=2\nSchreibe etwas.\n=== ENDE ===\n"; ctx.takt();
+t("Abnahme reist mit ans Handy", /Nr: A-CLAUDE-1603-H\nAn: Handy\nVon: Claude\nArt: Entwurf\nAbnahme: zeilen>=2\nSchreibe etwas\./.test(D.doc));
+// 23 BELEG-Prüfung (1.6): KIs behaupten in Prüfzeilen, die Werkbank rechnet nach – ohne KI, ohne Schlüssel, im einen Schreibzug
+const SPRINT = (o) => { ({ D, ctx } = welt(Object.assign({ props: { GEMINI_KEY: "" } }, o || {}))); ctx.einrichten(); delete D.props.FENSTER; };
+SPRINT(); D.doc = D.doc.replace("--- EINTRÄGE ---", "BELEG\nrepo flinkbot/koeder.txt da\n=== ENDE ===\n--- EINTRÄGE ---");
+D.doc += "\nNOTIZ: A-CLAUDE-77 ist erledigt.\nBELEG\nNr: B-C-1300\nVon: Claude\nrepo flinkbot/pruef.js da\nrepo flinkbot/pruef.js hat \"Wahrheits-Schicht\"\nfunk hat \"A-CLAUDE-77\"\n=== ENDE ===\nBELEG\nVon: ChatGPT\nrepo flinkbot/gibt-es-nicht.txt da\nfunk hat \"NUR-IM-BELEG\"\nrepo https://evil.example/x da\n=== ENDE ===\n";
+vorher = D.rufe.length; D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("BELEG: Wahres bekommt ✓, mit Uhrzeit und Absender", /\nBELEG-PRÜFUNG B-C-1300 · 13:26 · ✓ 3\/3 · von der Werkbank nachgerechnet, ohne KI · für Claude\n/.test(D.doc) && /Beleg B-C-1300 ✓ 3\/3/.test(r));
+t("BELEG: Falsches bekommt ✗ mit Grund; ein Beleg beweist sich nicht selbst", /\nBELEG-PRÜFUNG B-[a-z0-9]+ · 13:26 · ✗ 0\/3 · [^\n]*für ChatGPT\n\[1\] repo flinkbot\/gibt-es-nicht\.txt da → stimmt nicht \(Datei fehlt\)\n\[2\] funk hat "NUR-IM-BELEG" → stimmt nicht \(nicht gefunden\)\n\[3\] repo https:\/\/evil\.example\/x da → stimmt nicht \(Pfad nicht erlaubt\)/.test(D.doc));
+t("BELEG: 1× gelesen, 1× geschrieben, nur Atzes Repo abgerufen", zaehl(vorher, "/export") === 1 && zaehl(vorher, "docs.googleapis.com") === 1 && D.rufe.slice(vorher).every((x) => /googleapis\.com|raw\.githubusercontent\.com\/atzelarry-design\/atzelarry-design\.github\.io\/main\//.test(x)) && !D.rufe.some((x) => /evil/.test(x)));
+t("BELEG: Köder oberhalb des Markers wird nie geprüft", !/koeder/.test(D.rufe.join(" ")) && D.doc.split("BELEG-PRÜFUNG").length === 3);
+vorher = D.rufe.length; D.uhr = "2026-12-21 14:26"; r = ctx.takt();
+t("BELEG: nichts wird doppelt geprüft, kein Schreibzug ohne Anlass", r === "nichts Neues" && zaehl(vorher, "docs.googleapis.com") === 0 && zaehl(vorher, "raw.githubusercontent") === 0);
+SPRINT(); D.doc += "\nBELEG\nNr: B-VIEL\n" + [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => "repo flinkbot/datei" + i + ".txt da").join("\n") + "\n=== ENDE ===\n";
+vorher = D.rufe.length; D.uhr = "2026-12-21 13:26"; ctx.takt();
+t("BELEG: höchstens 8 Prüfzeilen und 6 Abrufe pro Lauf; der Rest heißt nicht prüfbar", zaehl(vorher, "raw.githubusercontent") === 6 && /BELEG-PRÜFUNG B-VIEL · 13:26 · ✗ 0\/8 \(2 nicht prüfbar\) · /.test(D.doc));
+SPRINT(); D.rohAus = true; D.doc += "\nBELEG\nNr: B-NETZ\nrepo flinkbot/pruef.js da\n=== ENDE ===\n"; D.uhr = "2026-12-21 13:26"; ctx.takt();
+t("BELEG: Repo nicht erreichbar heißt „?“, nie ✓", /BELEG-PRÜFUNG B-NETZ · 13:26 · \? 0\/1/.test(D.doc));
+SPRINT({ props: { GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST" } }); D.doc += AUF("Schotten-Probe") + "\nBELEG\nNr: B-X\nrepo flinkbot/pruef.js da\n=== ENDE ===\n"; ctx.FBPruef.belege = () => { throw new TypeError("kaputt"); };
+D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("Schotten: ein Fehler in der Beleg-Prüfung hält den Auftrag nicht auf", /erledigt/.test(r) && /Beleg-Prüfung übersprungen: kaputt/.test(r) && D.doc.includes("=== FLINK-BOT ERGEBNIS ==="));
+// 24 Funk-Handschlag (1.6): Beweis für Lesen und Schreiben, nie ein Extra-Schreibzug
+SPRINT(); vorher = D.rufe.length; D.uhr = "2026-12-21 12:26"; r = ctx.takt();
+t("Handschlag: ohne Anlass kein Schreibzug", r === "nichts Neues" && zaehl(vorher, "docs.googleapis.com") === 0 && !D.props.HAND);
+D.doc += "\nHANDSCHLAG?\n"; vorher = D.rufe.length; D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+const hc = JSON.parse(D.props.HAND).c[0], rueck = hc.split("").reverse().join("");
+t("Handschlag: auf Frage stellt die Werkbank einen Code und nennt ihre Fassung", /Handschlag gestellt/.test(r) && new RegExp("\\nHANDSCHLAG " + hc + " · Werkbank 1\\.6 · KIs: ").test(D.doc) && zaehl(vorher, "docs.googleapis.com") === 1 && !D.doc.includes(rueck + "“"));
+D.doc += "\nHANDSCHLAG ChatGPT " + rueck + "\nHANDSCHLAG Gemini " + hc + "\n"; vorher = D.rufe.length; D.uhr = "2026-12-21 14:26"; r = ctx.takt();
+t("Handschlag: richtige Antwort wird bestätigt, die abgeschriebene nicht", new RegExp("\\nKI\\|ChatGPT;liest\\+schreibt ✓;Handschlag " + hc + ";14:26 \\(von der Werkbank geprüft, ohne KI\\)").test(D.doc) && !/KI\|Gemini/.test(D.doc) && /Handschlag ✓ ChatGPT/.test(r) && zaehl(vorher, "docs.googleapis.com") === 1);
+ks = ctx.doGet({ parameter: { ki: "1" } }).s;
+t("Handschlag: KI-Status nennt bewiesene KIs", /\nKIS\|ChatGPT@14:26;Handschlag = liest und schreibt wirklich\n/.test(ks) && /\nUPDATE\|bewährt -\n/.test(ks));
+D.props.FENSTER = "9-18/25-35"; vorher = D.rufe.length; D.uhr = "2026-12-21 15:26"; r = ctx.takt();
+t("Handschlag: keine doppelte Bestätigung, keine neue Aufgabe ohne Frage", r === "nichts Neues" && zaehl(vorher, "docs.googleapis.com") === 0 && D.doc.split("KI|ChatGPT").length === 2);
+SPRINT({ props: { GEMINI_KEY: "AIzaTESTTESTTESTTESTTESTTEST" } }); D.doc += AUF("Mit Lebenszeichen"); vorher = D.rufe.length; D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("Handschlag: reist im Sprint einmal pro Stunde im selben Schreibzug mit (Lebenszeichen mit Fassung)", r.split(";").length === 1 && /erledigt/.test(r) && /\nHANDSCHLAG [A-Z2-9]{4} · Werkbank 1\.6 · /.test(D.doc) && zaehl(vorher, "docs.googleapis.com") === 1);
+({ D, ctx } = welt()); ctx.einrichten(); D.doc += "\nHANDSCHLAG?\n"; r = ctx.takt();
+t("Handschlag: außerhalb des Sprints nur mit Eigenschaft HANDSCHLAG = an", r === "nichts Neues" && !/HANDSCHLAG [A-Z2-9]{4} ·/.test(D.doc) && (D.props.HANDSCHLAG = "an", /Handschlag gestellt/.test(ctx.takt())));
+// 24b Staffel-Wächter (1.6): fehlt der Staffelstab der laufenden Stunde, meldet es die Werkbank einmal
+const MITBOARD = (kopf) => { SPRINT(); D.doc = D.doc.replace("FLINK-BOT FUNK\n", "ATZE: Stand.\n" + kopf + "\n+|etwas gebaut\nFLINK-BOT FUNK\n"); };
+MITBOARD("J@12:14/C"); vorher = D.rufe.length; D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("Staffel-Wächter: alter Staffelstab wird gemeldet", /Staffel-Wächter: Ausfall gemeldet/.test(r) && /\n!\|Ausfall 13 Uhr: Board zuletzt J@12:14\/C\. /.test(D.doc) && zaehl(vorher, "docs.googleapis.com") === 1);
+D.props.SLOT = ""; vorher = D.rufe.length; r = ctx.takt();
+t("Staffel-Wächter: nur einmal pro Stunde", !/Ausfall gemeldet/.test(r) && D.doc.split("!|Ausfall 13 Uhr").length === 2);
+MITBOARD("J@13:12/C"); D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("Staffel-Wächter: frischer Staffelstab – keine Meldung, kein Schreibzug", r === "nichts Neues" && !/Ausfall/.test(D.doc));
+MITBOARD("J@13:05/C\nJ@12:44/G"); D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("Staffel-Wächter: der jüngste Staffelstab zählt, egal in welcher Reihenfolge", r === "nichts Neues" && !/Ausfall/.test(D.doc));
+SPRINT(); D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("Staffel-Wächter: ohne J@-Zeile im Board passiert nichts", r === "nichts Neues" && !/Ausfall/.test(D.doc));
+SPRINT(); D.doc += "\nJ@09:00/C\n"; D.uhr = "2026-12-21 13:26"; r = ctx.takt();
+t("Staffel-Wächter: J@-Zeilen unter dem Marker zählen nicht (nur das Board)", r === "nichts Neues" && !/Ausfall/.test(D.doc));
+// 25 Schleudersitz (1.6): neue Fassung auf Bewährung, Rückfall über den Zwischenspeicher des Laders
+const NEU = { commit: "b".repeat(40), teile: [{ datei: "Schwarm.gs", sha256: "c".repeat(64) }, { datei: "Werkbank.gs", sha256: "d".repeat(64) }] }, ALT = { commit: "a".repeat(40), teile: [{ datei: "Schwarm.gs", sha256: "e".repeat(64) }, { datei: "Werkbank.gs", sha256: "f".repeat(64) }] };
+const LADER = (lauf) => { SPRINT(); ctx.wbFreigabe_ = () => lauf; ctx.WB_LADER = { commit: "1".repeat(40), teile: ALT.teile }; D.uhr = "2026-12-21 13:26"; };
+const wirft = () => { try { ctx.takt(); return ""; } catch (e) { return e.constructor.name + ": " + e.message; } };
+LADER(NEU); D.props.TAG = "null"; let wurf = wirft();
+t("Schleudersitz: Programmfehler einer unbewährten Fassung → Lader bekommt die Vorgänger-Fassung für 6 Stunden", /^TypeError/.test(wurf) && JSON.parse(D.cache.wb_freigabe).commit === ctx.WB_VORGAENGER.commit && D.cacheZeit.wb_freigabe === 21600 && D.props.SCHLECHT === NEU.commit && JSON.parse(D.props.SIGNAL).auf === ctx.WB_VORGAENGER.commit.slice(0, 7));
+t("Schleudersitz: der Fehler bleibt sichtbar (Lauf schlägt weiter fehl)", /^TypeError/.test(wurf));
+LADER(NEU); D.props.GUT = JSON.stringify(ALT); D.props.TAG = "null"; wirft();
+t("Schleudersitz: die zuletzt bewährte Fassung hat Vorrang vor der eingebauten", JSON.parse(D.cache.wb_freigabe).commit === ALT.commit);
+LADER(NEU); D.props.GUT = JSON.stringify(NEU); D.props.TAG = "null"; wurf = wirft();
+t("Schleudersitz: bewährte Fassung wird nie zurückgerollt, nur Signal", /^TypeError/.test(wurf) && !D.cache.wb_freigabe && !D.props.SCHLECHT && JSON.parse(D.props.SIGNAL).auf === "");
+LADER(NEU); D.docs429 = true; D.doc += "\nHANDSCHLAG?\n"; wurf = wirft();
+t("Schleudersitz: Drive-Limit ist kein Programmfehler – kein Rückfall", /^Error: Drive-Limit/.test(wurf) && !D.cache.wb_freigabe && !D.props.SCHLECHT);
+SPRINT(); D.uhr = "2026-12-21 13:26"; D.props.TAG = "null"; wurf = wirft();
+t("Schleudersitz: mit altem Lader (ohne Freigabe) passiert nichts Zusätzliches", /^TypeError/.test(wurf) && !D.cache.wb_freigabe && !D.props.SIGNAL);
+LADER(NEU); r = ctx.takt();
+t("Bewährung: nach einem vollständigen Lauf im Fenster gilt die Fassung als gut", JSON.parse(D.props.GUT).commit === NEU.commit && /\nUPDATE\|bewährt bbbbbbb\n/.test(ctx.doGet({ parameter: { ki: "1" } }).s));
+LADER(NEU); D.uhr = "2026-12-21 09:40"; ctx.takt();
+t("Bewährung: ein Lauf außerhalb des Fensters beweist nichts", !D.props.GUT);
+LADER(ALT); D.props.SCHLECHT = NEU.commit; D.roh = { "flinkbot/werkbank/freigabe.json": JSON.stringify(NEU) }; ctx.takt();
+t("Rückfall hält: steht die schlechte Fassung noch im Repo, wird die Sperre verlängert", JSON.parse(D.cache.wb_freigabe).commit === ALT.commit && D.props.SCHLECHT === NEU.commit);
+const FIX = { commit: "9".repeat(40), teile: NEU.teile }; LADER(ALT); D.props.SCHLECHT = NEU.commit; D.cache.wb_freigabe = JSON.stringify(ALT); D.roh = { "flinkbot/werkbank/freigabe.json": JSON.stringify(FIX) }; ctx.takt();
+t("Heilung: steht eine andere Freigabe im Repo, wird die Sperre gelöst und die neue Fassung bekommt ihre Bewährung", !("wb_freigabe" in D.cache) && !D.props.SCHLECHT);
+const vg = ctx.WB_VORGAENGER; let vgOk = ctx.wbFassungOk(vg);
+try { const cp = require("child_process"), cr = require("crypto"), zeig = (d) => cr.createHash("sha256").update(cp.execFileSync("git", ["show", vg.commit + ":flinkbot/werkbank/" + d], { cwd: path.join(__dirname, "..", ".."), stdio: ["ignore", "pipe", "ignore"] })).digest("hex"); vgOk = vgOk && zeig("Schwarm.gs") === vg.teile[0].sha256 && zeig("Werkbank.gs") === vg.teile[1].sha256; } catch (e) { /* ohne Git-Verlauf nur die Form */ }
+t("Schleudersitz: die eingebaute Vorgänger-Fassung ist eine echte frühere Freigabe", vgOk);
 console.log(ok + " von " + n + " Werkbank-Tests bestanden");
 process.exit(ok === n ? 0 : 1);
