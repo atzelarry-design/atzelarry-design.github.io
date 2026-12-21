@@ -1,3 +1,11 @@
+# Trainer 2.0 · Aktueller Einstieg
+
+[Claude – Auftrag C1 bis C5](CLAUDE-AUFTRAG.md) · [Trainer öffnen](https://atzelarry-design.github.io/flinkbot/trainer/)
+
+Bei vorhandenem Altstand zuerst „Entsperren“. Mit „Plan lesen & starten“ die öffentlichen Dateien abgleichen und anschließend die lokalen Runden ausführen. Bei „Fehler absichtlich einbauen“ wird nur eine Kopie verändert. Sechs bekannte Rezepte, kein selbstständiges Einbauen beliebigen Codes. 34 lokale Beispiele, zusätzlich 22 separat definierte Erwartungen im Node-Labor. Der Empfänger eines Downloads muss dessen tatsächlichen Inhalt prüfen. Keine blinde Abnahme.
+
+## Historische Übergabe 1.0
+
 # FLINK-BOT Trainer • Übergabe an die nächste Entwicklungsrunde
 
 Anwendung https://atzelarry-design.github.io/flinkbot/trainer/
