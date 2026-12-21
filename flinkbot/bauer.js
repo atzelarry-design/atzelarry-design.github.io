@@ -192,7 +192,39 @@
       ende: function (d) { var a = [], g = B.saetze(d.y1a).concat(B.saetze(d.y1b)), h = B.saetze(d.y0a).concat(B.saetze(d.y0b)); g.forEach(function (t) { a.push([t, 1]); }); h.forEach(function (t) { a.push([t, 0]); }); return { text: g.length + " Umlenk-Sätze und " + h.length + " harmlose Sätze geschrieben.", saetze: g.length >= 5 && h.length >= 5 ? a : [] }; } }];
   B.besterStil = function (d) { var p = B.STILE.map(function (s, j) { return B.UEBEN.filter(function (f, i) { return f[1](d["u" + j + "_" + i] || ""); }).length; }), b = 0; p.forEach(function (x, j) { if (x > p[b]) b = j; }); return b; };
   B.naechsterSchritt = function (a, d) { return a.schritte(d).filter(function (x) { return d[x.k] === undefined; })[0] || null; };
+  /* ---------- Turbo: offene Schritte in Gruppen. Was verglichen wird, beantwortet immer dasselbe Gehirn, sonst wäre der Vergleich unfair. ---------- */
+  B.gruppen = function (a, d) {
+    var g = {}, folge = [];
+    a.schritte(d).forEach(function (s) { var k = a.id === "T12" ? s.k : s.k.charAt(0) === "u" ? "u" + s.k.split("_")[1] : s.k.charAt(0) === "b" ? "b" + s.k.split("_")[1] : "p" + s.k.slice(1); if (!g[k]) { g[k] = []; folge.push(k); } g[k].push(s); });
+    return folge.map(function (k) { return g[k]; }).filter(function (l) { return l.some(function (s) { return d[s.k] === undefined; }); });
+  };
+  /* Alle Gehirne arbeiten gleichzeitig aus einem Stapel. Fällt eines aus, legt es seine Gruppe zurück und ein anderes übernimmt.
+     o: {frage(m, schritt) -> {t, tok}, fertig(gruppe, antworten, m), voll(m, fehler), pause ms, bis Zeitpunkt} */
+  B.staffel = function (gehirne, gruppen, o) {
+    var stapel = gruppen.map(function (g) { return { g: g, nicht: {} }; }), offen = stapel.length, gut = 0, rufe = 0, ohne = 0, warten = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+    function bahn(m) {
+      var pech = 0;
+      function los() {
+        if (!offen || (o.bis && Date.now() > o.bis)) return Promise.resolve();
+        var i = stapel.findIndex(function (x) { return !x.nicht[m.id]; });
+        if (i < 0) return stapel.length || !ohne ? Promise.resolve() : warten(250).then(los);
+        var x = stapel.splice(i, 1)[0], ant = [], j = 0; ohne++;
+        function schritt() {
+          if (j >= x.g.length) return Promise.resolve();
+          rufe++; return Promise.resolve(o.frage(m, x.g[j])).then(function (r) { ant.push(r); j++; return j < x.g.length ? warten(o.pause || 0).then(schritt) : 0; });
+        }
+        return schritt().then(function () { ohne--; offen--; gut++; pech = 0; o.fertig(x.g, ant, m); return warten(o.pause || 0).then(los); }, function (e) {
+          ohne--; x.nicht[m.id] = 1; stapel.push(x); pech++;
+          if (o.voll(m, e) || pech >= 2) return;
+          return warten(o.pause || 0).then(los);
+        });
+      }
+      return los();
+    }
+    return Promise.all(gehirne.map(bahn)).then(function () { return { gut: gut, rufe: rufe, offen: offen }; });
+  };
+  B.pausenZeit = function (status, wieOft) { return status === 429 || status === 503 ? [1, 5, 20, 60][Math.min(3, wieOft | 0)] * 60000 : 6 * 36e5; };
   /* Was das Handy nicht allein kann, mit Grund */
-  B.BRAUCHT = { W: "Sammelpunkt, kein eigener Bau", K10: "große fremde Programmteile, baut Claude ein", K13: "nur bei Bedarf", K29: "neues Konto nötig, nur mit dir", K30: "Umbau der Oberfläche, baut Claude", K31: "erst bei Bezahlschlüssel, du willst 0 €", K33: "Messung über mehrere Tage", K34: "braucht dein iPhone 7", K47: "braucht mehr Lernbuch-Beispiele und ein Konto", K60: "großer Download, baut Claude ein", K78: "erst nach iPhone-Prüfung", A0: "andere KIs müssen mitmachen", A8: "läuft in der App schon (Schleuse), Werkbank baut Claude", A10: "du müsstest etwas bei Google freigeben", A11: "braucht erst viele echte Duelle", REV04: "nur du kannst es am iPhone zeigen", REV05: "braucht erst mehr erledigte Arbeit", T09: "nur du kannst es am iPhone zeigen" };
+  B.BRAUCHT = { W: "Sammelpunkt, kein eigener Bau", K10: "große fremde Programmteile, baut Claude ein", K13: "nur bei Bedarf", K29: "neues Konto nötig, nur mit dir", K30: "Umbau der Oberfläche, baut Claude", K31: "erst bei Bezahlschlüssel, du willst 0 €", K33: "Messung läuft im Turbo schon mit, braucht mehrere Tage", K34: "braucht dein iPhone 7", K47: "braucht mehr Lernbuch-Beispiele und ein Konto", K60: "großer Download, baut Claude ein", K78: "erst nach iPhone-Prüfung", A0: "andere KIs müssen mitmachen", A8: "läuft in der App schon (Schleuse), Werkbank baut Claude", A10: "du müsstest etwas bei Google freigeben", A11: "braucht erst viele echte Duelle", REV04: "nur du kannst es am iPhone zeigen", REV05: "braucht erst mehr erledigte Arbeit", T09: "nur du kannst es am iPhone zeigen" };
   if (typeof module !== "undefined" && module.exports) module.exports = B; else w.FBBau = B;
 })(typeof window !== "undefined" ? window : this);

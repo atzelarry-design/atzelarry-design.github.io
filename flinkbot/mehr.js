@@ -122,6 +122,7 @@
   /* Ist der Fehler vorübergehend (Netz, Limit, Überlast, Zeit)? Dann zählt er nie als Fehlversuch. */
   X.voruebergehend = function (t, online) { return online === false || /fetch|network|netz|load failed|verbindung|abort|abgebrochen|zeit|timeout|limit|quota|\b(408|409|425|429|5\d\d)\b|überlast|overload|unavailable|exhausted/i.test(String(t || "")); };
   /* Wartezeit nach n Fehlern in Folge: 1, 2, 5, 10, dann immer 15 Minuten */
+  X.grund = function (t) { t = String(t || ""); return /quota|limit|exceeded|exhausted|\b429\b/i.test(t) ? "Das Gratis-Limit ist gerade erreicht" : /overload|unavailable|\b503\b/i.test(t) ? "Das Gratis-Gehirn ist überlastet" : /failed to fetch|load failed|network/i.test(t) ? "Das Netz war kurz weg" : t.slice(0, 80); };
   X.wartezeit = function (n) { return [0, 1, 2, 5, 10, 15][Math.min(5, Math.max(0, n | 0))] * 60000; };
   /* Leises Rauschen als WAV, damit das iPhone die App als Tonwiedergabe wach hält. Ende und Anfang gehen weich ineinander über. */
   X.rauschen = function (sek, rate) {

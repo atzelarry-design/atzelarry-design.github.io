@@ -750,3 +750,13 @@ Kein iPhone-Lauf. Zwei Home-Bildschirm-Symbole haben getrennte Speicher, darum i
 - **Bausteine:** A7 K7 K8 K3 V13 K16 A1 A2 A3 A4 A5 A6 A9 A12 D3a. Sie decken den Kern des Schritts für die App ab, nicht die Werkbank. **Nachtaufgaben:** G1 (Gehirn allein gegen FLINK-BOT, nicht gegen Claude), T10 mit REV03, K55, T12.
 - **Ersatzteile:** bau-reserve.js (von Claude) springt nach 6 Fehlversuchen ein und wird im Pult so benannt.
 - **Neuer Baustein:** Auftrag in bauer.js, Ersatzteil in bau-reserve.js, Einbaustelle in index.html, dann node flinkbot/tests/bauer.tests.js.
+
+## 40. Neue Reihenfolge, Abnahme am Gerät und Turbo (5.1, 21.12.2026)
+
+Reihenfolge ab jetzt: erst prüfen, was gebaut ist (kostet kein Limit), dann bauen, dann Baupläne. Messungen, die Tage brauchen (K33), laufen sofort nebenbei mit.
+- **Abnahme** (`abnahme.js`, `abnahme.html`): prüft gebaute Schritte an der echten App in einem Probefenster mit eigenem Speicher und nachgestelltem Gehirn. Läuft einmal je Version als Erstes nach „Los“. Beweist die Funktion, nicht die Güte echter Antworten (die misst G1). Neue Funktion gebaut: eine Zeile in `X.LISTE` ergänzen.
+- **Turbo** (`FBBau.staffel`, `turboSchub`): alle Gratis-Gehirne arbeiten gleichzeitig aus einem Stapel. Volles Gehirn macht 1/5/20/60 Minuten Pause, ein anderes übernimmt. Was verglichen wird, beantwortet immer dasselbe Gehirn.
+- **Websuche hat ein eigenes, kleineres Gratis-Limit.** Ist sie voll, fragt die App ohne Suche weiter (außer bei Fragen zu Aktuellem).
+- Gefunden durch die Abnahme: `frageMitErsatz` ohne Optionen stürzte bei vollem Limit ab. Behoben.
+- Pult zählt: abgenommen (✅ in plan.json, bleibt Atzes Sache) + am Handy geprüft + im Labor geprüft + vom Handy gebaut.
+- Googles KI-Modus wird nicht automatisiert: kein Zugang für Programme, automatische Abfragen sind verboten.
