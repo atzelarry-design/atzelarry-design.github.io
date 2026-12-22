@@ -736,7 +736,7 @@
      "name": "Wahrheits-Schicht: Abnahme + BELEG-Prüfung (Code rechnet nach, ohne KI)",
      "s": "lauf",
      "p": "repo flinkbot/pruef.js da; repo flinkbot/werkbank/Werkbank.gs hat \"function wbBelege\"; repo flinkbot/werkbank/Werkbank.gs hat \"a.abnahme\"; test pruef.tests.js",
-     "b": "✗ 3/4"
+     "b": "✓ 4/4"
     },
     {
      "id": "A14",
@@ -764,7 +764,7 @@
      "name": "Selbstprüfendes Wissen: flinkbot/pruef/*.txt gegen den Code",
      "s": "lauf",
      "p": "repo flinkbot/pruef/wissen.txt da; repo flinkbot/pruef/portal.txt da; test pruef.tests.js",
-     "b": "✗ 2/3"
+     "b": "✓ 3/3"
     },
     {
      "id": "A18",
@@ -791,7 +791,7 @@
      "name": "Vollständiger lokaler Testdurchlauf",
      "s": "lauf",
      "p": "test werkbank.tests.js; test pruef.tests.js; test schleuse.tests.js; test lader.tests.js",
-     "b": "✗ 3/4"
+     "b": "✓ 4/4"
     },
     {
      "id": "P02",
