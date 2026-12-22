@@ -67,6 +67,58 @@
     "e ist {wort: Text, liste: Liste von Wörtern}. Gib die Wörter aus liste zurück (Reihenfolge und Schreibweise wie in liste), die sich auf wort reimen. Reimteil eines Wortes: klein schreiben, ß=ss, ä=e, äu=eu, ai=ei. Vokalgruppe = zusammenhängende Vokale (a e i o u ö ü y). Endet das Wort auf e, en, er, el oder es UND gibt es vor diesem letzten e noch eine Vokalgruppe (durch mindestens einen Konsonanten getrennt), beginnt der Reimteil bei dieser vorletzten Vokalgruppe, sonst bei der letzten Vokalgruppe. Zwei Wörter reimen sich, wenn ihre Reimteile gleich sind und die Wörter (klein geschrieben) verschieden sind. Doppelte in der liste nur einmal.",
     [[{ wort: "Haus", liste: ["Maus", "Hose", "Applaus", "Haus"] }, ["Maus", "Applaus"]], [{ wort: "gehen", liste: ["sehen", "laufen"] }, ["sehen"]]],
     [["leere Liste", { wort: "Haus", liste: [] }, []], ["zweisilbig", { wort: "Liebe", liste: ["Triebe", "Lampe", "Siebe", "Tube"] }, ["Triebe", "Siebe"]], ["ß und ss", { wort: "Fass", liste: ["Spaß", "Hass"] }, ["Spaß", "Hass"]], ["ä wie e", { wort: "Bett", liste: ["nett", "Brett", "Blatt"] }, ["nett", "Brett"]], ["äu wie eu", { wort: "Bäume", liste: ["Träume", "Räume", "Reime"] }, ["Träume", "Räume"]], ["nur gleiche Endung reicht nicht", { wort: "Lampe", liste: ["Suppe", "Rampe"] }, ["Rampe"]], ["doppelt", { wort: "rot", liste: ["Brot", "Brot", "Not"] }, ["Brot", "Not"]], ["kurzes Wort mit e am Ende", { wort: "See", liste: ["Tee", "Schnee", "Sofa"] }, ["Tee", "Schnee"]]]);
+  /* ---------- Gießerei (Runde 2): Rezepte. Häufige kleine Aufgaben beantwortet danach der Code, ganz ohne Gehirn und Limit.
+     e ist immer der ganze Text, die Antwort ein fertiger Satz. "" heißt: passt nicht, dann antwortet das Gehirn. muster ist der Vorfilter. ---------- */
+  function rz(id, name, muster, nutzen, auftrag, bsp, geheim) { b(id, name, nutzen, "e ist ein Text. " + auftrag + " Groß/klein beim Schlüsselwort egal, Leerzeichen am Rand egal. Passt der Text nicht zur Form, gib \"\" zurück.", bsp, geheim); L[L.length - 1].muster = muster; L[L.length - 1].rezept = true; }
+  var GELD = "Beträge haben höchstens 2 Nachkommastellen mit Komma, ohne Tausenderpunkt. Ausgabe immer mit genau 2 Nachkommastellen und Komma, kaufmännisch gerundet.";
+  rz("R01", "Rechnung teilen", /^teile\s/i, "„Teile 82,50 Euro durch 3“, auch „mit 10 % Trinkgeld“.",
+    "Form: 'Teile BETRAG Euro durch ANZAHL', dahinter wahlweise ' mit PROZENT % Trinkgeld'. ANZAHL ist eine ganze Zahl ab 1. Das Trinkgeld wird zuerst auf den Betrag geschlagen. Gib 'Jeder zahlt X Euro.' zurück. " + GELD,
+    [["Teile 82,50 Euro durch 3", "Jeder zahlt 27,50 Euro."], ["Teile 100 Euro durch 4 mit 10 % Trinkgeld", "Jeder zahlt 27,50 Euro."]],
+    [["leer", "", ""], ["durch null", "Teile 10 Euro durch 0", ""], ["gerundet", "teile 10 euro durch 3", "Jeder zahlt 3,33 Euro."], ["aufgerundet", "Teile 20 Euro durch 3", "Jeder zahlt 6,67 Euro."], ["Prozent ohne Leerzeichen", "Teile 50 Euro durch 2 mit 5% Trinkgeld", "Jeder zahlt 26,25 Euro."], ["anderer Satz", "Teile den Text in Absätze", ""]]);
+  rz("R02", "Rabatt", /rabatt auf/i, "„20 % Rabatt auf 80 Euro“.",
+    "Form: 'PROZENT % Rabatt auf BETRAG Euro'. PROZENT von 0 bis 100. Gib 'Du zahlst X Euro und sparst Y Euro.' zurück. " + GELD,
+    [["20 % Rabatt auf 80 Euro", "Du zahlst 64,00 Euro und sparst 16,00 Euro."]],
+    [["leer", "", ""], ["ohne Leerzeichen, Komma", "15% rabatt auf 19,99 Euro", "Du zahlst 16,99 Euro und sparst 3,00 Euro."], ["über 100", "120 % Rabatt auf 5 Euro", ""], ["alles gratis", "100 % Rabatt auf 5 Euro", "Du zahlst 0,00 Euro und sparst 5,00 Euro."], ["Frage", "Gibt es Rabatt auf Schuhe?", ""]]);
+  rz("R03", "Notenschnitt", /^notenschnitt/i, "„Notenschnitt: 2 3 1,3“.",
+    "Form: 'Notenschnitt:' und danach Noten, durch Leerzeichen getrennt, Komma ist das Dezimalzeichen. Jede Note liegt von 1 bis 6. Gib 'Schnitt X aus N Noten.' zurück, X mit genau 2 Nachkommastellen und Komma. Bei N gleich 1 heißt es 'aus 1 Note.'. Ist ein Eintrag keine Note von 1 bis 6, gib \"\" zurück.",
+    [["Notenschnitt: 2 3 1", "Schnitt 2,00 aus 3 Noten."]],
+    [["leer", "Notenschnitt:", ""], ["Komma", "notenschnitt: 1,3  2,7", "Schnitt 2,00 aus 2 Noten."], ["eine Note", "Notenschnitt: 4", "Schnitt 4,00 aus 1 Note."], ["ungültige Note", "Notenschnitt: 2 7", ""], ["Wort dabei", "Notenschnitt: 2 gut", ""], ["gerundet", "Notenschnitt: 1 2 2", "Schnitt 1,67 aus 3 Noten."]]);
+  rz("R04", "Sortieren", /^sortiere:/i, "„Sortiere: Birne, Apfel, Kiwi“.",
+    "Form: 'Sortiere:' und danach Einträge, getrennt durch Komma oder Zeilenumbruch. Leerzeichen am Rand jedes Eintrags entfernen, leere Einträge weglassen. Alphabetisch sortieren, Groß/klein egal, ä wie a, ö wie o, ü wie u, ß wie ss. Doppelte behalten. Mit ', ' verbunden zurückgeben.",
+    [["Sortiere: Birne, Apfel, Kiwi", "Apfel, Birne, Kiwi"]],
+    [["leer", "Sortiere:", ""], ["Zeilen", "sortiere:\nZug\nauto\n\nBus", "auto, Bus, Zug"], ["Umlaut", "Sortiere: Zebra, Äpfel, Banane", "Äpfel, Banane, Zebra"], ["doppelt", "Sortiere: b,a,b", "a, b, b"], ["anderer Satz", "Sortiere bitte mein Zimmer", ""]]);
+  rz("R05", "Doppelte weg", /^ohne doppelte:/i, "„Ohne Doppelte: Milch, Brot, milch“.",
+    "Form: 'Ohne Doppelte:' und danach Einträge, getrennt durch Komma oder Zeilenumbruch. Leerzeichen am Rand entfernen, leere weglassen. Von gleichen Einträgen (Groß/klein egal) nur den ersten behalten, Reihenfolge bleibt. Mit ', ' verbunden zurückgeben.",
+    [["Ohne Doppelte: Milch, Brot, milch", "Milch, Brot"]],
+    [["leer", "Ohne Doppelte:", ""], ["Zeilen", "ohne doppelte:\na\nb\n\nA\nc", "a, b, c"], ["Leerzeichen", "Ohne Doppelte:  x , x,y ", "x, y"], ["nichts doppelt", "Ohne Doppelte: 1, 2", "1, 2"], ["ohne Doppelpunkt", "Ohne Doppelte geht es auch", ""]]);
+  rz("R06", "Wörter zählen", /^zähle:/i, "„Zähle:“ und dahinter dein Text.",
+    "Form: 'Zähle:' und danach ein Text (auch mehrere Zeilen). Ein Wort ist ein durch Leerraum getrenntes Stück mit mindestens einem Buchstaben oder einer Ziffer. Zeichen = Länge des Textes ohne Leerraum am Rand. Gib 'N Wörter, M Zeichen.' zurück, bei genau einem Wort '1 Wort, M Zeichen.'. Ist der Text leer, gib \"\" zurück.",
+    [["Zähle: Hallo du da", "3 Wörter, 11 Zeichen."]],
+    [["leer", "Zähle:   ", ""], ["ein Wort", "zähle: Haus", "1 Wort, 4 Zeichen."], ["Strich ist kein Wort", "Zähle: eins – zwei", "2 Wörter, 11 Zeichen."], ["zwei Zeilen", "Zähle: a\nb", "2 Wörter, 3 Zeichen."], ["Umlaut am Anfang", "Zähle: Öl", "1 Wort, 2 Zeichen."]]);
+  rz("R07", "Römische Zahlen", /^römisch\s/i, "„Römisch 2026“ oder „Römisch MMXXVI“.",
+    "Form: 'Römisch' und danach genau ein Wert: entweder eine ganze Zahl von 1 bis 3999 oder eine gültige römische Zahl (Groß/klein egal). Gib den jeweils anderen Wert als Text zurück, römische Zahlen groß. Ungültige Schreibweisen wie IIII oder IC ergeben \"\".",
+    [["Römisch 2026", "MMXXVI"], ["Römisch MMXXVI", "2026"]],
+    [["leer", "Römisch ", ""], ["vier und neun", "römisch 1949", "MCMXLIX"], ["klein", "Römisch xiv", "14"], ["ungültig", "Römisch IIII", ""], ["ungültig zwei", "Römisch IC", ""], ["zu groß", "Römisch 4000", ""], ["null", "Römisch 0", ""], ["Satz", "Römisch essen gehen", ""]]);
+  rz("R08", "Silben zählen", /^silben:/i, "„Silben:“ und deine Zeilen, gut für Reime und Rap.",
+    "Form: 'Silben:' und danach eine oder mehrere Zeilen. Gib jede nicht leere Zeile (ohne Leerraum am Rand) mit ' (N)' dahinter zurück, mit Zeilenumbruch verbunden. N = Zahl der Vokale (a e i o u ä ö ü y, Groß/klein egal), wobei diese Paare zusammen nur einmal zählen: ie, ei, ai, au, äu, eu, aa, ee, oo. Von links nach rechts lesen, ein Paar verbraucht beide Buchstaben.",
+    [["Silben: Hallo Haus", "Hallo Haus (3)"]],
+    [["leer", "Silben:", ""], ["zwei Zeilen", "silben: Der Beat ist laut\n\nich bleibe wach", "Der Beat ist laut (5)\nich bleibe wach (4)"], ["ie und ei", "Silben: Liebe Eier", "Liebe Eier (4)"], ["groß geschrieben", "Silben: ÄUSSERE", "ÄUSSERE (3)"], ["ohne Vokal", "Silben: Pst", "Pst (0)"], ["drei Vokale", "Silben: Treue", "Treue (2)"]]);
+  rz("R09", "Zahlen auswerten", /^summe:/i, "„Summe: 3,50; 2; 10“ rechnet Summe und Durchschnitt.",
+    "Form: 'Summe:' und danach Zahlen, getrennt durch Semikolon oder Zeilenumbruch. Komma ist das Dezimalzeichen, ein Minus davor ist erlaubt, leere Einträge weglassen. Gib 'Summe X, Durchschnitt Y, kleinste K, größte G.' zurück, alle vier mit genau 2 Nachkommastellen und Komma. Ist ein Eintrag keine Zahl, gib \"\" zurück.",
+    [["Summe: 3,50; 2; 10", "Summe 15,50, Durchschnitt 5,17, kleinste 2,00, größte 10,00."]],
+    [["leer", "Summe:", ""], ["Minus", "summe: -5; 5", "Summe 0,00, Durchschnitt 0,00, kleinste -5,00, größte 5,00."], ["Zeilen", "Summe:\n1\n2\n", "Summe 3,00, Durchschnitt 1,50, kleinste 1,00, größte 2,00."], ["Wort dabei", "Summe: 3; drei", ""], ["eine Zahl", "Summe: 7", "Summe 7,00, Durchschnitt 7,00, kleinste 7,00, größte 7,00."]]);
+  rz("R10", "Kalenderwoche", /^kalenderwoche\s/i, "„Kalenderwoche 22.12.2026“.",
+    "Form: 'Kalenderwoche TT.MM.JJJJ' (Tag und Monat auch einstellig). Berechne die Kalenderwoche nach ISO 8601: Wochen beginnen am Montag, Woche 1 ist die mit dem ersten Donnerstag des Jahres. Gib 'Kalenderwoche N.' zurück. Gibt es das Datum nicht, gib \"\" zurück. Rechne mit Date.UTC, nicht mit Ortszeit.",
+    [["Kalenderwoche 22.12.2026", "Kalenderwoche 52."]],
+    [["leer", "Kalenderwoche ", ""], ["Neujahr in alter Woche", "Kalenderwoche 1.1.2027", "Kalenderwoche 53."], ["Silvester in neuer Woche", "kalenderwoche 31.12.2024", "Kalenderwoche 1."], ["falsches Datum", "Kalenderwoche 30.02.2026", ""], ["erster Montag", "Kalenderwoche 5.1.2026", "Kalenderwoche 2."]]);
+  rz("R11", "Zeitspanne", /^von\s+\d/i, "„Von 8:15 bis 16:45“.",
+    "Form: 'Von H:MM bis H:MM', dahinter wahlweise ' Uhr'. Stunden 0 bis 23, Minuten 00 bis 59. Liegt das Ende vor dem Anfang, geht es über Mitternacht. Gib 'X Stunden Y Minuten.' zurück, bei 1 'Stunde' oder 'Minute'. Ein Teil mit 0 wird weggelassen. Sind beide Zeiten gleich, gib '0 Minuten.' zurück.",
+    [["Von 8:15 bis 16:45", "8 Stunden 30 Minuten."]],
+    [["leer", "", ""], ["über Mitternacht", "von 22:00 bis 6:00 Uhr", "8 Stunden."], ["Einzahl", "Von 8:00 bis 9:01", "1 Stunde 1 Minute."], ["nur Minuten", "Von 08:00 bis 08:20", "20 Minuten."], ["gleich", "Von 5:00 bis 5:00", "0 Minuten."], ["falsche Zeit", "Von 8:75 bis 9:00", ""], ["anderer Satz", "Von 1990 bis 2000 lebte er dort", ""]]);
+  rz("R12", "Einkauf zusammenzählen", /^einkauf:/i, "„Einkauf: 2 Milch, 1 Brot, 3 Milch“.",
+    "Form: 'Einkauf:' und danach Einträge, getrennt durch Komma oder Zeilenumbruch. Ein Eintrag ist 'ANZAHL Name' oder nur 'Name' (dann Anzahl 1), ANZAHL ist eine ganze Zahl. Gleiche Namen (Groß/klein egal) zusammenzählen, Schreibweise und Reihenfolge vom ersten Vorkommen. Gib 'ANZAHL Name' mit ', ' verbunden zurück.",
+    [["Einkauf: 2 Milch, 1 Brot, 3 Milch", "5 Milch, 1 Brot"]],
+    [["leer", "Einkauf:", ""], ["ohne Anzahl", "einkauf: Brot, brot, 2 Eier", "2 Brot, 2 Eier"], ["Zeilen", "Einkauf:\n10 Eier\n\nSalz", "10 Eier, 1 Salz"], ["Name aus zwei Wörtern", "Einkauf: 2 rote Äpfel, 1 Rote Äpfel", "3 rote Äpfel"], ["ohne Doppelpunkt", "Einkauf war teuer", ""]]);
   B.LISTE = L;
   B.finde = function (id) { return L.filter(function (x) { return x.id === id; })[0] || null; };
 

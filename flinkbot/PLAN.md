@@ -770,3 +770,19 @@ Reihenfolge ab jetzt: erst prüfen, was gebaut ist (kostet kein Limit), dann bau
 - A0, REV05: Nachtaufgaben. REV04, T09: Belege sammelt das iPhone im Betrieb selbst (`fb_belege`).
 - Anders gelöst als geplant: K29 (Handy-Gehirn statt Cloudflare-Konto), K47 (Training im Handy statt Colab), K34 (Messseite `altgeraet.html`, Urteil erst nach Öffnen auf dem iPhone 7).
 - Noch nicht am echten iPhone belegt: Handy-Gehirn im Lauf, LFM3, Handy-Schwarm, Klick-Lotse mit echtem Gehirn.
+
+## 42. Gießerei, Runde 2 (5.3, 22.12.2026) und Später-Liste
+
+Atze am 22.12.2026 im Chat: Gutes aus dem DIAMANT-Plan sofort übernehmen, Späteres merken, das Handy baut selbst.
+
+**Jetzt übernommen**
+- Rezepte R01 bis R12 (`rz(...)` in `bauer.js`): Das Handy schreibt, prüft und baut sie selbst. Sie gelten erst, wenn sie auf dem Gerät gebaut sind. Alle Gehirne schreiben gleichzeitig, die Sandbox prüft einzeln. Neues Rezept: Auftrag in `bauer.js`, Ersatzteil in `bau-reserve.js`, Schritt in `plan.json`.
+- Antikörper (`antikoerper`): Korrekturen werden täglich nachgeprüft.
+- Bericht (`pultBericht`): Knopf im Pult und Funk. Nie Gespräche, Fragen oder Schlüssel.
+
+**Später-Liste (wann ist es Zeit?)**
+- Kurzbefehle und Ordner auf dem iPhone (DIAMANT 3): wenn Atze Notizen oder Dateien ohne Öffnen der App schicken will. Anleitung liegt in `kurzbefehle.md`.
+- Rezepte aus Atzes eigenen häufigen Fragen: wenn etwa 50 echte Fragen im Handy liegen.
+- Weitere Gratis-Anbieter (DIAMANT 1): wenn der Bericht an drei Tagen „voll“ bei allen Gehirnen zeigt. Neues Konto nur mit Atzes Ja.
+- MCP-Server (DIAMANT 4): erst wenn eine andere KI FLINK-BOT regelmäßig nutzt, und nur ohne Kreditkarte.
+- Kaggle-Rechenzeit (DIAMANT 5): erst wenn das Training im Handy an Grenzen stößt. Neues Konto nur mit Atzes Ja.

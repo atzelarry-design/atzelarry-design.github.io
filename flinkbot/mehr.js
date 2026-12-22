@@ -130,6 +130,17 @@
     }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
     return { text: neu, gespart: t.length - neu.length };
   };
+  /* Interne Sätze der Zusammenführung („Vorschlag A“) gehören nicht in die fertige Antwort */
+  X.ohneIntern = function (t, frage) {
+    t = String(t || ""); if (/vorschlag|vorschläge/i.test(String(frage || "")) || !/Vorschl(ag|äge[n]?) [A-F]\b/.test(t) || /```/.test(t)) return t;
+    var neu = t.replace(/ ?\([^()]*Vorschl(?:ag|äge[n]?) [A-F]\b[^()]*\)/g, "").split("\n").map(function (z) { return /Vorschl(ag|äge[n]?) [A-F]\b/.test(z) ? z.split(/(?<=[.!?])\s+/).filter(function (s) { return !/Vorschl(ag|äge[n]?) [A-F]\b/.test(s); }).join(" ") : z; }).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    return neu.length > t.length * 0.3 ? neu : t;
+  };
+  /* Steht das Gelernte in der Antwort? Vergleicht die Wörter der Korrektur, die nicht schon in der Frage stehen. */
+  X.sitzt = function (frage, korrektur, antwort) {
+    var w = function (t) { return (String(t || "").toLowerCase().match(/[\p{L}\d]+/gu) || []); }, leer = " nein falsch stimmt richtig nicht das ist sind war der die den dem ein eine einen mein meine dein deine ich du es er sie und oder doch sondern heißt heisst hat habe zu im in am an von auf mit für aber auch so ja quatsch ", f = w(frage), k = w(korrektur).filter(function (x, i, a) { return leer.indexOf(" " + x + " ") < 0 && f.indexOf(x) < 0 && a.indexOf(x) === i; }), a = " " + w(antwort).join(" ") + " ";
+    if (!k.length) return true; return k.filter(function (x) { return a.indexOf(x.length > 5 ? x.slice(0, -1) : " " + x + " ") >= 0; }).length >= k.length / 2;
+  };
   X.grund = function (t) { t = String(t || ""); return /quota|limit|exceeded|exhausted|\b429\b/i.test(t) ? "Das Gratis-Limit ist gerade erreicht" : /overload|unavailable|\b503\b/i.test(t) ? "Das Gratis-Gehirn ist überlastet" : /failed to fetch|load failed|network/i.test(t) ? "Das Netz war kurz weg" : t.slice(0, 80); };
   X.wartezeit = function (n) { return [0, 1, 2, 5, 10, 15][Math.min(5, Math.max(0, n | 0))] * 60000; };
   /* Leises Rauschen als WAV, damit das iPhone die App als Tonwiedergabe wach hält. Ende und Anfang gehen weich ineinander über. */

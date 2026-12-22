@@ -1,5 +1,5 @@
 {
- "stand": "21.12.2026 23:10",
+ "stand": "22.12.2026 05:55",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -984,6 +984,93 @@
      "id": "T12",
      "name": "Übungssätze vom Lehrer: ein Gratis-Gehirn schreibt neues Übungsmaterial für schwache Stellen; die Gegenprobe bleibt blind und entscheidet",
      "s": "offen"
+    }
+   ]
+  },
+  {
+   "id": "GI",
+   "name": "Gießerei: Runde 2, das Handy baut Rezepte (22.12.2026)",
+   "schritte": [
+    {
+     "id": "R01",
+     "name": "Rezept Rechnung teilen: „Teile 82,50 Euro durch 3“, auch „mit 10 % Trinkgeld“.",
+     "s": "offen"
+    },
+    {
+     "id": "R02",
+     "name": "Rezept Rabatt: „20 % Rabatt auf 80 Euro“.",
+     "s": "offen"
+    },
+    {
+     "id": "R03",
+     "name": "Rezept Notenschnitt: „Notenschnitt: 2 3 1,3“.",
+     "s": "offen"
+    },
+    {
+     "id": "R04",
+     "name": "Rezept Sortieren: „Sortiere: Birne, Apfel, Kiwi“.",
+     "s": "offen"
+    },
+    {
+     "id": "R05",
+     "name": "Rezept Doppelte weg: „Ohne Doppelte: Milch, Brot, milch“.",
+     "s": "offen"
+    },
+    {
+     "id": "R06",
+     "name": "Rezept Wörter zählen: „Zähle:“ und dahinter dein Text.",
+     "s": "offen"
+    },
+    {
+     "id": "R07",
+     "name": "Rezept Römische Zahlen: „Römisch 2026“ oder „Römisch MMXXVI“.",
+     "s": "offen"
+    },
+    {
+     "id": "R08",
+     "name": "Rezept Silben zählen: „Silben:“ und deine Zeilen, gut für Reime und Rap.",
+     "s": "offen"
+    },
+    {
+     "id": "R09",
+     "name": "Rezept Zahlen auswerten: „Summe: 3,50; 2; 10“ rechnet Summe und Durchschnitt.",
+     "s": "offen"
+    },
+    {
+     "id": "R10",
+     "name": "Rezept Kalenderwoche: „Kalenderwoche 22.12.2026“.",
+     "s": "offen"
+    },
+    {
+     "id": "R11",
+     "name": "Rezept Zeitspanne: „Von 8:15 bis 16:45“.",
+     "s": "offen"
+    },
+    {
+     "id": "R12",
+     "name": "Rezept Einkauf zusammenzählen: „Einkauf: 2 Milch, 1 Brot, 3 Milch“.",
+     "s": "offen"
+    },
+    {
+     "id": "GI13",
+     "name": "Rezepte antworten sofort, ohne Gehirn und Limit",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"x.rezept && x.muster.test(t)\"; test bauer.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "GI14",
+     "name": "Antikörper: jede Korrektur wird zur täglichen Prüfung",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function antikoerper\"; test mehr.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "GI15",
+     "name": "Bericht für Claude: Knopf und Funk, ohne Privates",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function pultBericht\"",
+     "b": "✓ 1/1"
     }
    ]
   },
