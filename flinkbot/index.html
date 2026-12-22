@@ -383,6 +383,7 @@ body.einfach .pro{display:none !important}
 </div>
 
 <script src="kern.js"></script>
+<script src="turbo-kern.js"></script>
 <script src="selbst.js"></script>
 <script src="team.js"></script>
 <script src="schwarm.js"></script>
@@ -662,8 +663,9 @@ function systemText(){
 function frage(c, anh, bot, signal, opt){
   opt = opt || {};
   var key = schluessel();
-  var contents = FBKern.verlaufKuerzen(c.msgs.filter(function(m){ return m !== bot && !m.f; }), 8, 300).map(function(m){ return {role: m.r === "user" ? "user" : "model", parts: [{text: mText(m)}]}; });
-  if(opt.contents) contents = opt.contents;
+  var bau = opt.contents ? null : turboBau(c, bot);
+  var contents = bau ? bau.contents : opt.contents;
+  var sysF = function(){ return bau ? bau.system : systemText(); };
   if(anh){
     var letzte = contents[contents.length - 1].parts;
     if(anh.bilder){ letzte.push({text: "\n\n[Video, Bilder in Zeitfolge]"}); FBiPhone.teile(anh.bilder).forEach(function(x){ letzte.push(x); }); }
@@ -674,14 +676,14 @@ function frage(c, anh, bot, signal, opt){
   var modelle = STD_MODELLE.slice(), mitSuche = !opt.ohneSuche && (lies("fb_suche2", true) || aktuell);
   /* Aufträge ohne Suchbedarf sparen das Google-Limit */
   if(/^AUFTRAG VON [^\n]*\(Art: (Testfragen|Zusammenfassen|Rechnen|Übersetzen|Entwurf|Umschreiben)\)/i.test(letzteFrage || (((contents[contents.length - 1] || {}).parts || [])[0] || {}).text || "")) mitSuche = false;
-  if(aktuell){ opt = Object.assign({}, opt, {system: (opt.system || systemText()) + "\n\nWICHTIG: Diese Frage betrifft aktuelles Wissen. Dein Gedächtnis ist veraltet. Stütze dich nur auf die Websuche von heute. Wenn die Suche nichts Sicheres liefert, sag das offen."}); bot.s = bot.s || "🌐 Mit Websuche (Frage zu aktuellem Stand)"; }
+  if(aktuell){ opt = Object.assign({}, opt, {system: (opt.system || sysF()) + "\n\nWICHTIG: Diese Frage betrifft aktuelles Wissen. Dein Gedächtnis ist veraltet. Stütze dich nur auf die Websuche von heute. Wenn die Suche nichts Sicheres liefert, sag das offen."}); bot.s = bot.s || "🌐 Mit Websuche (Frage zu aktuellem Stand)"; }
   if(mitSuche && lies("fb_such_aus", "") !== new Date().toISOString().slice(0, 10)) modelle.unshift("gemini-2.5-flash-lite");
   /* Schalter „Google-KI“: immer mit Google-Suche, beide Modelle mit kostenlosem Suchlimit */
-  if(opt.google){ mitSuche = true; modelle = ["gemini-2.5-flash-lite", "gemini-2.5-flash"]; opt = Object.assign({}, opt, {system: (opt.system || systemText()) + "\n\nSuche für diese Frage immer zuerst mit Google. Antworte kurz und nur mit dem, was die Suche ergibt. Findest du nichts, sag das offen."}); }
+  if(opt.google){ mitSuche = true; modelle = ["gemini-2.5-flash-lite", "gemini-2.5-flash"]; opt = Object.assign({}, opt, {system: (opt.system || sysF()) + "\n\nSuche für diese Frage immer zuerst mit Google. Antworte kurz und nur mit dem, was die Suche ergibt. Findest du nichts, sag das offen."}); }
   function versuch(i, suche, letzter){
     if(modelle[i] === "gemini-2.5-flash-lite" && !suche) return versuch(i + 1, suche, letzter);
     if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
-    var body = {system_instruction: {parts: [{text: opt.system || systemText()}]}, contents: contents, generationConfig: {temperature: opt.temp === undefined ? 0.7 : opt.temp}};
+    var body = {system_instruction: {parts: [{text: opt.system || sysF()}]}, contents: contents, generationConfig: {temperature: opt.temp === undefined ? 0.7 : opt.temp}};
     if(suche) body.tools = [{google_search: {}}];
     RUFE++; return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelle[i]) + ":streamGenerateContent?alt=sse", {
       method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify(body), signal: signal
@@ -745,12 +747,12 @@ function modellFuer(x, key, signal){
 }
 function ersatzFrage(c, bot, signal, opt){
   opt = opt || {};
-  var verlauf = (opt.contents ? opt.contents.map(function(m){ return {r: m.role === "user" ? "user" : "bot", t: m.parts.map(function(p){ return p.text || ""; }).join("")}; })
-    : FBKern.verlaufKuerzen(c.msgs.filter(function(m){ return m !== bot && !m.f; }), 6, 300)).slice(-12);
-  var msgs = verlauf.map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.web ? mText(m, 8000) : m.t}; });
-  var sys = opt.system || systemText();
+  var bau = opt.contents ? null : turboBau(c, bot, 8000);
+  var verlauf = (bau ? bau.contents : opt.contents).map(function(m){ return {r: m.role === "user" ? "user" : "bot", t: m.parts.map(function(p){ return p.text || ""; }).join("")}; }).slice(-12);
+  var msgs = verlauf.map(function(m){ return {role: m.r === "user" ? "user" : "assistant", content: m.t}; });
+  var sys = opt.system || (bau ? bau.system : systemText());
   var kette = EXTRA.filter(function(x){ return lies(x.sp, ""); });
-  var letzteF = (verlauf.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "";
+  var letzteF = bau ? turboLetzteFrage(c) : (verlauf.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "";
   var wiki = opt.contents ? Promise.resolve("") : wikiKontext(letzteF);
   return wiki.then(function(w){ if(w){ sys += w; bot.q = (bot.q || []).concat([{u: "https://de.wikipedia.org/w/index.php?search=" + encodeURIComponent(FBKern.wikiStichwort(letzteF)), t: "Wikipedia"}]); } return naechster(0, new Error("Kein Ersatz-Gehirn eingetragen")); });
   function naechster(i, letzter){
@@ -890,6 +892,7 @@ function signal(i, art, b){
   if(art === "kopiert" && navigator.clipboard) navigator.clipboard.writeText(m.t);
   if(m.sg.indexOf(art) < 0){ m.sg.push(art); schreib("fb_signale", FBKern.signalBuchen(lies("fb_signale", null), art));
     if((art === "hoch" || art === "runter") && m.sw && !m.swb){ m.swb = art; schreib("fb_schwarm", FBSchwarm.rueckmeldung(lies("fb_schwarm", null), m.sw, art === "hoch")); }
+    if(art === "hoch" || art === "runter") turboWerten(m.ace, art === "hoch");
     if((art === "hoch" || art === "runter") && m.lb && m.lb.length) schreib("fb_lernbuch", FBKern.lernWerten(lies("fb_lernbuch", []), m.lb, art === "hoch"));
     if((art === "hoch" || art === "kopiert") && i > 0 && c.msgs[i - 1].r === "user") schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "beispiel", f: c.msgs[i - 1].t, t: m.t}));
     if(art === "runter" && i > 0) { var cc = lies("fb_cache", {}); delete cc[norm(c.msgs[i - 1].t || "")]; schreib("fb_cache", cc); } }
@@ -1815,6 +1818,7 @@ function lernAusgabe(){
 }
 function sicherungLaden(){
   var sp = {}; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^fb_/.test(k)) sp[k] = lies(k, null); }
+  if(typeof TURBO_UEBER === "object") Object.keys(TURBO_UEBER).forEach(function(k){ sp[k] = TURBO_UEBER[k]; });
   var e = FBKern.sicherungErstellen(sp, Date.now()), a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([e.datei], {type: "application/json"})); a.download = "FLINK-BOT-Sicherung-" + new Date().toISOString().slice(0, 10) + ".json";
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
@@ -2079,6 +2083,7 @@ function malen(bot){
   var jetzt = Date.now(); if(jetzt - MALT < 120) return; MALT = jetzt;
   var l = $("liste"), el = l.lastElementChild; if(!el) return;
   var unten = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+  if(typeof turboMalen === "function" && turboMalen(el, bot, l)) return;
   el.outerHTML = blase({r: "bot", t: bot.t || "", q: bot.q, s: bot.s, team: bot.team, wache: bot.wache, aktiv: true, laedt: !bot.t});
   if(unten) l.scrollTop = l.scrollHeight;
 }
@@ -2112,7 +2117,7 @@ function sendenKlick(){
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neuer Experte", zeit: Date.now(), msgs: []}; }
     CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: "🧩 Neuer Experte „" + ne[1].trim() + "“ ist im Team. Der Dirigent setzt ihn ein, wenn er passt.", q: []}); $("feld").value = ""; hoehe(); sichern(); zeige(); return; }
   var vg = t.match(/^vergiss[:,]?\s+([\s\S]{2,})/i);
-  if(vg){ var vr = FBKern.vergessen(lies("fb_lernbuch", []), vg[1]); schreib("fb_lernbuch", vr.buch);
+  if(vg){ var vr = FBKern.vergessen(lies("fb_lernbuch", []), vg[1]); schreib("fb_lernbuch", vr.buch); turboVergiss(vg[1]);
     var mz = String(lies("fb_merk", "")).split("\n"), wo = FBKern.woerter(vg[1]), mneu = mz.filter(function(z){ var zw = FBKern.woerter(z); return !wo.length || !wo.every(function(w){ return zw.indexOf(w) >= 0; }); });
     schreib("fb_merk", mneu.join("\n"));
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Vergessen", zeit: Date.now(), msgs: []}; }
@@ -2136,7 +2141,7 @@ function sendenKlick(){
   if(AKT && CHATS[AKT] && FBKern.korrekturErkennen(t)){
     var vm = CHATS[AKT].msgs, vorFrage = null;
     for(var vi = vm.length - 1; vi >= 0; vi--){ if(vm[vi].r === "user"){ vorFrage = vm[vi].t; break; } }
-    if(vorFrage){ korr = vorFrage; schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "korrektur", f: vorFrage, t: t})); var cc2 = lies("fb_cache", {}); delete cc2[norm(vorFrage)]; schreib("fb_cache", cc2); }
+    if(vorFrage){ korr = vorFrage; schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "korrektur", f: vorFrage, t: t})); turboRegel("Bei „" + vorFrage.slice(0, 80) + "“ sagte der Nutzer: " + t); var cc2 = lies("fb_cache", {}); delete cc2[norm(vorFrage)]; schreib("fb_cache", cc2); }
   }
   if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: (t || (ANH && ANH.name) || "Gespräch").slice(0, 40), zeit: Date.now(), msgs: []}; }
   var c = CHATS[AKT], anh = ANH; ANH = null; anhZeige();
@@ -2818,6 +2823,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 <script src="assistent-ui.js"></script>
 <script src="design.js"></script>
 <script src="design-gemini.js"></script>
+<script src="turbo.js"></script>
 <button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>
 <script>
 function stimmeStopp(){ vorlesenStopp(); if(typeof SP !== "undefined" && SP.an) spAus(); $("still").style.display = "none"; }

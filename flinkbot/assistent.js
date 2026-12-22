@@ -24,6 +24,7 @@
     var t = A.HALTUNG;
     if (o.name) t += "\n\nDer Nutzer heißt " + o.name + ".";
     if (o.merk) t += "\n\nDAS WEISST DU DAUERHAFT ÜBER DEN NUTZER (beachte es, ohne es jedes Mal zu erwähnen):\n" + String(o.merk).slice(0, 6000);
+    if (o.regeln) t += "\n\nBEWÄHRTE REGELN (aus Korrekturen des Nutzers, beachten):\n" + String(o.regeln).slice(0, 6000);
     if (o.projekt) t += "\n\nPROJEKTSTAND (kurz, beim Start des Gesprächs geladen, Einzelheiten über die Projekt-Werkzeuge):\n" + String(o.projekt).slice(0, 9000);
     if (o.zus) t += "\n\nZUSAMMENFASSUNG DES FRÜHEREN GESPRÄCHS (ältere Nachrichten sind nicht mehr wörtlich dabei):\n" + String(o.zus).slice(0, 5000);
     t += "\n\nHeute ist der " + (o.datum || new Date().toLocaleDateString("de-DE")) + ".";

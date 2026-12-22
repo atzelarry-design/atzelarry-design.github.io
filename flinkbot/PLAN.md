@@ -1037,3 +1037,16 @@ Offen: In den anderen Fenstern (Einstellungen, Pult, Werkzeuge, Post, Training, 
 Knöpfe geben nach, Leisten, Blatt und Fenster gleiten, neue Nachrichten gleiten ins Bild, beim Nachdenken dreht sich ein Kreis, um den Stopp-Knopf läuft ein Ring.
 Ergänzt gegenüber der Vorgabe: Die laufende Antwort wird mehrmals je Sekunde neu gezeichnet. Ohne Gegenmaßnahme würde sie dabei immer neu einblenden und der Kreis zurückspringen. Darum gleiten nur neue Nachrichten (.frisch) und der Kreis dreht über die Uhrzeit weiter (--fbz). Bei „Bewegung reduzieren“ am iPhone stehen die Kreise still. Die Stelle für Blatt und Steuerung liegt in design.css, nicht in design-gemini.js.
 Labor: Browser-Probe im iPhone-Format, Winkel des Kreises über 12 Neuzeichnungen ohne Sprung (höchstens 5 Grad Abweichung). Auf dem iPhone noch nicht angesehen.
+
+### Turbo-Kern (22.12. abends, Entwurf von Gemini, geprüft eingebaut)
+
+Eingebaut: `turbo-kern.js` unverändert, Verbindung und Korrekturen in `turbo.js`.
+- Laufende Antwort: nur das geänderte Stück wird angefasst, Markierung bleibt. Zusatz nötig: Code-Kästchen behalten beim Zeichnen ihre Nummer.
+- Kontext: fester Teil oben, Wechselndes vor der letzten Frage.
+- Regeln aus Korrekturen (`fb_ace_playbook`). Korrigiert gegenüber dem Entwurf: die neuere Korrektur gewinnt, 👎 trifft nur passende Regeln, „vergiss“ löscht auch Regeln.
+- Gefunden und behoben: Der Assistent (Haupt-Weg) bekam das Lernbuch bisher gar nicht mit.
+- Speicher: localStorage bleibt Hauptspeicher, Kopie in IndexedDB fängt „voll“ ab. Nichts wird verschoben oder gelöscht.
+
+Nicht umgesetzt: Nachladen der schweren Skripte. Gemessen (Labor, iPhone-Format, Prozessor 4x gedrosselt): selbst alle genannten Teile wegzulassen brachte nur etwa 0,1 s von 0,43 s; Wächter braucht trainer/daten.js und trainer/lauf.js schon beim Start.
+Schon vorhanden: Werkzeug-Schleife als Standard-Weg (Assistent).
+Unbelegt: die Angabe „bis zu 60 % schneller durch Cache“. Nicht gemessen.

@@ -70,11 +70,15 @@ function asLauf(c, anh, bot, sig){
     else if(anh.text) l.t += "\n\n[Angehängte Datei " + anh.name + "]\n" + String(anh.text).slice(0, 40000);
   }
   var k = FBAs.kontext(alle);
+  /* Gelerntes geht auch an den Assistenten: direkt vor die letzte Frage, damit der feste Teil oben gleich bleibt */
+  var q = turboLetzteFrage(c), gelernt = [lernText(q, false), erinnerung(q)].filter(Boolean).join("\n\n"), ende = k.msgs[k.msgs.length - 1];
+  bot.ace = turboPassend(q);
+  if(gelernt && ende && ende.r === "user") ende.t = "[KONTEXT FÜR DIESE ANTWORT]\n" + gelernt + "\n[/KONTEXT]\n\n" + ende.t;
   bot.s = "🤝 Assistent denkt nach …"; MALT = 0; malen(bot);
   return Promise.all([asProjekt(), asExtra(sig), asZusammenfassung(c, alle, k.weg, sig)]).then(function(r){
     return FBAs.lauf({
       fetch: window.fetch.bind(window), key: schluessel(), extra: r[1], speicher: asSpeicher(), signal: sig, werkzeuge: asWerkzeuge(), verlauf: k.msgs,
-      system: FBAs.system({name: lies("fb_name", ""), merk: lies("fb_merk", ""), projekt: r[0] + ((c.ueb && typeof UEBERGABE === "string") ? "\n\n" + UEBERGABE : ""), zus: r[2]}),
+      system: FBAs.system({name: lies("fb_name", ""), merk: lies("fb_merk", ""), projekt: r[0] + ((c.ueb && typeof UEBERGABE === "string") ? "\n\n" + UEBERGABE : ""), zus: r[2], regeln: FBTurbo.acePrompt(turboRegeln())}),
       anStatus: function(t){ bot.s = t; MALT = 0; malen(bot); },
       anText: function(t){ bot.t = schleuseZurueck(t); malen(bot); }
     });
