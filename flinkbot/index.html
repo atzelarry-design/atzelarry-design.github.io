@@ -95,6 +95,17 @@ header h1{flex:1;text-align:center;font-size:15px;font-weight:600;color:var(--m)
 #leer .mark{font-size:40px;line-height:1;color:var(--a);margin-bottom:16px}
 #leer h2{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:400;line-height:1.25;margin:0}#leer h2 span{display:block;color:var(--m);font-size:16px;margin-top:10px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
 #leer .kacheln,#leer .start{width:100%;max-width:440px;text-align:left}
+#leer .mark .wabe{filter:drop-shadow(0 0 16px rgba(217,100,50,.35))}
+#tabbar{display:flex;border-top:1px solid var(--r);padding:6px 4px calc(env(safe-area-inset-bottom) + 4px);background:var(--bg)}
+#tabbar button{flex:1;background:0;border:0;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0}
+#tabbar button .ti{font-size:21px;line-height:1}
+#tabbar button.an{color:var(--a)}
+.werkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.werkgrid button{background:var(--k);border:0;border-radius:18px;color:var(--t);text-align:left;padding:14px 15px;display:flex;flex-direction:column;gap:6px;min-height:84px}
+.werkgrid button b{font-size:16px;font-weight:500}
+.werkgrid button span{color:var(--m);font-size:13px;line-height:1.3}
+.werkgrid button i{font-style:normal;font-size:23px}
+.werkkopf{font-size:13px;color:var(--m);margin:18px 2px 8px;text-transform:uppercase;letter-spacing:.04em}
 .kacheln{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
 .kacheln button{background:var(--k);border:0;border-radius:22px;color:var(--t);text-align:left;padding:14px 16px;height:92px;display:flex;flex-direction:column;justify-content:space-between;font-size:16px;font-weight:500}
 .kacheln button i{font-style:normal;font-size:26px}
@@ -155,12 +166,18 @@ body.einfach .pro{display:none !important}
   <div class="eing">
     <button class="ib" onclick="document.getElementById('datei').click()" aria-label="Anhang">+</button>
     <input type="file" id="datei" hidden accept="image/*,video/*,.pdf,.docx,.xlsx,.xlsm,.pptx,.txt,.md,.csv,.json,.py,.html,.js,.css">
-    <textarea id="feld" rows="1" placeholder="Schreib FLINK-BOT …"></textarea>
+    <textarea id="feld" rows="1" placeholder="Frag FLINK-BOT …"></textarea>
     <button class="ib" id="googleKnopf" onclick="googleWechsel()" aria-label="Google-KI an oder aus">🌐</button>
     <button class="ib" id="sprichKnopf" onclick="sprechen(true)" aria-label="Sprachgespräch">🎙</button>
     <button id="senden" onclick="sendenKlick()" aria-label="Senden">↑</button>
   </div>
 </footer>
+<nav id="tabbar">
+  <button id="tab_chat" class="an" onclick="tabTo('chat')"><i class="ti">💬</i>Chat</button>
+  <button id="tab_tr" onclick="tabTo('tr')"><i class="ti">✨</i>Training</button>
+  <button id="tab_werk" onclick="tabTo('werk')"><i class="ti">🧰</i>Werkzeuge</button>
+  <button id="tab_einst" onclick="tabTo('einst')"><i class="ti">⚙️</i>Einstellungen</button>
+</nav>
 
 <div id="schleier" onclick="seite(false)"></div>
 <div id="seite">
@@ -572,7 +589,8 @@ function zeige(){
     var ST = [["Ich habe eine Idee", "Ich habe eine Idee: "], ["Bau mir etwas", "Bau mir "], ["Ich komme nicht weiter", "Ich komme nicht weiter bei "]];
     var innen = EINFACH ? '<div class="start">' + ST.map(function(k, i){ return '<button onclick="startChip(' + i + ')">' + k[0] + '<span>→</span></button>'; }).join("") + '<button onclick="trainer(true)">🏋️ Training<span>→</span></button></div>' : '<div class="kacheln">' + K.map(function(k, i){ return '<button onclick="kachel(' + i + ')">' + k[0] + '<i>' + k[1] + '</i></button>'; }).join("") + '</div>';
     window.STARTS = ST; nm = lies("fb_name", "Atze");
-    l.innerHTML = '<div id="leer"><div class="mark">✳</div><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Was setzen wir um?</span></h2>' + innen + '</div>';
+    var wabe = '<svg class="wabe" viewBox="0 0 80 80" width="72" height="72" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wg" x1="0" y1="8" x2="70" y2="72" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2b069"/><stop offset="1" stop-color="#d9532a"/></linearGradient></defs><g stroke="url(#wg)" stroke-width="2.2" stroke-linejoin="round"><polygon points="51.0,40.0 45.5,49.5 34.5,49.5 29.0,40.0 34.5,30.5 45.5,30.5"/><polygon points="67.5,30.5 62.0,40.0 51.0,40.0 45.5,30.5 51.0,21.0 62.0,21.0"/><polygon points="67.5,49.5 62.0,59.0 51.0,59.0 45.5,49.5 51.0,40.0 62.0,40.0"/><polygon points="34.5,30.5 29.0,40.0 18.0,40.0 12.5,30.5 18.0,21.0 29.0,21.0"/><polygon points="34.5,49.5 29.0,59.0 18.0,59.0 12.5,49.5 18.0,40.0 29.0,40.0"/><polygon points="51.0,21.0 45.5,30.5 34.5,30.5 29.0,21.0 34.5,11.5 45.5,11.5"/><polygon points="51.0,59.0 45.5,68.5 34.5,68.5 29.0,59.0 34.5,49.5 45.5,49.5"/></g></svg>';
+    l.innerHTML = '<div id="leer"><div class="mark">' + wabe + '</div><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Womit kann ich dir helfen?</span></h2>' + innen + '</div>';
     window.KACHELN = K;
     return;
   }
@@ -773,7 +791,7 @@ function kiStart(liste){
 }
 function kiOeffnen(u){ var a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; document.body.appendChild(a); a.click(); a.remove(); }
 function googleAn(){ return lies("fb_google", false) === true && navigator.onLine && !!schluessel(); }
-function gkiZeige(){ var k = $("googleKnopf"); if(!k) return; var an = lies("fb_google", false) === true, z = lies("fb_google_z", {}), h = new Date().toISOString().slice(0, 10); k.style.opacity = an ? "1" : ".45"; k.style.background = an ? "var(--k2)" : ""; k.setAttribute("aria-pressed", an); $("feld").placeholder = an ? "Google-KI fragen …" : "Schreib FLINK-BOT …"; }
+function gkiZeige(){ var k = $("googleKnopf"); if(!k) return; var an = lies("fb_google", false) === true, z = lies("fb_google_z", {}), h = new Date().toISOString().slice(0, 10); k.style.opacity = an ? "1" : ".45"; k.style.background = an ? "var(--k2)" : ""; k.setAttribute("aria-pressed", an); $("feld").placeholder = an ? "Google-KI fragen …" : "Frag FLINK-BOT …"; }
 function googleWechsel(){ if(!schluessel()){ einst(true); $("einstinfo").textContent = "Für die Google-KI brauche ich deinen Gemini-Schlüssel."; return; } schreib("fb_google", lies("fb_google", false) !== true); gkiZeige(); }
 function googleLauf(c, bot, sig){
   c.msgs.forEach(function(m){ if(m !== bot) delete m.gs; });
@@ -2782,5 +2800,9 @@ function stimmeStopp(){ vorlesenStopp(); if(typeof SP !== "undefined" && SP.an) 
 gkiZeige();
 setInterval(function(){ var an = !!(window.speechSynthesis && speechSynthesis.speaking) || (typeof SP !== "undefined" && SP.stand === "spricht"); $("still").style.display = an && !$("ov_sprich").classList.contains("offen") ? "block" : "none"; }, 500);
 </script>
+<div class="ov" id="ov_werk">
+  <div class="okopf"><b>🧰 Werkzeuge</b><button class="ib" onclick="werkzeuge(false)" aria-label="Schließen">✕</button></div>
+  <div class="inh" id="werk_inhalt"></div>
+</div>
 </body>
 </html>

@@ -77,3 +77,55 @@ function spReden(t, nr){
 /* ---------- Zeichnung als Bild ---------- */
 function koPng(id){ var s = new Image(); s.onload = function(){ var c = document.createElement("canvas"); c.width = 1200; c.height = Math.round(1200 * (s.naturalHeight || 1) / (s.naturalWidth || 1)); c.getContext("2d").drawImage(s, 0, 0, c.width, c.height); c.toBlob(function(b){ if(b) koTeilen(b, "Bild.png", "image/png"); }, "image/png"); }; s.src = koSvg(CB[id]); }
 function koSvg(t){ t = String(t || ""); if(!/xmlns=/.test(t)) t = t.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"'); return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t); }
+
+/* Tab-Leiste und Werkzeuge-Bereich (alle speziellen Fähigkeiten an einem Ort) */
+var WERK = [
+  {k: "Fähigkeiten", items: [
+    {i: "🔎", t: "Recherche", d: "Gründlich, mit Quellen", c: "/tief "},
+    {i: "🌐", t: "Suche", d: "Viele Suchdienste auf einmal", c: "/suche "},
+    {i: "📚", t: "Forscher", d: "Großer Bericht als PDF", c: "/forsche "},
+    {i: "💡", t: "Erfinder", d: "Neue Lösungswege finden", c: "/erfinde "},
+    {i: "👥", t: "Team", d: "Mehrere Gehirne zusammen", c: "/team "},
+    {i: "🎯", t: "Ziel", d: "Nenne nur das Ziel", c: "/ziel "},
+    {i: "💻", t: "Programmieren", d: "Code bauen und prüfen", c: "/code "},
+    {i: "🧮", t: "Mathe", d: "Rechnen und gegenprüfen", c: "/mathe "},
+    {i: "📊", t: "Daten", d: "Tabelle auswerten", c: "/daten "},
+    {i: "📑", t: "Folien", d: "Präsentation schreiben", c: "/folien "},
+    {i: "🎨", t: "Bild", d: "Vektor-Grafik zeichnen", c: "/bild "},
+    {i: "🔗", t: "Kette", d: "Mehrere Schritte nacheinander", c: "/kette "}
+  ]},
+  {k: "Mehr", items: [
+    {i: "🧠", t: "Handy-Gehirn", d: "Offline-Gehirn laden", a: "gehirn"},
+    {i: "🗂", t: "Meine Werke", d: "Gespeicherte Ergebnisse", a: "seiten"},
+    {i: "🚀", t: "Selbst-Update", d: "Sucht und baut selbst", a: "upd"},
+    {i: "📸", t: "Änderungswunsch", d: "Per Bildschirmfoto", a: "wunsch"}
+  ]}
+];
+function werkzeuge(auf){
+  if(auf){
+    var el = document.getElementById("werk_inhalt");
+    if(el) el.innerHTML = WERK.map(function(g){
+      return '<div class="werkkopf">' + g.k + '</div><div class="werkgrid">' + g.items.map(function(x){
+        var v = x.c || x.a, istC = x.c ? 1 : 0;
+        return '<button onclick="werkTun(\'' + v + '\',' + istC + ')"><i>' + x.i + '</i><b>' + x.t + '</b>' + (x.d ? '<span>' + x.d + '</span>' : '') + '</button>';
+      }).join("") + '</div>';
+    }).join("");
+  }
+  document.getElementById("ov_werk").classList.toggle("offen", !!auf);
+}
+function werkTun(v, istC){
+  werkzeuge(false);
+  if(istC){ var f = document.getElementById("feld"); f.value = v; if(typeof hoehe === "function") hoehe(); f.focus(); return; }
+  if(v === "gehirn") location.href = "gehirn.html";
+  else if(v === "tr" && typeof trainer === "function") trainer(true);
+  else if(v === "upd" && typeof upd === "function") upd(true);
+  else if(v === "wunsch" && typeof wunsch === "function") wunsch(true);
+  else if(v === "seiten" && typeof seiten === "function") seiten(true);
+}
+function tabTo(w){
+  ["chat", "tr", "werk", "einst"].forEach(function(x){ var b = document.getElementById("tab_" + x); if(b) b.classList.toggle("an", x === w); });
+  if(w === "chat"){ if(typeof einst === "function") einst(false); werkzeuge(false); if(typeof neuerChat === "function") neuerChat(); }
+  else if(w === "tr"){ if(typeof trainer === "function") trainer(true); }
+  else if(w === "werk"){ werkzeuge(true); }
+  else if(w === "einst"){ if(typeof einst === "function") einst(true); }
+}
