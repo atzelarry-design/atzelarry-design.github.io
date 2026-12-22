@@ -72,7 +72,7 @@
   "bauer": "68/68",
   "assistent": "21/21 (Anbieter nachgestellt)",
   "assistent_browser": "Chrome im iPhone-Format, Anbieter nachgestellt: Projektstand, Merken, Python echt im Handy-Worker (168 Primzahlen unter 1000), gesperrter Pfad, Limit-Rückfall, Schalter aus, Neuladen (22.12. 18:10)",
-  "design": "5/5",
+  "design": "9/9",
   "design_browser": "Chrome im iPhone-Format: Start im Chat, Blatt, Modus-Schild, Steuerung, alle Ziele öffnen, Sicherung ohne Schlüssel, Bericht (22.12. 19:10)"
  },
  "plan": {
@@ -113,7 +113,8 @@
   "schleuse_auf_iphone",
   "ab_flinkbot_seite(5_fehlt)",
   "assistent_mit_echtem_gehirn(werkzeug_aufrufe_bei_gemini_gratis,iphone)",
-  "neues_aussehen_auf_dem_iphone"
+  "neues_aussehen_auf_dem_iphone",
+  "gemini_design_weg_auf_dem_iphone(zwischenablage)"
  ],
  "ziel": "wie Claude Max fuer 0 EUR",
  "ziel_erreicht": false,

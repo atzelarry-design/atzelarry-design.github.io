@@ -1018,3 +1018,9 @@ Verbunden mit Vorhandenem: Deep Research = /tief, Nachbauen = /bau, Drive-Gehirn
 Bewusst nicht übernommen, weil es das nicht gibt oder weil es schaden würde: „PDF & Dokument“ (Plan-Schritt V12 ist offen), „ACE-Playbook“, die feste Projektliste (V13 offen), „Anti-Fake-Test“ als eigener Knopf (öffnet stattdessen das Training mit Gegenprobe und Schummler-Test), Schalter zum Abschalten von Schleuse und Wächter (Schutz bleibt an, nur Anzeige), eigene Schlüsselfelder in der Leiste (ein Knopf führt zu den vorhandenen Feldern).
 Geändert am Verhalten: Die App startet im Chat. Das Pult öffnet sich nur noch von selbst, wenn ein Lauf aktiv war. Sonst über Zahnrad, „Pult: Gehirn bauen“.
 Labor: design.tests.js 5 von 5 (auch: kein Knopf zeigt ins Leere), Browser-Probe im iPhone-Format bestanden. Auf dem iPhone noch nicht angesehen.
+
+### Aussehen mit Gemini ändern (22.12. abends)
+
+Atzes Wunsch: Gemini soll das Design selbst bearbeiten können. Gebaut: Das Aussehen liegt jetzt in eigenen Dateien (design.css, Flächen in design.js), Anleitung für KIs in GEMINI-DESIGN.md. In der App (Zahnrad): „Design für Gemini kopieren“, „Design von Gemini einfügen“, „Altes Aussehen zurück“. Kein GitHub-Zugang nötig.
+Grenzen: nur Gestaltung (CSS), kein Programm, nichts aus dem Internet. Gilt nur auf diesem Handy. Neue Knöpfe oder Funktionen gehen so nicht. Neues läuft 30 Sekunden auf Probe und geht ohne „Behalten“ von selbst zurück. Die Schutz-Anzeige bleibt immer sichtbar.
+Labor: design.tests.js 9 von 9, Browser-Probe mit nachgestellter Gemini-Antwort bestanden. Offen: echte Gemini-Antwort und Zwischenablage auf dem iPhone (sonst erscheint ein Feld zum Einsetzen).

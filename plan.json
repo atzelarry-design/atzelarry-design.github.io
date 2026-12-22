@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 19:15",
+ "stand": "22.12.2026 19:20",
  "jetzt": "Atze: FLINK-BOT öffnen (neues Aussehen nach Geminis Entwurf), unten schreiben: „Wo stehen wir im Projekt?“. Unter der Antwort muss „🤝 Assistent“ stehen. Das ist die erste Probe mit einem echten Gehirn.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1521,7 +1521,14 @@
      "id": "AS7",
      "name": "Oberfläche nach Geminis Entwurf: Start im Chat, Blatt hinter „+“, Steuerung hinter dem Zahnrad, Modus-Schild",
      "s": "lauf",
-     "p": "repo flinkbot/design.js hat \"function dsVorsatz\"; repo flinkbot/index.html hat \"d_steuer\"; test design.tests.js",
+     "p": "repo flinkbot/design.js hat \"function dsVorsatz\"; repo flinkbot/design.js hat \"d_steuer\"; test design.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "AS8",
+     "name": "Aussehen mit Gemini ändern: kopieren, einfügen, 30 Sekunden Probe, Rückweg",
+     "s": "lauf",
+     "p": "repo flinkbot/design-gemini.js hat \"function dgPruefen\"; repo flinkbot/design.css da; test design.tests.js",
      "b": "✓ 3/3"
     },
     {
