@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 06:55",
+ "stand": "22.12.2026 07:20",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1080,6 +1080,40 @@
      "s": "lauf",
      "p": "repo flinkbot/index.html hat \"function kiAnnehmen\"",
      "b": "✓ 1/1"
+    }
+   ]
+  },
+  {
+   "id": "FG",
+   "name": "Fachgehirne: mehrere Köpfe werden je Fach zu einem (22.12.2026)",
+   "schritte": [
+    {
+     "id": "FG1",
+     "name": "Such-Gehirn: bis zu acht Suchdienste, eine Antwort mit Quellen",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function suchGehirn\"; test faecher.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "FG2",
+     "name": "Programmier-Gehirn: drei schreiben, das Handy führt aus, der Beste gewinnt",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function codeGehirn\"; test faecher.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "FG3",
+     "name": "Mathe-Gehirn: drei Köpfe und Python stimmen ab",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function matheGehirn\"; test faecher.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "FG4",
+     "name": "Allround-Gehirn: alle antworten, eines führt zusammen",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function fachLauf\"; test schwarm.tests.js",
+     "b": "✓ 2/2"
     }
    ]
   },

@@ -3,10 +3,10 @@
 <h1>Abnahme</h1><p id="s">Prüft …</p><div id="l"></div>
 <script src="kern.js"></script><script src="selbst.js"></script><script src="team.js"></script><script src="schwarm.js"></script><script src="sammlung.js"></script>
 <script src="tests/kern.tests.js"></script><script src="tests/selbst.tests.js"></script><script src="tests/team.tests.js"></script><script src="tests/schwarm.tests.js"></script><script src="tests/sammlung.tests.js"></script>
-<script src="abnahme.js"></script>
+<script src="abnahme.js"></script><script src="faecher.js"></script>
 <script>
 var s=document.getElementById("s"),l=document.getElementById("l"),eltern=parent!==window?parent:null;
 function sag(o){ if(eltern) eltern.postMessage({abnahme:o},location.origin); }
-FBAbnahme.lauf(function(i,n,was,ok,g){ s.textContent=i+" von "+n+" geprüft"; var d=document.createElement("div"); d.className="r"+(ok?"":" x"); d.textContent=(ok?"✅ ":"✖ ")+was+(g?" – "+g:""); l.appendChild(d); sag({i:i,n:n,was:was}); })
+if(/[?&]netz=1/.test(location.search)) FBFach.probe().then(function(l){ s.textContent=l.filter(function(x){return x.n;}).length+" von "+l.length+" Suchdiensten antworten"; l.forEach(function(x){ var d=document.createElement("div"); d.className="r"+(x.n?"":" x"); d.textContent=(x.n?"✅ ":"✖ ")+x.name+": "+(x.f||x.n+" Treffer"); document.getElementById("l").appendChild(d); }); }); else FBAbnahme.lauf(function(i,n,was,ok,g){ s.textContent=i+" von "+n+" geprüft"; var d=document.createElement("div"); d.className="r"+(ok?"":" x"); d.textContent=(ok?"✅ ":"✖ ")+was+(g?" – "+g:""); l.appendChild(d); sag({i:i,n:n,was:was}); })
 .then(function(e){ var k=Object.keys(e.schritte),g=k.filter(function(x){return e.schritte[x].ok;}).length; s.textContent=g+" von "+k.length+" Plan-Schritten auf diesem Gerät bestanden"; window.__abnahme=e; sag({fertig:e}); },function(e){ s.textContent="Abgebrochen: "+(e&&e.message||e); window.__abnahme={fehler:String(e)}; sag({fehler:String(e&&e.message||e)}); });
 </script></body></html>

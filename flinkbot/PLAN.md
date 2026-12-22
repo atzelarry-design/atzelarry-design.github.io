@@ -805,3 +805,13 @@ Atze am 22.12.2026 im Chat: Gutes aus dem DIAMANT-Plan sofort übernehmen, Spät
 Photoshop-Methode auf Video Lite: ansehen (App zeigt fremde Webseite in eigener Ansicht und greift ein), beschreiben (Oberfläche + fremder Dienst), nachbauen, was erlaubt ist.
 - Gebaut: `kiStart` öffnet Googles eigene Seite mit fertiger Frage (udm=50), `kiAnnehmen` nimmt die kopierte Antwort zurück. Ein Paket fasst bis zu 5 wartende Aufträge zusammen (`kiPaket`). Vorher schwärzt die Schleuse, danach setzt sie zurück. Aufträge mit „Privat: ja“ gehen nie mit.
 - Bewusst nicht gebaut: unbeaufsichtigtes Abfragen und Auslesen. Web-Apps dürfen Googles Seite nicht einbetten, und automatische Abfragen verbietet Google. Diese Grenze bleibt.
+
+## 45. Fachgehirne (5.5, 22.12.2026, Atzes Idee)
+
+Mehrere Köpfe werden je Fach zu einem Gehirn. Logik in `faecher.js`, Bedienung in `index.html` (`koepfe`, `fachLauf`).
+- **Such-Gehirn** (`/suche`): Wikipedia de und en, OpenAlex, Crossref, Open Library, bei Technik auch Hacker News, Stack Overflow, GitHub. Alle ohne Schlüssel. Gemeinsame Rangliste nach Reciprocal Rank Fusion. Fällt ein Dienst aus, zählen die anderen. Sind alle Gehirne voll, gibt es trotzdem die Trefferliste. Stack Overflow erlaubt ohne Schlüssel 300 Anfragen am Tag.
+- **Programmier-Gehirn** (`/code`): drei Entwürfe, echte Ausführung in Python auf dem Gerät, eine Verbesserungsrunde. Die Prüfungen schreibt der Programmierer selbst: „bestanden“ heißt läuft und besteht die eigenen Prüfungen, nicht fehlerfrei.
+- **Mathe-Gehirn** (`/mathe`): drei Köpfe plus Python stimmen ab, Uneinigkeit wird offen gezeigt.
+- **Allround-Gehirn** (`/alle`): der vorhandene Schwarm.
+- `FBFach.wahl` schickt nur klare Fälle von allein hin, weil ein Fachgehirn mehrere Anfragen kostet.
+- Neues Fach: Prompt und Entscheidungsregel in `faecher.js`, Lauf in `index.html`, Zeile in `abnahme.js`.
