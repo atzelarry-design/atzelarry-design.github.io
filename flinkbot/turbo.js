@@ -38,6 +38,7 @@ function turboMalen(el, bot, liste){
   if(TURBO_CBN.has(bot)) CBN = TURBO_CBN.get(bot); else TURBO_CBN.set(bot, CBN);
   var tmp = document.createElement("div");
   tmp.innerHTML = blase({r: "bot", t: bot.t || "", q: bot.q, s: bot.s, team: bot.team, wache: bot.wache, aktiv: true, laedt: !bot.t});
+  if(window.FBRein) FBRein.baum(tmp); /* gleiche Reinigung wie in der Anzeige, sonst gälte jedes Stück als geändert */
   var neu = tmp.querySelector(".bl"), ziel = el.querySelector(".bl"); if(!neu || !ziel) return false;
   FBTurbo.streamPatch(ziel, neu.innerHTML, liste);
   return true;

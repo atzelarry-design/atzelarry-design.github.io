@@ -1072,3 +1072,7 @@ Bleibt schwächer, mit 0 € nicht zu schließen:
 - Arbeiten bei geschlossener App: Eine Webseite auf dem iPhone läuft nicht im Hintergrund weiter.
 - Denk-Zusammenfassungen anzeigen: Schnittstelle vorhanden, laut Entwickler-Forum bei neuen Modellen unzuverlässig; ohne echten Schlüssel nicht prüfbar, darum nicht eingebaut.
 - Echtes Sehen des Bildschirms: Die Augen messen, sie sehen kein Bild. Geschmack (schön oder nicht) misst niemand.
+
+### Keine Bildzeichen mehr (22.12., Atze: „Mach diese ganzen hässlichen Zeichen weg“)
+
+`rein.js` filtert alles, was angezeigt wird, auf allen Seiten und für künftige Bildschirme. Gespeichertes bleibt unverändert. Nicht angefasst: eigene Nachrichten des Nutzers, Code, Eingabefelder. Knöpfe, die nur ein Bildzeichen waren (Daumen, Papierkorb, Mikrofon), haben Linien-Symbole. Farbige Statuspunkte bleiben als kleine Punkte. Labor: alle Bildschirme geöffnet und abgesucht, 0 Funde.
