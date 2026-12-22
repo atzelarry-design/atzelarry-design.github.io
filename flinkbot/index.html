@@ -162,7 +162,7 @@ body.einfach .pro{display:none !important}
 
 <div id="schleier" onclick="seite(false)"></div>
 <div id="seite">
-  <button class="gross neu" onclick="neuerChat()">✎ Neu</button><button class="gross neu" onclick="weiterReden()">🤝 Weiter wie mit Claude</button>
+  <button class="gross neu" onclick="neuerChat()">✎ Neu</button><button class="gross" onclick="hausOffen()">🏠 Drive-Gehirn</button><button class="gross neu" onclick="weiterReden()">🤝 Weiter wie mit Claude</button>
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">🗂 Meine Werke</button>
@@ -268,8 +268,10 @@ body.einfach .pro{display:none !important}
     <label>☁️ Google Drive</label>
     <div class="kl" id="g_info"></div>
     <button class="haupt" id="g_knopf" onclick="googleKnopf()">Mit Google verbinden</button>
+    <button class="haupt" onclick="hausSchluessel()" style="background:var(--k2);color:var(--t)">🗝 Ganzes Drive lesen (nur lesen)</button>
+    <div class="kl">Für das 🏠 Drive-Gehirn. Was es liest, geht zur Antwort an die Gratis-Gehirne (zuerst Google Gemini, sonst deine Ersatz-Gehirne). Dateien mit privaten Namen wie Passwort, Ausweis oder Kontoauszug bleiben zu.</div>
     <button class="haupt" id="funk_knopf" onclick="funkTakt().then(function(n){ $('post_info').textContent = n ? '📡 ' + n + ' Neues aus dem Funk geholt.' : '📡 Nichts Neues im Funk.'; })" style="background:var(--k2);color:var(--t)">📡 Funk jetzt lesen</button>
-    <div class="kl">FLINK-BOT sieht nur Dateien, die er selbst im Drive anlegt, nie deine anderen. Im Chat sagst du dann zum Beispiel: „Leg die letzte Antwort als PDF in den Drive.“ oder „Frag Claude: …“ (geht über den Funk, die Antwort kommt von selbst zurück).</div>
+    <div class="kl">Normal sieht FLINK-BOT nur Dateien, die er selbst im Drive anlegt. Erst mit „🗝 Ganzes Drive lesen“ darf er auch deine anderen lesen, nie ändern. Im Chat sagst du dann zum Beispiel: „Leg die letzte Antwort als PDF in den Drive.“ oder „Frag Claude: …“ (geht über den Funk, die Antwort kommt von selbst zurück).</div>
     <label>📒 Auftragsbuch (Arbeit für FLINK-BOT)</label>
     <div class="kl">Aufträge von Claude, ChatGPT oder Gemini. FLINK-BOT erledigt sie kostenlos und legt das Ergebnis bereit. Mit 📤 gibst du es zurück.</div>
     <div class="zeile"><input type="checkbox" id="auf_auto" onchange="schreib('fb_auftrag_auto', this.checked)"><span>Beim Öffnen von selbst abarbeiten (höchstens 3)</span></div>
@@ -1533,13 +1535,16 @@ function gRueckkehr(){
   var q = {}; h.replace(/^#/, "").split("&").forEach(function(x){ var i = x.indexOf("="); if(i > 0) q[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1).replace(/\+/g, " ")); });
   try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
   var st = lies("fb_gstate", ""); schreib("fb_gstate", "");
-  if(q.access_token && st && q.state === st){ schreib("fb_gtoken", {t: q.access_token, bis: Date.now() + (parseInt(q.expires_in, 10) || 3000) * 1000}); schreib("fb_gfehler", ""); }
+  if(q.access_token && st && q.state === st){ schreib("fb_gtoken", {t: q.access_token, bis: Date.now() + (parseInt(q.expires_in, 10) || 3000) * 1000, s: q.scope || ""}); schreib("fb_gfehler", ""); }
   else schreib("fb_gfehler", q.error ? "Google hat abgelehnt: " + q.error : "Anmeldung nicht bestätigt, bitte nochmal.");
 }
 function googleKnopf(){
-  if(gToken()){ schreib("fb_gtoken", null); schreib("fb_gordner", ""); googleZeige(); return; }
+  if(gToken()){ schreib("fb_gtoken", null); schreib("fb_gordner", ""); schreib("fb_hauszimmer", {}); googleZeige(); return; }
+  googleAnmelden("https://www.googleapis.com/auth/drive.file");
+}
+function googleAnmelden(bereich){
   var st = "s" + Math.random().toString(36).slice(2) + Date.now().toString(36); schreib("fb_gstate", st);
-  location.href = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(G_ID) + "&redirect_uri=" + encodeURIComponent(G_URI) + "&response_type=token&scope=" + encodeURIComponent("https://www.googleapis.com/auth/drive.file") + "&state=" + st + "&include_granted_scopes=true";
+  location.href = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(G_ID) + "&redirect_uri=" + encodeURIComponent(G_URI) + "&response_type=token&scope=" + encodeURIComponent(bereich) + "&state=" + st + "&include_granted_scopes=true";
 }
 function googleZeige(){
   if(!$("g_info")) return; var ok = !!gToken(), f = lies("fb_gfehler", "");
@@ -2051,7 +2056,7 @@ function lotseMalen(bot, anh){
 function sendenKlick(){
   if(LAUF){ LAUF.abort(); return; }
   var t = $("feld").value.trim(); if(!t && !ANH) return;
-  if(t && !ANH && (funkBefehl(t) || driveBefehl(t))) return;
+  if(t && !ANH && (hausBefehl(t) || funkBefehl(t) || driveBefehl(t))) return;
   var nf = t.match(/^neue fähigkeit:\s*([a-zäöüß0-9-]{2,20})\s*:\s*([\s\S]{5,})/i);
   if(nf){ var ls = lies("fb_skills", []).filter(function(x){ return x.name !== nf[1].toLowerCase(); }); ls.push({name: nf[1].toLowerCase(), text: nf[2].trim().slice(0, 1500)}); schreib("fb_skills", ls);
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neue Fähigkeit", zeit: Date.now(), msgs: []}; }
@@ -2743,6 +2748,7 @@ setInterval(function(){ if(document.visibilityState === "visible" && gToken()) f
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && gToken() && Date.now() - FUNK.zeit > 20000) funkTakt(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
+<script src="haus.js"></script>
 <script src="uebergabe.js"></script>
 <button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>
 <script>
