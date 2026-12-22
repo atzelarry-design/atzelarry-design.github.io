@@ -63,7 +63,7 @@ var FO_TUN = {
     var x = s.teile[ti], de = foSicher(x.de), en = foSicher(x.en), l = FBForscher.dienste(s.frage + " " + x.f, FBFach.technik(s.frage + " " + x.f)), vor = s.quellen.length, gut = 0, fuell = FBFach.suchwoerter(foSicher(x.f));
     var rufe = l.map(function(d){ return [d, d.sprache === "de" ? de : en]; }); if(fuell && fuell !== de) rufe.push([l[0], fuell]);
     s.aus = s.aus || {}; rufe = rufe.filter(function(r){ return (s.aus[r[0].id] || 0) < 2; }).map(function(r){ return r; });
-    return Promise.all(rufe.map(function(r){ return foHol(r[0].url(r[1]), "json", 10000).then(function(j){ gut++; s.aus[r[0].id] = 0; s.zahl.suchen++; FBForscher.sammeln(s, ti, r[0].name, r[0].lesen(j)); }, function(){ s.aus[r[0].id] = (s.aus[r[0].id] || 0) + 1; }); }).concat(foWeb(s, ti))).then(function(){
+    return Promise.all(rufe.map(function(r){ return foHol(r[0].url(r[1]), "json", 10000).then(function(j){ gut++; s.aus[r[0].id] = 0; s.zahl.suchen++; if(r[0].id === "stackx") j.wo = FBForscher.forumHost(r[0].url(r[1])); FBForscher.sammeln(s, ti, r[0].name, r[0].lesen(j)); }, function(){ s.aus[r[0].id] = (s.aus[r[0].id] || 0) + 1; }); }).concat(foWeb(s, ti))).then(function(){
       if(!gut) throw new Error("Kein Suchdienst erreichbar"); x.gesucht = 1; foLog("🔎 „" + x.f.slice(0, 70) + "“: " + (s.quellen.length - vor) + " neue Quellen aus " + gut + " Suchen"); if(!s.teile.some(function(y){ return !y.gesucht; })) s.stufe = "lesen";
     });
   },
