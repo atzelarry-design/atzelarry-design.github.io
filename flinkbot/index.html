@@ -154,6 +154,7 @@ body.einfach .pro{display:none !important}
     <button class="ib" onclick="document.getElementById('datei').click()" aria-label="Anhang">+</button>
     <input type="file" id="datei" hidden accept="image/*,video/*,.pdf,.docx,.xlsx,.xlsm,.pptx,.txt,.md,.csv,.json,.py,.html,.js,.css">
     <textarea id="feld" rows="1" placeholder="Schreib FLINK-BOT …"></textarea>
+    <button class="ib" id="googleKnopf" onclick="googleWechsel()" aria-label="Google-KI an oder aus">🌐</button>
     <button class="ib" id="sprichKnopf" onclick="sprechen(true)" aria-label="Sprachgespräch">🎙</button>
     <button id="senden" onclick="sendenKlick()" aria-label="Senden">↑</button>
   </div>
@@ -555,9 +556,9 @@ function mText(m, max){ return m.t + (m.web ? "\n\n" + FBKern.umhuellen(String(m
 function sichern(){ schreib("fb_chats", CHATS); schreib("fb_akt", AKT); }
 function blase(m, i){
   if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
-  var q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
+  var gsv = googleVorschlag(m), q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
   var tb = (m.team && m.team.length) ? '<div class="team"><b>👥 Team bei der Arbeit</b>' + m.team.map(function(x){ return '<div class="tz ' + esc(x.status || "") + '">' + esc(x.icon) + " " + esc(x.name) + " · " + esc({wartet: "wartet", arbeitet: "arbeitet …", fertig: "fertig", "übersprungen": "übersprungen", fehler: "Fehler"}[x.status] || x.status || "") + (x.kurz ? ": " + esc(x.kurz) : "") + '</div>'; }).join("") + '</div>' : "";
-  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + (m.ue ? '<button class="haupt" onclick="kiKnopf(' + i + ')">🔎 Im Google KI-Modus fragen</button>' : '') + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.ko ? '<button class="haupt" style="margin-top:10px" onclick="koTermin(\'' + esc(m.ko) + '\')">📅 In den Kalender</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + gsv + (m.ue ? '<button class="haupt" onclick="kiKnopf(' + i + ')">🔎 Im Google KI-Modus fragen</button>' : '') + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.ko ? '<button class="haupt" style="margin-top:10px" onclick="koTermin(\'' + esc(m.ko) + '\')">📅 In den Kalender</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
 }
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
@@ -630,8 +631,12 @@ function frage(c, anh, bot, signal, opt){
   }
   var letzteFrage = (c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "", aktuell = !opt.contents && !opt.ohneSuche && FBKern.istAktuell(letzteFrage);
   var modelle = STD_MODELLE.slice(), mitSuche = !opt.ohneSuche && (lies("fb_suche2", true) || aktuell);
+  /* Aufträge ohne Suchbedarf sparen das Google-Limit */
+  if(/^AUFTRAG VON [^\n]*\(Art: (Testfragen|Zusammenfassen|Rechnen|Übersetzen|Entwurf|Umschreiben)\)/i.test(letzteFrage || (((contents[contents.length - 1] || {}).parts || [])[0] || {}).text || "")) mitSuche = false;
   if(aktuell){ opt = Object.assign({}, opt, {system: (opt.system || systemText()) + "\n\nWICHTIG: Diese Frage betrifft aktuelles Wissen. Dein Gedächtnis ist veraltet. Stütze dich nur auf die Websuche von heute. Wenn die Suche nichts Sicheres liefert, sag das offen."}); bot.s = bot.s || "🌐 Mit Websuche (Frage zu aktuellem Stand)"; }
   if(mitSuche && lies("fb_such_aus", "") !== new Date().toISOString().slice(0, 10)) modelle.unshift("gemini-2.5-flash-lite");
+  /* Schalter „Google-KI“: immer mit Google-Suche, beide Modelle mit kostenlosem Suchlimit */
+  if(opt.google){ mitSuche = true; modelle = ["gemini-2.5-flash-lite", "gemini-2.5-flash"]; opt = Object.assign({}, opt, {system: (opt.system || systemText()) + "\n\nSuche für diese Frage immer zuerst mit Google. Antworte kurz und nur mit dem, was die Suche ergibt. Findest du nichts, sag das offen."}); }
   function versuch(i, suche, letzter){
     if(modelle[i] === "gemini-2.5-flash-lite" && !suche) return versuch(i + 1, suche, letzter);
     if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
@@ -648,7 +653,7 @@ function frage(c, anh, bot, signal, opt){
         var k = (j.candidates || [])[0] || {};
         if(j.usageMetadata) bot.u = {ein: j.usageMetadata.promptTokenCount || 0, aus: j.usageMetadata.candidatesTokenCount || 0};
         ((k.content || {}).parts || []).forEach(function(p){ if(p.text) bot.t += p.text; });
-        var g = (k.groundingMetadata || {}).groundingChunks || [];
+        var gm = k.groundingMetadata || {}, g = gm.groundingChunks || []; if(gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) bot.gs = String(gm.searchEntryPoint.renderedContent).slice(0, 20000);
         g.forEach(function(x){ if(x.web && x.web.uri && !bot.q.some(function(y){ return y.u === x.web.uri; })) bot.q.push({u: x.web.uri, t: x.web.title || ""}); });
       }
       function weiter(){
@@ -663,7 +668,8 @@ function frage(c, anh, bot, signal, opt){
     }).catch(function(e){
       if(e.name === "AbortError") throw e;
       if(bot.t) throw e;
-      if(modelle[i] === "gemini-2.5-flash-lite"){ if(e.status) schreib("fb_such_aus", new Date().toISOString().slice(0, 10)); return versuch(i + 1, suche, e); }
+      if(modelle[i] === "gemini-2.5-flash-lite"){ if(e.status === 429 || e.status === 404 || e.status === 403) schreib("fb_such_aus", new Date().toISOString().slice(0, 10)); return versuch(i + 1, suche, e); }
+      if(opt.google) return versuch(i + 1, suche, e);
       if(suche && (e.status === 400 || (e.status === 429 && !aktuell))){ mitSuche = false; return versuch(i, false, e); } /* die Websuche hat ein eigenes, kleineres Gratis-Limit */
       if(e.status === 400 && /API key/i.test(e.message)) throw e;
       if(e.status === 401 || e.status === 403) throw e;
@@ -762,6 +768,15 @@ function kiStart(liste){
   var p = kiPacken(liste); schreib("fb_ki", {liste: liste, karte: p.karte, chat: AKT, z: Date.now()}); kiZeige(); kiOeffnen(kiAdresse(p.t));
 }
 function kiOeffnen(u){ var a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; document.body.appendChild(a); a.click(); a.remove(); }
+function googleAn(){ return lies("fb_google", false) === true && navigator.onLine && !!schluessel(); }
+function gkiZeige(){ var k = $("googleKnopf"); if(!k) return; var an = lies("fb_google", false) === true, z = lies("fb_google_z", {}), h = new Date().toISOString().slice(0, 10); k.style.opacity = an ? "1" : ".45"; k.style.background = an ? "var(--k2)" : ""; k.setAttribute("aria-pressed", an); $("feld").placeholder = an ? "Google-KI fragen …" : "Schreib FLINK-BOT …"; }
+function googleWechsel(){ if(!schluessel()){ einst(true); $("einstinfo").textContent = "Für die Google-KI brauche ich deinen Gemini-Schlüssel."; return; } schreib("fb_google", lies("fb_google", false) !== true); gkiZeige(); }
+function googleLauf(c, bot, sig){
+  c.msgs.forEach(function(m){ if(m !== bot) delete m.gs; });
+  return frage(c, null, bot, sig, {google: true}).then(function(){ var h = new Date().toISOString().slice(0, 10), z = lies("fb_google_z", {}); schreib("fb_google_z", {t: h, n: (z.t === h ? z.n : 0) + 1}); if((bot.q || []).length) schreib("fb_such_aus", ""); bot.s = bot.q.length ? "🌐 Google-KI, " + bot.q.length + (bot.q.length === 1 ? " Quelle" : " Quellen") + ", heute " + ((lies("fb_google_z", {}) || {}).n || 1) + ". Suche" : "🌐 Google-KI, diesmal ohne Quellen: bitte prüfen"; gkiZeige(); }, function(e){ if(e && e.name === "AbortError") throw e; bot.t = ""; bot.q = []; bot.s = ""; bot.h = "🌐 Die Google-Suche ist gerade " + (e && e.status === 429 ? "für heute oder diese Minute voll" : "nicht erreichbar") + ". Ein anderes Gehirn antwortet. Mit 🔎 KI-Modus kommst du trotzdem zu Google."; return frageMitErsatz(c, null, bot, sig, {}); });
+}
+/* Google verlangt, dass seine Suchvorschläge unter der Antwort stehen. Abgeschottet angezeigt */
+function googleVorschlag(m){ return m.gs ? '<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:64px;border:0" title="Google-Suchvorschläge" srcdoc="' + esc('<base target="_blank">' + m.gs).replace(/"/g, "&quot;") + '"></iframe>' : ""; }
 function kiKnopf(i){ var c = CHATS[AKT]; if(!c) return; for(var j = i; j >= 0; j--) if(c.msgs[j].r === "user"){ kiStart([{f: c.msgs[j].t.slice(0, 2800)}]); return; } }
 function kiZeige(){ var k = lies("fb_ki", null), da = !!(k && Date.now() - k.z < 36e5 * 12); $("kizeile").style.display = da ? "flex" : "none"; var p = $("p_kiholen"); if(p) p.style.display = da && k.liste.some(function(x){ return x.nr; }) ? "block" : "none"; }
 function kiWeg(){ schreib("fb_ki", null); kiZeige(); }
@@ -2092,7 +2107,8 @@ function sendenKlick(){
   var schwarmSchwer = !sm && !anh && !link && !treffer && !schwarmIdee && schwarmDa() && schwer(t) && FBKern.aufgabenArt(t) !== "aktuell" && !(lies("fb_team_auto", true) && FBTeam.grosseAufgabe(t));
   if(!sm && !anh && !link && !treffer && navigator.onLine && schwarmDa()) fach = FBFach.wahl(t); if(anh && anh.text && (fach === "daten" || (!sm && /\.(csv|tsv|xlsx|xlsm)$/i.test(anh.name || "") && FBKoennen.tabelle(anh.text)))) fach = "daten"; else if((anh && fach !== "daten") || (!nurText.trim() && fach !== "daten")) fach = "";
   if(!fach && !sm && !anh && !link && !treffer && navigator.onLine && schwarmDa() && FBKern.istAktuell(t) && lies("fb_such_aus", "") === new Date().toISOString().slice(0, 10)) fach = "suche";
-  if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
+  if(googleAn() && !sm && !anh && !link){ fach = ""; istRech = istTief = schwarmIdee = schwarmSchwer = false; treffer = null; bot.s = "🌐 Google-KI sucht …"; malen(bot); lauf = googleLauf(c, bot, sig); }
+  else if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
   else if(fach) lauf = (fach === "daten" ? datenGehirn(c, sm ? sm[2] : t, bot, sig, anh) : fachLauf(fach, c, nurText, bot, sig)).catch(function(e){ if(e && e.name === "AbortError") throw e; if(fach === "bau"){ bot.t = "🏗 Der Baumeister kam nicht durch: " + String(e && e.message || e).slice(0, 200); bot.q = []; bot.s = "🏗 Baumeister"; return; } bot.t = ""; bot.q = []; bot.s = "Das Fachgehirn ist gerade voll, ein einzelnes Gehirn antwortet …"; MALT = 0; malen(bot); return frageMitErsatz(c, fach === "daten" ? anh : null, bot, sig); });
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
   else if(istTief) lauf = tiefRecherche(c, nurText, bot, sig);
@@ -2731,6 +2747,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 <button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>
 <script>
 function stimmeStopp(){ vorlesenStopp(); if(typeof SP !== "undefined" && SP.an) spAus(); $("still").style.display = "none"; }
+gkiZeige();
 setInterval(function(){ var an = !!(window.speechSynthesis && speechSynthesis.speaking) || (typeof SP !== "undefined" && SP.stand === "spricht"); $("still").style.display = an && !$("ov_sprich").classList.contains("offen") ? "block" : "none"; }, 500);
 </script>
 </body>

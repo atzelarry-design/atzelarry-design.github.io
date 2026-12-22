@@ -977,3 +977,5 @@ Atze: Die KIs sollen dasselbe Prinzip anwenden wie er und ihre Arbeit selbst abg
 **Am iPhone belegt:** Bild-Erkennung („FLINK-BOT hat gesehen“) beschrieb ein Foto laut Atze genau richtig.
 
 **Nachtrag 14:10, Atze:** Belege dürfen neue Lösungswege nicht ausbremsen. Der Bericht hat jetzt einen eigenen Teil „Neue Wege zum Ausprobieren“ (`R.wege`): Bestätigt, Widerlegt, Unerprobt oder Einfall der KI, je mit kleinem Versuch. Bestätigt und Widerlegt gelten nur mit Fachquelle. Vergessene Forenideen hängt der Code an. Foren haben beim Lesen feste Plätze (15 %).
+
+**Nachtrag 14:30, Google-KI:** Der KI-Modus als Webseite gibt keine Antworten an andere Apps zurück, automatisches Auslesen verbietet Google. Stattdessen Schalter 🌐 im Chat (`googleLauf`): jede Frage mit Googles offizieller Suche über Atzes Schlüssel (2.5 Flash-Lite, dann 2.5 Flash, laut Google bis 500 am Tag gratis), mit Quellen und Googles Suchvorschlägen. Nur auf Atzes Frage, keine Schleife. Behoben: Kleine Störungen schalteten die Suche für den ganzen Tag ab; Aufträge ohne Suchbedarf verbrauchten Suchen. Mit nachgestellten Antworten geprüft, am iPhone offen.
