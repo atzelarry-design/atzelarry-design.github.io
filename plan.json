@@ -1538,8 +1538,31 @@
     },
     {
      "id": "AS6",
-     "name": "Weitere Werkzeuge anschließen: Drive-Gehirn, große Recherche, Dateien bauen, Team",
-     "s": "offen"
+     "name": "Weitere Werkzeuge für den Assistenten: App bauen, große Recherche, frühere Gespräche, Termin, Drive lesen",
+     "s": "lauf",
+     "p": "repo flinkbot/assistent-kraft.js hat \"wz.app_bauen\"; repo flinkbot/assistent-kraft.js hat \"wz.drive_fragen\"; repo flinkbot/assistent.js hat \"A.gespraechWerkzeug\"; test assistent.tests.js",
+     "b": "✓ 4/4"
+    },
+    {
+     "id": "AS9",
+     "name": "Gestaltung messen statt raten: Augen im Probelauf (Kontrast, Schriftgröße, Knopfgröße, Rand), Gestaltungsregeln im Bauauftrag, Nachbessern",
+     "s": "lauf",
+     "p": "repo flinkbot/appbau.js hat \"A.augen = \"; repo flinkbot/appbau.js hat \"A.GESTALT\"; test appbau.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "AS10",
+     "name": "Bedienung wie bei den Großen: Nochmal, Frage ändern, Gespräche durchsuchen, lange Antworten schreiben von selbst weiter",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function nochmal\"; repo flinkbot/index.html hat \"chatsuche\"; repo flinkbot/assistent.js hat \"MAX_TOKENS\"; test assistent.tests.js",
+     "b": "✓ 4/4"
+    },
+    {
+     "id": "AS11",
+     "name": "Turbo-Kern: ruhiges Zeichnen, fester Kontext, Regeln aus Korrekturen, Speicher-Netz",
+     "s": "lauf",
+     "p": "repo flinkbot/turbo.js hat \"function turboBau\"; repo flinkbot/turbo-kern.js da; test turbo-kern.tests.js",
+     "b": "✓ 3/3"
     }
    ]
   },

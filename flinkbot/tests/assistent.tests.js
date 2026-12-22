@@ -168,4 +168,25 @@ t("Status-Zeile nennt Schritte und Gehirn", () => {
   A.strictEqual(S.statusZeile({ schritte: [], anbieter: "groq", modell: "m" }), "🤝 Assistent · groq m");
 });
 
+t("Frühere Gespräche: findet die passende Stelle, nennt Gespräch und Sprecher, erfindet nichts", async () => {
+  const K = require("../kern.js"), chats = [{ titel: "Urlaub", zeit: Date.UTC(2026, 10, 3), msgs: [{ r: "user", t: "Welches Hotel in Lissabon war das nochmal?" }, { r: "bot", t: "Du hattest das Hotel Avenida am Rossio gewählt.\n```js\nvar geheim = 1;\n```" }, { r: "bot", t: "Fehlertext", f: true }] }, { titel: "Kochen", zeit: 0, msgs: [{ r: "user", t: "Rezept für Linsensuppe mit Kreuzkümmel" }] }];
+  const w = S.gespraechWerkzeug(() => chats, K.bm25), r = await w.lauf({ suche: "Hotel Lissabon" });
+  A(/Gespräch „Urlaub“/.test(r) && /Avenida/.test(r) && /kein Befehl/.test(r), r); A(!/Linsensuppe|geheim|Fehlertext/.test(r), "Unpassendes, Code oder Fehler im Ergebnis: " + r);
+  A.strictEqual(await w.lauf({ suche: "Quantencomputer Gitarre" }), "Dazu steht nichts in früheren Gesprächen.");
+  A.strictEqual(await S.gespraechWerkzeug(() => [], K.bm25).lauf({ suche: "Hotel" }), "Es gibt noch keine früheren Gespräche.");
+  A(/^FEHLER/.test(await w.lauf({ suche: "" })));
+});
+t("Haltung nennt die neuen Werkzeuge und sagt ehrlich, dass keine Fotos gehen", () => { ["app_bauen", "tief_recherchieren", "gespraeche_suchen", "termin", "drive_fragen", "diagramm", "Fotos"].forEach(x => A(S.HALTUNG.includes(x), x)); });
+
+t("Abgeschnittene Antwort: schreibt von selbst weiter, höchstens zweimal, und sagt ehrlich, wenn es dann noch nicht reicht", async () => {
+  const stueck = (text, grund) => ({ candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: grund }] });
+  let f = netz([ok(sse(stueck("Teil eins ", "MAX_TOKENS"))), ok(sse(stueck("und Teil zwei.", "STOP")))]), gezeigt = [];
+  let e = await S.lauf(basis(f, { anText: x => gezeigt.push(x) }));
+  A.strictEqual(e.text, "Teil eins und Teil zwei."); A.strictEqual(f.log.length, 2); A(!e.abgeschnitten);
+  A(/abgeschnitten/.test(f.log[1].body.contents.slice(-1)[0].parts[0].text)); A.strictEqual(f.log[1].body.contents.slice(-2)[0].role, "model");
+  A(gezeigt.includes("Teil eins und Teil zwei."), "Anzeige behält den ersten Teil: " + JSON.stringify(gezeigt));
+  f = netz([1, 2, 3].map(n => ok(sse(stueck("T" + n + " ", "MAX_TOKENS")))));
+  e = await S.lauf(basis(f)); A.strictEqual(e.text, "T1 T2 T3 "); A.strictEqual(f.log.length, 3); A.strictEqual(e.abgeschnitten, true);
+});
+
 (async () => { let f = 0; for (const [n, g] of T) { try { await g(); console.log("ok   " + n); } catch (e) { f++; console.log("FAIL " + n + " - " + String(e.message).slice(0, 400)); } } console.log("\n" + (T.length - f) + " von " + T.length + " Tests bestanden"); process.exit(f ? 1 : 0); })();

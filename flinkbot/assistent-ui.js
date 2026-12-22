@@ -6,7 +6,7 @@ function asKann(){ return asAn() && navigator.onLine && !!(schluessel() || ["fb_
 function asWurzel(){ return new URL("../", document.baseURI).href; }
 function asSpeicher(){ return {lies: lies, schreib: schreib, anMerk: function(s){ try{ if(typeof gfMerk === "function") gfMerk(s, "Assistent"); }catch(e){} }}; }
 
-function asWerkzeuge(){
+function asWerkzeuge(c, bot, sig, st){
   var roh = window.fetch.bind(window);
   var wz = Object.assign({}, FBAs.merkWerkzeuge(asSpeicher()), FBAs.projektWerkzeuge(function(u){ return roh(u, {cache: "no-store"}); }, asWurzel()));
   wz.python = {
@@ -27,6 +27,7 @@ function asWerkzeuge(){
       });
     }
   };
+  if(c && typeof asKraft === "function") Object.assign(wz, asKraft(c, bot, sig, st));
   return wz;
 }
 
@@ -69,7 +70,7 @@ function asLauf(c, anh, bot, sig){
     else if(anh.daten) l.teile = [{inline_data: {mime_type: anh.typ, data: anh.daten}}];
     else if(anh.text) l.t += "\n\n[Angehängte Datei " + anh.name + "]\n" + String(anh.text).slice(0, 40000);
   }
-  var k = FBAs.kontext(alle);
+  var k = FBAs.kontext(alle), st = {q: []};
   /* Gelerntes geht auch an den Assistenten: direkt vor die letzte Frage, damit der feste Teil oben gleich bleibt */
   var q = turboLetzteFrage(c), gelernt = [lernText(q, false), erinnerung(q)].filter(Boolean).join("\n\n"), ende = k.msgs[k.msgs.length - 1];
   bot.ace = turboPassend(q);
@@ -77,13 +78,13 @@ function asLauf(c, anh, bot, sig){
   bot.s = "🤝 Assistent denkt nach …"; MALT = 0; malen(bot);
   return Promise.all([asProjekt(), asExtra(sig), asZusammenfassung(c, alle, k.weg, sig)]).then(function(r){
     return FBAs.lauf({
-      fetch: window.fetch.bind(window), key: schluessel(), extra: r[1], speicher: asSpeicher(), signal: sig, werkzeuge: asWerkzeuge(), verlauf: k.msgs,
+      fetch: window.fetch.bind(window), key: schluessel(), extra: r[1], speicher: asSpeicher(), signal: sig, werkzeuge: asWerkzeuge(c, bot, sig, st), verlauf: k.msgs,
       system: FBAs.system({name: lies("fb_name", ""), merk: lies("fb_merk", ""), projekt: r[0] + ((c.ueb && typeof UEBERGABE === "string") ? "\n\n" + UEBERGABE : ""), zus: r[2], regeln: FBTurbo.acePrompt(turboRegeln())}),
       anStatus: function(t){ bot.s = t; MALT = 0; malen(bot); },
       anText: function(t){ bot.t = schleuseZurueck(t); malen(bot); }
     });
   }).then(function(e){
-    bot.t = schleuseZurueck(e.text); bot.q = e.quellen || []; bot.s = FBAs.statusZeile(e); bot.br = e.anbieter; bot.u = e.nutzung; bot.as = 1;
+    bot.t = schleuseZurueck(e.text); bot.q = e.quellen || []; if(typeof asKraftEnde === "function") asKraftEnde(bot, st); if(e.abgeschnitten) bot.h = "Die Antwort war zu lang und hört mittendrin auf. Schreib „weiter“, dann geht es an der Stelle weiter."; bot.s = FBAs.statusZeile(e); bot.br = e.anbieter; bot.u = e.nutzung; bot.as = 1;
     if(bot.h && bot.h.indexOf("✂️") === 0) bot.h = k.weg ? "✂️ Langes Gespräch: Die ältesten Nachrichten gehen als kurze Zusammenfassung mit." : "";
   });
 }

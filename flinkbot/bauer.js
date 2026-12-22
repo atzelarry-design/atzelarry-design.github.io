@@ -310,6 +310,6 @@
   };
   B.pausenZeit = function (status, wieOft) { return status === 429 || status === 503 ? [1, 5, 20, 60][Math.min(3, wieOft | 0)] * 60000 : 6 * 36e5; };
   /* Was das Handy nicht allein kann, mit Grund */
-  B.BRAUCHT = { MG5: "baut auf den Ergebnissen des kleinen Alltagstests auf", SI2: "den Kurzbefehl kann nur Atze auf seinem iPhone anlegen", AS5: "die Probe mit einem echten Gehirn kann nur Atze mit seinem Schlüssel auf dem iPhone zeigen", AS6: "kommt erst, wenn die Probe mit einem echten Gehirn bestanden ist" };
+  B.BRAUCHT = { MG5: "baut auf den Ergebnissen des kleinen Alltagstests auf", SI2: "den Kurzbefehl kann nur Atze auf seinem iPhone anlegen", AS5: "die Probe mit einem echten Gehirn kann nur Atze mit seinem Schlüssel auf dem iPhone zeigen" };
   if (typeof module !== "undefined" && module.exports) module.exports = B; else w.FBBau = B;
 })(typeof window !== "undefined" ? window : this);

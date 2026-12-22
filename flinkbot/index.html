@@ -192,6 +192,7 @@ body.einfach .pro{display:none !important}
   <button class="gross" onclick="meinAssistent()">Mein Assistent</button>
   <button class="gross" onclick="hausOffen()">Drive-Gehirn</button>
   <div class="kl">Gespräche</div>
+  <input id="chatsuche" type="search" placeholder="Gespräche durchsuchen" aria-label="Gespräche durchsuchen" autocomplete="off" oninput="zeigeChats()">
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">Meine Werke</button>
   <button class="gross" id="trKnopf" onclick="trainer(true)">Training</button>
@@ -574,8 +575,11 @@ function pyStart(id, b){
 /* ---------- Anzeige ---------- */
 function seite(auf){ $("seite").classList.toggle("offen", auf); $("schleier").classList.toggle("offen", auf); if(auf) zeigeChats(); }
 function zeigeChats(){
-  var ids = Object.keys(CHATS).sort(function(a, b){ return (CHATS[b].zeit || 0) - (CHATS[a].zeit || 0); });
-  $("chats").innerHTML = ids.length ? ids.map(function(id){
+  var ids = Object.keys(CHATS).sort(function(a, b){ return (CHATS[b].zeit || 0) - (CHATS[a].zeit || 0); }), alle = ids.length;
+  var sw = norm(($("chatsuche") || {}).value || "").split(" ").filter(Boolean);
+  if(sw.length) ids = ids.filter(function(id){ var t = norm((CHATS[id].titel || "") + " " + (CHATS[id].msgs || []).map(function(m){ return m.t || ""; }).join(" ")); return sw.every(function(w){ return t.indexOf(w) >= 0; }); });
+  if($("chatsuche")) $("chatsuche").style.display = alle > 4 || sw.length ? "" : "none";
+  $("chats").innerHTML = alle && !ids.length ? '<div class="kl">Nichts gefunden.</div>' : ids.length ? ids.map(function(id){
     return '<div class="ch' + (id === AKT ? " an" : "") + '"><button class="ti" onclick="oeffne(\'' + id + '\')">' + esc(CHATS[id].titel || "Gespräch") + '</button><button class="x" onclick="loesche(\'' + id + '\')" aria-label="Löschen">🗑</button></div>';
   }).join("") : '<div class="kl">Noch keine Gespräche.</div>';
   $("ver").textContent = "FLINK-BOT Version " + VERSION;
@@ -595,7 +599,7 @@ function blase(m, i){
   var status = m.laedt || !m.s ? "" : m.aktiv ? '<div class="fb-status-laedt">' + ring + esc(sText) + '</span></div>' : '<div class="quellen">' + esc(m.s) + '</div>';
   var gsv = googleVorschlag(m), q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
   var tb = (m.team && m.team.length) ? '<div class="team"><b>👥 Team bei der Arbeit</b>' + m.team.map(function(x){ return '<div class="tz ' + esc(x.status || "") + '">' + esc(x.icon) + " " + esc(x.name) + " · " + esc({wartet: "wartet", arbeitet: "arbeitet …", fertig: "fertig", "übersprungen": "übersprungen", fehler: "Fehler"}[x.status] || x.status || "") + (x.kurz ? ": " + esc(x.kurz) : "") + '</div>'; }).join("") + '</div>' : "";
-  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + inhalt + status + q + gsv + (m.ue ? '<button class="haupt" onclick="kiKnopf(' + i + ')">🔎 Im Google KI-Modus fragen</button>' : '') + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.ko ? '<button class="haupt" style="margin-top:10px" onclick="koTermin(\'' + esc(m.ko) + '\')">📅 In den Kalender</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + inhalt + status + q + gsv + (m.ue ? '<button class="haupt" onclick="kiKnopf(' + i + ')">🔎 Im Google KI-Modus fragen</button>' : '') + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.ko ? '<button class="haupt" style="margin-top:10px" onclick="koTermin(\'' + esc(m.ko) + '\')">📅 In den Kalender</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.f && !LAUF && AKT && CHATS[AKT] && i === CHATS[AKT].msgs.length - 1 && i > 0 && CHATS[AKT].msgs[i - 1].r === "user" && !CHATS[AKT].msgs[i - 1].an ? '<button class="haupt" style="margin-top:10px" onclick="nochmal(' + i + ')">Nochmal versuchen</button>' : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
 }
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
@@ -861,6 +865,8 @@ function aktKnoepfe(m, i){
   function sigBtn(key){ var x = SIG.filter(function(s){ return s[0] === key; })[0]; return x ? '<button class="' + ((m.sg || []).indexOf(key) >= 0 ? "an" : "") + '" onclick="signal(' + i + ',\'' + key + '\',this)">' + x[1] + '</button>' : ''; }
   var haupt = sigBtn("hoch") + sigBtn("runter") + sigBtn("kopiert");
   var mehr = sigBtn("kuerzer") + sigBtn("kompliziert") + '<button onclick="kiKnopf(' + i + ')">🔎 KI-Modus</button>' + (window.speechSynthesis ? '<button onclick="vorlesen(' + i + ',this)">' + (VORL.i === i && VORL.chat === AKT ? "■ Stopp" : "🔊 Vorlesen") + '</button>' : '') + '<button onclick="dateiWahl(' + i + ',this)">📄 Datei</button><button onclick="koEditor(' + i + ')">✍️ Stelle ändern</button>';
+  var c = CHATS[AKT], letzte = c && i === c.msgs.length - 1 && i > 0 && c.msgs[i - 1].r === "user" && !c.msgs[i - 1].an;
+  if(letzte) mehr += '<button onclick="nochmal(' + i + ')">Nochmal</button><button onclick="nochmal(' + i + ',true)">Frage ändern</button>';
   return '<div class="akt">' + haupt + '<button class="mk" aria-label="Mehr" onclick="this.parentNode.classList.toggle(\'auf\')">⋯</button><div class="mehr">' + mehr + '</div></div>';
 }
 /* K12/V19 Vorlesen: Stimme des Geräts, ohne Netz-Gehirn. Stücke nacheinander, zweiter Tipp stoppt. */
@@ -886,6 +892,14 @@ function dateiMachen(i, art){
   var d = FBMehr.datei(m.t, art), f = null; try{ f = new File([d.inhalt], d.name, {type: d.typ}); }catch(e){}
   var laden = function(){ var a = document.createElement("a"), u = URL.createObjectURL(new Blob([d.inhalt], {type: d.typ})); a.href = u; a.download = d.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); };
   if(f && navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(function(e){ if(!e || e.name !== "AbortError") laden(); }); else laden();
+}
+/* Wie bei den großen Assistenten: letzte Antwort neu schreiben lassen oder die letzte Frage ändern */
+function nochmal(i, nurAendern){
+  var c = CHATS[AKT]; if(LAUF || !c || i !== c.msgs.length - 1 || i < 1 || c.msgs[i - 1].r !== "user") return;
+  var f = c.msgs[i - 1], cc = lies("fb_cache", {}); delete cc[norm(f.t || "")]; schreib("fb_cache", cc);
+  c.msgs.splice(i - 1, 2); $("feld").value = f.t; hoehe();
+  if(nurAendern){ sichern(); zeige(); $("feld").focus(); return; }
+  sendenKlick();
 }
 function signal(i, art, b){
   var c = CHATS[AKT]; if(!c || !c.msgs[i]) return; var m = c.msgs[i]; m.sg = m.sg || [];
@@ -2016,12 +2030,14 @@ function appGehirn(c, t, bot, sig){
     var b = FBApp.beste(v); if(!b) throw new Error("Kein vollständiger Entwurf");
     var bessern = function(fehler, wie){ zahl.rep++; fachSagt(bot, wie); return koepfe(c, [{sys: FBApp.SYS + lehren("app"), p: FBApp.reparatur(plan, b.code, fehler), temp: 0.2}], sig, MS).then(probe).then(function(n){ if(n[0] && n[0].p.fehler.length <= b.p.fehler.length && !n[0].p.tot && n[0].code.length > b.code.length * 0.6){ b = n[0]; return true; } return false; }, function(e){ if(sig && sig.aborted) throw e; return false; }); };
     var reparieren = function(n){ if(!b.p.fehler.length || n <= 0) return Promise.resolve(); return bessern(b.p.fehler, "🔧 Behebt " + b.p.fehler.length + (b.p.fehler.length === 1 ? " gemessenes Problem …" : " gemessene Probleme …")).then(function(){ return reparieren(n - 1); }); };
-    return reparieren(2).then(function(){ fachSagt(bot, "🔍 Ein anderes Gehirn prüft gegen den Bauplan …"); return koepfe(c, [{sys: "Du prüfst Apps streng und genau.", p: FBApp.kritik(plan, b.code), temp: 0.1}], sig, 90000).then(function(k){ return FBApp.maengel(k[0].t); }, function(e){ if(sig && sig.aborted) throw e; return null; }); }).then(function(m){
+    var schoen = function(){ var s = b.p.sehen || []; if(!s.length) return Promise.resolve(); zahl.rep++; fachSagt(bot, "Verbessert das Aussehen an " + s.length + (s.length === 1 ? " gemessenen Stelle …" : " gemessenen Stellen …"));
+      return koepfe(c, [{sys: FBApp.SYS + lehren("app"), p: FBApp.reparatur(plan, b.code, s.map(function(x){ return "Aussehen: " + x; })), temp: 0.2}], sig, MS).then(probe).then(function(n){ var x = n[0]; if(x && !x.p.tot && x.p.fehler.length <= b.p.fehler.length && (x.p.sehen || []).length < s.length && x.code.length > b.code.length * 0.6) b = x; }, function(e){ if(sig && sig.aborted) throw e; }); };
+    return reparieren(2).then(schoen).then(function(){ fachSagt(bot, "🔍 Ein anderes Gehirn prüft gegen den Bauplan …"); return koepfe(c, [{sys: "Du prüfst Apps streng und genau.", p: FBApp.kritik(plan, b.code), temp: 0.1}], sig, 90000).then(function(k){ return FBApp.maengel(k[0].t); }, function(e){ if(sig && sig.aborted) throw e; return null; }); }).then(function(m){
       if(!m || !m.length) return m; lehreBuchen("app", m); return bessern(m, "🔧 Ergänzt " + m.length + (m.length === 1 ? " fehlenden Punkt …" : " fehlende Punkte …")).then(function(ja){ return ja ? [] : m; });
     }).then(function(m){
       var offen = b.p.fehler.concat(m || []); bot.t = "**" + plan.name + "** ist gebaut. Tippe auf „Vorschau“ und dort auf „Speichern“.\n\n**Das kann die App:**\n" + plan.punkte.map(function(x){ return "- " + x; }).join("\n") + (plan.annahmen.length ? "\n\n**Das habe ich angenommen:**\n" + plan.annahmen.map(function(x){ return "- " + x; }).join("\n") : "") + (plan.besser ? "\n\n**Größer gedacht:** " + plan.besser + "\n\nSag einfach, was ich ändern soll: „/app“ und dein Wunsch." : "") + "\n\n```html\n" + b.code + "\n```";
       bot.s = "📱 App-Gehirn: " + zahl.bau + " Fassungen ausprobiert, " + b.p.kn + "-mal angetippt, " + zahl.rep + "-mal nachgebessert";
-      bot.h = offen.length ? "⚠️ Das ist noch offen: " + offen.slice(0, 3).join(" · ") : "✅ Startet ohne Fehler, passt auf den Bildschirm, und die Knöpfe reagieren." + (m === null ? " Die Gegenprüfung fiel aus, weil kein Gehirn frei war." : "");
+      bot.h = offen.length ? "⚠️ Das ist noch offen: " + offen.slice(0, 3).join(" · ") : "✅ Startet ohne Fehler, passt auf den Bildschirm, und die Knöpfe reagieren." + (!b.p.gemessen ? "" : (b.p.sehen || []).length ? " Aussehen noch offen: " + b.p.sehen.slice(0, 2).join(" · ") : " Aussehen gemessen: Kontrast, Schriftgröße und Knopfgröße passen.") + (m === null ? " Die Gegenprüfung fiel aus, weil kein Gehirn frei war." : "");
     });
   });
 }
@@ -2821,6 +2837,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 <script src="geflecht.js"></script>
 <script src="uebergabe.js"></script>
 <script src="assistent-ui.js"></script>
+<script src="assistent-kraft.js"></script>
 <script src="design.js"></script>
 <script src="design-gemini.js"></script>
 <script src="turbo.js"></script>

@@ -1050,3 +1050,25 @@ Eingebaut: `turbo-kern.js` unverändert, Verbindung und Korrekturen in `turbo.js
 Nicht umgesetzt: Nachladen der schweren Skripte. Gemessen (Labor, iPhone-Format, Prozessor 4x gedrosselt): selbst alle genannten Teile wegzulassen brachte nur etwa 0,1 s von 0,43 s; Wächter braucht trainer/daten.js und trainer/lauf.js schon beim Start.
 Schon vorhanden: Werkzeug-Schleife als Standard-Weg (Assistent).
 Unbelegt: die Angabe „bis zu 60 % schneller durch Cache“. Nicht gemessen.
+
+### Schwächen-Karte: jeder Teil gegen Claude, ChatGPT und Gemini (22.12. abends)
+
+Belegt ist nur die Technik (Tests und Browser-Probe mit nachgestellten Gehirnen). Die Güte echter Gratis-Gehirne ist damit nicht gemessen.
+
+| Teil | Schwäche gegenüber den Großen | Jetzt | Stand |
+|---|---|---|---|
+| Kopf (Assistent) | Konnte nur merken, rechnen, lesen, Projekt | Ruft selbst: App bauen, große Recherche, frühere Gespräche, Termin, Drive lesen | gebaut, Labor |
+| Apps und Seiten bauen | Aussehen war Glückssache, niemand „sah hin“ | Gestaltungsregeln im Auftrag, Augen messen Kontrast, Schriftgröße, Knopfgröße, Rand; Nachbessern mit den Messwerten | gebaut, Labor |
+| Lange Antworten | Hörten mittendrin auf | Schreibt bis zu zweimal von selbst weiter, sagt sonst ehrlich Bescheid | gebaut, Labor |
+| Bedienung | Kein „Nochmal“, Frage nicht änderbar, Gespräche nicht durchsuchbar | Alle drei da, bei Fehlern Knopf „Nochmal versuchen“ | gebaut, Labor |
+| Gedächtnis | Lernbuch erreichte den Assistenten nicht | Lernbuch, Regeln und Suche in alten Gesprächen | gebaut, Labor |
+| Anzeige | Flackern beim Schreiben | Nur das geänderte Stück wird gezeichnet | gebaut, Labor |
+| Speicher | 5-MB-Grenze | Kopie in IndexedDB fängt „voll“ ab | gebaut, Labor |
+| Suche, Dateien, Python, Sprache, Vorschau | kein Rückstand in der Technik gefunden | unverändert | vorhanden |
+
+Bleibt schwächer, mit 0 € nicht zu schließen:
+- Das Gehirn selbst: Gratis-Modelle sind kleiner und haben Tageslimits. Die Hülle gleicht das nur zum Teil aus.
+- Bilder und Fotos erzeugen: Geminis Bild-Modelle haben laut Google kein Gratis-Kontingent. FLINK-BOT zeichnet stattdessen SVG und sagt das offen.
+- Arbeiten bei geschlossener App: Eine Webseite auf dem iPhone läuft nicht im Hintergrund weiter.
+- Denk-Zusammenfassungen anzeigen: Schnittstelle vorhanden, laut Entwickler-Forum bei neuen Modellen unzuverlässig; ohne echten Schlüssel nicht prüfbar, darum nicht eingebaut.
+- Echtes Sehen des Bildschirms: Die Augen messen, sie sehen kein Bild. Geschmack (schön oder nicht) misst niemand.
