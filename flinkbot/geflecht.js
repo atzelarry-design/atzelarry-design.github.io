@@ -8,9 +8,21 @@
   G.neu = function (text, von, z) { text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 1200); return text.length < 4 ? null : { i: G.summe(text.toLowerCase()), t: text, v: String(von || "Atze").slice(0, 40), z: z || Date.now(), p: G.summe(text) }; };
   /* Heil ist ein Satz nur, wenn Text und Prüfsumme zusammenpassen */
   G.heil = function (x) { return !!x && typeof x.i === "string" && (x.weg ? typeof x.z === "number" : typeof x.t === "string" && x.t.length <= 1200 && typeof x.z === "number" && G.summe(x.t) === x.p && G.summe(x.t.toLowerCase()) === x.i); };
-  G.mische = function (knoten) {
+  /* Automatisch vergessen: Auftrags-Antworten werden nach 30 Tagen, bei neuerer Antwort auf dieselbe Frage und ab 100 Stück entfernt. Eigene Merksätze bleiben. */
+  G.frageKern = function (t) { var m = String(t || "").match(/^Auftrag „(.*?)“/); return m ? m[1].toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ").trim() : String(t || "").slice(0, 60); };
+  G.raeum = function (liste, jetzt) {
+    var TAG = 864e5, out = [], auftrag = [], seen = {}, zaehl = 0; jetzt = jetzt || Date.now();
+    liste.forEach(function (x) { if (x.weg || x.v !== "Auftrag") out.push(x); else auftrag.push(x); });
+    auftrag.sort(function (a, b) { return b.z - a.z; }).forEach(function (x) {
+      var k = G.frageKern(x.t), alt = jetzt - x.z > 30 * TAG || !!seen[k] || zaehl >= 100;
+      seen[k] = 1;
+      if (alt) out.push({ i: x.i, weg: 1, z: jetzt }); else { out.push(x); zaehl++; }
+    });
+    return out;
+  };
+  G.mische = function (knoten, jetzt) {
     var da = {}, kaputt = 0; knoten.forEach(function (l) { (Array.isArray(l) ? l : []).forEach(function (x) { if (!G.heil(x)) { kaputt++; return; } var a = da[x.i]; if (!a || (x.weg && !(a.weg) && x.z >= a.z) || (!x.weg && a.weg && x.z > a.z)) da[x.i] = x; }); });
-    var alle = Object.keys(da).map(function (k) { return da[k]; }).sort(function (a, b) { return b.z - a.z; }), leben = alle.filter(function (x) { return !x.weg; }).slice(0, G.MAX), weg = alle.filter(function (x) { return x.weg; }).slice(0, 500);
+    var alle = G.raeum(Object.keys(da).map(function (k) { return da[k]; }), jetzt).sort(function (a, b) { return b.z - a.z; }), leben = alle.filter(function (x) { return !x.weg; }).slice(0, G.MAX), weg = alle.filter(function (x) { return x.weg; }).slice(0, 500);
     return { liste: leben.concat(weg), leben: leben, kaputt: kaputt };
   };
   G.fehlt = function (soll, ist) { var d = {}; (Array.isArray(ist) ? ist : []).filter(G.heil).forEach(function (x) { d[x.i] = x.weg ? "w" : "l"; }); return soll.filter(function (x) { return d[x.i] !== (x.weg ? "w" : "l"); }).length; };
