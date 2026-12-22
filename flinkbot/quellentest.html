@@ -1,0 +1,21 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLINK-BOT Quellen-Test</title><body style="background:#000;color:#fff;font:16px sans-serif"><h1>Quellen-Test</h1><div id="l"></div><script>
+var Q={europepmc:"https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=3&query=sleep%20memory",
+doaj:"https://doaj.org/api/search/articles/sleep%20memory?pageSize=3",
+openalex:"https://api.openalex.org/works?per-page=3&select=title,doi,abstract_inverted_index&search=sleep%20memory",
+crossref:"https://api.crossref.org/works?rows=3&select=title,URL,abstract&query=sleep%20memory",
+gdelt:"https://api.gdeltproject.org/api/v2/doc/doc?query=sleep%20memory&mode=artlist&format=json&maxrecords=5",
+tagesschau:"https://www.tagesschau.de/api2u/search/?searchText=Schlaf&pageSize=3",
+semantic:"https://api.semanticscholar.org/graph/v1/paper/search?limit=3&fields=title,url,abstract&query=sleep%20memory",
+wikitext:"https://de.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&origin=*&titles=Schlaf",
+wikilinks:"https://de.wikipedia.org/w/api.php?action=query&prop=extlinks&ellimit=20&format=json&origin=*&titles=Schlaf",
+archive:"https://archive.org/advancedsearch.php?q=sleep+memory&fl[]=identifier&fl[]=title&rows=3&output=json",
+zenodo:"https://zenodo.org/api/records?q=sleep%20memory&size=3",
+jina:"https://r.jina.ai/https://www.dw.com/de/themen/s-9077",
+eric:"https://api.ies.ed.gov/eric/?search=sleep%20memory&format=json&rows=3",
+plos:"https://api.plos.org/search?q=sleep%20memory&fl=id,title,abstract&rows=3&wt=json",
+stack:"https://api.stackexchange.com/2.3/search/advanced?site=stackoverflow&pagesize=3&q=python",
+wikinews:"https://de.wikinews.org/w/api.php?action=query&list=search&format=json&origin=*&srsearch=Klima",
+arxiv:"https://export.arxiv.org/api/query?search_query=all:sleep&max_results=2",
+openaire:"https://api.openaire.eu/graph/v1/researchProducts?search=sleep%20memory&pageSize=3"};
+Object.keys(Q).forEach(function(k){var d=document.createElement("div");d.textContent=k+" …";document.getElementById("l").appendChild(d);var c=new AbortController();setTimeout(function(){c.abort()},20000);fetch(Q[k],{signal:c.signal}).then(function(r){return r.text().then(function(t){d.textContent=(r.ok?"JA ":"NEIN "+r.status+" ")+k+" "+t.length+" | "+t.replace(/\s+/g," ").slice(0,160)})},function(e){d.textContent="NEIN "+k+" "+e.message})});
+</script></body></html>
