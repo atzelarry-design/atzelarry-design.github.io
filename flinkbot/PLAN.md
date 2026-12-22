@@ -1076,3 +1076,11 @@ Bleibt schwächer, mit 0 € nicht zu schließen:
 ### Keine Bildzeichen mehr (22.12., Atze: „Mach diese ganzen hässlichen Zeichen weg“)
 
 `rein.js` filtert alles, was angezeigt wird, auf allen Seiten und für künftige Bildschirme. Gespeichertes bleibt unverändert. Nicht angefasst: eigene Nachrichten des Nutzers, Code, Eingabefelder. Knöpfe, die nur ein Bildzeichen waren (Daumen, Papierkorb, Mikrofon), haben Linien-Symbole. Farbige Statuspunkte bleiben als kleine Punkte. Labor: alle Bildschirme geöffnet und abgesucht, 0 Funde.
+
+### Nur eigene Gehirne (22.12., Atze: „Wir nehmen diese ganzen unnötigen Gehirne raus“)
+
+Liegt ein Gehirn im Handy, läuft alles darüber (`eigen.js`): Gespräch, innere Aufträge (Recherche, Bauen, Prüfen), Forscher. Keine Gehirn-Suche, kein Tageslimit. Bei Wissens- und Aktuell-Fragen holen die Suchdienste Treffer, das eigene Gehirn antwortet daraus.
+Nicht gelöscht, nur abgeschaltet: Schalter „Nur eigene Gehirne“ in den Einstellungen. Internet-Gehirne springen nur ein, solange kein eigenes Gehirn im Handy liegt, und für Bilder.
+Regeln: nie zwei Rechnungen zugleich; das Gespräch überholt und unterbricht Hintergrund-Arbeit; liegt das Handy drei Minuten still und läuft weder Pult noch Forscher, ruht das Gehirn; Aufträge aus der Post nur bei laufendem Pult oder offener Post.
+Apple Intelligence: Eine Webseite kann Apples Modell nicht selbst aufrufen (Safari auf dem iPhone hat die Schnittstelle „LanguageModel“ nicht). Es bleibt der Kurzbefehl im Pult.
+Ehrlich: Das Handy-Gehirn ist klein. Der Assistent mit Werkzeugen ruht in diesem Modus. Apps bauen und große Recherche laufen, werden aber deutlich schwächer und langsamer. Geprüft nur mit nachgestelltem Handy-Gehirn. Tempo und Güte auf dem echten iPhone: nicht gemessen.

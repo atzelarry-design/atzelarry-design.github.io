@@ -1,6 +1,6 @@
 {
  "stand": "22.12.2026 19:20",
- "jetzt": "Atze: FLINK-BOT öffnen (neues Aussehen nach Geminis Entwurf), unten schreiben: „Wo stehen wir im Projekt?“. Unter der Antwort muss „🤝 Assistent“ stehen. Das ist die erste Probe mit einem echten Gehirn.",
+ "jetzt": "Atze: Im Menü auf „Gehirne“ tippen und prüfen, ob ein Gehirn im Handy liegt. Dann im Chat eine Frage stellen. Unter der Antwort muss „Eigenes Gehirn im Handy“ stehen. Das ist die erste Probe mit dem echten Handy-Gehirn.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "▶ FLINK-BOT öffnen",
@@ -1562,6 +1562,20 @@
      "name": "Turbo-Kern: ruhiges Zeichnen, fester Kontext, Regeln aus Korrekturen, Speicher-Netz",
      "s": "lauf",
      "p": "repo flinkbot/turbo.js hat \"function turboBau\"; repo flinkbot/turbo-kern.js da; test turbo-kern.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "AS12",
+     "name": "Keine Bildzeichen mehr in der Oberfläche, Linien-Symbole statt Bildchen",
+     "s": "lauf",
+     "p": "repo flinkbot/rein.js da; repo flinkbot/index.html hat \"rein.js\"; test rein.tests.js",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "AS13",
+     "name": "Nur eigene Gehirne: Handy-Gehirn mit Internet-Suche antwortet, Internet-Gehirne abgeschaltet (Schalter), Gespräch hat Vorrang",
+     "s": "lauf",
+     "p": "repo flinkbot/eigen.js hat \"function eigenChat\"; repo flinkbot/index.html hat \"if(eigen){\"; test eigen.tests.js",
      "b": "✓ 3/3"
     }
    ]
