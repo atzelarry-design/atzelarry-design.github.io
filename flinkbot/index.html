@@ -589,9 +589,12 @@ function mText(m, max){ return m.t + (m.web ? "\n\n" + FBKern.umhuellen(String(m
 function sichern(){ schreib("fb_chats", CHATS); schreib("fb_akt", AKT); }
 function blase(m, i){
   if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
+  var sText = String(m.s || "").replace(/^[^\wÄÖÜäöüß]+/, ""), ring = '<span class="fb-ring" aria-hidden="true" style="--fbz:-' + (Date.now() % 21250) + 'ms"></span><span>';
+  var inhalt = m.laedt ? '<div class="fb-denkt">' + ring + esc(sText || "Denkt nach …") + '</span></div>' : md(m.t);
+  var status = m.laedt || !m.s ? "" : m.aktiv ? '<div class="fb-status-laedt">' + ring + esc(sText) + '</span></div>' : '<div class="quellen">' + esc(m.s) + '</div>';
   var gsv = googleVorschlag(m), q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
   var tb = (m.team && m.team.length) ? '<div class="team"><b>👥 Team bei der Arbeit</b>' + m.team.map(function(x){ return '<div class="tz ' + esc(x.status || "") + '">' + esc(x.icon) + " " + esc(x.name) + " · " + esc({wartet: "wartet", arbeitet: "arbeitet …", fertig: "fertig", "übersprungen": "übersprungen", fehler: "Fehler"}[x.status] || x.status || "") + (x.kurz ? ": " + esc(x.kurz) : "") + '</div>'; }).join("") + '</div>' : "";
-  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + gsv + (m.ue ? '<button class="haupt" onclick="kiKnopf(' + i + ')">🔎 Im Google KI-Modus fragen</button>' : '') + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.ko ? '<button class="haupt" style="margin-top:10px" onclick="koTermin(\'' + esc(m.ko) + '\')">📅 In den Kalender</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + inhalt + status + q + gsv + (m.ue ? '<button class="haupt" onclick="kiKnopf(' + i + ')">🔎 Im Google KI-Modus fragen</button>' : '') + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.ko ? '<button class="haupt" style="margin-top:10px" onclick="koTermin(\'' + esc(m.ko) + '\')">📅 In den Kalender</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
 }
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
@@ -607,6 +610,10 @@ function zeige(){
     return;
   }
   l.innerHTML = c.msgs.map(function(m, i){ return blase(m, i); }).join("");
+  /* Nur wirklich neue Nachrichten gleiten ins Bild, nicht jedes Mal das ganze Gespräch */
+  var ab = GEZEIGT.id === AKT ? GEZEIGT.n : (c.msgs.length <= 2 ? 0 : c.msgs.length);
+  for(var fi = ab; fi < l.children.length; fi++) l.children[fi].classList.add("frisch");
+  GEZEIGT = {id: AKT, n: c.msgs.length};
   l.scrollTop = l.scrollHeight;
 }
 function startChip(i){ $("feld").value = window.STARTS[i][1]; $("feld").focus(); }
@@ -2066,12 +2073,13 @@ function pruefDurchlauf(c, bot, signal){
   }).catch(function(e){ if(e.name === "AbortError") throw e; bot.s = ""; });
 }
 var MALT = 0;
+var GEZEIGT = {id: null, n: 0};
 function malen(bot){
   if(bot.stumm) return;
   var jetzt = Date.now(); if(jetzt - MALT < 120) return; MALT = jetzt;
   var l = $("liste"), el = l.lastElementChild; if(!el) return;
   var unten = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-  el.outerHTML = blase({r: "bot", t: bot.t || "…", q: bot.q, s: bot.s, team: bot.team, wache: bot.wache});
+  el.outerHTML = blase({r: "bot", t: bot.t || "", q: bot.q, s: bot.s, team: bot.team, wache: bot.wache, aktiv: true, laedt: !bot.t});
   if(unten) l.scrollTop = l.scrollHeight;
 }
 function fehlerText(e){

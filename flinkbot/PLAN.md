@@ -1031,3 +1031,9 @@ Kopfzeile, linkes Menü und Steuerung ohne Emojis, feine Strich-Symbole, nur ein
 Abweichung: Die Farben in :root stehen ohne !important, sonst würde „Design von Gemini einfügen“ keine Farben mehr ändern können. Die Werte sind gleich. Die Texte der Steuerung liegen in design.js, nicht in design-gemini.js.
 Behoben: „Design für Gemini kopieren“ tat beim ersten Tippen nichts, wenn das Grundaussehen noch lud. Es wird jetzt beim Start geladen.
 Offen: In den anderen Fenstern (Einstellungen, Pult, Werkzeuge, Post, Training, Meldungen im Chat) stehen noch Emojis.
+
+### Sanfte Bedienung und Lade-Kreise (22.12. abends, Geminis Vorgabe)
+
+Knöpfe geben nach, Leisten, Blatt und Fenster gleiten, neue Nachrichten gleiten ins Bild, beim Nachdenken dreht sich ein Kreis, um den Stopp-Knopf läuft ein Ring.
+Ergänzt gegenüber der Vorgabe: Die laufende Antwort wird mehrmals je Sekunde neu gezeichnet. Ohne Gegenmaßnahme würde sie dabei immer neu einblenden und der Kreis zurückspringen. Darum gleiten nur neue Nachrichten (.frisch) und der Kreis dreht über die Uhrzeit weiter (--fbz). Bei „Bewegung reduzieren“ am iPhone stehen die Kreise still. Die Stelle für Blatt und Steuerung liegt in design.css, nicht in design-gemini.js.
+Labor: Browser-Probe im iPhone-Format, Winkel des Kreises über 12 Neuzeichnungen ohne Sprung (höchstens 5 Grad Abweichung). Auf dem iPhone noch nicht angesehen.

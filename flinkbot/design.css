@@ -48,3 +48,141 @@ header .ib:active { background: var(--k) !important; color: var(--t) !important;
 .dzeile input.dschalter:checked { background: var(--a); }
 .dzeile input.dschalter:checked::after { transform: translateX(18px); }
 #d_steuer label.dzeile { margin: 0; font-weight: 400; }
+
+/* ===== Smooth Motion & Lade-Kreise (Claude/Gemini-Stil) ===== */
+:root {
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 1. Sanftes Tipp-Gefühl für alle Knöpfe */
+button, .ib, #senden, .gross, .haupt, .kacheln button, .start button {
+  transition: transform 0.16s var(--ease-smooth), background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), opacity 0.2s var(--ease-smooth);
+}
+button:active, .ib:active, #senden:active {
+  transform: scale(0.95);
+}
+
+/* 2. Weiche Seitenleiste (#seite) & Glass-Blur-Hintergrund (#schleier) */
+#seite {
+  transition: transform 0.36s var(--ease-smooth), box-shadow 0.36s var(--ease-smooth) !important;
+  will-change: transform;
+}
+#seite.offen {
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+}
+#schleier {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fbFadeIn 0.24s var(--ease-smooth);
+}
+
+/* 3. Overlays (.ov) gleiten weich hoch statt hart aufzuploppen */
+.ov.offen {
+  animation: fbSheetIn 0.32s var(--ease-smooth);
+}
+
+/* 4. Nachrichten gleiten sanft ins Bild */
+.msg {
+  animation: fbMsgIn 0.28s var(--ease-smooth);
+}
+
+/* 5. Eingabe-Pille reagiert weich beim Antippen */
+.eing {
+  transition: border-color 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
+}
+.eing:focus-within {
+  border-color: var(--a) !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.16);
+}
+
+/* 6. Sich drehende Lade-Kreise beim Nachdenken & Laden */
+.fb-denkt {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--m);
+  font-size: 14px;
+  padding: 4px 2px;
+}
+.fb-ring {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+.fb-ring::before,
+.fb-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.fb-ring::before {
+  border-top-color: var(--a);
+  border-right-color: rgba(217, 119, 87, 0.35);
+  animation: fbSpin 0.85s linear infinite;
+}
+.fb-ring::after {
+  inset: 3px;
+  border-bottom-color: var(--t);
+  opacity: 0.65;
+  animation: fbSpinRev 1.25s linear infinite;
+}
+
+/* Kleiner Kreis für laufende Statuszeile während Text schon strömt */
+.fb-status-laedt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--m);
+}
+.fb-status-laedt .fb-ring {
+  width: 13px;
+  height: 13px;
+}
+
+/* Sanfter Lade-Ring um den Stopp-Knopf, solange eine Antwort läuft */
+#senden.stopp {
+  position: relative;
+  background: var(--k2) !important;
+  color: var(--t) !important;
+  border: 1px solid var(--r);
+}
+#senden.stopp::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--a);
+  animation: fbSpin 0.9s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fbSpin { to { transform: rotate(360deg); } }
+@keyframes fbSpinRev { to { transform: rotate(-360deg); } }
+@keyframes fbFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fbMsgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fbSheetIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Ergänzungen: ohne sie ruckelt es */
+/* Die laufende Antwort wird mehrmals je Sekunde neu gezeichnet: nur neue Nachrichten gleiten, Kreise drehen an derselben Stelle weiter (--fbz) */
+.msg { animation: none; }
+.msg.frisch { animation: fbMsgIn 0.28s var(--ease-smooth); }
+.fb-ring::before, .fb-ring::after { animation-delay: var(--fbz, 0ms); }
+#still:active { transform: translateX(-50%) scale(0.95); }
+/* Plus-Blatt und Steuerung gleiten, Hintergrund leicht unscharf */
+#d_blatt, #d_steuer { transition: transform 0.34s var(--ease-smooth); will-change: transform; }
+#d_schleier { transition: opacity 0.34s var(--ease-smooth); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+/* „Bewegung reduzieren“ am iPhone: Kreise stehen still statt zu flackern */
+@media (prefers-reduced-motion: reduce) {
+  .fb-ring::before, .fb-ring::after, #senden.stopp::after { animation: none !important; }
+}
