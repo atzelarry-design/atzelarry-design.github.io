@@ -1,6 +1,6 @@
 {
  "projekt": "FLINK-BOT",
- "stand": "2026-12-22T18:20+01:00",
+ "stand": "2026-12-22T19:15+01:00",
  "version": "7.3 Beta",
  "url": "https://atzelarry-design.github.io/flinkbot/",
  "zeitraum": {
@@ -71,7 +71,9 @@
   "mehr": "19/19",
   "bauer": "68/68",
   "assistent": "21/21 (Anbieter nachgestellt)",
-  "assistent_browser": "Chrome im iPhone-Format, Anbieter nachgestellt: Projektstand, Merken, Python echt im Handy-Worker (168 Primzahlen unter 1000), gesperrter Pfad, Limit-Rückfall, Schalter aus, Neuladen (22.12. 18:10)"
+  "assistent_browser": "Chrome im iPhone-Format, Anbieter nachgestellt: Projektstand, Merken, Python echt im Handy-Worker (168 Primzahlen unter 1000), gesperrter Pfad, Limit-Rückfall, Schalter aus, Neuladen (22.12. 18:10)",
+  "design": "5/5",
+  "design_browser": "Chrome im iPhone-Format: Start im Chat, Blatt, Modus-Schild, Steuerung, alle Ziele öffnen, Sicherung ohne Schlüssel, Bericht (22.12. 19:10)"
  },
  "plan": {
   "vom_morgen": {
@@ -110,7 +112,8 @@
   "selbstupdate_team_umbau_mit_echten_gehirnen",
   "schleuse_auf_iphone",
   "ab_flinkbot_seite(5_fehlt)",
-  "assistent_mit_echtem_gehirn(werkzeug_aufrufe_bei_gemini_gratis,iphone)"
+  "assistent_mit_echtem_gehirn(werkzeug_aufrufe_bei_gemini_gratis,iphone)",
+  "neues_aussehen_auf_dem_iphone"
  ],
  "ziel": "wie Claude Max fuer 0 EUR",
  "ziel_erreicht": false,

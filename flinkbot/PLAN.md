@@ -1009,3 +1009,12 @@ Gebaut (eigener Code, nichts kopiert):
 Labor: 21 von 21 Tests, 8 von 8 eingebauten Fehlern erkannt, Gesamt 626 von 626. Browser-Probe im iPhone-Format mit nachgestellten Anbietern bestanden.
 Nicht belegt: echte Gratis-Gehirne. Offen ist vor allem, wie zuverlässig sie Werkzeuge aufrufen und ob das Tageslimit für mehrere Schritte je Frage reicht (jeder Werkzeug-Schritt ist eine Anfrage). Die Güte eines Gratis-Gehirns bleibt unter der von Claude.
 Nicht angeschlossen: Drive-Gehirn, große Recherche, Team und Dateien bauen laufen weiter über ihre Befehle (/haus, /tief, /team, /bau).
+
+### Oberfläche nach Geminis Entwurf (22.12. abends)
+
+Atze schickte Geminis fertigen Entwurf (eine HTML-Seite) mit der Bitte, ihn einzubauen und mit der vorhandenen Logik zu verbinden.
+Übernommen: Farben und Flächen, Kopfzeile (Menü links, Zahnrad rechts), ruhiger Start „Kann losgehen!“, Eingabe mit „+“ und Senden in der Akzentfarbe, Blatt hinter „+“, Modus-Schild über der Eingabe, rechte Leiste „Steuerung“, linke Leiste mit „+ Neuer Chat“ oben. Die Reiter-Leiste unten ist weg, ihre Ziele liegen in der Steuerung.
+Verbunden mit Vorhandenem: Deep Research = /tief, Nachbauen = /bau, Drive-Gehirn = /haus, Datei & Foto = Anhang, Google-Suche und Sprechen (vorher Knöpfe in der Eingabe) liegen jetzt im Blatt. Steuerung: Trainer 1 hier, Trainer 2 in der Schaltzentrale, Pult, Werkzeuge, Einstellungen, Sicherung (ohne Schlüssel), Bericht kopieren, Schalter Assistent.
+Bewusst nicht übernommen, weil es das nicht gibt oder weil es schaden würde: „PDF & Dokument“ (Plan-Schritt V12 ist offen), „ACE-Playbook“, die feste Projektliste (V13 offen), „Anti-Fake-Test“ als eigener Knopf (öffnet stattdessen das Training mit Gegenprobe und Schummler-Test), Schalter zum Abschalten von Schleuse und Wächter (Schutz bleibt an, nur Anzeige), eigene Schlüsselfelder in der Leiste (ein Knopf führt zu den vorhandenen Feldern).
+Geändert am Verhalten: Die App startet im Chat. Das Pult öffnet sich nur noch von selbst, wenn ein Lauf aktiv war. Sonst über Zahnrad, „Pult: Gehirn bauen“.
+Labor: design.tests.js 5 von 5 (auch: kein Knopf zeigt ins Leere), Browser-Probe im iPhone-Format bestanden. Auf dem iPhone noch nicht angesehen.

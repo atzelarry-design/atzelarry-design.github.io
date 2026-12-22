@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FLINK-BOT">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#191817">
 <style>
 :root{--bg:#14110f;--k:#1f1b18;--k2:#2a2521;--r:#3a332d;--t:#f4efe9;--m:#a59a8e;--a:#ffd23f;--a2:#ff8a3d;--f:#ff6b5e}
 *{box-sizing:border-box;min-width:0}
@@ -129,13 +129,47 @@ body.einfach .pro{display:none !important}
 .start{display:grid;gap:10px;margin-top:28px}
 .start button{background:var(--k);border:0;border-radius:22px;color:var(--t);text-align:left;padding:18px 20px;font-size:18px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
 .start button span{color:var(--m);font-size:22px}
+
+/* ---------- Design 22.12.2026 (Geminis Entwurf): ruhige warme Flächen, ein Akzent, Blatt hinter „+“, Steuerung hinter dem Zahnrad ---------- */
+:root{--bg:#191817;--k:#242321;--k2:#2E2C29;--r:#383532;--t:#F5F2EB;--m:#A39E93;--a:#D97757;--a2:#D97757;--asoft:rgba(217,119,87,.16);--ease:cubic-bezier(.22,1,.36,1)}
+*{-webkit-tap-highlight-color:transparent}
+header{border-bottom:0;height:auto}
+header h1{text-align:center;font-size:15px;font-weight:600;letter-spacing:.04em;color:var(--m)}header h1 b{color:var(--m)}
+header .ib{background:transparent;border:1px solid transparent;border-radius:14px;transition:background .2s var(--ease),transform .15s var(--ease)}header .ib:active{transform:scale(.94);background:var(--k)}
+#tabbar{display:none}
+footer{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.eing{border-radius:24px;background:var(--k);border:1px solid var(--r);transition:border-color .2s var(--ease)}.eing:focus-within{border-color:var(--a)}
+.eing #googleKnopf,.eing #sprichKnopf{display:none}
+#senden{background:var(--a);color:#fff;width:40px;height:40px;font-size:17px;transition:transform .15s var(--ease)}#senden:active{transform:scale(.92)}
+.msg.user .bl{background:var(--k2);border:1px solid var(--r);border-radius:18px}
+.msg{animation:dsHoch .25s var(--ease)}
+#leer.ruhig{margin:auto;text-align:center;animation:dsEin .35s var(--ease)}#leer.ruhig h2{font-size:28px;font-weight:500;letter-spacing:-.02em;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;margin:0}
+#seite{background:var(--k);border-right:1px solid var(--r)}#seite .dkopf{order:-2;margin-bottom:12px}#seite .gross.neu{order:-1;align-self:stretch;width:100%;text-align:center;border-radius:12px;padding:12px;font-size:15px;font-weight:600;margin:0 0 8px}#seite .gross{font-size:16px}
+.plos{background:var(--a);color:#fff}
+#d_moduszeile{display:none;margin-bottom:8px}#d_moduszeile.offen{display:flex}
+.dchip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--asoft);border:1px solid rgba(217,119,87,.4);color:var(--a);font-size:13px;font-weight:500}
+.dchip button{border:0;background:none;color:var(--a);font-size:17px;padding:0 2px}
+#d_schleier{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s var(--ease);z-index:40}#d_schleier.offen{opacity:1;pointer-events:auto}
+#d_blatt{position:fixed;left:0;right:0;bottom:0;background:var(--k);border-top:1px solid var(--r);border-radius:24px 24px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s var(--ease);z-index:50}#d_blatt.offen{transform:translateY(0)}
+.dgriff{width:38px;height:4px;border-radius:99px;background:var(--r);margin:0 auto 14px}
+.dgitter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dpunkt{background:var(--k2);border:1px solid var(--r);border-radius:16px;padding:14px;text-align:left;color:var(--t);display:flex;flex-direction:column;gap:4px;font:inherit}.dpunkt strong{font-size:14px;font-weight:600}.dpunkt span{font-size:12px;color:var(--m)}.dpunkt:active{border-color:var(--a)}
+#d_steuer{position:fixed;top:0;bottom:0;right:0;width:min(88vw,360px);background:var(--k);border-left:1px solid var(--r);z-index:50;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;transform:translateX(105%);transition:transform .3s var(--ease);display:flex;flex-direction:column;gap:16px}#d_steuer.offen{transform:translateX(0)}
+.dkopf{display:flex;align-items:center;justify-content:space-between}.dkopf h2{margin:0;font-size:17px;font-weight:600}
+.dlabel{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--m);margin-bottom:8px}
+.dkarte{background:var(--k2);border:1px solid var(--r);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.dseg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}.dseg button{border:0;background:transparent;color:var(--m);padding:9px 8px;border-radius:9px;font-size:13px;font-weight:500}.dseg button.an{background:var(--a);color:#fff}
+.dhaupt,.dneben{width:100%;min-height:44px;border-radius:12px;font-size:14px;font-weight:600;border:1px solid transparent}.dhaupt{background:var(--a);color:#fff}.dneben{background:var(--bg);color:var(--t);border-color:var(--r)}
+.dzeile{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:14px;gap:10px}.dzeile input{width:20px;height:20px;accent-color:var(--a)}.dzeile i{font-style:normal;color:#5E9C76;font-size:13px}
+@keyframes dsEin{from{opacity:0}to{opacity:1}}@keyframes dsHoch{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.msg,#leer.ruhig{animation:none}#d_blatt,#d_steuer,#d_schleier{transition:none}}
 </style>
 </head>
 <body>
 <header>
   <button class="ib" id="mk" onclick="seite(true)" aria-label="Menü">☰</button>
   <h1><b>FLINK</b>-BOT<span id="schleuse_ampel" title="Schleuse: Privates wird vor jedem KI-Aufruf geschwärzt" style="font-size:12px;margin-left:6px;font-weight:normal">🟢</span></h1>
-  <button class="ib" onclick="neuerChat()" aria-label="Neues Gespräch">＋</button>
+  <button class="ib" onclick="steuerung(true)" aria-label="Steuerung: Training, Schutz, Verbindungen, Sicherung">⚙️</button>
 </header>
 <div id="wunsch" style="display:none;position:fixed;inset:0;z-index:60;background:var(--k);overflow:auto;-webkit-overflow-scrolling:touch">
   <div style="padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 24px)">
@@ -163,13 +197,14 @@ body.einfach .pro{display:none !important}
 <footer>
   <div id="kizeile" style="display:none;gap:8px;margin-bottom:8px"><button class="haupt" style="flex:1" onclick="kiHolen()">📥 Antwort aus dem KI-Modus einfügen</button><button class="ib" onclick="kiWeg()" aria-label="Schließen">✕</button></div>
   <div id="anhzeile"></div>
+  <div id="d_moduszeile"><span class="dchip"><span id="d_modustext"></span><button onclick="dsModus(null)" aria-label="Modus entfernen">×</button></span></div>
   <div class="eing">
-    <button class="ib" onclick="document.getElementById('datei').click()" aria-label="Anhang">+</button>
+    <button class="ib" onclick="plusBlatt(true)" aria-label="Werkzeug wählen">+</button>
     <input type="file" id="datei" hidden accept="image/*,video/*,.pdf,.docx,.xlsx,.xlsm,.pptx,.txt,.md,.csv,.json,.py,.html,.js,.css">
     <textarea id="feld" rows="1" placeholder="Frag FLINK-BOT …"></textarea>
     <button class="ib" id="googleKnopf" onclick="googleWechsel()" aria-label="Google-KI an oder aus">🌐</button>
     <button class="ib" id="sprichKnopf" onclick="sprechen(true)" aria-label="Sprachgespräch">🎙</button>
-    <button id="senden" onclick="sendenKlick()" aria-label="Senden">↑</button>
+    <button id="senden" onclick="dsSenden()" aria-label="Senden">↑</button>
   </div>
 </footer>
 <nav id="tabbar">
@@ -179,9 +214,55 @@ body.einfach .pro{display:none !important}
   <button id="tab_einst" onclick="tabTo('einst')"><i class="ti">⚙️</i>Einstellungen</button>
 </nav>
 
+<div id="d_schleier" onclick="dsZu()"></div>
+<section id="d_blatt" aria-label="Werkzeug wählen">
+  <div class="dgriff"></div>
+  <div class="dgitter">
+    <button class="dpunkt" onclick="dsModus('tief')"><strong>Deep Research</strong><span>Mehrstufige Quellen-Suche</span></button>
+    <button class="dpunkt" onclick="dsModus('bau')"><strong>Nachbauen</strong><span>Vorbild ansehen, selbst neu bauen</span></button>
+    <button class="dpunkt" onclick="dsTun('datei')"><strong>Datei &amp; Foto</strong><span>Bild, Video, PDF, Word, Excel</span></button>
+    <button class="dpunkt" onclick="dsModus('haus')"><strong>Drive-Gehirn</strong><span>Sucht und liest in deinem Drive</span></button>
+    <button class="dpunkt" onclick="dsTun('google')"><strong>Google-Suche</strong><span id="d_googletext">Jede Frage mit Google-Suche</span></button>
+    <button class="dpunkt" onclick="dsTun('sprechen')"><strong>Sprechen</strong><span>Reden statt tippen</span></button>
+  </div>
+</section>
+<aside id="d_steuer" aria-label="Steuerung">
+  <div class="dkopf"><h2>Steuerung</h2><button class="ib" onclick="dsZu()" aria-label="Schließen">✕</button></div>
+  <div><div class="dlabel">Training &amp; Gegenprobe</div>
+    <div class="dkarte">
+      <div class="dseg"><button id="d_t1" class="an" onclick="dsTrainer(1)">Trainer 1 (Team)</button><button id="d_t2" onclick="dsTrainer(2)">Trainer 2 (Probe)</button></div>
+      <button class="dhaupt" onclick="dsTraining(true)">▶ Training starten</button>
+      <button class="dneben" onclick="dsTraining(false)">Gegenprobe und Schummler-Test öffnen</button>
+      <button class="dneben" onclick="dsOeffne('pult')">🧠 Pult: Gehirn bauen</button>
+    </div>
+  </div>
+  <div><div class="dlabel">Schutz &amp; Intelligenz</div>
+    <div class="dkarte">
+      <label class="dzeile"><span>🤝 Assistent (ein Gehirn mit Werkzeugen)</span><input type="checkbox" id="d_as" onchange="dsAssistent(this.checked)"></label>
+      <div class="dzeile"><span>Schleuse (schwärzt Privates vor dem Senden)</span><i id="d_schutz">an</i></div>
+      <div class="dzeile"><span>Wächter (Schutz vor fremden Befehlen)</span><i>an</i></div>
+    </div>
+  </div>
+  <div><div class="dlabel">0-€-Verbindungen</div>
+    <div class="dkarte">
+      <button class="dneben" onclick="dsOeffne('einst')">🔑 Schlüssel eintragen und testen</button>
+      <button class="dneben" onclick="dsOeffne('werk')">🧰 Werkzeuge</button>
+    </div>
+  </div>
+  <div><div class="dlabel">Sicherung &amp; Übergabe</div>
+    <div class="dkarte">
+      <button class="dneben" onclick="dsOeffne('sicherung')">⬇️ Sicherung herunterladen</button>
+      <button class="dneben" onclick="dsOeffne('bericht')">📋 Bericht kopieren</button>
+      <div class="kl" id="d_info"></div>
+    </div>
+  </div>
+  <button class="dneben" onclick="dsOeffne('einst')">⚙️ Alle Einstellungen</button>
+  <div class="kl" id="d_ver"></div>
+</aside>
 <div id="schleier" onclick="seite(false)"></div>
 <div id="seite">
-  <button class="gross neu" onclick="neuerChat()">✎ Neu</button><button class="gross" onclick="hausOffen()">🏠 Drive-Gehirn</button><button class="gross neu" onclick="meinAssistent()">🤝 Mein Assistent</button>
+  <div class="dkopf"><h2>Chats</h2><button class="ib" onclick="seite(false)" aria-label="Schließen">✕</button></div>
+  <button class="gross neu" onclick="neuerChat()">+ Neuer Chat</button><button class="gross" onclick="hausOffen()">🏠 Drive-Gehirn</button><button class="gross neu" onclick="meinAssistent()">🤝 Mein Assistent</button>
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">🗂 Meine Werke</button>
@@ -593,7 +674,7 @@ function zeige(){
     var innen = EINFACH ? '<div class="start">' + ST.map(function(k, i){ return '<button onclick="startChip(' + i + ')">' + k[0] + '<span>→</span></button>'; }).join("") + '<button onclick="trainer(true)">🏋️ Training<span>→</span></button></div>' : '<div class="kacheln">' + K.map(function(k, i){ return '<button onclick="kachel(' + i + ')">' + k[0] + '<i>' + k[1] + '</i></button>'; }).join("") + '</div>';
     window.STARTS = ST; nm = lies("fb_name", "Atze");
     var wabe = '<svg class="wabe" viewBox="0 0 80 80" width="72" height="72" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wg" x1="0" y1="8" x2="70" y2="72" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2b069"/><stop offset="1" stop-color="#d9532a"/></linearGradient></defs><g stroke="url(#wg)" stroke-width="2.2" stroke-linejoin="round"><polygon points="51.0,40.0 45.5,49.5 34.5,49.5 29.0,40.0 34.5,30.5 45.5,30.5"/><polygon points="67.5,30.5 62.0,40.0 51.0,40.0 45.5,30.5 51.0,21.0 62.0,21.0"/><polygon points="67.5,49.5 62.0,59.0 51.0,59.0 45.5,49.5 51.0,40.0 62.0,40.0"/><polygon points="34.5,30.5 29.0,40.0 18.0,40.0 12.5,30.5 18.0,21.0 29.0,21.0"/><polygon points="34.5,49.5 29.0,59.0 18.0,59.0 12.5,49.5 18.0,40.0 29.0,40.0"/><polygon points="51.0,21.0 45.5,30.5 34.5,30.5 29.0,21.0 34.5,11.5 45.5,11.5"/><polygon points="51.0,59.0 45.5,68.5 34.5,68.5 29.0,59.0 34.5,49.5 45.5,49.5"/></g></svg>';
-    l.innerHTML = '<div id="leer"><div class="mark">' + wabe + '</div><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Womit kann ich dir helfen?</span></h2>' + innen + '</div>';
+    l.innerHTML = EINFACH ? '<div id="leer" class="ruhig"><h2>Kann losgehen!</h2></div>' : '<div id="leer"><div class="mark">' + wabe + '</div><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Womit kann ich dir helfen?</span></h2>' + innen + '</div>';
     window.KACHELN = K;
     return;
   }
@@ -2786,7 +2867,7 @@ waechterStart();
 gRueckkehr();
 zeige();
 if(/^#trainer/.test(location.hash)){ var trAuto = /=auto/.test(location.hash); try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} trainer(true, trAuto); }
-else if(!/[?&]alles=1/.test(location.search)){ pult(true); kraftZeige(); if((lies("fb_pult_an", 0) || lies("fb_autolos", false)) && Date.now() < PB_ENDE) setTimeout(function(){ if(!PB.an){ pultLos(); beleg("rueckkehr"); } }, 3000); }
+else if(!/[?&]alles=1/.test(location.search) && (lies("fb_pult_an", 0) || lies("fb_autolos", false)) && Date.now() < PB_ENDE){ pult(true); kraftZeige(); setTimeout(function(){ if(!PB.an){ pultLos(); beleg("rueckkehr"); } }, 3000); }
 schreib("fb_auftraege", lies("fb_auftraege", []).map(function(a){ if(a.stand === "arbeitet") a.stand = "offen"; return a; }));
 postHolen().then(aufHolen).then(function(){ postPunkt(); if(lies("fb_auftrag_auto", true)) setTimeout(function(){ aufLauf(3); }, 2500); if(gToken()) setTimeout(funkTakt, 4000); });
 setInterval(function(){ if(document.visibilityState === "visible" && gToken()) funkTakt(); }, 60000);
@@ -2799,6 +2880,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 <script src="geflecht.js"></script>
 <script src="uebergabe.js"></script>
 <script src="assistent-ui.js"></script>
+<script src="design.js"></script>
 <button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>
 <script>
 function stimmeStopp(){ vorlesenStopp(); if(typeof SP !== "undefined" && SP.an) spAus(); $("still").style.display = "none"; }
