@@ -135,6 +135,25 @@
     var c = von === "c" ? w : von === "f" ? (w - 32) * 5 / 9 : w - 273.15;
     return nach === "c" ? c : nach === "f" ? c * 9 / 5 + 32 : c + 273.15;
   }
+  /* Alltagssprache: Geld, Stückpreis, Rabatt, Mehrwertsteuer, Trinkgeld, Teilen. Lieber nichts sagen als raten */
+  function geld(x) { return (Math.round((x + (x < 0 ? -1e-9 : 1e-9)) * 100) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " Euro"; }
+  function alltagRechnen(low, num, N) {
+    var W = "(?:€|euros?|eur)", t = low.replace(/[?!.=\s]+$/, "").replace(/^(?:(?:was|wie viel|wieviel) (?:kosten|kostet|ist|sind|macht|machen|ergibt|ergeben)|berechne|rechne(?: aus)?)\s+/, "").trim(), m, P = "\\s*(?:%|prozent)\\s*", R = function (e, x) { return { art: "rechnen", antwort: e + geld(x) + "." }; };
+    m = new RegExp("^" + N + "(?:\\s*stück|\\s*x|\\s*[a-zäöüß]{3,20})? (?:zu|à|für|a)(?: je| jeweils)? " + N + "\\s*" + W + "$").exec(t); if (m && !/ für /.test(t)) return R("Zusammen ", num(m[1]) * num(m[2]));
+    m = new RegExp("^" + N + P + "(?:rabatt|nachlass) auf " + N + "\\s*" + W + "$").exec(t); if (m) return { art: "rechnen", antwort: "Du sparst " + geld(num(m[2]) * num(m[1]) / 100) + " und zahlst " + geld(num(m[2]) * (1 - num(m[1]) / 100)) + "." };
+    m = new RegExp("^" + N + P + "(?:mwst|mehrwertsteuer|ust|trinkgeld|aufschlag|zinsen) (?:auf|von|zu|bei) " + N + "\\s*" + W + "$").exec(t); if (m) return { art: "rechnen", antwort: "Das sind " + geld(num(m[2]) * num(m[1]) / 100) + ", zusammen " + geld(num(m[2]) * (1 + num(m[1]) / 100)) + "." };
+    m = new RegExp("^" + N + "\\s*" + W + " (plus|minus) " + N + P + "(?:trinkgeld|mwst|mehrwertsteuer|rabatt|aufschlag)?$").exec(t); if (m) return R("", num(m[1]) * (1 + (m[2] === "plus" ? 1 : -1) * num(m[3]) / 100));
+    m = new RegExp("^(?:teile )?" + N + "\\s*(" + W + ")? (?:geteilt durch|durch|auf) " + N + "(?: (?:personen|leute|freunde|köpfe))?(?: (?:teilen|aufteilen|verteilen))?$").exec(t); if (m && num(m[3]) !== 0 && (m[2] || /^teile |personen|leute|freunde|durch/.test(t))) { var q = num(m[1]) / num(m[3]); return m[2] ? { art: "rechnen", antwort: geld(q).replace(/ Euro$/, " Euro") + (/personen|leute|freunde|köpfe/.test(t) ? " pro Person." : ".") } : { art: "rechnen", antwort: "= " + zahlSchreiben(q, 10) }; }
+    m = new RegExp("^(?:die |das )?(hälfte|drittel|viertel|doppelte|dreifache) von " + N + "\\s*(" + W + ")?$").exec(t); if (m) { var f = { "hälfte": 1 / 2, drittel: 1 / 3, viertel: 1 / 4, doppelte: 2, dreifache: 3 }[m[1]] * num(m[2]); return { art: "rechnen", antwort: "= " + (m[3] ? geld(f) : zahlSchreiben(f, 10)) }; }
+    m = new RegExp("^wurzel (?:aus|von) " + N + "$").exec(t); if (m) return { art: "rechnen", antwort: "= " + zahlSchreiben(Math.sqrt(num(m[1])), 10) };
+    /* Kette mit Geld: 3 mal 22,40 Euro, 12 Euro plus 3,50 Euro */
+    var OP = "(?:mal|plus|minus|\\+|-|\\*|x|×)"; if (new RegExp("^" + N + "(?:\\s*" + W + ")?(?:\\s*" + OP + "\\s*" + N + "(?:\\s*" + W + ")?)+$").test(t)) {
+      var g = t.match(new RegExp(W, "g")) || [], mal = /mal|\*|x|×/.test(t), pm = /plus|minus|\+|-/.test(t), z = t.match(new RegExp(N, "g")).length;
+      if (g.length && (!mal || !pm) && (mal ? g.length === 1 : true)) { var r = K.rechne(t.replace(new RegExp(W, "g"), " ").replace(/×|x/g, "*").replace(/\s+/g, " ").trim()); if (r.ok) { var w = zahlLesen(String(r.text).replace(/^-/, "")).wert * (/^\s*-/.test(r.text) ? -1 : 1); return { art: "rechnen", antwort: "= " + geld(w) }; } }
+      if (!g.length && z > 1 && /minus|plus/.test(t)) { var r2 = K.rechne(t); if (r2.ok) return { art: "rechnen", antwort: "= " + r2.text }; }
+    }
+    return null;
+  }
   K.weiche = function (text, jetzt) {
     if (typeof text !== "string" || !text.trim() || text.length > 200) return null;
     if (!(jetzt instanceof Date)) jetzt = new Date();
@@ -173,6 +192,8 @@
       if (von[0] === "t") ergebnis = tempWandeln(w, von[1], nach[1]); else ergebnis = w * von[1] / nach[1];
       return { art: "einheit", antwort: zahlSchreiben(w) + " " + m[2] + " sind " + zahlSchreiben(ergebnis, 6) + " " + m[3] + "." };
     }
+
+    var alltag = alltagRechnen(low, num, N); if (alltag) return alltag;
 
     var n = normalisieren(rest);
     var starkOp = /[*\/^+]/.test(n) || /wurzel|sqrt/.test(n), schwachOp = /\d\s*-\s*\d|\)\s*-|-\s*\(/.test(n);
