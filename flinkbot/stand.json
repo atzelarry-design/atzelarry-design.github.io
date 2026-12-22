@@ -140,5 +140,12 @@
   "grenzen": "Der Wächter ist klein: etwa 3 von 4 Umlenk-Versuchen der Probe. Die Rezepte wurden an denselben öffentlichen Daten ausgewählt; die Probe ist darum nur eingeschränkt unabhängig."
  },
  "pult": "FLINK-BOT startet mit dem Pult: ein Los-Knopf. Das Handy schreibt Bauvorschläge (Gratis-Gehirn) für offene Plan-Schritte, liest sie gegen, legt sie in den Funk und übt danach. Eingebaut wird nur nach Prüfung durch Claude.",
- "werkstatt": "FLINK-BOT baut 15 Bausteine und 4 Nachtaufgaben (zusammen 20 Plan-Schritte) selbst auf dem Handy: Gratis-Gehirn schreibt, Sandbox prüft, Einbau nur im Gerät. Ganze Nacht simuliert in WebKit 26.6 und Chrome; echtes Gratis-Gehirn auf dem iPhone offen."
+ "werkstatt": "FLINK-BOT baut 15 Bausteine und 4 Nachtaufgaben (zusammen 20 Plan-Schritte) selbst auf dem Handy: Gratis-Gehirn schreibt, Sandbox prüft, Einbau nur im Gerät. Ganze Nacht simuliert in WebKit 26.6 und Chrome; echtes Gratis-Gehirn auf dem iPhone offen.",
+ "geraet": {
+  "modell": "iPhone 17 Pro",
+  "system": "iOS, Deutschland (EU)",
+  "speicher_gb": 12,
+  "kein": "iPhone 7",
+  "belegt": "Gesperrt weiterarbeiten mit Ton klappt (18-mal belegt). Handy-Gehirn nur bei offenem Bildschirm."
+ }
 }

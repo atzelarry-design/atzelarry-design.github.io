@@ -34,9 +34,15 @@ function foVolltext(q){
   if(q.wiki) p = foHol("https://" + q.wiki + ".org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&origin=*&redirects=1&titles=" + encodeURIComponent(q.t)).then(function(j){ var s = (j.query || {}).pages || {}, k = Object.keys(s)[0]; return (s[k] || {}).extract || ""; });
   else if(q.pmc) p = foHol("https://www.ebi.ac.uk/europepmc/webservices/rest/" + q.pmc + "/fullTextXML", "text", 20000).then(function(x){ return (x.match(/<body[\s\S]*<\/body>/) || [x])[0].replace(/<(xref|table-wrap|fig|disp-formula)\b[\s\S]*?<\/\1>/g, " ").replace(/<\/(p|title|sec)>/g, "\n").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " "); });
   else if(q.git) p = foHol("https://raw.githubusercontent.com/" + q.git + "/HEAD/README.md", "text");
-  else if(q.a === "Webseite" && q.x.length < 300) p = foHol("https://r.jina.ai/" + q.u, "text", 20000);
+  else if(q.a === "Webseite" && q.x.length < 300) p = foHol("https://r.jina.ai/" + q.u, "text", 20000).then(function(t){ var u = t.match(/^URL Source:\s*(https?:\S+)/m), ti = t.match(/^Title:\s*(.+)/m); if(u) q.u = u[1]; if(ti && /vertexaisearch|^[\w.-]+\.[a-z]{2,}$/i.test(q.t)) q.t = ti[1].slice(0, 200); return t.replace(/^[\s\S]*?Markdown Content:/, "").replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1"); });
   if(!p) return Promise.resolve(q.x);
   return p.then(function(t){ t = FBForscher.putz(t.slice(0, 160000).replace(/\n/g, " \u0001 ")).replace(/ ?\u0001 ?/g, "\n"); return t.length > q.x.length ? q.x + "\n" + t : q.x; }, function(){ return q.x; });
+}
+
+/* Offenes Internet: Das Gemini-Gehirn darf mit deinem Schlüssel in Google suchen. Wir nehmen nur die Adressen und lesen die Seiten selbst. Ist das Suchlimit voll, geht es ohne weiter. */
+function foWeb(s, ti){
+  if(!schluessel() || (s.webAus || 0) >= 2) return Promise.resolve(); var x = s.teile[ti]; s.zahl.anfragen++;
+  return Promise.race([einfach({msgs: []}, foSicher(x.f) + "\n\nNutze die Websuche und antworte in 3 Sätzen.", "Du bist ein Rechercheur.", FO.ab.signal, 0.2), new Promise(function(ok){ setTimeout(function(){ ok({q: []}); }, 40000); })]).then(function(b){ if(!(b.q || []).length){ s.webAus = (s.webAus || 0) + 1; return; } s.webAus = 0; s.zahl.suchen++; FBForscher.sammeln(s, ti, "Google-Suche", b.q.map(function(q){ return {t: q.t || q.u, u: q.u, x: "", a: "Webseite"}; })); }, function(){ s.webAus = (s.webAus || 0) + 1; });
 }
 
 /* ---------- Schritte ---------- */
@@ -47,7 +53,8 @@ var FO_TUN = {
     var ti = s.teile.findIndex(function(x){ return !x.gesucht; }); if(ti < 0){ s.stufe = "lesen"; return Promise.resolve(); }
     var x = s.teile[ti], de = foSicher(x.de), en = foSicher(x.en), l = FBForscher.dienste(s.frage + " " + x.f, FBFach.technik(s.frage + " " + x.f)), vor = s.quellen.length, gut = 0, fuell = FBFach.suchwoerter(foSicher(x.f));
     var rufe = l.map(function(d){ return [d, d.sprache === "de" ? de : en]; }); if(fuell && fuell !== de) rufe.push([l[0], fuell]);
-    return Promise.all(rufe.map(function(r){ return foHol(r[0].url(r[1])).then(function(j){ gut++; s.zahl.suchen++; FBForscher.sammeln(s, ti, r[0].name, r[0].lesen(j)); }, function(){}); })).then(function(){
+    s.aus = s.aus || {}; rufe = rufe.filter(function(r){ return (s.aus[r[0].id] || 0) < 2; }).map(function(r){ return r; });
+    return Promise.all(rufe.map(function(r){ return foHol(r[0].url(r[1]), "json", 10000).then(function(j){ gut++; s.aus[r[0].id] = 0; s.zahl.suchen++; FBForscher.sammeln(s, ti, r[0].name, r[0].lesen(j)); }, function(){ s.aus[r[0].id] = (s.aus[r[0].id] || 0) + 1; }); }).concat(foWeb(s, ti))).then(function(){
       if(!gut) throw new Error("Kein Suchdienst erreichbar"); x.gesucht = 1; foLog("🔎 „" + x.f.slice(0, 70) + "“: " + (s.quellen.length - vor) + " neue Quellen aus " + gut + " Suchen"); if(!s.teile.some(function(y){ return !y.gesucht; })) s.stufe = "lesen";
     });
   },

@@ -1125,31 +1125,36 @@
      "id": "FO1",
      "name": "Plan mit Teilfragen, den du vor dem Start ändern kannst",
      "s": "lauf",
-     "p": "repo flinkbot/forscher.js hat \"R.planAendern\"; test forscher.tests.js"
+     "p": "repo flinkbot/forscher.js hat \"R.planAendern\"; test forscher.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "FO2",
      "name": "Hunderte Quellen aus offenen Diensten sammeln und Doppelte erkennen",
      "s": "lauf",
-     "p": "repo flinkbot/forscher.js hat \"R.sammeln\"; test forscher.tests.js"
+     "p": "repo flinkbot/forscher.js hat \"R.sammeln\"; test forscher.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "FO3",
      "name": "Lesen und jede Aussage mit wörtlichem Zitat nachprüfen",
      "s": "lauf",
-     "p": "repo flinkbot/forscher.js hat \"R.zitatDa\"; test forscher.tests.js"
+     "p": "repo flinkbot/forscher.js hat \"R.zitatDa\"; test forscher.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "FO4",
      "name": "Lücken und Widersprüche finden und nachforschen",
      "s": "lauf",
-     "p": "repo flinkbot/forscher.js hat \"R.lueckenLesen\"; test forscher.tests.js"
+     "p": "repo flinkbot/forscher.js hat \"R.lueckenLesen\"; test forscher.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "FO5",
      "name": "PDF-Bericht mit Inhalt, anklickbaren Quellen und Methode, auch gesperrt fertig",
      "s": "lauf",
-     "p": "repo flinkbot/forscher.js hat \"R.pdf\"; test forscher.tests.js"
+     "p": "repo flinkbot/forscher.js hat \"R.pdf\"; test forscher.tests.js",
+     "b": "✓ 2/2"
     }
    ]
   },

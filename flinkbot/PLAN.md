@@ -815,3 +815,32 @@ Mehrere Köpfe werden je Fach zu einem Gehirn. Logik in `faecher.js`, Bedienung 
 - **Allround-Gehirn** (`/alle`): der vorhandene Schwarm.
 - `FBFach.wahl` schickt nur klare Fälle von allein hin, weil ein Fachgehirn mehrere Anfragen kostet.
 - Neues Fach: Prompt und Entscheidungsregel in `faecher.js`, Lauf in `index.html`, Zeile in `abnahme.js`.
+
+## 46. Forscher-Gehirn (6.0, 22.12.2026)
+
+**Angesehen:** Googles Produktseiten zu Deep Research und Googles offene Vorlage `gemini-fullstack-langgraph-quickstart` (Apache-2.0). Dort: Suchfragen planen, parallel suchen, Lücken prüfen, höchstens 2 Schleifen, Bericht. Der Code hier ist neu geschrieben, Prompts sind eigene.
+
+| Baustein bei Google | Bei uns |
+|---|---|
+| Plan, den der Mensch ändern kann | `R.planAuftrag`, Stufe `bereit`, `R.planAendern` |
+| parallele Suche | `FO_TUN.suche`: 13 offene Dienste, dazu die Google-Suche über Atzes Gemini-Schlüssel (`foWeb`), solange deren Limit reicht |
+| Seiten lesen | `foVolltext`: Wikipedia ganz, offene Studien ganz (Europe PMC), Programme, Webseiten; sonst Kurzfassung |
+| Lücken und Widersprüche | `R.lueckenAuftrag`, 1 bis 3 Runden |
+| Quellen an jeder Aussage | strenger: `R.kartenLesen` verwirft Aussagen, deren wörtliches Zitat oder Zahl nicht im Quelltext steht; `R.pruefen` streicht Sätze mit unbelegten Zahlen |
+| Selbstkritik | jedes Kapitel mit Mängeln wird einmal neu geschrieben |
+| riesiger Kontext | ersetzt durch Belegkarten: erst Aussage plus Zitat sammeln, dann schreiben |
+| läuft allein weiter, übersteht Abbrüche | jeder Schritt in IndexedDB, Puls von Ton und Uhr, Wartezeit bei vollem Limit |
+| Bericht als Datei | eigener PDF-Schreiber `R.pdf`, Quellen und Inhalt anklickbar |
+| Nachfragen, Audio | „Fragen dazu stellen“, Vorlesen im Gespräch |
+
+**Noch nicht drin:** Diagramme im Bericht, Bilder und Ton als Quelle, Gmail und Drive als Quelle.
+**Live geprüft (Test-Browser, ohne Gehirn):** eine Teilfrage ergab 184 verschiedene Quellen, ein Studien-Volltext 51.000 Zeichen. **Offen:** erster ganzer Lauf mit echten Gratis-Gehirnen auf dem iPhone.
+
+## 47. Geräte-Steckbrief iPhone 17 Pro (Material von Atze über Gemini, 22.12.2026)
+
+In `stand.json` eingetragen. Übernommen: ein gemeinsames Home-Symbol, Handy-Modelle klein halten, Siri AI und Visual Intelligence nicht einplanen. Korrigiert: „Web-Apps pausieren gesperrt immer“ stimmt bei uns nicht, mit Ton läuft FLINK-BOT gesperrt weiter (Atzes Bericht: 18-mal). Übrige Angaben sind nicht nachgeprüft.
+**Später:** Action Button startet FLINK-BOT, Apples Gehirn über Kurzbefehle, App „Locally AI“ als größeres Offline-Gehirn, „a-Shell mini“ für Python.
+
+## 48. Arbeitsweise „Erfinder zuerst“ (Atze, 22.12.2026)
+
+Bei einer Blockade nie mit „geht nicht“ enden. Erst Atzes eigentliches Ziel benennen, dann Bausteine aus anderen Bereichen kreuzen (Photoshop-Methode, TRIZ, Seitenwege durchspielen) und den besten Weg gleich bauen. Ist die Idee größer denkbar, das zeigen. Grenze: Fakten werden nicht erfunden, und Regeln anderer (Nutzungsbedingungen, Sperren, Rechte Dritter) werden nicht umgangen. Dann heißt es: „So nicht, aber so“.
