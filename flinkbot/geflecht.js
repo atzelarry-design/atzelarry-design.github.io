@@ -53,3 +53,15 @@ if(typeof systemText === "function"){
   var syGf = systemText; systemText = function(){ var c = AKT && CHATS[AKT], f = c ? ((c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "") : "", g = ""; try{ g = gfText(f); }catch(e){} return syGf() + (g ? "\n\n" + g : ""); };
   setTimeout(function(){ gfOeffentlich().catch(function(){}); gfAbgleich(); }, 4000);
 }
+
+// Autark: jede fertige Antwort auf einen Auftrag landet selbst im Geflecht (Handy + eigenes Drive, nie GitHub).
+if(typeof cacheLeg === "function"){
+  var cacheGf = cacheLeg;
+  cacheLeg = function(t, bot){
+    cacheGf(t, bot);
+    try{
+      if(bot && !bot.f && bot.t && bot.t.length > 120 && !/Gehirn im Handy/.test(bot.s || "") && !/nicht erreicht|offline|Fehler/i.test(bot.t.slice(0, 80)))
+        gfMerk("Auftrag „" + String(t).slice(0, 120) + "“ → " + bot.t.replace(/\s*\[[\d,;\s]+\]/g, "").slice(0, 300), "Auftrag");
+    }catch(e){}
+  };
+}
