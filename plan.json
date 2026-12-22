@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 06:40",
+ "stand": "22.12.2026 06:55",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1073,6 +1073,13 @@
      "id": "GI16",
      "name": "Schwerer Vergleich: Gehirn allein gegen FLINK-BOT mit Werkzeugen",
      "s": "offen"
+    },
+    {
+     "id": "GI17",
+     "name": "Brücke zum Google KI-Modus: Frage hin, Antwort zurück, ohne Konto",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function kiAnnehmen\"",
+     "b": "✓ 1/1"
     }
    ]
   },

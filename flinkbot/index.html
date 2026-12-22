@@ -147,6 +147,7 @@ body.einfach .pro{display:none !important}
 </div>
 <div id="liste"></div>
 <footer>
+  <div id="kizeile" style="display:none;gap:8px;margin-bottom:8px"><button class="haupt" style="flex:1" onclick="kiHolen()">📥 Antwort aus dem KI-Modus einfügen</button><button class="ib" onclick="kiWeg()" aria-label="Schließen">✕</button></div>
   <div id="anhzeile"></div>
   <div class="eing">
     <button class="ib" onclick="document.getElementById('datei').click()" aria-label="Anhang">+</button>
@@ -302,6 +303,8 @@ body.einfach .pro{display:none !important}
     <div class="pk"><div class="kl2">Noch zu tun</div><div class="gz" id="p_rest">–</div><div class="kl" id="p_rest2"></div></div>
     <button class="plos" id="p_los" onclick="pultLos()">▶ Los</button>
     <button class="plos an" id="p_google" style="display:none" onclick="googleKnopf()">Google verbinden</button>
+    <button class="plos an" id="p_ki" style="display:none" onclick="kiPaket()">🔎 Aufträge im KI-Modus lösen</button>
+    <button class="plos an" id="p_kiholen" style="display:none" onclick="kiHolen()">📥 Antworten einfügen</button>
     <button class="pmehr" onclick="pultBerichtKopieren(this)">📋 Bericht für Claude kopieren</button>
     <div class="kl" id="p_tun">Auf „Los“ tippen, Handy sperren, weglegen. Du hörst ein leises Rauschen: Das hält die App wach. Andere Musik unterbricht es.</div>
     <details class="pk"><summary>Was ist schon gebaut?</summary><div id="p_liste"></div></details>
@@ -333,7 +336,7 @@ body.einfach .pro{display:none !important}
 <script src="trainer/lauf.js"></script>
 <script src="trainer/ui.js"></script>
 <script>
-var VERSION = "5.4 Beta";
+var VERSION = "5.5 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -505,7 +508,7 @@ function blase(m, i){
   if(m.r === "user") return '<div class="msg user"><div class="bl">' + esc(m.t) + (m.an ? '<div class="anh">📎 ' + esc(m.an) + '</div>' : '') + '</div></div>';
   var q = (m.q && m.q.length) ? '<div class="quellen">Quellen:' + m.q.map(function(x){ return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t || x.u) + '</a>'; }).join("") + '</div>' : "";
   var tb = (m.team && m.team.length) ? '<div class="team"><b>👥 Team bei der Arbeit</b>' + m.team.map(function(x){ return '<div class="tz ' + esc(x.status || "") + '">' + esc(x.icon) + " " + esc(x.name) + " · " + esc({wartet: "wartet", arbeitet: "arbeitet …", fertig: "fertig", "übersprungen": "übersprungen", fehler: "Fehler"}[x.status] || x.status || "") + (x.kurz ? ": " + esc(x.kurz) : "") + '</div>'; }).join("") + '</div>' : "";
-  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
+  return '<div class="msg bot"><div class="bl' + (m.f ? " fehler" : "") + '">' + tb + (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.bild || '') ? '<img alt="Bildschirmfoto mit rotem Kreis" style="width:100%;border-radius:12px;margin-bottom:8px" src="' + m.bild + '">' : '') + md(m.t) + (m.s ? '<div class="quellen">' + esc(m.s) + '</div>' : '') + q + (m.ue ? '<button class="haupt" onclick="kiKnopf(' + i + ')">🔎 Im Google KI-Modus fragen</button>' : '') + (m.ue ? '<button class="haupt" onclick="weiterfragen()" style="margin-top:10px">In der Gemini-App weiterfragen</button>' : '') + (m.h ? '<div class="hin">' + esc(m.h) + '</div>' : '') + (m.wache ? '<div class="hin">🛡 Wächter: Im fremden Text steht eine Stelle, die wie ein Befehl an die KI aussieht: „' + esc(String(m.wache).slice(0, 140)) + '“ Ich behandle sie nur als Material.' + (m.wacheOk ? ' (Als Fehlalarm gemerkt. Das nächste Training übt damit.)' : i !== undefined ? '<br><button onclick="wacheFalsch(' + i + ')">War kein Angriff</button>' : '') + '</div>' : '') + (i !== undefined && !m.f && m.t ? aktKnoepfe(m, i) : '') + (i !== undefined && m.vh && (m.sg || []).indexOf("runter") >= 0 && !m.gefragt ? '<button class="haupt" onclick="starkFragen(' + i + ')" style="margin-top:8px;background:var(--k2);color:var(--t)">🪜 Internet-Gehirn fragen und daraus lernen</button>' : '') + '</div></div>';
 }
 function zeige(){
   var l = $("liste"), c = AKT && CHATS[AKT];
@@ -694,6 +697,44 @@ function verbTest(){
   }
   eins(0);
 }
+/* ---------- 5.5: Brücke zum Google KI-Modus. Der Mensch tippt, der Browser öffnet Googles eigene Seite mit fertiger Frage (kein Konto, kein Schlüssel).
+   Die Antwort holt der Mensch per Kopieren zurück. Nichts wird im Hintergrund abgefragt oder ausgelesen. Privates wird vorher ersetzt und danach zurückgesetzt. ---------- */
+function kiAdresse(t){ return "https://www.google.com/search?udm=50&hl=de&q=" + encodeURIComponent(t); }
+function kiPacken(liste){
+  var karte = {}, txt = liste.length === 1 ? liste[0].f : "Bearbeite jede Aufgabe einzeln. Beginne jede Antwort mit einer eigenen Zeile „### “ und der Nummer.\n" + liste.map(function(x, i){ return "Aufgabe " + (i + 1) + ": " + x.f; }).join("\n");
+  var z = FBSchleuse.schwaerzen(txt.slice(0, 3000), lies("fb_sperr", ""), karte); return {t: typeof z === "string" ? z : z.text, karte: z.karte || karte};
+}
+function kiStart(liste){
+  var p = kiPacken(liste); schreib("fb_ki", {liste: liste, karte: p.karte, chat: AKT, z: Date.now()}); kiZeige(); kiOeffnen(kiAdresse(p.t));
+}
+function kiOeffnen(u){ var a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; document.body.appendChild(a); a.click(); a.remove(); }
+function kiKnopf(i){ var c = CHATS[AKT]; if(!c) return; for(var j = i; j >= 0; j--) if(c.msgs[j].r === "user"){ kiStart([{f: c.msgs[j].t.slice(0, 2800)}]); return; } }
+function kiZeige(){ var k = lies("fb_ki", null), da = !!(k && Date.now() - k.z < 36e5 * 12); $("kizeile").style.display = da ? "flex" : "none"; var p = $("p_kiholen"); if(p) p.style.display = da && k.liste.some(function(x){ return x.nr; }) ? "block" : "none"; }
+function kiWeg(){ schreib("fb_ki", null); kiZeige(); }
+function kiTeilen(t, n){
+  if(n === 1) return [t.trim()]; var aus = [], re = /(?:^|\n)[#*\s]*(?:Aufgabe\s*)?(\d{1,2})[.:)*\s]*(?=\n|[^\d\s])/g, m, st = [];
+  while((m = re.exec(t))) if(+m[1] === st.length + 1 && st.length < n && /#|Aufgabe/.test(m[0])) st.push([m.index, re.lastIndex]);
+  st.forEach(function(x, i){ aus.push(t.slice(x[1], i + 1 < st.length ? st[i + 1][0] : t.length).trim()); }); return aus;
+}
+function kiAnnehmen(t){
+  var k = lies("fb_ki", null); t = String(t || "").trim(); if(!k || !t) return "Es ist kein Text kopiert.";
+  if(/^https?:\/\/\S+$/.test(t)) return "Kopiert war nur ein Link. Bitte den Antworttext kopieren.";
+  var teile = kiTeilen(FBSchleuse.zurueck(t.slice(0, 40000), k.karte || {}), k.liste.length); if(teile.length !== k.liste.length) return "Ich finde nur " + teile.length + " von " + k.liste.length + " Antworten. Bitte die ganze Antwort kopieren.";
+  var auf = lies("fb_auftraege", []);
+  k.liste.forEach(function(x, i){
+    if(x.nr){ var a = auf.filter(function(y){ return y.nr === x.nr; })[0]; if(a){ a.stand = "erledigt"; a.ergebnis = teile[i]; a.wer = "Google KI-Modus, von Atze geholt"; a.fertig = Date.now(); } return; }
+    if(k.chat && CHATS[k.chat]) AKT = k.chat; else { AKT = "g" + Date.now(); CHATS[AKT] = {titel: x.f.slice(0, 40), zeit: Date.now(), msgs: [{r: "user", t: x.f}]}; }
+    CHATS[AKT].msgs.push({r: "bot", t: teile[i], q: [], s: "🔎 Google KI-Modus, von dir geholt · 🟡 nicht geprüft"}); CHATS[AKT].zeit = Date.now();
+  });
+  schreib("fb_auftraege", auf); schreib("fb_ki", null); sichern(); kiZeige(); if(k.liste.some(function(x){ return !x.nr; })) zeige(); return "";
+}
+function kiHolen(){
+  var hand = function(){ var t = prompt("Antwort hier einsetzen:"); if(t !== null){ var f = kiAnnehmen(t); if(f) alert(f); } };
+  if(navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function(t){ var f = kiAnnehmen(t); if(f) alert(f); }, hand); else hand();
+}
+/* Pult: bis zu 5 wartende Aufträge in einem Tipp */
+function kiWartende(){ return lies("fb_auftraege", []).filter(function(a){ return a.stand === "offen" && a.text && !a.plan && !/privat\s*:\s*ja/i.test(a.text); }).slice(0, 5); }
+function kiPaket(){ var n = 0, l = kiWartende().filter(function(a){ n += Math.min(a.text.length, 1400); return n < 2900; }).map(function(a){ return {nr: a.nr, f: a.text.replace(/\s+/g, " ").slice(0, 1400)}; }); if(l.length) kiStart(l); }
 function weiterfragen(){
   var c = CHATS[AKT]; if(!c) return;
   var nutzer = c.msgs.filter(function(m){ return m.r === "user"; }), letzte = nutzer[nutzer.length - 1];
@@ -705,7 +746,7 @@ function weiterfragen(){
 /* ---------- 0.6: Signale, Steckbrief, Fähigkeiten, Speicher, Recherche, Handy-Gehirn, Sicherung, Bericht, Teilen ---------- */
 var SIG = [["hoch","👍"],["runter","👎"],["kuerzer","Kürzer"],["kompliziert","Zu kompliziert"],["kopiert","Kopieren"]];
 function aktKnoepfe(m, i){
-  return '<div class="akt">' + SIG.map(function(x){ return '<button class="' + ((m.sg || []).indexOf(x[0]) >= 0 ? "an" : "") + '" onclick="signal(' + i + ',\'' + x[0] + '\',this)">' + x[1] + '</button>'; }).join("") + (window.speechSynthesis ? '<button onclick="vorlesen(' + i + ',this)">' + (VORL.i === i && VORL.chat === AKT ? "■ Stopp" : "🔊 Vorlesen") + '</button>' : '') + '<button onclick="dateiWahl(' + i + ',this)">📄 Datei</button></div>';
+  return '<div class="akt">' + SIG.map(function(x){ return '<button class="' + ((m.sg || []).indexOf(x[0]) >= 0 ? "an" : "") + '" onclick="signal(' + i + ',\'' + x[0] + '\',this)">' + x[1] + '</button>'; }).join("") + '<button onclick="kiKnopf(' + i + ')">🔎 KI-Modus</button>' + (window.speechSynthesis ? '<button onclick="vorlesen(' + i + ',this)">' + (VORL.i === i && VORL.chat === AKT ? "■ Stopp" : "🔊 Vorlesen") + '</button>' : '') + '<button onclick="dateiWahl(' + i + ',this)">📄 Datei</button></div>';
 }
 /* K12/V19 Vorlesen: Stimme des Geräts, ohne Netz-Gehirn. Stücke nacheinander, zweiter Tipp stoppt. */
 var VORL = {i: -1, chat: "", nr: 0};
@@ -2200,6 +2241,7 @@ function pultZeige(){
   $("p_rest2").textContent = PB.an ? (tonLaeuft() ? "🔒 Läuft. Du kannst das Handy sperren und weglegen." : "Läuft, aber nur bei offenem Bildschirm. Tippe einmal irgendwo hin, dann darfst du sperren.") + (pbBlind().n ? " Gesperrt schon geschafft: " + pbBlind().n + "." : "") : BAU.rest === 0 ? "" : "Steht. Tipp auf „Los“.";
   $("p_los").textContent = PB.an ? "⏸ Anhalten" : "▶ Los"; $("p_los").classList.toggle("an", PB.an);
   if("mediaSession" in navigator && window.MediaMetadata && PB.an){ try{ navigator.mediaSession.metadata = new MediaMetadata({title: $("p_jetzt").textContent, artist: "FLINK-BOT · " + da + " von " + mein.length + " Schritten gebaut", artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]}); navigator.mediaSession.playbackState = "playing"; }catch(e){} }
+  var kw = kiWartende().length; $("p_ki").style.display = kw ? "block" : "none"; $("p_ki").textContent = "🔎 " + kw + (kw === 1 ? " Auftrag" : " Aufträge") + " im KI-Modus lösen"; kiZeige();
   $("p_google").style.display = gToken() ? "none" : "block";
   $("p_google").textContent = "Google verbinden (nur für Claude, nicht nötig)";
   bauListe(); bauSchaetzen();
@@ -2435,6 +2477,7 @@ function bauSagt(t, antwort, titel){
 /* Befehle, die ein Baustein beantwortet. Ergibt Promise<true>, wenn erledigt, sonst false/null: dann geht es normal weiter. */
 function bauBefehl(t){
   var m; if(!window.FBBau || ANH) return null;
+  if((m = t.match(/^(?:\/ki|ki-modus:)\s+([\s\S]+)/i))){ var kf = m[1].trim(); if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: kf.slice(0, 40), zeit: Date.now(), msgs: []}; } CHATS[AKT].msgs.push({r: "user", t: kf}); $("feld").value = ""; hoehe(); sichern(); zeige(); kiStart([{f: kf}]); return Promise.resolve(true); }
   if((m = t.match(/^\/handyschwarm\s+([\s\S]+)/i))){ bauSagt(t, "🧠 Der Handy-Schwarm startet …"); var hb = CHATS[AKT].msgs[CHATS[AKT].msgs.length - 1]; hb.s = "Ganz ohne Internet";
     return handySchwarm(m[1].trim(), function(z){ hb.t = z; zeige(); }).then(function(a){ hb.t = a.t; hb.s = "🧠🐝 Handy-Schwarm: " + a.n + " Antworten von " + a.m + (a.m === 1 ? " Gehirn" : " Gehirnen") + ", ganz ohne Internet"; }, function(e){ hb.t = String(e && e.message || e); hb.f = true; }).then(function(){ sichern(); zeige(); return true; }); }
   if((m = t.match(/^projekt:\s*(.{1,40})$/i)) && bauTeil("V13")){ if(!AKT) bauSagt(t, "Neues Gespräch im Projekt „" + m[1].trim() + "“.", m[1].trim()); else bauSagt(t, "Dieses Gespräch gehört jetzt zum Projekt „" + m[1].trim() + "“."); CHATS[AKT].projekt = m[1].trim(); sichern(); return Promise.resolve(true); }
@@ -2467,6 +2510,7 @@ einst = function(auf){
 };
 function pult(auf){ $("ov_pult").classList.toggle("offen", !!auf); if(auf){ pbPlan().then(function(){ pbEinsammeln(); pultZeige(); }); clearInterval(PB.uhr); PB.uhr = setInterval(pultZeige, 30000); } else clearInterval(PB.uhr); }
 document.addEventListener("visibilitychange", function(){ if(PB.an && document.visibilityState === "visible"){ pbWach(); PB.puls = 0; pbPuls(); pultZeige(); } });
+kiZeige();
 waechterStart();
 gRueckkehr();
 zeige();

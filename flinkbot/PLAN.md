@@ -799,3 +799,9 @@ Atze am 22.12.2026 im Chat: Gutes aus dem DIAMANT-Plan sofort übernehmen, Spät
 - KI-Beschleuniger im Grafikchip: Ob WebGPU in Safari sie nutzt, ist ungeprüft.
 - Bessere Kühlung: lange Läufe ohne Einbruch. Die Handy-Gehirn-Prüfung zeigt, ob das bei uns ankommt.
 - Apple-Gehirn über die Kurzbefehle-App (Aktion „Modell verwenden“: auf dem Gerät, Apple-Cloud, ChatGPT). Idee für Runde 4: Kurzbefehl nimmt Text aus FLINK-BOT, fragt das Apple-Gehirn, legt die Antwort in die Zwischenablage. Einmal einrichten durch Atze. Grenze: braucht einen Tipp, läuft nicht gesperrt im Hintergrund.
+
+## 44. Brücke zum Google KI-Modus (5.5, 22.12.2026)
+
+Photoshop-Methode auf Video Lite: ansehen (App zeigt fremde Webseite in eigener Ansicht und greift ein), beschreiben (Oberfläche + fremder Dienst), nachbauen, was erlaubt ist.
+- Gebaut: `kiStart` öffnet Googles eigene Seite mit fertiger Frage (udm=50), `kiAnnehmen` nimmt die kopierte Antwort zurück. Ein Paket fasst bis zu 5 wartende Aufträge zusammen (`kiPaket`). Vorher schwärzt die Schleuse, danach setzt sie zurück. Aufträge mit „Privat: ja“ gehen nie mit.
+- Bewusst nicht gebaut: unbeaufsichtigtes Abfragen und Auslesen. Web-Apps dürfen Googles Seite nicht einbetten, und automatische Abfragen verbietet Google. Diese Grenze bleibt.
