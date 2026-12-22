@@ -2728,5 +2728,10 @@ document.addEventListener("visibilitychange", function(){ if(document.visibility
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 <script src="uebergabe.js"></script>
+<button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>
+<script>
+function stimmeStopp(){ vorlesenStopp(); if(typeof SP !== "undefined" && SP.an) spAus(); $("still").style.display = "none"; }
+setInterval(function(){ var an = !!(window.speechSynthesis && speechSynthesis.speaking) || (typeof SP !== "undefined" && SP.stand === "spricht"); $("still").style.display = an && !$("ov_sprich").classList.contains("offen") ? "block" : "none"; }, 500);
+</script>
 </body>
 </html>

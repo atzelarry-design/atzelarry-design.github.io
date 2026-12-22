@@ -79,7 +79,7 @@ var FO_TUN = {
         /* Quellen ohne lesbaren Text zählen nicht als gelesen und kosten keine Anfrage */
         mat = mat.map(function(l){ return l.filter(function(x){ return x.text.length > 120; }); }); s.stapel = s.stapel.filter(function(b){ var k = st.indexOf(b); return k < 0 || mat[k].length; });
         st = st.filter(function(b, k){ return mat[k].length; }); mat = mat.filter(function(l){ return l.length; }); if(!mat.length) return;
-        return foFragen(mat.map(function(l, k){ return FBForscher.kartenAuftrag(s.teile[st[k].ti].f, l); })).then(function(a){
+        return foFragen(mat.map(function(l, k){ return FBForscher.kartenAuftrag(s.teile[st[k].ti].f, l, s.frage); })).then(function(a){
           var weg = []; a.forEach(function(t, k){ if(t === null) return; var r = FBForscher.kartenLesen(t, mat[k], st[k].ti); if(!r.gelesen && st[k].v++ < 1) return; weg.push(st[k]); s.karten = s.karten.concat(r.karten); s.zahl.gelesen += mat[k].length; s.zahl.verworfen += r.verworfen; foLog("📖 " + mat[k].length + " Quellen gelesen, " + r.karten.length + " Belege geprüft" + (r.verworfen ? ", " + r.verworfen + " verworfen" : "")); });
           s.stapel = s.stapel.filter(function(b){ return weg.indexOf(b) < 0; });
         });
@@ -90,7 +90,7 @@ var FO_TUN = {
   schreiben: function(s){
     s.kv = s.kv || {}; var off = s.teile.map(function(x, i){ return i; }).filter(function(i){ return !s.kapitel[i] && !(s.kv[i] >= 3) && FBForscher.karten(s, i).length >= 2; }); if(!off.length){ if(!Object.keys(s.kapitel).length) throw Object.assign(new Error("Es ließ sich kein Kapitel belegen. Formuliere das Thema anders."), {ende: 1}); s.stufe = "schluss"; return Promise.resolve(); }
     return foBreite().then(function(n){ off = off.slice(0, n); return foFragen(off.map(function(i){ return FBForscher.kapitelAuftrag(s, i); })); }).then(function(a){
-      var nach = []; a.forEach(function(t, k){ if(!t) return; var i = off[k], p = FBForscher.pruefen(t, FBForscher.karten(s, i)); s.kv[i] = (s.kv[i] || 0) + 1; nach.push({i: i, t: t, p: p}); });
+      var nach = []; a.forEach(function(t, k){ if(!t) return; var i = off[k]; t = FBForscher.ohneKopf(t, s.teile[i].f); var p = FBForscher.pruefen(t, FBForscher.karten(s, i)); s.kv[i] = (s.kv[i] || 0) + 1; nach.push({i: i, t: t, p: p}); });
       var schlecht = nach.filter(function(x){ return x.p.probleme.length; }), fest = function(x){ if(x.p.text.length < 120) return; s.kapitel[x.i] = x.p.text; s.zahl.gestrichen += x.p.gestrichen; foLog("✍️ Kapitel fertig: " + s.teile[x.i].f.slice(0, 80)); };
       return (schlecht.length ? foFragen(schlecht.map(function(x){ return FBForscher.kapitelAuftrag(s, x.i, x.p.probleme, x.t); })).then(function(b){ b.forEach(function(t, k){ if(!t) return; var x = schlecht[k], p = FBForscher.pruefen(t, FBForscher.karten(s, x.i)); if(p.text.length > 200 && p.probleme.length <= x.p.probleme.length) x.p = p; }); foLog("🔁 " + schlecht.length + " Kapitel nach Selbstprüfung überarbeitet"); }, function(e){ if(FO.ab.signal.aborted) throw e; }) : Promise.resolve()).then(function(){ return Promise.all(nach.map(function(x){ return foGegen(s, x); })); }).then(function(){ nach.forEach(fest); });
     });
