@@ -37,8 +37,9 @@ function apLos(l){
 }
 function apSagt(t){ $("p_apinfo").textContent = t; $("p_apinfo").style.display = t ? "block" : "none"; }
 function apAnnehmen(t){
-  var w = lies("fb_ap", null); if(!w) return "Es wartet kein Paket."; var l = FBGed.antworten(FBSchleuse.zurueck(String(t || "").slice(0, 200000), w.karte || {}), w.nr.length); if(!l) return "Die Zahl der Antworten passt nicht. Bitte den Kurzbefehl noch einmal laufen lassen.";
-  if(String(t || "").indexOf(AP_KOPF.slice(0, 40)) >= 0 || /^Löse diese Aufgabe auf Deutsch/.test(l[0]) || l[0] === AP_TEST[0].text) return "In der Zwischenablage sind noch die Aufgaben, nicht die Antworten.";
+  var w = lies("fb_ap", null); if(!w) return "Es wartet kein Paket."; if(String(t || "").indexOf(AP_KOPF.slice(0, 40)) >= 0) return "In der Zwischenablage sind noch die Aufgaben, nicht die Antworten.";
+  var l = FBGed.antworten(FBSchleuse.zurueck(String(t || "").slice(0, 200000), w.karte || {}), w.nr.length); if(!l) return "Die Zahl der Antworten passt nicht. Bitte den Kurzbefehl noch einmal laufen lassen.";
+  if(/^Löse diese Aufgabe auf Deutsch/.test(l[0]) || l[0] === AP_TEST[0].text) return "In der Zwischenablage sind noch die Aufgaben, nicht die Antworten.";
   schreib("fb_ap", null);
   if(w.nr[0] === "T1"){ var gut = /paris/i.test(l[0]) && /51/.test(l[1]); schreib("fb_apfel", {ok: gut, z: Date.now(), t: l.join(" | ").slice(0, 120)}); apZeige(); return gut ? "✅ Das Apple-Gehirn ist bereit." : "Apple antwortete: " + l.join(" | ").slice(0, 120); }
   var auf = lies("fb_auftraege", []), n = 0; w.nr.forEach(function(nr, i){ var a = auf.filter(function(y){ return y.nr === nr; })[0]; if(!a || a.stand === "erledigt") return; a.stand = "erledigt"; a.ergebnis = postGlatt(l[i]).slice(0, 12000); a.wer = "Apple über Kurzbefehl, nicht geprüft"; a.fertig = Date.now(); delete a.fehler; n++; }); schreib("fb_auftraege", auf); apZeige(); aufZeige(); return "✅ " + n + (n === 1 ? " Auftrag" : " Aufträge") + " gelöst.";
