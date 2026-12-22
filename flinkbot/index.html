@@ -897,7 +897,8 @@ systemText = function(){
   var st = FBKern.steckbrief(lies("fb_signale", null)).text;
   var c = AKT && CHATS[AKT], lf = c ? ((c.msgs.filter(function(m){ return m.r === "user"; }).slice(-1)[0] || {}).t || "") : "";
   var lern = lf ? lernText(lf, false) : "", alt = lf ? erinnerung(lf) : "";
-  return syAlt() + (st ? "\n\n" + st : "") + (lern ? "\n\n" + lern : "") + (alt ? "\n\n" + alt : "") + (SKILL_AKT ? "\n\nAKTUELLE FÄHIGKEIT /" + SKILL_AKT.name + ": " + SKILL_AKT.text : "");
+  var skillT = ""; if(SKILL_AKT){ var pk = window.FBPaket && FBPaket.neu(SKILL_AKT.name, SKILL_AKT.text, SKILL_AKT); skillT = "\n\nAKTUELLE " + (pk ? FBPaket.prompt(pk) : "FÄHIGKEIT /" + SKILL_AKT.name + ": " + SKILL_AKT.text); }
+  return syAlt() + (st ? "\n\n" + st : "") + (lern ? "\n\n" + lern : "") + (alt ? "\n\n" + alt : "") + skillT;
 };
 function norm(t){ return t.toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ").trim(); }
 function cacheHol(t){ var c = lies("fb_cache", {}), e = c[norm(t)]; return (e && Date.now() - e.z < 864e5) ? e : null; }
@@ -2056,7 +2057,7 @@ function lotseMalen(bot, anh){
 function sendenKlick(){
   if(LAUF){ LAUF.abort(); return; }
   var t = $("feld").value.trim(); if(!t && !ANH) return;
-  if(t && !ANH && (hausBefehl(t) || gfBefehl(t) || funkBefehl(t) || driveBefehl(t))) return;
+  if(t && !ANH && (paketBefehl(t) || hausBefehl(t) || gfBefehl(t) || funkBefehl(t) || driveBefehl(t))) return;
   var nf = t.match(/^neue fähigkeit:\s*([a-zäöüß0-9-]{2,20})\s*:\s*([\s\S]{5,})/i);
   if(nf){ var ls = lies("fb_skills", []).filter(function(x){ return x.name !== nf[1].toLowerCase(); }); ls.push({name: nf[1].toLowerCase(), text: nf[2].trim().slice(0, 1500)}); schreib("fb_skills", ls);
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neue Fähigkeit", zeit: Date.now(), msgs: []}; }
@@ -2392,6 +2393,21 @@ function berichtFunk(){
   return funkSchreiben(tx + "\n=== ENDE ===").then(function(){ schreib("fb_bericht_z", {v: VERSION, z: Date.now()}); }, function(){});
 }
 /* Wartende Aufträge gehen vor allem Messen: viele einfache zusammen, sonst einer */
+/* Eigener Antrieb: ist sonst nichts zu tun, sucht sich FLINK-BOT selbst die nächste nützliche Aufgabe (nur suchen, üben, bauen, prüfen – nie senden, zahlen, löschen). Höchstens alle 30 Minuten eine. */
+function willeTakt(){
+  if(typeof FBWille === "undefined") return null;
+  if(Date.now() - (PB.willeZ || 0) < 30 * 60000) return null;
+  if(lies("fb_auftraege", []).some(function(a){ return a.stand === "offen" && !a.plan; })) return null;
+  var ml = lies("fb_messlatte", null), schwach = (ml && Array.isArray(ml.themen)) ? ml.themen : [];
+  var w = FBWille.naechstes({luecken: lies("fb_luecken", []), schwach: schwach, offeneAuftraege: 0, laeuft: false});
+  if(!w || !FBWille.sicher(w)) return null;
+  PB.willeZ = Date.now();
+  if(w.auftrag === "suche" || w.art === "forschen") schreib("fb_luecken", lies("fb_luecken", []).filter(function(x){ return x !== w.text; }));
+  var a = {nr: aufNr(), von: "Eigener Antrieb", art: w.auftrag, text: w.text, stand: "offen", zeit: Date.now(), selbst: true};
+  aufDazu([a]);
+  pbJetzt("🧭 Aus eigenem Antrieb: " + w.grund + ".", String(w.text).slice(0, 80));
+  return pbLauf(a).then(function(){ pbJetzt("🧭 Selbst gewählte Aufgabe erledigt.", w.grund + "."); });
+}
 function auftragJetzt(){
   var b = bandLauf(); if(b) return b; var a = lies("fb_auftraege", []).filter(function(x){ return x.stand === "offen" && !x.plan && Date.now() > (x.spaeter || 0); })[0]; if(!a) return null;
   pbJetzt("🔔 Neuer Auftrag von " + a.von + ".", String(a.text).slice(0, 80)); PB.frist = /^ziel$/i.test(a.art) ? 40 * 60000 : /^(app|programm|recherche|kette|idee)$/i.test(a.art) ? 15 * 60000 : 0;
@@ -2405,6 +2421,7 @@ function wachModus(){
   if(hrOffen() && hirnFrei()) return hirnRunde();
   if(navigator.onLine && schwarmDa() && jaOffen().length && Date.now() - (PB.jaZ || 0) > 60000){ PB.jaZ = Date.now(); return turboFrei().then(function(l){ return l.length ? jagdLauf() : undefined; }); }
   if(antiOffen().length && Date.now() - (PB.antiZ || 0) > 36e5){ PB.antiZ = Date.now(); return antikoerper(pbTag()).then(function(){}); }
+  var wl = willeTakt(); if(wl) return wl;
   if(hrOffen()) pbJetzt("🧠 Nur noch die Handy-Gehirn-Prüfung fehlt.", "Lass FLINK-BOT dafür etwa 20 Minuten mit offenem Bildschirm am Kabel liegen."); else pbJetzt("✅ Alles geschafft. Wartet auf neue Aufträge.", "Schaut jede Minute nach. Du kannst auch anhalten.");
   if(Date.now() - (PB.wachZ || 0) < 55000) return Promise.resolve(); PB.wachZ = Date.now();
   return aufHolen().then(function(){ if(gToken() && lies("fb_funk_an", false)) return funkLesen().catch(function(){}); }).then(berichtFunk).then(function(){
@@ -2750,6 +2767,8 @@ document.addEventListener("visibilitychange", function(){ if(document.visibility
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 <script src="haus.js"></script>
+<script src="wille.js"></script>
+<script src="pakete.js"></script>
 <script src="geflecht.js"></script>
 <script src="uebergabe.js"></script>
 <button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>

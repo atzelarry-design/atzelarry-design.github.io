@@ -271,7 +271,7 @@
   B.MESS = function () { return (typeof require !== "undefined" && typeof module !== "undefined" ? require("./selbst.js") : w.FBSelbst).MESSLATTE; };
   B.NACHT.push({ id: "K15", name: "Messlatte mit Gratis-Gehirn", schritte: function () { return B.MESS().map(function (x, i) { return { p: x[0], k: "m" + i }; }); }, ende: function (d) { var M = B.MESS(), f = M.filter(function (x, i) { return !x[1](d["m" + i] || ""); }); return { text: (M.length - f.length) + " von " + M.length + " richtig." + (f.length ? " Schwach bei: " + f.map(function (x) { return x[2]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(", ") + "." : "") }; } });
   /* Belege, die das iPhone im Betrieb von selbst sammelt: [Schlüssel, was noch fehlt] */
-  B.BELEG = { REV04: [["gesperrt", "einmal gesperrt weiterarbeiten"], ["rueckkehr", "einmal wegwischen und neu öffnen"], ["stopp", "einmal „Anhalten“ und wieder „Los“ tippen"]], T09: [["selbsttest", "Selbsttest"], ["team", "Trainer 1"], ["gegen", "Trainer 2"], ["selbstlauf", "Selbstlauf ohne Tippen"]],
+  B.BELEG = { MG4: [["mg4_format", "Paket-Format geprüft"], ["mg4_export", "Export und Import geprüft"], ["mg4_grenze", "Grenzen greifen im Prompt"]], REV04: [["gesperrt", "einmal gesperrt weiterarbeiten"], ["rueckkehr", "einmal wegwischen und neu öffnen"], ["stopp", "einmal „Anhalten“ und wieder „Los“ tippen"]], T09: [["selbsttest", "Selbsttest"], ["team", "Trainer 1"], ["gegen", "Trainer 2"], ["selbstlauf", "Selbstlauf ohne Tippen"]],
     K14: [["geraet", "Gerät messen (Bildschirm offen)"]], K38: [["hirnstart", "Handy-Gehirn starten (Bildschirm offen)"]], K76: [["hirne", "Handy-Gehirne vollständig geladen"]], K42: [["messlatte", "Messlatte im Handy (Bildschirm offen)"]], K57: [["messlatte", "Messlatte im Handy (Bildschirm offen)"]], K46: [["mathe", "Matheaufgaben im Handy (Bildschirm offen)"]], K78: [["schwarm", "Handy-Schwarm (Bildschirm offen)"]],
     K33: [["tage", "an drei Tagen gemessen"]], A11: [["liga", "zwei Gehirne mit je 12 geprüften Antworten"]] };
   B.belegFehlt = function (id, b) { return (B.BELEG[id] || []).filter(function (x) { return !(b || {})[x[0]]; }).map(function (x) { return x[1]; }); };
@@ -310,6 +310,6 @@
   };
   B.pausenZeit = function (status, wieOft) { return status === 429 || status === 503 ? [1, 5, 20, 60][Math.min(3, wieOft | 0)] * 60000 : 6 * 36e5; };
   /* Was das Handy nicht allein kann, mit Grund */
-  B.BRAUCHT = { MG4: "kommt nach dem Alltagstest, erst messen, dann verpacken", MG5: "baut auf den Ergebnissen des kleinen Alltagstests auf", SI2: "den Kurzbefehl kann nur Atze auf seinem iPhone anlegen" };
+  B.BRAUCHT = { MG5: "baut auf den Ergebnissen des kleinen Alltagstests auf", SI2: "den Kurzbefehl kann nur Atze auf seinem iPhone anlegen" };
   if (typeof module !== "undefined" && module.exports) module.exports = B; else w.FBBau = B;
 })(typeof window !== "undefined" ? window : this);
