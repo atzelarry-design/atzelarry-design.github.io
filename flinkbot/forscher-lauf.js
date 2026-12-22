@@ -9,7 +9,7 @@ function foLog(t){ if(!FO.s) return; FO.s.log.push({z: Date.now(), t: t}); FO.s.
 /* ---------- Gehirne ---------- */
 /* Mehrere Aufträge gleichzeitig, jedes freie Gehirn einen. ergibt je Auftrag Text oder null. wichtig: das beste Gehirn zum Zusammenführen zuerst. */
 function foFragen(auftraege, wichtig){
-  var sig = FO.ab.signal, sys = "Du bist ein genauer Rechercheur. Du erfindest nichts, trennst Belegtes von Vermutetem und hältst dich exakt an die verlangte Form.";
+  var sig = FO.ab.signal, sys = "Du bist ein genauer Rechercheur. Du erfindest nichts, trennst Belegtes von Vermutetem und hältst dich exakt an die verlangte Form." + lehren("forsch");
   return turboFrei().then(function(l){
     if(wichtig && l.length > 1){ var b = FBSchwarm.verschmelzer(l, lies("fb_schwarm", null), {}); if(b) l = [b].concat(l.filter(function(m){ return m.id !== b.id; })); }
     if(!l.length){

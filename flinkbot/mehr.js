@@ -114,6 +114,7 @@
   };
   X.datei = function (t, art) {
     if (art === "docx") return { name: X.dateiName(t, "docx"), typ: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", inhalt: X.docx(t) };
+    if (art === "pptx") return { name: X.dateiName(t, "pptx"), typ: "application/vnd.openxmlformats-officedocument.presentationml.presentation", inhalt: (typeof require !== "undefined" && typeof module !== "undefined" ? require("./koennen.js") : w.FBKoennen).pptx(t, X.zip).inhalt };
     if (art === "csv") return { name: X.dateiName(t, "csv"), typ: "text/csv", inhalt: X.csv(t) };
     if (art === "md") return { name: X.dateiName(t, "md"), typ: "text/markdown", inhalt: String(t) };
     return { name: X.dateiName(t, "txt"), typ: "text/plain", inhalt: X.glatt(String(t).replace(/^#{1,6}\s+/gm, "")) };

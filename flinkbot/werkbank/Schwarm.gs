@@ -32,7 +32,7 @@
   /* Startschätzung, bevor gemessen wurde. Wird durch echte Urteile schnell überschrieben. */
   S.vorwissen = function (id, rolle) {
     var m = String(id || "").toLowerCase(), roh = m.replace(/^[a-z]+:/, ""), g = S.groesse(roh), q;
-    if (/^(models\/)?gemini/.test(roh)) q = /lite/.test(roh) ? 0.5 : 0.6;
+    if (/^(models\/)?gemini/.test(roh)) q = /lite/.test(roh) ? 0.5 : /helium|hydrogen/.test(roh) ? 0.68 : 0.6;
     else if (g >= 200) q = 0.6; else if (g >= 60) q = 0.57; else if (g >= 25) q = 0.52; else if (g > 0 && g < 10) q = 0.4; else q = 0.5;
     if (rolle === "verschmelzen" && /^(gemini|groq):/.test(m)) q += 0.05;
     return q;
@@ -165,12 +165,14 @@
   function neueste(l) { return l.slice().sort(function (a, b) { return version(b) - version(a) || (a < b ? -1 : 1); })[0] || null; }
   S.auswahlGemini = function (namen) {
     var l = (namen || []).map(function (x) { return String(x || "").replace(/^models\//, ""); }).filter(function (x) {
-      return /^(gemini|gemma)-/.test(x) && !/(embed|aqa|imagen|veo|tts|audio|image|live|robotics|computer-use|native|learnlm|exp|pro)/i.test(x);
+      return /^(gemini|gemma)-/.test(x) && !/(carbon|neon|argon|titanium|transcribe|embed|aqa|imagen|veo|tts|audio|image|live|robotics|computer-use|native|learnlm|exp|pro)/i.test(x);
     }), hat = function (x) { return l.indexOf(x) >= 0; }, out = [];
     var flash = hat("gemini-flash-latest") ? "gemini-flash-latest" : neueste(l.filter(function (x) { return /^gemini-[\d.]+-flash$/.test(x); }));
     var lite = neueste(l.filter(function (x) { return /^gemini-[\d.]+-flash-lite$/.test(x); })) || (hat("gemini-flash-lite-latest") ? "gemini-flash-lite-latest" : null);
     var gemma = l.filter(function (x) { return /^gemma-/.test(x) && S.groesse(x) >= 9; }).sort(function (a, b) { return S.groesse(b) - S.groesse(a) || (a < b ? 1 : -1); })[0];
-    [flash, lite, gemma].forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
+    /* Die neuen Namen ohne Nummer: nur die, die Googles Preisliste als kostenlos führt */
+    var neu = hat("gemini-helium") ? "gemini-helium" : hat("gemini-4-hydrogen") ? "gemini-4-hydrogen" : null;
+    [neu, flash, lite, gemma].forEach(function (x) { if (x && out.indexOf(x) < 0) out.push(x); });
     return out;
   };
   S.auswahlOffen = function (ids, anbieter, max) {

@@ -24,7 +24,7 @@ POCKET|iPhone-Mehrleistung nur offiziell: Apple Kurzbefehle/App Intents/Teilen-M
 SCHLEUSE|App schwärzt vor jedem KI-Aufruf (schleuse.js 1.1: Mail, Tel, IBAN, Karte, Schlüssel + Sperrwörter nur lokal), setzt die Antwort zurück, Ampel 🟢/🟡
 KURZBEFEHLE|kurzbefehle.md: Aufnehmen (lokal) · Übergeben (doPost) · Zurückholen (doGet); erst nach Atzes Web-App-Bereitstellung
 ## ARBEIT ABGEBEN (ans Ende des Funk, exakt so)
-AUFTRAG|AUFTRAG AN FLINK-BOT\nNr: <A-WER-hhmm>\nVon: <KI>\nArt: Entwurf|Zusammenfassen|Testfragen|Gegenlesen|Briefing|Recherche|App|Programm|Rechnen\n<Material>\n=== ENDE ===
+AUFTRAG|AUFTRAG AN FLINK-BOT\nNr: <A-WER-hhmm>\nVon: <KI>\nArt: Entwurf|Zusammenfassen|Testfragen|Gegenlesen|Briefing|Recherche|App|Programm|Rechnen|Kette\n<Material>\n=== ENDE ===
 ARTEN|Entwurf;Zusammenfassen;Testfragen;Gegenlesen;Briefing(=5 Fakten+1 Gegenfrage)
 ERGEBNIS|kommt als "=== FLINK-BOT ERGEBNIS ===" nach :25-:35 · ohne Key: "↪ WEITER ANS HANDY"
 ANTWORT|ANTWORT AUF <Nr>\nVon: <KI>\n<kurz>\n=== ENDE ===
@@ -35,3 +35,5 @@ R|0€;keine Keys/Passwörter/Privates;1 Lesen+1 Schreiben/Slot;429=Abbruch ohne
 R|B nur mit echtem Lauf, sonst O;Löschen/Konten/Geld/Veröffentlichen außerhalb Repo nur mit Atzes Ja
 R|jeder Slot: Hebel + S|Sprung + H>Herausforderung + Gegenprobe letztes B
 R|kein Jailbreak, keine geleakten/fremden Sicherheits-Tricks; iPhone-Zugriff nur über offizielle Apple-Schnittstellen
+HELFER|flinkbot/HELFER.md: so gibst du Arbeit an FLINK-BOT ab (Werkzeug ohne KI: node flinkbot/tools/flink.js)
+LEHREN|flinkbot/LEHREN.md: vor jeder Arbeit lesen

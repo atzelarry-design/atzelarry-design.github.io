@@ -736,7 +736,7 @@
      "name": "Wahrheits-Schicht: Abnahme + BELEG-Prüfung (Code rechnet nach, ohne KI)",
      "s": "lauf",
      "p": "repo flinkbot/pruef.js da; repo flinkbot/werkbank/Werkbank.gs hat \"function wbBelege\"; repo flinkbot/werkbank/Werkbank.gs hat \"a.abnahme\"; test pruef.tests.js",
-     "b": "✓ 4/4"
+     "b": "✗ 3/4"
     },
     {
      "id": "A14",
@@ -764,7 +764,7 @@
      "name": "Selbstprüfendes Wissen: flinkbot/pruef/*.txt gegen den Code",
      "s": "lauf",
      "p": "repo flinkbot/pruef/wissen.txt da; repo flinkbot/pruef/portal.txt da; test pruef.tests.js",
-     "b": "✓ 3/3"
+     "b": "✗ 2/3"
     },
     {
      "id": "A18",
@@ -791,7 +791,7 @@
      "name": "Vollständiger lokaler Testdurchlauf",
      "s": "lauf",
      "p": "test werkbank.tests.js; test pruef.tests.js; test schleuse.tests.js; test lader.tests.js",
-     "b": "✓ 4/4"
+     "b": "✗ 3/4"
     },
     {
      "id": "P02",
@@ -1193,32 +1193,72 @@
     {
      "id": "VB5",
      "name": "Sprachgespräch: sprechen, Antwort hören, weiterreden",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/koennen-ui.js hat \"function spVerstehen\"; test koennen.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "VB6",
      "name": "Daten auswerten: Tabelle rein, Diagramm raus, auch im Forscherbericht",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/koennen-ui.js hat \"function datenGehirn\"; test koennen.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "VB7",
      "name": "Präsentation als PowerPoint-Datei",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/koennen-ui.js hat \"function koTeilen\"; test koennen.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "VB8",
-     "name": "Bilder erzeugen, nur wenn ein kostenloser Weg ohne neues Konto da ist",
-     "s": "offen"
+     "name": "Zeichnungen als Vektorbild, kostenlos (Fotos kosten bei allen Anbietern)",
+     "s": "lauf",
+     "p": "repo flinkbot/koennen-ui.js hat \"function koSvg\"; test koennen.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "VB9",
      "name": "Erinnerungen und wiederkehrende Aufgaben",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/koennen-ui.js hat \"function koWieder\"; test koennen.tests.js",
+     "b": "✓ 2/2"
     },
     {
      "id": "VB10",
      "name": "Gemeinsames Schreiben: Text markieren und nur diese Stelle ändern",
-     "s": "offen"
+     "s": "lauf",
+     "p": "repo flinkbot/koennen-ui.js hat \"function koAendern\"; test koennen.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "VB11",
+     "name": "Neuestes Gratis-Gehirn: Gemini Helium, bezahlte Modelle nie",
+     "s": "lauf",
+     "p": "repo flinkbot/schwarm.js hat \"gemini-helium\"; test schwarm.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "VB12",
+     "name": "Griff zum Handy: Claude und andere KIs nutzen FLINK-BOT als Werkzeug",
+     "s": "lauf",
+     "p": "repo flinkbot/tools/flink.js da; repo flinkbot/HELFER.md da",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "VB13",
+     "name": "Zellensprache: eine Zeile, viele Organe, jedes liest nur seinen Teil",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function ketteLauf\"; test sprache.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "VB14",
+     "name": "Lehren aus dem ganzen Bau, je Organ nur die eigenen, dazu Lernen aus gemessenen Fehlern",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"function lehreBuchen\"; test lehren.tests.js",
+     "b": "✓ 2/2"
     }
    ]
   },

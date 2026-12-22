@@ -844,3 +844,20 @@ In `stand.json` eingetragen. Übernommen: ein gemeinsames Home-Symbol, Handy-Mod
 ## 48. Arbeitsweise „Erfinder zuerst“ (Atze, 22.12.2026)
 
 Bei einer Blockade nie mit „geht nicht“ enden. Erst Atzes eigentliches Ziel benennen, dann Bausteine aus anderen Bereichen kreuzen (Photoshop-Methode, TRIZ, Seitenwege durchspielen) und den besten Weg gleich bauen. Ist die Idee größer denkbar, das zeigen. Grenze: Fakten werden nicht erfunden, und Regeln anderer (Nutzungsbedingungen, Sperren, Rechte Dritter) werden nicht umgangen. Dann heißt es: „So nicht, aber so“.
+
+## 49. Abgleich mit den Vorbildern (Stand 22.12.2026, aus Herstellerseiten und Preislisten)
+
+| Fähigkeit der Vorbilder | FLINK-BOT |
+|---|---|
+| Deep Research | Forscher-Gehirn (6.0) |
+| Apps und Webseiten aus einer Idee, Canvas | App-Gehirn mit Probelauf (6.1), Stelle ändern (6.2) |
+| Sprachgespräch | 🎙, Zuhören und Stimme über kostenlose Google-Modelle, sonst Gerätestimme (6.2) |
+| Datenanalyse mit Diagramm | Daten-Gehirn, Code rechnet (6.2) |
+| Dateien erzeugen | Word, PDF, PowerPoint, CSV, Kalender |
+| Aufgaben und Erinnerungen | iPhone-Kalender klingelt, Wiederholungen laufen bei offener App (6.2) |
+| Skills, Projekte, Gedächtnis | Fähigkeiten mit /name, Projekte, Lernbuch |
+| Mehrere Agenten, Router, Selbstprüfung | Schwarm, Fachgehirne, Zellensprache, Abnahme |
+| Neuestes Gratis-Modell | Gemini Helium (laut Googles Preisliste kostenlos) |
+
+**Fehlt bewusst:** Fotos und Videos erzeugen (kostet bei allen Anbietern), andere Apps und Webseiten bedienen (Web-App darf das nicht), Kamera live, Mails und Kalender lesen, Anrufe und Einkäufe, Laufen bei geschlossener App.
+**Offen:** Sprachgespräch, Helium und die Google-Stimme mit echtem Schlüssel auf dem iPhone. Hinweis aus der Preisliste: Google-Suche ist auf dem Gratis-Schlüssel nur bei wenigen Modellen dabei. FLINK-BOT versucht es dort und nimmt sonst die offenen Suchdienste.

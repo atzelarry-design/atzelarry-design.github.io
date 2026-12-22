@@ -24,6 +24,7 @@ t("Gemini-Auswahl: Flash, Lite und größtes Gemma; kein Pro, keine Sonderteile"
     ["gemini-flash-latest", "gemini-3.5-flash-lite", "gemma-3-27b-it"]);
   ist(S.auswahlGemini(["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"]), ["gemini-flash-latest", "gemini-3.5-flash-lite"], "Ersatzliste ohne Netz");
   ist(S.auswahlGemini(["models/gemini-2.5-flash", "models/gemini-3.5-flash"]), ["gemini-3.5-flash"], "neueste Flash-Fassung");
+  ist(S.auswahlGemini(["models/gemini-helium", "models/gemini-4-hydrogen", "models/gemini-4-carbon", "models/gemini-4-neon", "models/gemini-transcribe-1", "models/gemini-flash-latest"]), ["gemini-helium", "gemini-flash-latest"], "Helium ja, bezahlte nein"); ist(S.auswahlGemini(["gemini-4-carbon", "gemini-4-neon"]), []);
   ist(S.auswahlGemini([]), []); ist(S.auswahlGemini(null), []);
 });
 t("Offene Anbieter: nur Gratis-Modelle, je Familie das größte, keine Sonderteile", function () {
