@@ -56,6 +56,7 @@
   F.wahl = function (t) {
     t = String(t || "").trim(); if (t.length < 12 || t.length > 1500 || /```/.test(t)) return "";
     if (/^(such(e|t)?|finde)\s+(mir\s+)?(nach|quellen|studien|infos|informationen|bücher|artikel|belege)\b/i.test(t)) return "suche";
+    var AB = typeof require !== "undefined" && typeof module !== "undefined" ? require("./appbau.js") : w.FBApp; if (AB && AB.istAppWunsch(t)) return "app";
     if (/\b(schreib|programmier|bau|erstell|mach)\w*\b[\s\S]{0,60}\b(python|programm|skript|funktion)\b/i.test(t) && F.istPython(t)) return "code";
     if ((t.match(/\d+/g) || []).length >= 3 && t.length > 60 && /wie ?viele?|wie lange|wie weit|wie alt|berechne|wie hoch/i.test(t)) return "mathe";
     return "";

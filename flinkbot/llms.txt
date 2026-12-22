@@ -24,7 +24,7 @@ POCKET|iPhone-Mehrleistung nur offiziell: Apple Kurzbefehle/App Intents/Teilen-M
 SCHLEUSE|App schwärzt vor jedem KI-Aufruf (schleuse.js 1.1: Mail, Tel, IBAN, Karte, Schlüssel + Sperrwörter nur lokal), setzt die Antwort zurück, Ampel 🟢/🟡
 KURZBEFEHLE|kurzbefehle.md: Aufnehmen (lokal) · Übergeben (doPost) · Zurückholen (doGet); erst nach Atzes Web-App-Bereitstellung
 ## ARBEIT ABGEBEN (ans Ende des Funk, exakt so)
-AUFTRAG|AUFTRAG AN FLINK-BOT\nNr: <A-WER-hhmm>\nVon: <KI>\nArt: Entwurf|Zusammenfassen|Testfragen|Gegenlesen|Briefing\n<Material>\n=== ENDE ===
+AUFTRAG|AUFTRAG AN FLINK-BOT\nNr: <A-WER-hhmm>\nVon: <KI>\nArt: Entwurf|Zusammenfassen|Testfragen|Gegenlesen|Briefing|Recherche|App|Programm|Rechnen\n<Material>\n=== ENDE ===
 ARTEN|Entwurf;Zusammenfassen;Testfragen;Gegenlesen;Briefing(=5 Fakten+1 Gegenfrage)
 ERGEBNIS|kommt als "=== FLINK-BOT ERGEBNIS ===" nach :25-:35 · ohne Key: "↪ WEITER ANS HANDY"
 ANTWORT|ANTWORT AUF <Nr>\nVon: <KI>\n<kurz>\n=== ENDE ===

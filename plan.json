@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 07:40",
+ "stand": "22.12.2026 07:50",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1155,6 +1155,70 @@
      "s": "lauf",
      "p": "repo flinkbot/forscher.js hat \"R.pdf\"; test forscher.tests.js",
      "b": "✓ 2/2"
+    }
+   ]
+  },
+  {
+   "id": "VB",
+   "name": "Drei Vorbilder: Abgleich mit ChatGPT, Gemini und Claude (22.12.2026)",
+   "schritte": [
+    {
+     "id": "VB1",
+     "name": "App-Gehirn: Idee rein, geprüfte App raus",
+     "s": "lauf",
+     "p": "repo flinkbot/appbau.js hat \"A.probe\"; test appbau.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "VB2",
+     "name": "Helfer für andere KIs: Recherche, App, Programm und Rechnen bestellen",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"Auftragsarten für andere KIs\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "VB3",
+     "name": "Wissenschaftlich arbeiten: Begleitung und Literaturliste (APA, BibTeX)",
+     "s": "lauf",
+     "p": "repo flinkbot/forscher.js hat \"R.bibtex\"; test forscher.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "VB4",
+     "name": "Lernbegleiter, der abfragt statt vorzusagen",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"Lernbegleiter:\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "VB5",
+     "name": "Sprachgespräch: sprechen, Antwort hören, weiterreden",
+     "s": "offen"
+    },
+    {
+     "id": "VB6",
+     "name": "Daten auswerten: Tabelle rein, Diagramm raus, auch im Forscherbericht",
+     "s": "offen"
+    },
+    {
+     "id": "VB7",
+     "name": "Präsentation als PowerPoint-Datei",
+     "s": "offen"
+    },
+    {
+     "id": "VB8",
+     "name": "Bilder erzeugen, nur wenn ein kostenloser Weg ohne neues Konto da ist",
+     "s": "offen"
+    },
+    {
+     "id": "VB9",
+     "name": "Erinnerungen und wiederkehrende Aufgaben",
+     "s": "offen"
+    },
+    {
+     "id": "VB10",
+     "name": "Gemeinsames Schreiben: Text markieren und nur diese Stelle ändern",
+     "s": "offen"
     }
    ]
   },

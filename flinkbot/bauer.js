@@ -310,6 +310,6 @@
   };
   B.pausenZeit = function (status, wieOft) { return status === 429 || status === 503 ? [1, 5, 20, 60][Math.min(3, wieOft | 0)] * 60000 : 6 * 36e5; };
   /* Was das Handy nicht allein kann, mit Grund */
-  B.BRAUCHT = {};
+  B.BRAUCHT = {}; ["VB5", "VB6", "VB7", "VB8", "VB9", "VB10"].forEach(function (i) { B.BRAUCHT[i] = "Baut Claude in der nächsten Runde ein."; });
   if (typeof module !== "undefined" && module.exports) module.exports = B; else w.FBBau = B;
 })(typeof window !== "undefined" ? window : this);
