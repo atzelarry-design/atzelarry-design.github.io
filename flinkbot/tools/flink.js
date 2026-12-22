@@ -9,11 +9,12 @@
    node flinkbot/tools/flink.js termin  "Erinnere mich morgen um 8 Uhr an X" out.ics
    node flinkbot/tools/flink.js rechne  "17 % von 2.340"     Rechenkern und Rezepte
    node flinkbot/tools/flink.js kette   "such X > kurz 80 > prüf > folien 6"   Zellensprache: legt die Zeile geprüft als Auftrag ab
+   node flinkbot/tools/flink.js auftrag Ziel "Ergebnis, das du brauchst"   Dirigent: zerlegt, verteilt, prüft, fügt zusammen
    node flinkbot/tools/flink.js auftrag Art "Text"           legt einen Auftrag für das Handy in post/auftraege.json
    node flinkbot/tools/flink.js antwort NR funk.txt          holt das Ergebnis aus dem gelesenen Funk-Text */
 const fs = require("fs"), path = require("path"), D = path.join(__dirname, ".."), X = require("../koennen.js"), M = require("../mehr.js"), K = require("../kern.js"), R = require("../forscher.js"), B = require("../bauer.js"), S = require("../bau-reserve.js"), vm = require("vm"), Z = require("../sprache.js");
 const [art, a, b] = process.argv.slice(2), lies = p => fs.readFileSync(p, "utf8"), raus = (p, d) => { fs.writeFileSync(p, d); console.log("fertig: " + p + " (" + d.length + " Zeichen)"); };
-const ARTEN = ["Entwurf", "Zusammenfassen", "Testfragen", "Gegenlesen", "Briefing", "Recherche", "App", "Programm", "Rechnen", "Kette", "Erledigen"];
+const ARTEN = ["Entwurf", "Zusammenfassen", "Testfragen", "Gegenlesen", "Briefing", "Recherche", "App", "Programm", "Rechnen", "Kette", "Ziel", "Erledigen"];
 const ablegen = (art, text) => { const p = path.join(D, "post/auftraege.json"), j = JSON.parse(lies(p)), nr = "A-CLAUDE-" + new Date().toISOString().replace(/\D/g, "").slice(4, 14); j.stand = new Date().toISOString().slice(0, 16).replace("T", " "); j.auftraege = j.auftraege.concat([{ nr, von: "Claude", art, text }]).slice(-30); fs.writeFileSync(p, JSON.stringify(j, null, 1) + "\n"); console.log(nr + "\nACHTUNG: Das Projekt ist öffentlich. Nichts Privates in den Auftrag. Jetzt committen und pushen."); };
 const T = {
   folien: () => { const r = X.pptx(lies(a), M.zip); raus(b, r.inhalt); console.log(r.folien + " Folien"); },

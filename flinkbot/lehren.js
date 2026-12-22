@@ -4,6 +4,8 @@
   "use strict";
   var L = {};
   L.ALLE = [
+    { o: ["ki", "erfinder"], r: "Frag dich bei jeder Arbeit: Woran scheitere ich, und was kostet mich am meisten? Bau dafür sofort ein Werkzeug, statt die Grenze nur zu melden.", b: "Atze am 22.12.: „dass du mir nicht sagst, dass etwas nicht funktioniert, sondern direkt etwas baust“" },
+    { o: ["ki", "erfinder"], r: "Nimm zuerst die banalen Bordmittel: Bildschirmaufnahme, Tasten, Uhr, Ladekabel. Sie sind oft der kürzeste Weg um eine Grenze.", b: "Atze am 22.12.: Bildschirm teilen, Bluetooth, Timer, Wecker" },
     { o: ["ki", "erfinder", "frag"], r: "Bei einer Blockade nie mit „geht nicht“ enden. Nenne das eigentliche Ziel und den besten erlaubten Weg dorthin.", b: "Google KI-Modus: nicht automatisierbar, aber als Brücke mit zwei Tipps gelöst" },
     { o: ["ki", "app", "erfinder"], r: "Photoshop-Methode: erst das Beste ansehen, in Bauteile zerlegen, dann nachbauen und den schwächsten Teil verbessern.", b: "Forscher-Gehirn nach Googles offener Vorlage" },
     { o: ["ki", "prüf", "frag"], r: "Unterscheide bewiesen, im Labor geprüft und nur vermutet. Sag offen, was nicht geprüft ist.", b: "Pult zeigte früher zu viele Schritte als fertig" },

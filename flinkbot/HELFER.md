@@ -7,6 +7,9 @@ folien, word, pdf, daten, diagramm, termin, rechne. Text einmal als Markdown sch
 **2. Mit dem Handy, Gratis-Gehirne arbeiten:** `node flinkbot/tools/flink.js kette "such Wärmepumpen 2026 > kurz 80 > prüf"`, dann committen und pushen.
 Das Handy holt den Auftrag, wenn FLINK-BOT offen ist oder im Pult läuft. Das Ergebnis kommt in den Funk, wenn Google verbunden ist, sonst liegt es in der Post und Atze kopiert es.
 
+**3. Große Ziele an den Dirigenten:** `node flinkbot/tools/flink.js auftrag Ziel "Fertiges Ergebnis, das du brauchst"`. Er zerlegt, verteilt, lässt prüfen und bessert nach. Viele kleine Aufträge ruhig auf einmal ablegen, das Fließband löst sie gleichzeitig.
+**4. An FLINK-BOT bauen:** `node flinkbot/tools/bau.js` (karte, zeig, wo, test, version, raus). Vor dem Bauen Atzes letzten Bericht lesen: Echttest, Fehlerjagd, Gesehenes.
+
 Wörter: such frag code mathe app daten schreib · kurz N, liste N, folien N · prüf · üb SPRACHE. Höchstens 8 Schritte. `#xx` am Ende ist die Prüfziffer.
 Eigene Wörter: `gen news = such {} 2026 > kurz 60`, danach `news Batterien`.
 

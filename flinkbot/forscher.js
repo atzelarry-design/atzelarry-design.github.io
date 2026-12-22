@@ -5,7 +5,7 @@
 (function (w) {
   "use strict";
   var R = {}, E = encodeURIComponent;
-  R.GROESSEN = { klein: { name: "Schnell", teile: 4, lesen: 8, runden: 1, luecken: 2, min: 10 }, gross: { name: "Gründlich", teile: 7, lesen: 15, runden: 2, luecken: 3, min: 25 }, riesig: { name: "Riesig", teile: 10, lesen: 25, runden: 3, luecken: 4, min: 60 } };
+  R.GROESSEN = { mini: { name: "Probe", teile: 3, lesen: 5, runden: 0, luecken: 0, min: 3, probe: 1 }, klein: { name: "Schnell", teile: 4, lesen: 8, runden: 1, luecken: 2, min: 10 }, gross: { name: "Gründlich", teile: 7, lesen: 15, runden: 2, luecken: 3, min: 25 }, riesig: { name: "Riesig", teile: 10, lesen: 25, runden: 3, luecken: 4, min: 60 } };
   function putz(t) { return String(t === undefined || t === null ? "" : t).replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); }
   R.putz = putz;
   function erst(x) { return Array.isArray(x) ? x[0] : x; }

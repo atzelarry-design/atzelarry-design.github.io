@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 07:50",
+ "stand": "22.12.2026 08:10",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1259,6 +1259,74 @@
      "s": "lauf",
      "p": "repo flinkbot/index.html hat \"function lehreBuchen\"; test lehren.tests.js",
      "b": "✓ 2/2"
+    }
+   ]
+  },
+  {
+   "id": "SC",
+   "name": "Schicht für die KIs: das Handy übernimmt, was Claude am meisten kostet (22.12.2026)",
+   "schritte": [
+    {
+     "id": "SC1",
+     "name": "Echttest: jede Fähigkeit mit echtem Schlüssel auf dem echten iPhone",
+     "s": "lauf",
+     "p": "repo flinkbot/schicht.js hat \"function echtLauf\"; test schicht.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "SC2",
+     "name": "Fehlerjagd: Gegenfälle wirklich ausführen, blinde Richter bestätigen",
+     "s": "lauf",
+     "p": "repo flinkbot/schicht.js hat \"function jagdLauf\"; test schicht.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "SC3",
+     "name": "Fließband: viele Aufträge gleichzeitig",
+     "s": "lauf",
+     "p": "repo flinkbot/schicht.js hat \"function bandLauf\"; test schicht.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "SC4",
+     "name": "Werkzeuge für Claude: Karte, Zeigen, Ändern und Veröffentlichen mit einem Befehl",
+     "s": "lauf",
+     "p": "repo flinkbot/tools/bau.js da",
+     "b": "✓ 1/1"
+    }
+   ]
+  },
+  {
+   "id": "DI",
+   "name": "Traum-Agent: Dirigent und iPhone-Kräfte (22.12.2026)",
+   "schritte": [
+    {
+     "id": "DI1",
+     "name": "Dirigent: aus einem Ziel wird ein geprüftes Ergebnis, auch über Abbrüche hinweg",
+     "s": "lauf",
+     "p": "repo flinkbot/dirigent.js hat \"function zielLauf\"; test dirigent.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "IP1",
+     "name": "Augen: Bildschirmaufnahme verstehen und als Bericht an Claude geben",
+     "s": "lauf",
+     "p": "repo flinkbot/iphone.js hat \"function videoBilder\"; test dirigent.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "IP2",
+     "name": "Uhr zum Ausschalten und Loslegen beim Öffnen (Ladekabel, Wecker, Bluetooth über Kurzbefehle)",
+     "s": "lauf",
+     "p": "repo flinkbot/iphone.js hat \"function zeitUm\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "IP3",
+     "name": "Kopfhörertaste liest den Stand vor, auch gesperrt",
+     "s": "lauf",
+     "p": "repo flinkbot/iphone.js hat \"function standLesen\"",
+     "b": "✓ 1/1"
     }
    ]
   },

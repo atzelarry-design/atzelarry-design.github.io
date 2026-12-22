@@ -861,3 +861,20 @@ Bei einer Blockade nie mit „geht nicht“ enden. Erst Atzes eigentliches Ziel 
 
 **Fehlt bewusst:** Fotos und Videos erzeugen (kostet bei allen Anbietern), andere Apps und Webseiten bedienen (Web-App darf das nicht), Kamera live, Mails und Kalender lesen, Anrufe und Einkäufe, Laufen bei geschlossener App.
 **Offen:** Sprachgespräch, Helium und die Google-Stimme mit echtem Schlüssel auf dem iPhone. Hinweis aus der Preisliste: Google-Suche ist auf dem Gratis-Schlüssel nur bei wenigen Modellen dabei. FLINK-BOT versucht es dort und nimmt sonst die offenen Suchdienste.
+
+## 50. Die Schicht für die KIs, der Dirigent und die iPhone-Kräfte (7.0, 22.12.2026)
+
+Leitfrage von Atze: „Woran scheitere ich? Was verursacht bei mir die meiste schwierigste Arbeit?“ Bei jeder Grenze ein Werkzeug bauen, nicht nur die Grenze melden.
+
+| Grenze der großen KIs | Werkzeug in FLINK-BOT |
+|---|---|
+| Kann nichts auf Atzes iPhone ausprobieren | Echttest: 15 Fähigkeiten mit echtem Schlüssel auf dem echten Gerät, Ergebnis im Bericht |
+| Sieht den Bildschirm nicht | Augen: Bildschirmaufnahme rein, Ablauf und Fehler als Text raus |
+| Fehlersuche in viel Code kostet am meisten | Fehlerjagd: Gegenfälle laufen wirklich, drei blinde Richter, nur bestätigte Funde |
+| Ein Kopf, ein Versuch, bricht bei langen Aufgaben ab | Dirigent: Teile, fremde Prüfer, Nachbessern, Lückensuche, macht nach Abbruch weiter |
+| Viele kleine Aufträge nacheinander | Fließband: gleichzeitig über alle freien Gehirne |
+| Gleiche Handgriffe bei jeder Version | `tools/bau.js`: karte, zeig, wo, test, version, raus |
+
+**Bordmittel:** Bildschirmaufnahme = Augen, Kopfhörertaste = Fernbedienung, Kurzbefehl (Ladekabel, Wecker, Bluetooth) = Zündschlüssel, Uhr = Ausschalter.
+**Geht nicht, geprüft am 22.12.2026:** iPhone-Synchronisierung mit dem Mac ist in der EU gesperrt. Direkter Bluetooth-Zugriff und Live-Bildschirmfreigabe aus Safari sind auf dem iPhone nicht vorgesehen, darum Aufnahme und Kurzbefehl.
+**Offen, erst auf dem iPhone zu belegen:** alles im Echttest, Videobilder aus einer echten iPhone-Aufnahme, Vorlesen bei Sperre, `webapp://` im Kurzbefehl (nur ein Forenbericht).
