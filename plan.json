@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 08:10",
+ "stand": "22.12.2026 08:50",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1326,6 +1326,41 @@
      "name": "Kopfhörertaste liest den Stand vor, auch gesperrt",
      "s": "lauf",
      "p": "repo flinkbot/iphone.js hat \"function standLesen\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "KA2",
+     "name": "Zahlen-Schranke: jede Zahl im Ergebnis braucht einen Beleg im Material",
+     "s": "lauf",
+     "p": "repo flinkbot/dirigent.js hat \"D.loseZahlen\"; test dirigent.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "TE1",
+     "name": "Gehirnwahl nach echter Arbeit, Prüfer ist nie der Verfasser",
+     "s": "lauf",
+     "p": "repo flinkbot/wahl.js hat \"Q.ordnen\"; test sinn.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "TE2",
+     "name": "Recherche liest Volltexte und belegt jede Aussage mit wörtlicher Fundstelle",
+     "s": "lauf",
+     "p": "repo flinkbot/sinn.js hat \"function belegSicher\"; test sinn.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "TE3",
+     "name": "Ideen-Gehirn: drei Blickwinkel, kreuzen, angreifen",
+     "s": "lauf",
+     "p": "repo flinkbot/sinn.js hat \"function ideenGehirn\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "TE4",
+     "name": "Ein Knopf: Handy lädt fertige Teile von Hugging Face, prüft sie und baut sie ein",
+     "s": "lauf",
+     "p": "repo flinkbot/sinn-arbeiter.js da",
      "b": "✓ 1/1"
     }
    ]

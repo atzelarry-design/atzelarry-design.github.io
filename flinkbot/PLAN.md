@@ -878,3 +878,25 @@ Leitfrage von Atze: „Woran scheitere ich? Was verursacht bei mir die meiste sc
 **Bordmittel:** Bildschirmaufnahme = Augen, Kopfhörertaste = Fernbedienung, Kurzbefehl (Ladekabel, Wecker, Bluetooth) = Zündschlüssel, Uhr = Ausschalter.
 **Geht nicht, geprüft am 22.12.2026:** iPhone-Synchronisierung mit dem Mac ist in der EU gesperrt. Direkter Bluetooth-Zugriff und Live-Bildschirmfreigabe aus Safari sind auf dem iPhone nicht vorgesehen, darum Aufnahme und Kurzbefehl.
 **Offen, erst auf dem iPhone zu belegen:** alles im Echttest, Videobilder aus einer echten iPhone-Aufnahme, Vorlesen bei Sperre, `webapp://` im Kurzbefehl (nur ein Forenbericht).
+
+## 51. Fertige Teile statt eigenem Training (7.1, 22.12.2026)
+
+Atze: „Hugging Face und andere Leute … haben uns schon 90% der Arbeit abgenommen. Nutze das alles.“ Die angefangene Lernkartei ist wieder draußen.
+
+| Teil | Woher | Gemessen im Labor |
+|---|---|---|
+| **Sinn-Sprache: moz-embeddings-de-en (32 MB)** | Mozilla, MIT, Tipp aus Atzes Kompendium | XQuAD, 120 deutsche Fragen gegen 240 englische Texte: 86 % sofort richtig, 97 % unter den ersten fünf. Als 256 Bits (32 Byte): 78 und 94 %. Stichwortsuche vorher: 48 und 58 % |
+| Verworfen: EmbeddingGemma 300M (195 MB) | Google | besser (95 und 100 %), aber im Browser 4 bis 5 Sekunden je Textstelle |
+| Verworfen: paraphrase-multilingual-MiniLM (118 MB) | Apache-2.0 | 81 und 98 %, viermal so groß |
+| Verworfen: Quellenprüfer mDeBERTa (339 MB) | M. Laurer, MIT | 32 einfache selbst geschriebene Fälle: 14 von 15 und 1 von 17 falsch durch. An einer echten englischen Wikipedia-Seite mit deutschen Aussagen aber unbrauchbar: nur 3 von 7 wahren über 0,4, dazu eine falsche mit 0,41 |
+| Verworfen: MiniLMv2-L6 (107 MB) | M. Laurer, MIT | verkleinert 0 von 15 erkannt |
+
+**Lehre:** Ein selbst geschriebener Test ist leicht zu leicht. Erst an echtem Material entscheiden.
+
+**Matroschka:** Das Vorbild (Snowflake Arctic 2.0) steckt den Sinn schon in die ersten 256 Zahlen, das kleine Modell hat genau diese gelernt. Als Bits passt eine Textstelle in 32 Byte.
+**Recherche jetzt:** suchen, bis zu fünf Seiten ganz lesen, beste Stellen nach Sinn wählen, schreiben, jede Aussage gegen ihre Quelle prüfen (Zahlen: Code; Sinn: ein fremdes Gehirn muss die wörtliche Stelle nennen, der Code schlägt sie nach), einmal berichtigen, Rest offen nennen. Quellenlinks springen zur geprüften Stelle.
+**Fremder Prüfer:** vorher gingen Einzelaufgaben und Prüfungen zuerst an dasselbe Gehirn.
+**Offen:** Tempo und Speicher auf dem iPhone, der ganze Lauf mit echten Gehirnen.
+**Später:** Forscher-Gehirn auf Sinn-Sprache umstellen, Sinn-Gedächtnis über alte Ergebnisse, Offline-Zuhören mit Whisper. **Zurückgestellt von Atze:** Flink-Ökosystem mit Alltags-Apps, Karteikarten und Quiz für Menschen.
+
+**Aus Atzes Kompendium (22.12.2026) übernommen:** Mozilla-Modell, Gegenperspektive im Forscherplan, getrennter Belegprüfer. **Später sinnvoll:** 2-aus-3-DOI-Abgleich (Crossref, OpenAlex, Semantic Scholar), Code-Karte mit web-tree-sitter, HumanEvalPack als fremder Prüfsatz fürs Programmier-Gehirn, Regel-Zähler hilfreich/schädlich nach ACE, Locally AI und a-Shell mini über Kurzbefehle. **Nur mit Atzes Ja (neues Konto):** Cloudflare Workers, Groq, OpenAlex-Schlüssel. **Nicht nachgeprüft:** Zahlen und Preise des Kompendiums.

@@ -4,6 +4,8 @@
   "use strict";
   var L = {};
   L.ALLE = [
+    { o: ["ki", "erfinder"], r: "Erst nachsehen, was andere fertig und frei gebaut haben. Fertige Teile im Labor messen, das beste nehmen, nicht selbst trainieren.", b: "Atze am 22.12.; zwei fertige Quellenprüfer fielen erst im Test durch" },
+    { o: ["ki", "prüf"], r: "Ein selbst geschriebener Test ist leicht zu leicht. Erst an echtem Material entscheiden, ob ein Teil taugt.", b: "Quellenprüfer: 14 von 15 im eigenen Test, 3 von 7 an einer echten Seite" },
     { o: ["ki", "erfinder"], r: "Frag dich bei jeder Arbeit: Woran scheitere ich, und was kostet mich am meisten? Bau dafür sofort ein Werkzeug, statt die Grenze nur zu melden.", b: "Atze am 22.12.: „dass du mir nicht sagst, dass etwas nicht funktioniert, sondern direkt etwas baust“" },
     { o: ["ki", "erfinder"], r: "Nimm zuerst die banalen Bordmittel: Bildschirmaufnahme, Tasten, Uhr, Ladekabel. Sie sind oft der kürzeste Weg um eine Grenze.", b: "Atze am 22.12.: Bildschirm teilen, Bluetooth, Timer, Wecker" },
     { o: ["ki", "erfinder", "frag"], r: "Bei einer Blockade nie mit „geht nicht“ enden. Nenne das eigentliche Ziel und den besten erlaubten Weg dorthin.", b: "Google KI-Modus: nicht automatisierbar, aber als Brücke mit zwei Tipps gelöst" },

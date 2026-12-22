@@ -1,6 +1,8 @@
 # Lehren aus dem Bau (für jede KI, vor jeder Arbeit an FLINK-BOT lesen)
 Quelle ist `flinkbot/lehren.js`. Neue Lehre: dort eintragen, mit Beleg und Organ.
 
+- Erst nachsehen, was andere fertig und frei gebaut haben. Fertige Teile im Labor messen, das beste nehmen, nicht selbst trainieren. *(Beleg: Atze am 22.12.; zwei fertige Quellenprüfer fielen erst im Test durch)*
+- Ein selbst geschriebener Test ist leicht zu leicht. Erst an echtem Material entscheiden, ob ein Teil taugt. *(Beleg: Quellenprüfer: 14 von 15 im eigenen Test, 3 von 7 an einer echten Seite)*
 - Frag dich bei jeder Arbeit: Woran scheitere ich, und was kostet mich am meisten? Bau dafür sofort ein Werkzeug, statt die Grenze nur zu melden. *(Beleg: Atze am 22.12.: „dass du mir nicht sagst, dass etwas nicht funktioniert, sondern direkt etwas baust“)*
 - Nimm zuerst die banalen Bordmittel: Bildschirmaufnahme, Tasten, Uhr, Ladekabel. Sie sind oft der kürzeste Weg um eine Grenze. *(Beleg: Atze am 22.12.: Bildschirm teilen, Bluetooth, Timer, Wecker)*
 - Bei einer Blockade nie mit „geht nicht“ enden. Nenne das eigentliche Ziel und den besten erlaubten Weg dorthin. *(Beleg: Google KI-Modus: nicht automatisierbar, aber als Brücke mit zwei Tipps gelöst)*
