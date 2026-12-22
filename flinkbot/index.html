@@ -91,8 +91,10 @@ input[type=password],input[type=text],textarea.e{width:100%;border-radius:10px;b
 header{border:0;background:transparent;justify-content:space-between}
 header h1{flex:1;text-align:center;font-size:15px;font-weight:600;color:var(--m);letter-spacing:.3px}header h1 b{color:var(--t)}
 .ib{width:46px;height:46px;border-radius:50%;border:1px solid var(--r);background:rgba(255,255,255,.07);font-size:21px;line-height:1;padding:0}
-#leer{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px 4px;text-align:left}
-#leer h2{font-size:30px;font-weight:500;line-height:1.2;margin:0}#leer h2 span{display:block;color:var(--m)}
+#leer{min-height:100%;display:flex;flex-direction:column;justify-content:flex-start;padding:16vh 16px 24px;text-align:center;align-items:center}
+#leer .mark{font-size:40px;line-height:1;color:var(--a);margin-bottom:16px}
+#leer h2{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:400;line-height:1.25;margin:0}#leer h2 span{display:block;color:var(--m);font-size:16px;margin-top:10px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#leer .kacheln,#leer .start{width:100%;max-width:440px;text-align:left}
 .kacheln{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
 .kacheln button{background:var(--k);border:0;border-radius:22px;color:var(--t);text-align:left;padding:14px 16px;height:92px;display:flex;flex-direction:column;justify-content:space-between;font-size:16px;font-weight:500}
 .kacheln button i{font-style:normal;font-size:26px}
@@ -570,7 +572,7 @@ function zeige(){
     var ST = [["Ich habe eine Idee", "Ich habe eine Idee: "], ["Bau mir etwas", "Bau mir "], ["Ich komme nicht weiter", "Ich komme nicht weiter bei "]];
     var innen = EINFACH ? '<div class="start">' + ST.map(function(k, i){ return '<button onclick="startChip(' + i + ')">' + k[0] + '<span>→</span></button>'; }).join("") + '<button onclick="trainer(true)">🏋️ Training<span>→</span></button></div>' : '<div class="kacheln">' + K.map(function(k, i){ return '<button onclick="kachel(' + i + ')">' + k[0] + '<i>' + k[1] + '</i></button>'; }).join("") + '</div>';
     window.STARTS = ST; nm = lies("fb_name", "Atze");
-    l.innerHTML = '<div id="leer"><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Was setzen wir um?</span></h2>' + innen + '</div>';
+    l.innerHTML = '<div id="leer"><div class="mark">✳</div><h2>' + gruss + (nm ? ", " + esc(nm) : "") + '<span>Was setzen wir um?</span></h2>' + innen + '</div>';
     window.KACHELN = K;
     return;
   }
