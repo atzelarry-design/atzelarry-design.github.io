@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 11:00",
+ "stand": "22.12.2026 11:40",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1466,14 +1466,14 @@
     },
     {
      "id": "SI1",
-     "name": "Siri-Briefkasten: Claude legt Aufträge in die Erinnerungen, Apples Modell löst sie, Antworten kommen zurück",
+     "name": "iPhone-Briefkasten (ohne Sprachsteuerung): Claude legt Aufträge in die Erinnerungen, Apples Modell löst sie, Antworten kommen zurück",
      "s": "lauf",
      "p": "repo flinkbot/gedaechtnis.js hat \"var SIRI_BAU\"",
      "b": "✓ 1/1"
     },
     {
      "id": "SI2",
-     "name": "Siri-Briefkasten auf Atzes iPhone eingerichtet und mit dem ersten Auftrag geprüft",
+     "name": "iPhone-Briefkasten (ohne Sprachsteuerung) auf Atzes iPhone eingerichtet und mit dem ersten Auftrag geprüft",
      "s": "offen"
     }
    ]
