@@ -96,7 +96,7 @@ var FO_TUN = {
     });
   },
   schluss: function(s){ foLog("📝 Schreibt Kurzfassung und Kernaussagen"); return foFragen([FBForscher.schlussAuftrag(s)], true).then(function(a){ s.schluss = FBForscher.schlussLesen(a[0]); if(!s.schluss.kurz && !(s.sv = (s.sv || 0) + 1, s.sv >= 3)) throw new Error("Die Kurzfassung war unbrauchbar"); s.stufe = "pdf"; }); },
-  pdf: function(s){ var r = FBForscher.bericht(s), id = "b" + s.start, n = FBForscher.pdf(r).seiten; return foSpeicher("schreib", id, r).then(function(){ var l = lies("fb_forsch_liste", []).filter(function(x){ return x.id !== id; }); l.unshift({id: id, t: r.titel, z: Date.now(), s: n, q: r.zahl, dauer: Math.round((Date.now() - s.start) / 60000), rufe: s.zahl.anfragen}); schreib("fb_forsch_liste", l.slice(0, 30)); s.stufe = "fertig"; foLog("✅ Bericht fertig: " + n + " Seiten, " + r.zahl.genutzt + " Quellen im Text"); foEnde("✅ Dein Bericht ist fertig."); }); }
+  pdf: function(s){ var r = FBForscher.bericht(s), id = "b" + s.start, n = FBForscher.pdf(r).seiten; return foSpeicher("schreib", id, r).then(function(){ var l = lies("fb_forsch_liste", []).filter(function(x){ return x.id !== id; }); l.unshift({id: id, t: r.titel, z: Date.now(), s: n, q: r.zahl, dauer: Math.round((Date.now() - s.start) / 60000), rufe: s.zahl.anfragen}); schreib("fb_forsch_liste", l.slice(0, 30)); s.stufe = "fertig"; if(typeof gfMerk === "function" && s.schluss && s.schluss.kurz) gfMerk("Bericht „" + r.titel + "“: " + s.schluss.kurz.replace(/\s*\[[\d,;\s]+\]/g, ""), "Forscher"); foLog("✅ Bericht fertig: " + n + " Seiten, " + r.zahl.genutzt + " Quellen im Text"); foEnde("✅ Dein Bericht ist fertig."); }); }
 };
 function foSchritt(){
   var s = FO.s; if(!FO.an || FO.laeuft || !s || !FO_TUN[s.stufe]) return Promise.resolve();

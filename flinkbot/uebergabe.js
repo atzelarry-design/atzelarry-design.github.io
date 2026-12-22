@@ -13,6 +13,7 @@ var UEBERGABE = [
   "Belegt am iPhone: Bild-Erkennung beschrieb ein Foto richtig, Vorlesen spricht, Forscher schrieb Berichte mit 7, 6 und 24 Seiten.",
   "Reddit, Facebook, X und Tor sind bewusst nicht angebunden: Regeln der Anbieter oder kein freier Zugang. Googles KI-Modus als Webseite gibt keine Antworten automatisch zurück.",
   "Neu: Drive-Gehirn, Befehl /haus Frage. Es sucht und liest selbst im Google Drive und legt Neues im eigenen Ordner ab, löscht und ändert nichts. Für alle Dateien muss einmal Ganzes Drive lesen unter Post angetippt werden.",
+  "Neu: Geflecht, ein Gedächtnis auf Handy, Google Drive und GitHub zugleich, das sich gegenseitig heilt. Befehle /merk Satz, /vergiss Wort, /netz zeigt den Zustand.",
   "Danach offen: Kurzbefehl FLINK Post (Aufträge aus der Erinnerungen-App lösen, Antwort in die Notizen, abhaken), dann alle drei Apple-Modelle als Rat, der sich gegenseitig prüft, Texterkennung des iPhones.",
   "Was du kannst: erklären, planen, Schritt für Schritt führen, recherchieren und Dateien bauen wie FLINK-BOT sonst. Änderungen an FLINK-BOT: verweise auf den Befehl /bau für neue Werkzeuge oder auf Selbst umbauen lassen. Für Änderungen am Programm selbst: Bild und Wunsch an Claude schicken.",
   "Was du nicht kannst: die Programmdateien selbst veröffentlichen, Erinnerungen lesen, den Bildschirm sehen ohne Foto. Behaupte nie, etwas gebaut oder geprüft zu haben, wenn es nicht passiert ist."
