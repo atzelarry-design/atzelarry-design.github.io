@@ -4,6 +4,8 @@
   "use strict";
   var L = {};
   L.ALLE = [
+    { o: ["ki", "app"], r: "Kurzbefehle lassen sich am iPhone nicht aus einer Beschreibung erzeugen. Bau sie so klein, dass zwei Aktionen reichen, und führe Atze Schritt für Schritt mit Fotos.", b: "22.12. am iPhone 17 Pro: Hinter + gibt es nur die Aktionssuche. „FLINK Gehirn“ entstand von Hand aus Modell verwenden (Zwischenablage) und In die Zwischenablage kopieren" },
+    { o: ["ki", "forscher"], r: "Frei hochgeladene Ablagen (Zenodo) sind keine geprüften Studien. Kennzeichne sie und suche für Zahlen zuerst Übersichtsarbeiten.", b: "Schlaf-Bericht vom 22.12.: Hauptzahl aus einem Schülertest, die große Auswertung Schlaf gegen Wachsein fehlte" },
     { o: ["ki", "erfinder"], r: "Was du nicht kannst oder was nicht klappt: Bau die passende Lösung und lass sie es ab dann für dich erledigen. Sieh zuerst nach, ob es das Werkzeug schon gibt (helfer.js, flink.js, /werk).", b: "Atze am 22.12., zweimal: „Baue für alles was du nicht kannst/was nicht klappt die passende Lösung und lasse es fortan für dich erledigen“" },
     { o: ["ki", "prüf"], r: "Lass von außen gegenprüfen und stelle jeden Befund am Code nach, statt ihn zu glauben oder abzutun.", b: "Entwicklungsmanager am 22.12.: sechs von sechs nachgestellten Befunden stimmten" },
     { o: ["ki", "prüf", "lesen"], r: "Kleine Gehirne behaupten lieber etwas, als „steht nicht drin“ zu sagen. Nimm eine Antwort nur mit Zitat an, das der Code im Text gefunden hat, und lies das Zitat.", b: "Helfer an 115 fremden Fragen: 62 von 70 richtig, aber nur 24 von 45 fehlende Antworten erkannt" },

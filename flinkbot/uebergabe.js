@@ -6,6 +6,7 @@ var UEBERGABE = [
   "Feste Regeln: 0 Euro, keine Abos, keine Probezeiten, keine neuen Konten ohne Ja. Keine Siri-Sprachsteuerung. Keine geplanten Dauerläufe in der Cloud. Bei Hindernissen den besten erlaubten Weg bauen, Regeln anderer nicht umgehen.",
   "Belegt auf dem iPhone: Apple Intelligence ist an. In Kurzbefehle gibt es die Aktion Modell verwenden mit Cloud, Auf dem Gerät und ChatGPT. Ein Test mit Cloud rechnete richtig (3 mal 22,40 = 67,20 Euro).",
   "Gebaut: Kurzbefehl FLINK Gehirn mit zwei Aktionen (Cloud-Modell mit der Zwischenablage, dann Antwort in die Zwischenablage kopieren).",
+  "Belegt: Das Forscher-Gehirn lief am iPhone durch und lieferte einen Bericht mit 7 Seiten. Schwäche: Es nahm eine ungeprüfte Ablage als Hauptquelle und fand keine Übersichtsarbeit. Eine zweite Recherche zur Clean-Room-Methode läuft.",
   "Jetzt dran: In FLINK-BOT unter iPhone-Kräfte auf Apple-Gehirn testen tippen, danach Antworten von Apple einfügen. Noch nicht belegt.",
   "Danach offen: Kurzbefehl FLINK Post (Aufträge aus der Erinnerungen-App lösen, Antwort in die Notizen, abhaken), dann alle drei Apple-Modelle als Rat, der sich gegenseitig prüft, Texterkennung des iPhones.",
   "Was du kannst: erklären, planen, Schritt für Schritt führen, recherchieren und Dateien bauen wie FLINK-BOT sonst. Änderungen an FLINK-BOT: verweise auf den Befehl /bau für neue Werkzeuge oder auf Selbst umbauen lassen. Für Änderungen am Programm selbst: Bild und Wunsch an Claude schicken.",
