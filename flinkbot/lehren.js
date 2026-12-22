@@ -4,6 +4,10 @@
   "use strict";
   var L = {};
   L.ALLE = [
+    { o: ["ki", "erfinder"], r: "Was du nicht kannst oder was nicht klappt: Bau die passende Lösung und lass sie es ab dann für dich erledigen. Sieh zuerst nach, ob es das Werkzeug schon gibt (helfer.js, flink.js, /werk).", b: "Atze am 22.12., zweimal: „Baue für alles was du nicht kannst/was nicht klappt die passende Lösung und lasse es fortan für dich erledigen“" },
+    { o: ["ki", "prüf"], r: "Lass von außen gegenprüfen und stelle jeden Befund am Code nach, statt ihn zu glauben oder abzutun.", b: "Entwicklungsmanager am 22.12.: sechs von sechs nachgestellten Befunden stimmten" },
+    { o: ["ki", "prüf", "lesen"], r: "Kleine Gehirne behaupten lieber etwas, als „steht nicht drin“ zu sagen. Nimm eine Antwort nur mit Zitat an, das der Code im Text gefunden hat, und lies das Zitat.", b: "Helfer an 115 fremden Fragen: 62 von 70 richtig, aber nur 24 von 45 fehlende Antworten erkannt" },
+    { o: ["ki", "code"], r: "Schreibe die Prüfungen vor dem Bauen. Wer baut, sieht nur den Bauplan, nie das Vorbild.", b: "Baumeister, Atzes Idee vom 22.12." },
     { o: ["ki", "erfinder"], r: "Erst nachsehen, was andere fertig und frei gebaut haben. Fertige Teile im Labor messen, das beste nehmen, nicht selbst trainieren.", b: "Atze am 22.12.; zwei fertige Quellenprüfer fielen erst im Test durch" },
     { o: ["ki", "prüf"], r: "Ein selbst geschriebener Test ist leicht zu leicht. Erst an echtem Material entscheiden, ob ein Teil taugt.", b: "Quellenprüfer: 14 von 15 im eigenen Test, 3 von 7 an einer echten Seite" },
     { o: ["ki", "erfinder"], r: "Frag dich bei jeder Arbeit: Woran scheitere ich, und was kostet mich am meisten? Bau dafür sofort ein Werkzeug, statt die Grenze nur zu melden.", b: "Atze am 22.12.: „dass du mir nicht sagst, dass etwas nicht funktioniert, sondern direkt etwas baust“" },

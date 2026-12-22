@@ -936,3 +936,26 @@ Atze hat eine weitere KI die Übergabe prüfen lassen. Jeder Befund wurde am Cod
 **Nicht nachgeprüft:** seine Aussagen zu AlphaEvolve und zu Anthropics eigenen Zahlen.
 **Zu beachten:** Googles Bedingungen verlangen für Apps, die anderen Personen im EWR angeboten werden, den bezahlten Dienst. FLINK-BOT nutzt den eigenen Schlüssel nur für Atze. Nicht für andere bereitstellen, ohne das neu zu klären.
 **Offene Entscheidung von Atze:** Der Manager schlägt ein größeres Ziel vor („Kompetenzmaschine“). Das ist ein Vorschlag, kein Auftrag.
+
+## 54. Helfer, Baumeister, Siri-Briefkasten (7.3, 22.12.2026)
+
+Atze: Die KIs sollen dasselbe Prinzip anwenden wie er und ihre Arbeit selbst abgeben. Dazu eine Abteilung, die nach der Photoshop- und Clean-Room-Methode aus jeder Vorstellung etwas Geprüftes baut. Dazu Siri und kostenlose Apps mit lokalen Modellen. Und zweimal: „Baue für alles was du nicht kannst/was nicht klappt die passende Lösung und lasse es fortan für dich erledigen.“
+
+| Teil | Was es tut | Stand |
+|---|---|---|
+| **Helfer** `tools/helfer.js` | Läuft im Arbeitsraum jeder KI mit Rechner: suchen, lesen, antworten mit nachgeschlagenem Zitat, gegenprüfen, Stapel, bauen. Zwei freie Gehirne von Hugging Face (Gemma 4 E2B liest, Qwen 3.5 4B baut), Sinn-Sprache von Mozilla | im Labor gelaufen und gemessen |
+| **Baumeister** `baumeister.js` | Sieben Schritte: fassen (erst Prüfungen), Weg wählen, abschauen, nach Bauplan nachbauen, prüfen, schwächstes Teil, Gegenprobe. Clean Room vom Code erzwungen | Logik 11 Tests, Abnahme mit nachgestelltem Gehirn. Echt im Labor: siehe unten. Auf dem iPhone offen, der Echttest „bau“ misst es |
+| **Siri-Briefkasten** | Claude legt „FLINK Auftrag N“ in die Erinnerungen, „Hey Siri, FLINK Post“ lässt ein Modell auf dem iPhone lösen, „FLINK Antwort …“ kommt zurück | Anlegen und Zurücklesen von Claude aus belegt (22.12., 10:20). Kurzbefehl auf dem iPhone offen |
+| **Locally AI** (LM Studio) | Lokales Modell auf dem iPhone, kostenlos, ohne Konto, mit Kurzbefehle-Aktion. Damit rechnet der Briefkasten ohne Tageslimit und ohne Cloud | durch App-Store-Seite und vier Berichte belegt, auf dem iPhone offen |
+
+**Gemessen (2 Rechenkerne, kein Grafikchip):**
+- Lesen: Gemma 4 E2B 157 Tokens je Sekunde, LFM3 1.7B 133, Qwen 3.5 4B 29. Schreiben: 8, 8 und 4,5.
+- `antwort` an 115 fremden Fragen (XQuAD deutsch, 26.000 Tokens Material): Antwort im Text: 62 von 70 richtig mit wörtlichem Zitat, 3 ehrlich unsicher, 5 daneben. Antwort nicht im Text: nur 24 von 45 ehrlich, 21-mal ein echtes Zitat aus der falschen Stelle. Eine Schwelle auf die Sinn-Nähe trennt das nicht (gute 0,31 bis 0,77, falsche 0,30 bis 0,58), darum keine Schwelle, sondern die Regel: Zitat lesen. Etwa 10 Sekunden und 75 Tokens je Frage.
+- `lies` am 43-Seiten-Kompendium: 37.000 Tokens Material, 900 Tokens Ausgabe.
+- Baumeister echt, Idee „römische Zahlen umrechnen“: Gemma 4 E2B fiel durch (hielt das Format nicht, der Code zerfiel in Wiederholungen). Qwen 3.5 4B: 3 Minuten, 4 Anfragen, 5 von 5 eigenen Prüfungen, vier fremde Werte von Claude richtig (42, 2026, 444, 1488). Die Gegenprobe meldete 0 von 4: dreimal lag es an der Prüfung (falsch gerechnet oder falsch geschrieben), einmal ist der Fall strittig. Genau dafür steht im Bericht „Prüfung oder Code falsch, bitte ansehen“. Zweite Idee „IBAN-Prüfziffer“: 3 von 5 nach dem ersten Bau, zwei Reparaturen, in 9 Minuten nicht fertig geworden. Schwere Aufgaben schafft das 4B-Gehirn auf zwei Rechenkernen also nicht verlässlich.
+
+**Lehren:** Kleine Gehirne folgen einem ausgefüllten Beispiel, nicht einer Formatbeschreibung. Der Leser muss lautes Nachdenken, Fettdruck und Etiketten überstehen. Erst der Lauf mit einem echten Gehirn hat das gezeigt, die Tests mit nachgestelltem Gehirn waren alle grün.
+
+**Aus Atzes Clean-Room-Landkarte (Gemini, 43 Seiten) übernommen:** nie Geleaktes oder Dekompiliertes lesen (Sperre `M.TABU`), eigene Namen, Herkunft und Lizenz je Vorbild notieren. **Nicht übernommen:** die Kapazitätsrechnungen, sie sind nicht nachgemessen.
+**Siri AI** gibt es auf iPhones in der EU nicht. Genutzt wird, was da ist: Siri startet Kurzbefehle, „Modell verwenden“ rechnet, Automationen starten ohne Tippen.
+**Später:** Mitteilungs-Auslöser (startet „FLINK Post“, sobald Claude einen Auftrag ablegt), Werkzeuge nach Sinn wiederfinden, Baumeister-Ergebnisse als Bauvorschlag in den Funk, Alltagstest mit echtem Gehirn im Labor, Noema und PocketPal.

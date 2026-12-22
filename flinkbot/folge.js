@@ -11,7 +11,7 @@
     google: { w: 2, a: 1, s: 6, b: [], rev: 1 }, augen: { w: 3, a: 1, s: 10, b: ["gehirne"], rev: 1 }, stimme: { w: 2, a: 1, s: 8, b: [], rev: 1 }, zuhoeren: { w: 2, a: 1, s: 8, b: ["stimme"], rev: 1 },
     code: { w: 5, a: 4, s: 45, b: ["gehirne"], rev: 1 }, mathe: { w: 4, a: 4, s: 40, b: ["gehirne"], rev: 2 }, daten: { w: 2, a: 1, s: 12, b: ["gehirne"], rev: 1 },
     idee: { w: 4, a: 4, s: 40, b: ["gehirne"], rev: 1 }, lernen: { w: 2, a: 2, s: 30, b: ["gehirne"], rev: 1 }, kette: { w: 2, a: 6, s: 50, b: ["such"], rev: 2 },
-    ziel: { w: 5, a: 7, s: 90, b: ["such", "mathe"], rev: 2, allein: 1 }, app: { w: 3, a: 8, s: 150, b: ["code"], rev: 1 }, forscher: { w: 4, a: 25, s: 420, b: ["such", "beleg"], rev: 3, allein: 1 }, alltag: { w: 14, a: 10, s: 200, b: ["gehirne", "such", "code"], rev: 1, allein: 1 }
+    ziel: { w: 5, a: 7, s: 90, b: ["such", "mathe"], rev: 2, allein: 1 }, app: { w: 3, a: 8, s: 150, b: ["code"], rev: 1 }, forscher: { w: 4, a: 25, s: 420, b: ["such", "beleg"], rev: 3, allein: 1 }, bau: { w: 7, a: 7, s: 120, b: ["gehirne", "netz", "code"], rev: 1 }, alltag: { w: 14, a: 10, s: 200, b: ["gehirne", "such", "code"], rev: 1, allein: 1 }
   };
   F.von = function (id) { return F.A[id] || { w: 1, a: 1, s: 20, b: [], rev: 1 }; };
   /* Eigener Nutzen plus halber Nutzen von allem, was darauf wartet */

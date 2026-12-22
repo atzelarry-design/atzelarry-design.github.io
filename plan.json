@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 10:00",
+ "stand": "22.12.2026 11:00",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1434,6 +1434,46 @@
     {
      "id": "MG5",
      "name": "Alltagstest auf 20 unbekannte Aufgaben ausbauen, dazu eine große KI allein als dritter Vergleich",
+     "s": "offen"
+    },
+    {
+     "id": "BM1",
+     "name": "Baumeister: Idee fassen, Vorbilder abschauen, nach Bauplan nachbauen, prüfen, schwächstes Teil, Gegenprobe",
+     "s": "lauf",
+     "p": "repo flinkbot/baumeister.js hat \"M.lauf = function\"; test baumeister.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "BM2",
+     "name": "Clean Room vom Code erzwungen: Wer baut, sieht nie das Vorbild, Abgeschriebenes fliegt aus dem Bauplan",
+     "s": "lauf",
+     "p": "repo flinkbot/baumeister.js hat \"M.sauber = function\"; test baumeister.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "BM3",
+     "name": "Gebaute Werkzeuge bleiben: /werk benutzt sie ohne KI, andere KIs bestellen mit der Auftragsart Bau",
+     "s": "lauf",
+     "p": "repo flinkbot/baumeister.js hat \"function werkRuf\"; test baumeister.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "HE1",
+     "name": "Helfer im Arbeitsraum der KI: suchen, lesen, antworten mit nachgeschlagenem Zitat, gegenprüfen, bauen",
+     "s": "lauf",
+     "p": "repo flinkbot/tools/helfer.js hat \"H.antworte = async\"; test helfer.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "SI1",
+     "name": "Siri-Briefkasten: Claude legt Aufträge in die Erinnerungen, Apples Modell löst sie, Antworten kommen zurück",
+     "s": "lauf",
+     "p": "repo flinkbot/gedaechtnis.js hat \"var SIRI_BAU\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "SI2",
+     "name": "Siri-Briefkasten auf Atzes iPhone eingerichtet und mit dem ersten Auftrag geprüft",
      "s": "offen"
     }
    ]

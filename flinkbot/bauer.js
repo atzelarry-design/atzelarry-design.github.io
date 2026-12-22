@@ -310,6 +310,6 @@
   };
   B.pausenZeit = function (status, wieOft) { return status === 429 || status === 503 ? [1, 5, 20, 60][Math.min(3, wieOft | 0)] * 60000 : 6 * 36e5; };
   /* Was das Handy nicht allein kann, mit Grund */
-  B.BRAUCHT = { MG4: "kommt nach dem Alltagstest, erst messen, dann verpacken", MG5: "baut auf den Ergebnissen des kleinen Alltagstests auf" };
+  B.BRAUCHT = { MG4: "kommt nach dem Alltagstest, erst messen, dann verpacken", MG5: "baut auf den Ergebnissen des kleinen Alltagstests auf", SI2: "den Kurzbefehl kann nur Atze auf seinem iPhone anlegen" };
   if (typeof module !== "undefined" && module.exports) module.exports = B; else w.FBBau = B;
 })(typeof window !== "undefined" ? window : this);

@@ -320,7 +320,7 @@ body.einfach .pro{display:none !important}
     <div class="pk" id="p_augen" style="display:none;white-space:pre-wrap" aria-live="polite"></div>
     <button class="pmehr" id="p_augen2" style="display:none" onclick="augenTeilen(this)">📤 Gesehenes an Claude schicken</button>
     <details class="pk"><summary>📱 iPhone-Kräfte</summary>
-      <button class="pmehr" id="p_bis" onclick="bisWechsel()">⏱</button><button class="pmehr" id="p_auto" onclick="autoWechsel()">🔌</button><button class="pmehr" id="p_aptest" onclick="apLos(AP_TEST)">🍏 Apple-Gehirn testen</button><button class="pmehr" onclick="apBauText(this)">📋 Bauanleitung kopieren</button><button class="pmehr" onclick="augenKlemme()">📋 Bildschirmfoto aus der Zwischenablage</button>
+      <button class="pmehr" id="p_bis" onclick="bisWechsel()">⏱</button><button class="pmehr" id="p_auto" onclick="autoWechsel()">🔌</button><button class="pmehr" id="p_aptest" onclick="apLos(AP_TEST)">🍏 Apple-Gehirn testen</button><button class="pmehr" onclick="apBauText(this)">📋 Bauanleitung kopieren</button><button class="pmehr" onclick="siriText(this)">🗣 Siri-Briefkasten: Anleitung kopieren</button><button class="pmehr" onclick="augenKlemme()">📋 Bildschirmfoto aus der Zwischenablage</button>
       <div class="kl"><b>Apple-Gehirn:</b> Bauanleitung kopieren, in „Kurzbefehle“ auf + tippen, einsetzen, sichern. Dann hier testen und danach auf „Antworten von Apple einfügen“ tippen.<br><b>Augen:</b> Bildschirm aufnehmen, anhalten, hier „Bildschirm zeigen“ tippen. Die Bilder gehen an Google. Darum nichts Privates und keine Passwörter filmen.<br><b>Kopfhörer:</b> Die Weiter-Taste liest den Stand vor, auch gesperrt.<br><b>Ladekabel, Wecker, Bluetooth:</b> In „Kurzbefehle“ unter „Automation“ kann FLINK-BOT damit aufgehen. Wie das geht, steht im Handbuch.</div></details>
     <details class="pk"><summary>Was ist schon gebaut?</summary><div id="p_liste"></div></details>
     <a class="pmehr" style="text-align:center" href="handbuch.html">📖 Handbuch</a>
@@ -367,6 +367,7 @@ body.einfach .pro{display:none !important}
 <script src="forscher-lauf.js"></script>
 <script src="wahl.js"></script>
 <script src="sinn.js"></script>
+<script src="baumeister.js"></script>
 <script src="folge.js"></script>
 <script src="netz.js"></script>
 <script src="gedaechtnis.js"></script>
@@ -381,7 +382,7 @@ body.einfach .pro{display:none !important}
 <script src="trainer/lauf.js"></script>
 <script src="trainer/ui.js"></script>
 <script>
-var VERSION = "7.2 Beta";
+var VERSION = "7.3 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -846,6 +847,8 @@ var SKILL_STD = [
  {name: "app", text: "App-Gehirn: macht aus deiner Idee eine fertige kleine App. Drei Entwürfe, echter Probelauf, Fehler werden selbst behoben."},
  {name: "wissenschaft", text: "Wissenschaftliche Begleitung: hilft Schritt für Schritt bei Forschungsfrage, Methode, Gliederung und Textprüfung. Regeln: 1. Kläre zuerst, in welcher Phase die Person ist (Thema, Forschungsfrage, Literatur, Methode, Auswertung, Schreiben, Prüfen), und bearbeite nur diese. 2. Trenne immer Beleg, eigene Schlussfolgerung und Vermutung. 3. Erfinde niemals Quellen, Zitate, Seitenzahlen oder Daten; fehlt ein Beleg, schreibe [Beleg fehlt] und nenne passende Suchwörter für /forsche. 4. Prüfe Schwächen: Gegenposition, andere Erklärungen, Stichprobe, Messbarkeit. 5. Die Person bleibt Autor: Vorschläge begründen, eigene Gedanken der Person stärken. 6. Weise kurz darauf hin, dass die Regeln der Hochschule zu KI gelten. Ende mit genau einer Frage oder einem nächsten Schritt."},
  {name: "lernen", text: "Lernbegleiter: bringt ein Thema bei, statt nur zu antworten. Frage zuerst kurz ab, was die Person schon weiß. Erkläre dann einen kleinen Baustein mit einem Alltagsbeispiel und stelle eine Verständnisfrage. Verrate die Lösung nicht sofort, gib erst einen Hinweis. Bei richtig: nächster, etwas schwererer Baustein. Bei falsch: anders erklären. Immer nur eine Frage auf einmal."},
+ {name: "bau", text: "Baumeister: macht aus einer Idee ein geprüftes Werkzeug. Fassen, Vorbilder abschauen, nach Bauplan nachbauen, prüfen, Gegenprobe."},
+ {name: "werk", text: "Gebaute Werkzeuge zeigen und benutzen, ohne KI: /werk Name | Eingabe"},
  {name: "idee", text: "Ideen-Gehirn: drei Köpfe suchen aus verschiedenen Blickwinkeln, die besten Ideen werden gekreuzt und angegriffen."},
  {name: "ziel", text: "Dirigent: nenne nur das Ziel. Er zerlegt es, verteilt die Teile an Fachgehirne, lässt prüfen, bessert nach und fügt zusammen. Beispiel: /ziel Vergleiche drei Wege, ein Zimmer zu heizen, mit Kosten pro Monat"},
  {name: "kette", text: "Zellensprache: mehrere Arbeiten in einer Zeile. Beispiel: /kette such Wärmepumpen 2026 > kurz 80 > prüf > folien 6"},
@@ -1465,9 +1468,9 @@ function aufGehirn(a){
   var prompt = "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\n\n" + (brief ? FBSchwarm.briefingAuftrag(a.text) : a.text);
   var c = {msgs: [{r: "user", t: prompt}]}, bot = {t: "", q: [], stumm: true}, sig = (new AbortController()).signal;
   /* Auftragsarten für andere KIs: die Fachgehirne arbeiten auch für Claude, ChatGPT und Gemini */
-  var fachArt = {recherche: "suche", suche: "suche", app: "app", programm: "code", rechnen: "mathe", kette: "kette", ziel: "ziel", idee: "idee", ideen: "idee"}[String(a.art).trim().toLowerCase()] || "", ohne = function(e){ bot.t = ""; bot.sw = null; bot.q = []; return frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP}); };
+  var fachArt = {recherche: "suche", suche: "suche", app: "app", programm: "code", rechnen: "mathe", kette: "kette", ziel: "ziel", idee: "idee", ideen: "idee", bau: "bau"}[String(a.art).trim().toLowerCase()] || "", ohne = function(e){ bot.t = ""; bot.sw = null; bot.q = []; return frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP}); };
   if(fachArt) c.msgs = [{r: "user", t: String(a.text)}];
-  var weg = fachArt ? fachLauf(fachArt, c, String(a.text), bot, sig).then(function(){ if(bot.q && bot.q.length) bot.t += "\n\nQuellen:\n" + bot.q.map(function(q, i){ return "[" + (i + 1) + "] " + q.t + " " + q.u; }).join("\n"); if(bot.h) bot.t += "\n\nPrüfung: " + bot.h; }).catch(function(e){ if(/^(app|kette|ziel)$/.test(fachArt)) throw e; return ohne(e); }) : schwarmDa() ? schwarmLauf(c, prompt, bot, sig, false).catch(function(){ bot.t = ""; bot.sw = null; return frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP}); }) : frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP});
+  var weg = fachArt ? fachLauf(fachArt, c, String(a.text), bot, sig).then(function(){ if(bot.q && bot.q.length) bot.t += "\n\nQuellen:\n" + bot.q.map(function(q, i){ return "[" + (i + 1) + "] " + q.t + " " + q.u; }).join("\n"); if(bot.h) bot.t += "\n\nPrüfung: " + bot.h; }).catch(function(e){ if(/^(app|kette|ziel|bau)$/.test(fachArt)) throw e; return ohne(e); }) : schwarmDa() ? schwarmLauf(c, prompt, bot, sig, false).catch(function(){ bot.t = ""; bot.sw = null; return frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP}); }) : frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP});
   return weg.then(function(){
     if(!bot.t) throw new Error("keine Antwort");
     a.stand = "erledigt"; a.ergebnis = postGlatt(brief ? FBSchwarm.briefingErgebnis(bot.t) : bot.t).slice(0, /^(app|kette|ziel)$/.test(fachArt) ? 80000 : 12000); if(gToken()) a.ablegen = true; a.wer = bot.sw ? "Schwarm" : "ein Gehirn"; a.fertig = Date.now(); delete a.fehler;
@@ -1889,7 +1892,7 @@ function koepfe(c, auftraege, sig, ms){
     return Promise.all(auftraege.map(function(a, i){ var v = 0, l2 = FBWahl.ordnen(l, lies("fb_wahl", {}), a.feld || FBWahl.feld(a.sys), a.nicht, lies("fb_tempo", {})); return (function los(){ if(v >= l.length || v > 3) return Promise.resolve(null); var m = l2[(i + v++) % l.length]; return schwarmFrage(m, a.sys, a.p, a.temp, sig, ms || 60000).then(function(t){ limitBuch(m); turboGut(m); if(c) c.wer = (c.wer || []).concat([m.id]); return {t: t, wer: FBSchwarm.kurzname(m.id), id: m.id}; }, function(e){ if(e && e.name === "AbortError" && sig && sig.aborted) throw e; turboVoll(m, e); return los(); }); })(); })).then(function(x){ return x.filter(Boolean); });
   }).then(function(x){ if(!x.length) throw new Error("kein Gehirn frei"); return x; });
 }
-function fachLauf(fach, c, t, bot, sig){ return fach === "suche" ? suchGehirn(c, t, bot, sig) : fach === "code" ? codeGehirn(c, t, bot, sig) : fach === "mathe" ? matheGehirn(c, t, bot, sig) : fach === "app" ? appGehirn(c, t, bot, sig) : fach === "kette" ? ketteLauf(c, t, bot, sig) : fach === "ziel" ? zielLauf(c, t, bot, sig) : fach === "idee" ? ideenGehirn(c, t, bot, sig) : schwarmLauf(c, t, bot, sig, false); }
+function fachLauf(fach, c, t, bot, sig){ return fach === "suche" ? suchGehirn(c, t, bot, sig) : fach === "code" ? codeGehirn(c, t, bot, sig) : fach === "mathe" ? matheGehirn(c, t, bot, sig) : fach === "app" ? appGehirn(c, t, bot, sig) : fach === "kette" ? ketteLauf(c, t, bot, sig) : fach === "ziel" ? zielLauf(c, t, bot, sig) : fach === "idee" ? ideenGehirn(c, t, bot, sig) : fach === "bau" ? meisterLauf(c, t, bot, sig) : fach === "werk" ? werkRuf(t).then(function(x){ bot.t = x; bot.s = "🧰 Gebautes Werkzeug, ohne KI"; }) : schwarmLauf(c, t, bot, sig, false); }
 function fachSagt(bot, s){ bot.s = s; MALT = 0; malen(bot); }
 function suchHol(s, q, sig){
   return new Promise(function(ok){ var uhr = setTimeout(function(){ ok({name: s.name, treffer: [], aus: true}); }, 8000);
@@ -2038,7 +2041,7 @@ function sendenKlick(){
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neue Fähigkeit", zeit: Date.now(), msgs: []}; }
     CHATS[AKT].msgs.push({r: "user", t: t}, {r: "bot", t: "Gespeichert. Aufrufen mit „/" + nf[1].toLowerCase() + " …“.", q: []}); $("feld").value = ""; hoehe(); sichern(); zeige(); return; }
   TEAM_PFLICHT = []; SKILL_AKT = null; var istTeam = false, istTief = false, istRech = false, fach = "", sm = t.match(/^\/([a-zäöüß0-9-]+)\s*([\s\S]*)$/i);
-  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else if(/^(suche|code|mathe|alle|app|daten|kette|ziel|idee)$/.test(sk.name)) fach = sk.name; else if(sk.name === "team" || sk.name === "erfinde"){ istTeam = true; if(sk.name === "erfinde") TEAM_PFLICHT = ["erfinder"]; } else SKILL_AKT = sk; } else sm = null; }
+  if(sm){ var sk = skills().filter(function(x){ return x.name === sm[1].toLowerCase(); })[0]; if(sk){ if(sk.name === "recherche") istRech = true; else if(sk.name === "tief") istTief = true; else if(/^(suche|code|mathe|alle|app|daten|kette|ziel|idee|bau|werk)$/.test(sk.name)) fach = sk.name; else if(sk.name === "team" || sk.name === "erfinde"){ istTeam = true; if(sk.name === "erfinde") TEAM_PFLICHT = ["erfinder"]; } else SKILL_AKT = sk; } else sm = null; }
   var ne = t.match(/^neuer experte:\s*([^:]{2,30}):\s*([\s\S]{10,})/i);
   if(ne){ var eid = FBKern.woerter(ne[1]).join("-").slice(0, 20) || "experte"; var ex = lies("fb_experten", []).filter(function(x){ return x.id !== eid; }); ex.push({id: eid, name: ne[1].trim(), anleitung: ne[2].trim().slice(0, 1200)}); schreib("fb_experten", ex.slice(-10));
     if(!AKT){ AKT = "g" + Date.now(); CHATS[AKT] = {titel: "Neuer Experte", zeit: Date.now(), msgs: []}; }
@@ -2089,7 +2092,7 @@ function sendenKlick(){
   if(!sm && !anh && !link && !treffer && navigator.onLine && schwarmDa()) fach = FBFach.wahl(t); if(anh && anh.text && (fach === "daten" || (!sm && /\.(csv|tsv|xlsx|xlsm)$/i.test(anh.name || "") && FBKoennen.tabelle(anh.text)))) fach = "daten"; else if((anh && fach !== "daten") || (!nurText.trim() && fach !== "daten")) fach = "";
   if(!fach && !sm && !anh && !link && !treffer && navigator.onLine && schwarmDa() && FBKern.istAktuell(t) && lies("fb_such_aus", "") === new Date().toISOString().slice(0, 10)) fach = "suche";
   if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
-  else if(fach) lauf = (fach === "daten" ? datenGehirn(c, sm ? sm[2] : t, bot, sig, anh) : fachLauf(fach, c, nurText, bot, sig)).catch(function(e){ if(e && e.name === "AbortError") throw e; bot.t = ""; bot.q = []; bot.s = "Das Fachgehirn ist gerade voll, ein einzelnes Gehirn antwortet …"; MALT = 0; malen(bot); return frageMitErsatz(c, fach === "daten" ? anh : null, bot, sig); });
+  else if(fach) lauf = (fach === "daten" ? datenGehirn(c, sm ? sm[2] : t, bot, sig, anh) : fachLauf(fach, c, nurText, bot, sig)).catch(function(e){ if(e && e.name === "AbortError") throw e; if(fach === "bau"){ bot.t = "🏗 Der Baumeister kam nicht durch: " + String(e && e.message || e).slice(0, 200); bot.q = []; bot.s = "🏗 Baumeister"; return; } bot.t = ""; bot.q = []; bot.s = "Das Fachgehirn ist gerade voll, ein einzelnes Gehirn antwortet …"; MALT = 0; malen(bot); return frageMitErsatz(c, fach === "daten" ? anh : null, bot, sig); });
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
   else if(istTief) lauf = tiefRecherche(c, nurText, bot, sig);
   else if(schwarmIdee || schwarmSchwer){ istSchwarm = true; lauf = schwarmLauf(c, nurText, bot, sig, schwarmIdee).then(function(){
