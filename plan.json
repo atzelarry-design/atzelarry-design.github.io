@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 05:55",
+ "stand": "22.12.2026 06:40",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -312,12 +312,12 @@
     {
      "id": "K14",
      "name": "Gerätetest-Seite fürs iPhone (misst Speicher, WebGPU, Verbindungen)",
-     "s": "lauf"
+     "s": "offen"
     },
     {
      "id": "K15",
-     "name": "Prüfsatz: 10 feste Fragen mit strenger Bewertung (Handy fertig, Cloud offen)",
-     "s": "lauf"
+     "name": "Messlatte mit den Gratis-Gehirnen (20 Aufgaben)",
+     "s": "offen"
     },
     {
      "id": "K16",
@@ -383,8 +383,10 @@
     },
     {
      "id": "K28",
-     "name": "Bibliotheken fest einpacken (WebLLM erledigt, weitere offen)",
-     "s": "lauf"
+     "name": "Bibliotheken fest einpacken (WebLLM, PDF, Python)",
+     "s": "lauf",
+     "p": "repo flinkbot/lib/pyodide-0.26.4/pyodide.js da; repo flinkbot/lib/pdf-6.5.438.min.js da",
+     "b": "✓ 2/2"
     },
     {
      "id": "K29",
@@ -415,12 +417,7 @@
     {
      "id": "K33",
      "name": "Echte Gratis-Limits je Modell und Anbieter messen",
-     "s": "lauf"
-    },
-    {
-     "id": "K34",
-     "name": "Altes iPhone 7 als Zusatz-Rechner: Messseite mit Urteil",
-     "s": "lauf"
+     "s": "offen"
     },
     {
      "id": "K35",
@@ -440,7 +437,7 @@
     {
      "id": "K38",
      "name": "Gehirn im Handy: Testseite gehirn.html und letzte Stufe in 0.6",
-     "s": "lauf"
+     "s": "offen"
     },
     {
      "id": "K40",
@@ -454,8 +451,8 @@
     },
     {
      "id": "K42",
-     "name": "Prüfsatz 10 Fragen auf der Gehirn-Seite, bestes Handy-Modell messen",
-     "s": "lauf"
+     "name": "Prüfsatz auf dem Handy-Gehirn messen",
+     "s": "offen"
     },
     {
      "id": "K43",
@@ -475,7 +472,7 @@
     {
      "id": "K46",
      "name": "Mathebank aus Hugging Face im Selbst-Training (Mathebench-German, MIT)",
-     "s": "lauf"
+     "s": "offen"
     },
     {
      "id": "K47",
@@ -531,8 +528,8 @@
     },
     {
      "id": "K57",
-     "name": "Claude-Messlatte: 20 Aufgaben, Ziel 20 von 20 (1.2)",
-     "s": "lauf"
+     "name": "Messlatte mit dem Handy-Gehirn gemessen (20 Aufgaben)",
+     "s": "offen"
     },
     {
      "id": "K58",
@@ -629,7 +626,7 @@
     {
      "id": "K76",
      "name": "Gehirn-Sammlung: alle Handy-Gehirne in Etappen, Fortsetzen, ohne Internet startklar",
-     "s": "lauf"
+     "s": "offen"
     },
     {
      "id": "K77",
@@ -639,7 +636,7 @@
     {
      "id": "K78",
      "name": "Handy-Schwarm ohne Internet (Gehirne nacheinander laden)",
-     "s": "lauf"
+     "s": "offen"
     }
    ]
   },
@@ -725,7 +722,7 @@
     {
      "id": "A11",
      "name": "Liga: Duelle, Rangliste, Router, Neulings-Scout",
-     "s": "lauf"
+     "s": "offen"
     },
     {
      "id": "A12",
@@ -1071,6 +1068,11 @@
      "s": "lauf",
      "p": "repo flinkbot/index.html hat \"function pultBericht\"",
      "b": "✓ 1/1"
+    },
+    {
+     "id": "GI16",
+     "name": "Schwerer Vergleich: Gehirn allein gegen FLINK-BOT mit Werkzeugen",
+     "s": "offen"
     }
    ]
   },

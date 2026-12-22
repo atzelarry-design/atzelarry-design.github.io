@@ -786,3 +786,16 @@ Atze am 22.12.2026 im Chat: Gutes aus dem DIAMANT-Plan sofort übernehmen, Spät
 - Weitere Gratis-Anbieter (DIAMANT 1): wenn der Bericht an drei Tagen „voll“ bei allen Gehirnen zeigt. Neues Konto nur mit Atzes Ja.
 - MCP-Server (DIAMANT 4): erst wenn eine andere KI FLINK-BOT regelmäßig nutzt, und nur ohne Kreditkarte.
 - Kaggle-Rechenzeit (DIAMANT 5): erst wenn das Training im Handy an Grenzen stößt. Neues Konto nur mit Atzes Ja.
+
+## 43. Runde 3 und die Stärken des iPhone 17 Pro (5.4, 22.12.2026)
+
+- K34 gestrichen: Atze hat kein iPhone 7.
+- **Handy-Gehirn-Prüfung** (`hirnRunde`): Gerät messen, Start, Messlatte (20), Mathe (8), Handy-Schwarm. Eine Frage je Takt, nur bei offenem Bildschirm, merkt sich jeden Schritt (`fb_hirnrunde`), überspringt nach Fehlversuchen. Das Ergebnis ist eine Messung, kein Bestehen: „vollständig“ heißt gemessen.
+- **Schwerer Vergleich** (GI16): Der erste Vergleich endete 12 zu 12, war also zu leicht. FLINK-BOT darf seine Werkzeuge nutzen, das steht im Ergebnis dabei.
+- K15 Messlatte mit Gratis-Gehirnen, K28 Python (Pyodide 0.26.4, MPL-2.0) fest im Projekt, K75 per Abnahme belegt, K33 und A11 zählen sich selbst (`belegeZaehlen`).
+
+**Stärken des iPhone 17 Pro, nach der Photoshop-Methode (ansehen, beschreiben, nachbauen)**
+- 12 GB Arbeitsspeicher: größere Handy-Gehirne denkbar. Grenze: iOS gibt einer Web-App nur einen Teil davon. Erst messen, dann größeres Modell versuchen.
+- KI-Beschleuniger im Grafikchip: Ob WebGPU in Safari sie nutzt, ist ungeprüft.
+- Bessere Kühlung: lange Läufe ohne Einbruch. Die Handy-Gehirn-Prüfung zeigt, ob das bei uns ankommt.
+- Apple-Gehirn über die Kurzbefehle-App (Aktion „Modell verwenden“: auf dem Gerät, Apple-Cloud, ChatGPT). Idee für Runde 4: Kurzbefehl nimmt Text aus FLINK-BOT, fragt das Apple-Gehirn, legt die Antwort in die Zwischenablage. Einmal einrichten durch Atze. Grenze: braucht einen Tipp, läuft nicht gesperrt im Hintergrund.

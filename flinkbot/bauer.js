@@ -249,8 +249,31 @@
   /* REV05: gleiche Aufgaben einmal vom Gehirn, einmal vom eigenen Werkzeug */
   B.WERK = [["Wie viel ist 48 * 37? Nur die Zahl.", "1776"], ["Wie viel ist 12,5 % von 640? Nur die Zahl.", "80"], ["Wie viel ist 9801 / 11? Nur die Zahl.", "891"], ["Wie viel ist 3456 * 789? Nur die Zahl.", "2726784"]];
   B.NACHT.push({ id: "REV05", name: "Eigene Werkzeuge gegen Gehirn", schritte: function () { return B.WERK.map(function (x, i) { return { p: x[0], k: "r" + i, tok: 1 }; }); }, ende: function (d, werkzeug) { var g = 0, w = 0, tk = 0; B.WERK.forEach(function (x, i) { if (zahl(x[1])(d["r" + i] || "")) g++; tk += d["t_r" + i] || 0; if (werkzeug && zahl(x[1])(werkzeug(x[0]))) w++; }); return { text: "Werkzeug: " + w + " von 4 richtig, 0 Tokens. Gehirn: " + g + " von 4 richtig" + (tk ? ", " + tk + " Tokens" : "") + "." + (w >= g ? " Das Werkzeug bleibt die erste Wahl." : "") }; } });
+  /* Schwerer Vergleich: Der erste war für beide zu leicht (12 zu 12). Lösungen rechnet der Code aus, keine KI. FLINK-BOT darf seine Werkzeuge nutzen. */
+  function enthaelt(x) { return function (t) { return String(t).replace(/\s+/g, " ").toLowerCase().indexOf(x.toLowerCase()) >= 0; }; }
+  var LW = "Wellenreiterweltmeisterschaftsteilnehmerin", RW = "Donaudampfschiff";
+  B.HART = [
+    ["Wie viel ist 48271 * 90387? Nur die Zahl.", zahl(String(48271 * 90387))],
+    ["Wie viel ist 7919 * 6857 - 123456? Nur die Zahl.", zahl(String(7919 * 6857 - 123456))],
+    ["Welcher Wochentag war der 17.06.1953?", enthaelt("mittwoch")],
+    ["Kalenderwoche 14.11.2031", zahl("46")],
+    ["Römisch 3794", enthaelt("MMMDCCXCIV")],
+    ["Summe: 17,35; 208,9; 44,07; 3,68; 951,2; 0,85", enthaelt("1226,05")],
+    ["Von 22:47 bis 6:13", function (t) { return /\b7\s*(h|std|stunden)/i.test(t) && /\b26\s*(m|min)/i.test(t); }],
+    ["Notenschnitt: 1,7 2,3 3,3 1,0 2,7 4 2", enthaelt("2,43")],
+    ["Wie oft kommt der Buchstabe e im Wort " + LW + " vor? Groß und klein zählt beides. Nur die Zahl.", zahl(String(LW.toLowerCase().split("e").length - 1))],
+    ["Schreibe das Wort " + RW + " rückwärts. Nur das Ergebnis.", enthaelt(RW.split("").reverse().join(""))],
+    ["Nenne genau fünf verschiedene deutsche Wörter mit genau 7 Buchstaben, durch Kommas getrennt, sonst nichts.", function (t) { var l = String(t).replace(/[.!\s]+$/, "").split(",").map(function (x) { return x.trim().toLowerCase(); }); return l.length === 5 && l.every(function (x, i) { return /^[a-zäöüß]{7}$/.test(x) && l.indexOf(x) === i; }); }],
+    ["Fünf Leute stehen in einer Reihe. Ali steht direkt vor Bea. Cem steht ganz hinten. Dana steht vor Ali. Emil steht direkt vor Cem. Wer steht in der Mitte? Nur der Name.", function (t) { return /bea/i.test(t) && !/\b(ali|cem|dana|emil)\b/i.test(t); }]
+  ];
+  B.NACHT.push({ id: "GI16", name: "Schwerer Vergleich", schritte: function () { var l = []; B.HART.forEach(function (f, i) { l.push({ p: f[0], k: "a" + i, art: "allein" }, { p: f[0], k: "f" + i, art: "flink" }); }); return l; }, ende: function (d) { var z = function (v) { return B.HART.filter(function (f, i) { return d[v + i] !== undefined && f[1](d[v + i]); }).length; }; return { text: "Gehirn allein: " + z("a") + " von 12 richtig. FLINK-BOT mit seinen Werkzeugen: " + z("f") + " von 12 richtig." }; } });
+  /* K15: Claude-Messlatte mit den Gratis-Gehirnen */
+  B.MESS = function () { return (typeof require !== "undefined" && typeof module !== "undefined" ? require("./selbst.js") : w.FBSelbst).MESSLATTE; };
+  B.NACHT.push({ id: "K15", name: "Messlatte mit Gratis-Gehirn", schritte: function () { return B.MESS().map(function (x, i) { return { p: x[0], k: "m" + i }; }); }, ende: function (d) { var M = B.MESS(), f = M.filter(function (x, i) { return !x[1](d["m" + i] || ""); }); return { text: (M.length - f.length) + " von " + M.length + " richtig." + (f.length ? " Schwach bei: " + f.map(function (x) { return x[2]; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(", ") + "." : "") }; } });
   /* Belege, die das iPhone im Betrieb von selbst sammelt: [Schlüssel, was noch fehlt] */
-  B.BELEG = { REV04: [["gesperrt", "einmal gesperrt weiterarbeiten"], ["rueckkehr", "einmal wegwischen und neu öffnen"], ["stopp", "einmal „Anhalten“ und wieder „Los“ tippen"]], T09: [["selbsttest", "Selbsttest"], ["team", "Trainer 1"], ["gegen", "Trainer 2"], ["selbstlauf", "Selbstlauf ohne Tippen"]] };
+  B.BELEG = { REV04: [["gesperrt", "einmal gesperrt weiterarbeiten"], ["rueckkehr", "einmal wegwischen und neu öffnen"], ["stopp", "einmal „Anhalten“ und wieder „Los“ tippen"]], T09: [["selbsttest", "Selbsttest"], ["team", "Trainer 1"], ["gegen", "Trainer 2"], ["selbstlauf", "Selbstlauf ohne Tippen"]],
+    K14: [["geraet", "Gerät messen (Bildschirm offen)"]], K38: [["hirnstart", "Handy-Gehirn starten (Bildschirm offen)"]], K76: [["hirne", "Handy-Gehirne vollständig geladen"]], K42: [["messlatte", "Messlatte im Handy (Bildschirm offen)"]], K57: [["messlatte", "Messlatte im Handy (Bildschirm offen)"]], K46: [["mathe", "Matheaufgaben im Handy (Bildschirm offen)"]], K78: [["schwarm", "Handy-Schwarm (Bildschirm offen)"]],
+    K33: [["tage", "an drei Tagen gemessen"]], A11: [["liga", "zwei Gehirne mit je 12 geprüften Antworten"]] };
   B.belegFehlt = function (id, b) { return (B.BELEG[id] || []).filter(function (x) { return !(b || {})[x[0]]; }).map(function (x) { return x[1]; }); };
   B.besterStil = function (d) { var p = B.STILE.map(function (s, j) { return B.UEBEN.filter(function (f, i) { return f[1](d["u" + j + "_" + i] || ""); }).length; }), b = 0; p.forEach(function (x, j) { if (x > p[b]) b = j; }); return b; };
   B.naechsterSchritt = function (a, d) { return a.schritte(d).filter(function (x) { return d[x.k] === undefined; })[0] || null; };
