@@ -1084,3 +1084,10 @@ Nicht gelöscht, nur abgeschaltet: Schalter „Nur eigene Gehirne“ in den Eins
 Regeln: nie zwei Rechnungen zugleich; das Gespräch überholt und unterbricht Hintergrund-Arbeit; liegt das Handy drei Minuten still und läuft weder Pult noch Forscher, ruht das Gehirn; Aufträge aus der Post nur bei laufendem Pult oder offener Post.
 Apple Intelligence: Eine Webseite kann Apples Modell nicht selbst aufrufen (Safari auf dem iPhone hat die Schnittstelle „LanguageModel“ nicht). Es bleibt der Kurzbefehl im Pult.
 Ehrlich: Das Handy-Gehirn ist klein. Der Assistent mit Werkzeugen ruht in diesem Modus. Apps bauen und große Recherche laufen, werden aber deutlich schwächer und langsamer. Geprüft nur mit nachgestelltem Handy-Gehirn. Tempo und Güte auf dem echten iPhone: nicht gemessen.
+
+### Ein Update-Knopf statt Schaltzentrale (22.12., Atze: „Ich will einfach einen Update-Knopf“)
+
+Menü → „Update“ → „Update starten“ (`update.js`): sucht die neueste Programm-Fassung, übt (Trainer 1), prüft nach (Trainer 2, Gegenprobe) und behält nur, was besteht. Kein Wechsel zwischen zwei Apps mehr. Liegt ein eigenes Gehirn im Handy, übt es in der ersten Runde mit (dauert länger, „Anhalten“ geht jederzeit).
+Die Startadresse führt direkt zu FLINK-BOT. Nichts gelöscht: Die alte Schaltzentrale liegt unverändert unter `zentrale-alt.html`.
+Die Trainer-Regeln sind unverändert (trainer/lauf.js). Beide Trainer liefen schon immer im selben Speicher des Geräts; getrennt waren nur die Bildschirme.
+Labor: Ablauf mit nachgestelltem Trainingslager geprüft. Echtes Üben mit Material aus dem Netz auf dem iPhone: nicht geprüft.

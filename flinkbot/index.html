@@ -190,6 +190,7 @@ body.einfach .pro{display:none !important}
 <div id="seite">
   <div class="dkopf"><h2>Chats</h2><button class="ib" onclick="seite(false)" aria-label="Schließen">✕</button></div>
   <button class="gross neu" onclick="neuerChat()">+ Neuer Chat</button>
+  <button class="gross" onclick="update(true)">Update</button>
   <button class="gross" onclick="meinAssistent()">Mein Assistent</button>
   <button class="gross" onclick="hausOffen()">Drive-Gehirn</button>
   <div class="kl">Gespräche</div>
@@ -314,6 +315,13 @@ body.einfach .pro{display:none !important}
   </div>
 </div>
 
+<div class="ov" id="ov_update">
+  <div class="okopf"><b>Update</b><button class="ib" onclick="update(false)" aria-label="Schließen">✕</button></div>
+  <div class="inh">
+    <button class="haupt" id="up_knopf" onclick="updateLos()">Update starten</button>
+    <div class="kl" id="up_status" role="status" style="white-space:pre-wrap;margin-top:12px;font-size:16px;line-height:1.5"></div>
+  </div>
+</div>
 <div class="ov" id="ov_upd">
   <div class="okopf"><b>🚀 Selbst-Update</b><button class="ib" onclick="upd(false)">✕</button></div>
   <div class="inh">
@@ -2852,6 +2860,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 <script src="design-gemini.js"></script>
 <script src="turbo.js"></script>
 <script src="eigen.js"></script>
+<script src="update.js"></script>
 <button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>
 <script>
 function stimmeStopp(){ vorlesenStopp(); if(typeof SP !== "undefined" && SP.an) spAus(); $("still").style.display = "none"; }

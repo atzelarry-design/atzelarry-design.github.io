@@ -922,7 +922,7 @@
      "id": "T03",
      "name": "Trainer 2 „Gegenprobe“ in der Schaltzentrale: rechnet nach, prüft an unbekannten Fällen, übernimmt nur bei klarem Gewinn (ohne KI, ohne Schlüssel)",
      "s": "lauf",
-     "p": "repo index.html hat \"FBTrainerUI.zeige\"; repo index.html hat \"trainerAuf\"; repo flinkbot/trainer/motor.js hat \"M.urteil\"; test lauf.tests.js",
+     "p": "repo zentrale-alt.html hat \"FBTrainerUI.zeige\"; repo zentrale-alt.html hat \"trainerAuf\"; repo flinkbot/trainer/motor.js hat \"M.urteil\"; test lauf.tests.js",
      "b": "✓ 4/4"
     },
     {
@@ -1577,6 +1577,13 @@
      "s": "lauf",
      "p": "repo flinkbot/eigen.js hat \"function eigenChat\"; repo flinkbot/index.html hat \"if(eigen){\"; test eigen.tests.js",
      "b": "✓ 3/3"
+    },
+    {
+     "id": "AS14",
+     "name": "Ein Update-Knopf statt Schaltzentrale: neue Fassung, üben, nachprüfen, nur Besseres behalten; Startadresse führt zu FLINK-BOT",
+     "s": "lauf",
+     "p": "repo flinkbot/update.js hat \"U.runden\"; repo zentrale-alt.html da; repo flinkbot/index.html hat \"up_knopf\"; test update.tests.js",
+     "b": "✓ 4/4"
     }
    ]
   },
