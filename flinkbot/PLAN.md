@@ -968,3 +968,5 @@ Atze: Die KIs sollen dasselbe Prinzip anwenden wie er und ihre Arbeit selbst abg
 **Offen:** Apple-Gehirn-Test in FLINK-BOT, „FLINK Post“, Rat der drei Apple-Modelle, Forscher sucht Übersichtsarbeiten zuerst, zweiter Bericht (Clean Room) prüfen.
 
 **Nachtrag 13:15, im Labor geprüft:** Forscher liest Übersichtsarbeiten zuerst (`R.guete`). Zweite Meinung: Nach einem Apple-Paket erscheint „🔁 Zweite Meinung holen“. Dasselbe Paket geht an den Kurzbefehl „FLINK Gehirn 2“ (gleich gebaut, anderes Modell: ChatGPT oder Auf dem Gerät), `FBGed.einig` vergleicht Zahlen und Wörter und markiert uneinige Aufträge. Den Kurzbefehl „FLINK Gehirn 2“ muss Atze noch anlegen (FLINK Gehirn duplizieren, Modell ändern).
+
+**Nachtrag 13:25, im Labor geprüft:** Kernkette „Werkzeug → Apple → Nachrechnen“. Der 🍏-Knopf (`apStart`) löst erst alles ohne KI, nur der Rest geht an Apple. Kommt eine Rechenantwort zurück, rechnet der Code nach und ersetzt sie bei einem Fehler (die Apple-Antwort bleibt in `a.apple`). Danach auf Wunsch die zweite Meinung.
