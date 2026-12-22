@@ -1024,3 +1024,10 @@ Labor: design.tests.js 5 von 5 (auch: kein Knopf zeigt ins Leere), Browser-Probe
 Atzes Wunsch: Gemini soll das Design selbst bearbeiten können. Gebaut: Das Aussehen liegt jetzt in eigenen Dateien (design.css, Flächen in design.js), Anleitung für KIs in GEMINI-DESIGN.md. In der App (Zahnrad): „Design für Gemini kopieren“, „Design von Gemini einfügen“, „Altes Aussehen zurück“. Kein GitHub-Zugang nötig.
 Grenzen: nur Gestaltung (CSS), kein Programm, nichts aus dem Internet. Gilt nur auf diesem Handy. Neue Knöpfe oder Funktionen gehen so nicht. Neues läuft 30 Sekunden auf Probe und geht ohne „Behalten“ von selbst zurück. Die Schutz-Anzeige bleibt immer sichtbar.
 Labor: design.tests.js 9 von 9, Browser-Probe mit nachgestellter Gemini-Antwort bestanden. Offen: echte Gemini-Antwort und Zwischenablage auf dem iPhone (sonst erscheint ein Feld zum Einsetzen).
+
+### Politur nach Geminis Vorgabe (22.12. abends)
+
+Kopfzeile, linkes Menü und Steuerung ohne Emojis, feine Strich-Symbole, nur ein Akzent-Knopf im Menü, ruhige Knöpfe, Schalter statt Haken. Die Schleusen-Ampel ist jetzt ein Punkt: grün = nichts gefunden, orange = Privates geschwärzt (Anzahl nur noch im Titel).
+Abweichung: Die Farben in :root stehen ohne !important, sonst würde „Design von Gemini einfügen“ keine Farben mehr ändern können. Die Werte sind gleich. Die Texte der Steuerung liegen in design.js, nicht in design-gemini.js.
+Behoben: „Design für Gemini kopieren“ tat beim ersten Tippen nichts, wenn das Grundaussehen noch lud. Es wird jetzt beim Start geladen.
+Offen: In den anderen Fenstern (Einstellungen, Pult, Werkzeuge, Post, Training, Meldungen im Chat) stehen noch Emojis.

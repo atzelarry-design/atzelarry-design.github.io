@@ -15,7 +15,7 @@ function dgPruefen(text){
 function dgSetzen(css){
   var e = document.getElementById("dg_stil"); if(!e){ e = document.createElement("style"); e.id = "dg_stil"; document.head.appendChild(e); }
   /* Die Schutz-Anzeige bleibt immer sichtbar */
-  e.textContent = css ? css + "\n#schleuse_ampel,#d_schutz{display:inline !important;visibility:visible !important;opacity:1 !important}" : "";
+  e.textContent = css ? css + "\n#schleuse_ampel,#d_schutz{display:inline-block !important;visibility:visible !important;opacity:1 !important}#schleuse_ampel{width:7px !important;height:7px !important}" : "";
 }
 function dgInfo(t){ var e = $("d_dinfo"); if(e) e.textContent = t; }
 function dgLaden(){ if(!DG.css) fetch("design.css", {cache: "no-store"}).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){ DG.css = t; }).catch(function(){}); }
@@ -42,7 +42,7 @@ function dgProbe(css){
   if(DG.uhr) dgEnde(false);
   DG.alt = lies("fb_design", ""); DG.neu = css; dgSetzen(css); dsZu();
   var l = document.createElement("div"); l.id = "dg_leiste"; l.style.cssText = "position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:99999;background:#242321;color:#F5F2EB;border:1px solid #D97757;border-radius:16px;padding:12px;font:15px -apple-system,system-ui,sans-serif";
-  l.innerHTML = '<div id="dg_zeit" style="margin-bottom:8px"></div><div style="display:flex;gap:8px"><button onclick="dgEnde(true)" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#D97757;color:#fff;font-weight:600">👍 Behalten</button><button onclick="dgEnde(false)" style="flex:1;min-height:44px;border:1px solid #383532;border-radius:12px;background:#191817;color:#F5F2EB;font-weight:600">↩️ Zurück</button></div>';
+  l.innerHTML = '<div id="dg_zeit" style="margin-bottom:8px"></div><div style="display:flex;gap:8px"><button onclick="dgEnde(true)" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#D97757;color:#fff;font-weight:600">Behalten</button><button onclick="dgEnde(false)" style="flex:1;min-height:44px;border:1px solid #383532;border-radius:12px;background:#191817;color:#F5F2EB;font-weight:600">Zurück</button></div>';
   document.body.appendChild(l);
   var n = 30, z = function(){ var e = $("dg_zeit"); if(e) e.textContent = "Neues Aussehen auf Probe. In " + n + " Sekunden kommt das alte zurück."; if(n-- <= 0) dgEnde(false); };
   z(); DG.uhr = setInterval(z, 1000);
@@ -58,3 +58,4 @@ function dgZurueck(){
   schreib("fb_design", vor); schreib("fb_design_alt", ""); dgSetzen(vor); dgInfo(vor ? "Das Aussehen davor ist zurück. Noch einmal tippen: Grundaussehen." : "Das Grundaussehen ist zurück.");
 }
 if(typeof document !== "undefined" && !/[?&]design=aus/.test(location.search)){ var dgStart = dgPruefen(lies("fb_design", "")); if(dgStart.css) dgSetzen(dgStart.css); }
+if(typeof document !== "undefined") dgLaden();

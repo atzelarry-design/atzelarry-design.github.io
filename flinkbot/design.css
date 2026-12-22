@@ -34,3 +34,17 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
 .dzeile{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:14px;gap:10px}.dzeile input{width:20px;height:20px;accent-color:var(--a)}.dzeile i{font-style:normal;color:#5E9C76;font-size:13px}
 @keyframes dsEin{from{opacity:0}to{opacity:1}}@keyframes dsHoch{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.msg,#leer.ruhig{animation:none}#d_blatt,#d_steuer,#d_schleier{transition:none}}
+
+/* ---------- Politur 22.12. (Geminis Vorgabe): feine Symbole, ein Akzent-Knopf, ruhige Flächen ----------
+   Die Farben stehen oben in :root ohne !important, sonst könnte ein neues Design aus Gemini sie nicht mehr ändern. */
+header .ib { background: transparent !important; border-color: transparent !important; color: var(--m) !important; display: inline-grid; place-items: center; }
+header .ib:active { background: var(--k) !important; color: var(--t) !important; }
+#seite { background: var(--k) !important; border-right: 1px solid var(--r) !important; }
+#seite .gross { font-size: 15px !important; font-weight: 500 !important; padding: 11px 12px !important; border-radius: 12px !important; color: var(--t) !important; }
+#seite .gross.neu { background: var(--a) !important; color: #fff !important; width: 100% !important; text-align: center !important; margin-bottom: 10px !important; order: 0 !important; }
+.dneben { background: #262422; border-color: #363330; font-weight: 500; }
+.dzeile input.dschalter { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 999px; background: var(--r); position: relative; transition: background .2s var(--ease); }
+.dzeile input.dschalter::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+.dzeile input.dschalter:checked { background: var(--a); }
+.dzeile input.dschalter:checked::after { transform: translateX(18px); }
+#d_steuer label.dzeile { margin: 0; font-weight: 400; }

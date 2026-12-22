@@ -135,9 +135,13 @@ body.einfach .pro{display:none !important}
 </head>
 <body>
 <header>
-  <button class="ib" id="mk" onclick="seite(true)" aria-label="Menü">☰</button>
-  <h1><b>FLINK</b>-BOT<span id="schleuse_ampel" title="Schleuse: Privates wird vor jedem KI-Aufruf geschwärzt" style="font-size:12px;margin-left:6px;font-weight:normal">🟢</span></h1>
-  <button class="ib" onclick="steuerung(true)" aria-label="Steuerung: Training, Schutz, Verbindungen, Sicherung">⚙️</button>
+  <button class="ib" id="mk" onclick="seite(true)" aria-label="Menü">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+  </button>
+  <h1><b>FLINK</b>-BOT<span id="schleuse_ampel" title="Schleuse aktiv: Privates wird lokal geschwärzt" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#5E9C76;margin-left:7px;vertical-align:middle"></span></h1>
+  <button class="ib" onclick="steuerung(true)" aria-label="Steuerung">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
 </header>
 <div id="wunsch" style="display:none;position:fixed;inset:0;z-index:60;background:var(--k);overflow:auto;-webkit-overflow-scrolling:touch">
   <div style="padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 24px)">
@@ -184,16 +188,18 @@ body.einfach .pro{display:none !important}
 <div id="schleier" onclick="seite(false)"></div>
 <div id="seite">
   <div class="dkopf"><h2>Chats</h2><button class="ib" onclick="seite(false)" aria-label="Schließen">✕</button></div>
-  <button class="gross neu" onclick="neuerChat()">+ Neuer Chat</button><button class="gross" onclick="hausOffen()">🏠 Drive-Gehirn</button><button class="gross neu" onclick="meinAssistent()">🤝 Mein Assistent</button>
+  <button class="gross neu" onclick="neuerChat()">+ Neuer Chat</button>
+  <button class="gross" onclick="meinAssistent()">Mein Assistent</button>
+  <button class="gross" onclick="hausOffen()">Drive-Gehirn</button>
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
-  <button class="gross" onclick="seiten(true)">🗂 Meine Werke</button>
-  <button class="gross" id="trKnopf" onclick="trainer(true)">🏋️ Training</button>
-  <button class="gross" id="gehirneKnopf" onclick="location.href='gehirne.html'">🧠 Gehirne</button>
-  <button class="gross" id="postKnopf" onclick="post(true)">📬 Post<span id="postPunkt" style="display:none;color:#e5a00d"> ●</span></button>
-  <button class="gross pro" onclick="upd(true)">🚀 Selbst-Update</button>
-  <button class="gross pro" id="wunschKnopf" onclick="wunsch(true)">📸 Änderungswunsch</button>
-  <button class="gross" onclick="einst(true)">⚙️ Einstellungen</button>
+  <button class="gross" onclick="seiten(true)">Meine Werke</button>
+  <button class="gross" id="trKnopf" onclick="trainer(true)">Training</button>
+  <button class="gross" id="gehirneKnopf" onclick="location.href='gehirne.html'">Gehirne</button>
+  <button class="gross" id="postKnopf" onclick="post(true)">Post<span id="postPunkt" style="display:none;color:#D97757"> ●</span></button>
+  <button class="gross pro" onclick="upd(true)">Selbst-Update</button>
+  <button class="gross pro" id="wunschKnopf" onclick="wunsch(true)">Änderungswunsch</button>
+  <button class="gross" onclick="einst(true)">Einstellungen</button>
   <div class="kl" id="ver"></div>
 </div>
 
@@ -443,7 +449,7 @@ function lies(k, std){ try{ var v = localStorage.getItem(k); return v === null ?
 function schreib(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 /* ---------- Schleuse (POCKET P03): vor jedem KI-Aufruf Privates schwärzen, Antwort zurücksetzen, Ampel zeigen ---------- */
 var SCHLEUSE_KARTE = {};
-function schleuseAmpel(n){ var a = $("schleuse_ampel"); if(a){ a.textContent = n ? "🟡" + n : "🟢"; a.title = n ? "Schleuse: " + n + " private Stellen vor dem Senden geschwärzt" : "Schleuse: nichts Privates gefunden"; } }
+function schleuseAmpel(n){ var a = $("schleuse_ampel"); if(a){ a.textContent = ""; a.style.background = n ? "#D97757" : "#5E9C76"; a.title = n ? "Schleuse: " + n + " private Stellen geschwärzt" : "Schleuse aktiv"; } }
 function schleuseZurueck(t){ return window.FBSchleuse ? FBSchleuse.zurueck(t, SCHLEUSE_KARTE) : t; }
 if(window.FBSchleuse) window.fetch = FBSchleuse.huelle(window.fetch.bind(window), function(){ return lies("fb_sperr", ""); }, SCHLEUSE_KARTE, schleuseAmpel);
 function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
