@@ -58,6 +58,8 @@
     return neu;
   };
   /* Auswahl: Passung zur Teilfrage zuerst, dann mehrfach gefunden, oft zitiert, neu. Nicht mehr als 40 % von einem Dienst. */
+  /* Übersichtsarbeiten zuerst lesen, frei hochgeladene Ablagen zuletzt (Lehre vom 22.12.) */
+  R.guete = function (q) { return (/meta[- ]?analy|systematic review|übersichtsarbeit|systematische übersicht|\breview\b/i.test(q.t) ? 1.35 : 1) * (/zenodo|figshare|researchgate/i.test(q.u || "") ? 0.6 : 1); };
   R.auswahl = function (s, ti, n, bm25) {
     var kand = []; s.quellen.forEach(function (q, i) { if ((q.eigen || q.teile.indexOf(ti) >= 0) && !q.s && (q.x.length > 160 || q.wiki || q.pmc || q.git || q.a === "Webseite")) kand.push(i); }); if (!kand.length) return [];
     /* Deutsch und Englisch getrennt werten, sonst gewinnen seltene deutsche Wörter gegen gute englische Studien */
@@ -65,7 +67,7 @@
     kand.forEach(function (i) { var x = s.quellen[i], t = " " + (x.t + " " + x.x.slice(0, 400)).toLowerCase() + " "; grup[(t.match(/ (der|die|das|und|ist|ein|eine|von|im|mit|für) /g) || []).length > (t.match(/ (the|of|and|in|is|a|to|for|with) /g) || []).length || /^de\./.test(x.wiki) ? "de" : "en"].push(i); });
     ["de", "en"].forEach(function (g) {
       var frage = g === "de" ? te.de + " " + te.f : te.en, l = grup[g]; if (!l.length) return; var r = bm25(l.map(function (i) { return s.quellen[i].t + " " + s.quellen[i].t + " " + s.quellen[i].x.slice(0, 1200); }), frage, l.length), top = (r[0] || {}).wert || 1, w = {}; r.forEach(function (x) { w[l[x.i]] = x.wert / top; });
-      l.forEach(function (i) { var q = s.quellen[i], alt = q.j ? jahr - +q.j : 12, p = w[i] || (q.a === "Webseite" && q.x.length < 160 ? 0.4 : 0); if (p > 0.12) aus.push({ i: i, w: p * (1 + 0.15 * (q.von.length - 1) + 0.05 * Math.log(1 + q.z) + (alt <= 3 ? 0.2 : alt <= 8 ? 0.1 : 0) + (q.pmc ? 0.1 : 0) + 0.4 / (1 + (q.r || 0) / 4)) * (q.wiki ? 0.8 : 1) }); });
+      l.forEach(function (i) { var q = s.quellen[i], alt = q.j ? jahr - +q.j : 12, p = w[i] || (q.a === "Webseite" && q.x.length < 160 ? 0.4 : 0); if (p > 0.12) aus.push({ i: i, w: p * (1 + 0.15 * (q.von.length - 1) + 0.05 * Math.log(1 + q.z) + (alt <= 3 ? 0.2 : alt <= 8 ? 0.1 : 0) + (q.pmc ? 0.1 : 0) + 0.4 / (1 + (q.r || 0) / 4)) * (q.wiki ? 0.8 : 1) * R.guete(q) }); });
     });
     return aus.sort(function (a, b) { return b.w - a.w; }).filter(function (x) { var q = s.quellen[x.i], d = q.wiki ? "Lexikon" : q.von[0]; je[d] = (je[d] || 0) + 1; return q.eigen || je[d] <= (q.wiki ? lexikon : max); }).slice(0, n).map(function (x) { return x.i; });
   };
