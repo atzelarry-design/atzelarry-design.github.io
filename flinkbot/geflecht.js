@@ -77,3 +77,22 @@ if(typeof cacheLeg === "function"){
     }catch(e){}
   };
 }
+
+/* Selbstprüfung: das Handy schreibt seinen Stand in eine eigene Datei im Drive („FLINK-BOT Stand.json“), damit Claude ihn lesen und prüfen kann. Nur lesen von außen, nur diese eine Datei wird geschrieben. */
+var GF_STAND = "FLINK-BOT Stand.json";
+function gfStandText(){
+  var ml = lies("fb_messlatte", null), offen = [];
+  try{ offen = pbSchritte(PB.plan || lies("fb_plan_kopie", null)).filter(function(x){ return x.s === "offen"; }).map(function(x){ return x.id + " " + x.name; }); }catch(e){}
+  return {version: "7.3 Beta", messlatte: ml ? {ok: ml.ok, modell: lies("fb_lokal_mod", "")} : null, baupläne: Object.keys(lies("fb_plan_vor", {})).length, gedaechtnis: lies("fb_geflecht", []).filter(function(x){ return !x.weg; }).length, offen: offen, letzterLauf: lies("fb_plan_tag", null)};
+}
+function gfStand(){
+  if(!gToken() || !navigator.onLine) return Promise.resolve(null);
+  var st = gfStandText(), sig = JSON.stringify(st); if(sig === lies("fb_stand_sig", "")) return Promise.resolve(null);
+  st.zeit = new Date().toISOString(); var inh = JSON.stringify(st), kopf = {Authorization: "Bearer " + gToken()};
+  return gApi(HAUS_API + "?spaces=drive&fields=files(id)&q=" + encodeURIComponent("name=" + FBHaus.frageTeil(GF_STAND) + " and 'me' in owners and appProperties has { key='flink' and value='stand' } and trashed=false")).then(function(j){
+    var id = j.files && j.files[0] ? j.files[0].id : "";
+    if(id) return fetch("https://www.googleapis.com/upload/drive/v3/files/" + id + "?uploadType=media", {method: "PATCH", headers: Object.assign({"Content-Type": "application/json"}, kopf), body: inh}).then(function(r){ if(!r.ok) throw new Error("Drive " + r.status); });
+    return hausZimmer("Wissen").then(function(o){ var b = "fs" + Math.random().toString(36).slice(2); return gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {method: "POST", headers: {"Content-Type": "multipart/related; boundary=" + b}, body: new Blob(["--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({name: GF_STAND, parents: [o], mimeType: "application/json", appProperties: {flink: "stand"}}) + "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + inh + "\r\n--" + b + "--"])}); });
+  }).then(function(){ schreib("fb_stand_sig", sig); return st; }, function(){ return null; });
+}
+if(typeof systemText === "function"){ setInterval(function(){ gfStand(); }, 5 * 60e3); document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") gfStand(); }); setTimeout(function(){ gfStand(); }, 9000); }
