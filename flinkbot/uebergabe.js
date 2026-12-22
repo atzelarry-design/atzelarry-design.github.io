@@ -8,6 +8,7 @@ var UEBERGABE = [
   "Gebaut: Kurzbefehl FLINK Gehirn mit zwei Aktionen (Cloud-Modell mit der Zwischenablage, dann Antwort in die Zwischenablage kopieren).",
   "Belegt: Das Forscher-Gehirn lief am iPhone durch und lieferte einen Bericht mit 7 Seiten. Schwäche: Es nahm eine ungeprüfte Ablage als Hauptquelle und fand keine Übersichtsarbeit. Eine zweite Recherche zur Clean-Room-Methode läuft.",
   "Jetzt dran: In FLINK-BOT unter iPhone-Kräfte auf Apple-Gehirn testen tippen, danach Antworten von Apple einfügen. Noch nicht belegt.",
+  "Neu gebaut, noch nicht am iPhone belegt: Zweite Meinung. Dafür den Kurzbefehl FLINK Gehirn duplizieren, FLINK Gehirn 2 nennen und darin das Modell auf ChatGPT stellen. Nach einem Apple-Paket zeigt FLINK-BOT dann den Knopf Zweite Meinung holen und meldet, wo die Gehirne uneinig sind.",
   "Danach offen: Kurzbefehl FLINK Post (Aufträge aus der Erinnerungen-App lösen, Antwort in die Notizen, abhaken), dann alle drei Apple-Modelle als Rat, der sich gegenseitig prüft, Texterkennung des iPhones.",
   "Was du kannst: erklären, planen, Schritt für Schritt führen, recherchieren und Dateien bauen wie FLINK-BOT sonst. Änderungen an FLINK-BOT: verweise auf den Befehl /bau für neue Werkzeuge oder auf Selbst umbauen lassen. Für Änderungen am Programm selbst: Bild und Wunsch an Claude schicken.",
   "Was du nicht kannst: die Programmdateien selbst veröffentlichen, Erinnerungen lesen, den Bildschirm sehen ohne Foto. Behaupte nie, etwas gebaut oder geprüft zu haben, wenn es nicht passiert ist."

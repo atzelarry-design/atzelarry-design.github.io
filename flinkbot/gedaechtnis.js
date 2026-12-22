@@ -12,6 +12,10 @@
   G.TRENN = "#####";
   G.paket = function (l, max) { var n = 0; return l.filter(function (a) { n += a.text.length; return a.text.length < 3500 && n < 24000; }).slice(0, max || 12); };
   G.antworten = function (t, n) { var l = String(t || "").split(/\n?\s*#{4,}\s*\n?/).map(function (x) { return x.trim(); }); while (l.length > n && !l[l.length - 1]) l.pop(); while (l.length > n && !l[0]) l.shift(); return l.length === n && l.every(Boolean) ? l : null; };
+  /* Zweite Meinung: sind sich zwei Gehirne einig? Erst die Zahlen vergleichen, sonst die Wörter. null heißt: nicht vergleichbar */
+  G.einig = function (a, b) { var z = function (t) { return (String(t || "").match(/\d+(?:[.,]\d+)?/g) || []).map(function (x) { return String(parseFloat(x.replace(",", "."))); }); }, wo = function (t) { return (String(t || "").toLowerCase().match(/[a-zäöüß]{4,}/g) || []); }, za = z(a), zb = z(b);
+    if (za.length && zb.length) { var kl = za.length <= zb.length ? za : zb, gr = kl === za ? zb : za; return kl.every(function (x) { return gr.indexOf(x) >= 0; }); }
+    var wa = wo(a), wb = wo(b); if (wa.length < 2 || wb.length < 2) return wa.length && wb.length ? wa.join(" ") === wb.join(" ") : null; var k = wa.length <= wb.length ? wa : wb, g = k === wa ? wb : wa; return k.filter(function (x) { return g.indexOf(x) >= 0; }).length / k.length >= 0.5; };
   if (typeof module !== "undefined" && module.exports) { module.exports = G; return; } w.FBGed = G;
 })(typeof window !== "undefined" ? window : this);
 
@@ -28,19 +32,24 @@ var AP_KOPF = "Unten stehen Aufgaben, getrennt durch Zeilen mit #####. Beantwort
 var AP_BAU = "Kurzbefehl „" + AP_NAME + "“ von Hand: 1. Kurzbefehle öffnen, auf + tippen. 2. Aktion „Modell verwenden“, Modell Cloud. 3. In das Feld „Anfrage“ tippen und über der Tastatur die Variable „Zwischenablage“ wählen. 4. Aktion „In die Zwischenablage kopieren“ anhängen. 5. Oben den Namen auf „" + AP_NAME + "“ ändern.";
 function apDa(){ return lies("fb_apfel", {}).ok === true; }
 function apOffen(){ return FBGed.paket(FBSchicht.aufteilen(lies("fb_auftraege", [])).viele, 12); }
-function apZeige(){ var l = apOffen(), w = lies("fb_ap", null), da = !!(w && Date.now() - w.z < 864e5); $("p_apfel").style.display = apDa() && l.length && !da ? "block" : "none"; $("p_apfel").textContent = "🍏 " + l.length + (l.length === 1 ? " Auftrag" : " Aufträge") + " mit Apple lösen"; $("p_apholen").style.display = da ? "block" : "none"; $("p_aptest").textContent = apDa() ? "🍏 Apple-Gehirn: bereit" : "🍏 Apple-Gehirn testen"; }
+function apZeige(){ var l = apOffen(), w = lies("fb_ap", null), da = !!(w && Date.now() - w.z < 864e5); $("p_apfel").style.display = apDa() && l.length && !da ? "block" : "none"; $("p_apfel").textContent = "🍏 " + l.length + (l.length === 1 ? " Auftrag" : " Aufträge") + " mit Apple lösen"; $("p_apholen").style.display = da ? "block" : "none"; var z2 = lies("fb_ap2", null); if($("p_apzwei")) $("p_apzwei").style.display = z2 && !da && Date.now() - z2.z < 864e5 ? "block" : "none"; $("p_aptest").textContent = apDa() ? "🍏 Apple-Gehirn: bereit" : "🍏 Apple-Gehirn testen"; }
 function apKopie(t){ if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t); return Promise.reject(new Error("Zwischenablage gesperrt")); }
 function apLos(l){
   var karte = {}, t = l.map(function(a){ var p = a.nr.charAt(0) === "T" ? a.text : "Löse diese Aufgabe auf Deutsch. Nur das fertige Ergebnis, ohne Vorrede. Unsicheres als ungeprüft kennzeichnen.\nArt: " + (a.art || "Aufgabe") + "\n" + a.text, z = FBSchleuse.schwaerzen(p.replace(/#{4,}/g, "###"), lies("fb_sperr", ""), karte); return typeof z === "string" ? z : z.text; }).join("\n#####\n");
   if(l.length > 1) t = AP_KOPF + "\n\n" + t;
-  return apKopie(t).then(function(){ schreib("fb_ap", {nr: l.map(function(a){ return a.nr; }), karte: karte, z: Date.now()}); apZeige(); kiOeffnen("shortcuts://run-shortcut?name=" + encodeURIComponent(AP_NAME) + "&input=clipboard"); }, function(e){ apSagt("Das Kopieren hat nicht geklappt: " + e.message); });
+  return apKopie(t).then(function(){ schreib("fb_ap", {nr: l.map(function(a){ return a.nr; }), karte: karte, z: Date.now(), paket: t}); apZeige(); kiOeffnen("shortcuts://run-shortcut?name=" + encodeURIComponent(AP_NAME) + "&input=clipboard"); }, function(e){ apSagt("Das Kopieren hat nicht geklappt: " + e.message); });
 }
+/* Zweite Meinung (Rat): dasselbe Paket geht an einen zweiten Kurzbefehl mit anderem Modell, FLINK-BOT vergleicht die Antworten */
+var AP_NAME2 = AP_NAME + " 2";
+function apZweit(){ var w = lies("fb_ap2", null); if(!w) return apSagt("Es gibt gerade kein Paket für eine zweite Meinung."); return apKopie(w.paket).then(function(){ schreib("fb_ap", {nr: w.nr, karte: w.karte, z: Date.now(), zweit: true}); apZeige(); kiOeffnen("shortcuts://run-shortcut?name=" + encodeURIComponent(AP_NAME2) + "&input=clipboard"); }, function(e){ apSagt("Das Kopieren hat nicht geklappt: " + e.message); }); }
 function apSagt(t){ $("p_apinfo").textContent = t; $("p_apinfo").style.display = t ? "block" : "none"; }
 function apAnnehmen(t){
   var w = lies("fb_ap", null); if(!w) return "Es wartet kein Paket."; if(String(t || "").indexOf(AP_KOPF.slice(0, 40)) >= 0) return "In der Zwischenablage sind noch die Aufgaben, nicht die Antworten.";
   var l = FBGed.antworten(FBSchleuse.zurueck(String(t || "").slice(0, 200000), w.karte || {}), w.nr.length); if(!l) return "Die Zahl der Antworten passt nicht. Bitte den Kurzbefehl noch einmal laufen lassen.";
   if(/^Löse diese Aufgabe auf Deutsch/.test(l[0]) || l[0] === AP_TEST[0].text) return "In der Zwischenablage sind noch die Aufgaben, nicht die Antworten.";
   schreib("fb_ap", null);
+  if(w.zweit){ var au2 = lies("fb_auftraege", []), un = 0; w.nr.forEach(function(nr, i){ var a = au2.filter(function(y){ return y.nr === nr; })[0]; if(!a) return; var e = FBGed.einig(a.ergebnis, l[i]); a.zweit = postGlatt(l[i]).slice(0, 4000); a.einig = e; a.wer = e ? "zwei Gehirne über Apple, einig" : "zwei Gehirne über Apple, uneinig: bitte prüfen"; if(e === false) un++; }); schreib("fb_auftraege", au2); schreib("fb_ap2", null); apZeige(); aufZeige(); return un ? "⚠️ Bei " + un + (un === 1 ? " Auftrag" : " Aufträgen") + " sind sich die Gehirne uneinig." : "✅ Beide Gehirne sind sich einig."; }
+  if(w.nr[0] !== "T1" && w.paket) schreib("fb_ap2", {nr: w.nr, karte: w.karte, paket: w.paket, z: Date.now()});
   if(w.nr[0] === "T1"){ var gut = /paris/i.test(l[0]) && /51/.test(l[1]); schreib("fb_apfel", {ok: gut, z: Date.now(), t: l.join(" | ").slice(0, 120)}); apZeige(); return gut ? "✅ Das Apple-Gehirn ist bereit." : "Apple antwortete: " + l.join(" | ").slice(0, 120); }
   var auf = lies("fb_auftraege", []), n = 0; w.nr.forEach(function(nr, i){ var a = auf.filter(function(y){ return y.nr === nr; })[0]; if(!a || a.stand === "erledigt") return; a.stand = "erledigt"; a.ergebnis = postGlatt(l[i]).slice(0, 12000); a.wer = "Apple über Kurzbefehl, nicht geprüft"; a.fertig = Date.now(); delete a.fehler; n++; }); schreib("fb_auftraege", auf); apZeige(); aufZeige(); return "✅ " + n + (n === 1 ? " Auftrag" : " Aufträge") + " gelöst.";
 }
