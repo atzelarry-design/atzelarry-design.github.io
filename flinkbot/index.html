@@ -161,7 +161,7 @@ body.einfach .pro{display:none !important}
 
 <div id="schleier" onclick="seite(false)"></div>
 <div id="seite">
-  <button class="gross neu" onclick="neuerChat()">✎ Neu</button>
+  <button class="gross neu" onclick="neuerChat()">✎ Neu</button><button class="gross neu" onclick="weiterReden()">🤝 Weiter wie mit Claude</button>
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">🗂 Meine Werke</button>
@@ -2726,5 +2726,6 @@ setInterval(function(){ if(document.visibilityState === "visible" && gToken()) f
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && gToken() && Date.now() - FUNK.zeit > 20000) funkTakt(); });
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
+<script src="uebergabe.js"></script>
 </body>
 </html>
