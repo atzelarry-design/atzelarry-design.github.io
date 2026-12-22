@@ -1,5 +1,5 @@
 {
- "stand": "22.12.2026 08:50",
+ "stand": "22.12.2026 10:00",
  "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
@@ -1362,6 +1362,79 @@
      "s": "lauf",
      "p": "repo flinkbot/sinn-arbeiter.js da",
      "b": "✓ 1/1"
+    },
+    {
+     "id": "GE1",
+     "name": "Sinn-Gedächtnis: gelesene Stellen wiederfinden, statt neu zu suchen",
+     "s": "lauf",
+     "p": "repo flinkbot/gedaechtnis.js hat \"function gedHolen\"; test gedaechtnis.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "AP1",
+     "name": "Apple-Brücke: viele Aufträge auf einmal mit Apples Modell über Kurzbefehle",
+     "s": "lauf",
+     "p": "repo flinkbot/gedaechtnis.js hat \"function apAnnehmen\"; test gedaechtnis.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "DI2",
+     "name": "Dirigent spart: einfache Ziele in einem Zug, abhängige Schritte bleiben zusammen. Ob es sich lohnt, misst der Alltagstest (MG3)",
+     "s": "lauf",
+     "p": "repo flinkbot/dirigent.js hat \"Aufteilen lohnt sich nur, wenn Teile unabhängig\"",
+     "b": "✓ 1/1"
+    },
+    {
+     "id": "NE1",
+     "name": "Boten: echte Suchmaschinen ohne Konto, viele Seiten in einem Aufruf",
+     "s": "lauf",
+     "p": "repo flinkbot/netz.js hat \"function netzSuche\"; test netz.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "NE2",
+     "name": "KI-Sprache: 94 Prozent weniger Vorwort, dichte Antworten an andere KIs",
+     "s": "lauf",
+     "p": "repo flinkbot/netz.js hat \"N.KNAPP\"; test netz.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "VA1",
+     "name": "Vorarbeiter: erst was am meisten freischaltet, vieles gleichzeitig, Bestandenes nicht wiederholen",
+     "s": "lauf",
+     "p": "repo flinkbot/folge.js hat \"F.naechste\"; test folge.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "MG1",
+     "name": "Härtere Prüfer nach Befund des Managers: Jahre genau, Einheiten umrechnen, umgedrehte Aussagen erkennen",
+     "s": "lauf",
+     "p": "repo flinkbot/pruefer.js hat \"P.widerspruch\"; test pruefer.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "MG2",
+     "name": "Werkzeuge zuerst: alle Rezepte lösen auch Aufträge anderer KIs, ohne eine einzige Anfrage",
+     "s": "lauf",
+     "p": "repo flinkbot/alltag.js hat \"function werkAuftrag\"; test pruefer.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "MG3",
+     "name": "Alltagstest: ein Gehirn gegen FLINK-BOT an sechs Aufgaben, dazu Nutzen-Zähler für jeden Auftrag",
+     "s": "lauf",
+     "p": "repo flinkbot/alltag.js hat \"function alltagLauf\"; test pruefer.tests.js",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "MG4",
+     "name": "Fähigkeiten als übertragbare Pakete (Agent Skills) mit Prüfungen, Messwerten und Grenzen",
+     "s": "offen"
+    },
+    {
+     "id": "MG5",
+     "name": "Alltagstest auf 20 unbekannte Aufgaben ausbauen, dazu eine große KI allein als dritter Vergleich",
+     "s": "offen"
     }
    ]
   },

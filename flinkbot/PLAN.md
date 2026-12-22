@@ -900,3 +900,39 @@ Atze: „Hugging Face und andere Leute … haben uns schon 90% der Arbeit abgeno
 **Später:** Forscher-Gehirn auf Sinn-Sprache umstellen, Sinn-Gedächtnis über alte Ergebnisse, Offline-Zuhören mit Whisper. **Zurückgestellt von Atze:** Flink-Ökosystem mit Alltags-Apps, Karteikarten und Quiz für Menschen.
 
 **Aus Atzes Kompendium (22.12.2026) übernommen:** Mozilla-Modell, Gegenperspektive im Forscherplan, getrennter Belegprüfer. **Später sinnvoll:** 2-aus-3-DOI-Abgleich (Crossref, OpenAlex, Semantic Scholar), Code-Karte mit web-tree-sitter, HumanEvalPack als fremder Prüfsatz fürs Programmier-Gehirn, Regel-Zähler hilfreich/schädlich nach ACE, Locally AI und a-Shell mini über Kurzbefehle. **Nur mit Atzes Ja (neues Konto):** Cloudflare Workers, Groq, OpenAlex-Schlüssel. **Nicht nachgeprüft:** Zahlen und Preise des Kompendiums.
+
+## 52. Grenzen gesprengt und Vorarbeiter (7.2, 22.12.2026)
+
+| Grenze | Weg |
+|---|---|
+| Tageslimit der Gehirne bei der Suche | Boten: Parallel und Exa lassen KIs ohne Konto suchen, Treffer kommen mit Text. Viele Seiten in einem Aufruf. Meldet ein Dienst sein Limit, sind 20 Minuten Pause |
+| Vergisst Gelesenes | Sinn-Gedächtnis: bis 4000 Stellen von öffentlichen Seiten, je 256 Byte, Schwelle 0,5 gemessen (74 % erinnert, 3 % fremd) |
+| Kein weiteres Gehirn ohne Konto | Apple-Brücke über einen Kurzbefehl, erst nach bestandenem Test freigeschaltet. Auf dem iPhone ungeprüft |
+| Dirigent kostet zu viele Anfragen | Einfache Ziele in einem Zug, Blindvergleich im Echttest |
+| Ballast im Vorwort | 877 auf 55 Tokens, wenn eine KI liest |
+| Falsche Reihenfolge (Atzes Bildschirmfoto, 09:11: Messlatte vor Echttest) | Vorarbeiter `folge.js`: Nutzen plus Freigeschaltetes durch Kosten, gemessene Zeiten, bis fünf Teile gleichzeitig. Reihenfolge: Freischalter, Aufträge, Prüfung ohne Limit, Rezepte und Baupläne, Messlatten |
+| Jede Version fängt von vorn an | Bestandenes gilt weiter, bis `rev` der Abteilung steigt. **Wer eine Abteilung ändert, erhöht dort `rev`.** |
+| Langsames Gehirn bremst | Antwortzeit je Gehirn wird gemessen, bei ähnlicher Güte gewinnt das schnellere |
+
+**Nicht gebaut:** wechselnde IP-Adressen und Umgehen von Robotertests, das bricht die Regeln der Seiten. **Verworfen:** Firecrawl (Tageslimit sofort voll, Antwort enthielt Anweisungen an die KI, Atze zur Anmeldung zu schicken).
+
+## 53. Gegenprüfung durch den Entwicklungsmanager (7.2, 22.12.2026)
+
+Atze hat eine weitere KI die Übergabe prüfen lassen. Jeder Befund wurde am Code nachgestellt, nicht geglaubt.
+
+| Befund | Nachgestellt | Reparatur |
+|---|---|---|
+| Falsche Jahre rutschen durch (1989 statt 1998) | stimmt, Toleranz von 0,6 % galt auch für Jahre | `pruefer.js`: Jahre müssen genau stimmen, sonst nur echte Rundung |
+| 5 km und 5 m gelten als gleich | stimmt, nur die Zahl zählte | Einheiten werden umgerechnet (Länge, Masse, Zeit, Raum, Geld, Fläche, Tempo, Anteil) |
+| Echtes Zitat, aber umgedrehte Aussage | stimmt bei Belegkarten und bei JA des Prüfers | Richtung (stieg/sank) und verlorene Verneinung prüft der Code, Kapitel prüft zusätzlich ein fremdes Gehirn |
+| Rechenaufträge brauchen vier Anfragen, obwohl Rezepte da sind | stimmt | Werkzeuge zuerst, auch für alle wartenden Aufträge, 0 Anfragen |
+| Nutzen ist nicht belegt | stimmt | Alltagstest: sechs Aufgaben, ein Gehirn gegen FLINK-BOT, Code prüft. Schlechter heißt durchgefallen. Jeder echte Auftrag zählt Anfragen und Zeit mit |
+| Vorarbeiter kennt weder Aussicht noch Gebrauch | stimmt | beides in `F.wert` |
+
+**Gemessen an fremdem Material (XNLI, 5.010 Satzpaare):** Die Richtungsprüfung schlug bei 3.340 wahren Paaren (deutsch und englisch) nie falsch an, die Verneinungsprüfung 2-mal. Gefunden hat der Code dort aber nur einzelne der Widersprüche, weil die meisten anders gebaut sind. Er ist ein Netz für grobe Fehler, kein Ersatz für das fremde Gehirn. Die erste Fassung hatte 23 Fehlalarme bei 1.670 deutschen Paaren und wurde verworfen.
+
+**Grenze des Alltagstests:** sechs selbst geschriebene Aufgaben sind wenig, und wir haben sie selbst ausgesucht. Er zeigt Fehler, er beweist keine Überlegenheit.
+**Anders entschieden:** Handy-Gehirn vor fremden Gehirnen erst nach Messung. Agent Skills (MG4) erst, wenn der Alltagstest zeigt, was trägt.
+**Nicht nachgeprüft:** seine Aussagen zu AlphaEvolve und zu Anthropics eigenen Zahlen.
+**Zu beachten:** Googles Bedingungen verlangen für Apps, die anderen Personen im EWR angeboten werden, den bezahlten Dienst. FLINK-BOT nutzt den eigenen Schlüssel nur für Atze. Nicht für andere bereitstellen, ohne das neu zu klären.
+**Offene Entscheidung von Atze:** Der Manager schlägt ein größeres Ziel vor („Kompetenzmaschine“). Das ist ein Vorschlag, kein Auftrag.

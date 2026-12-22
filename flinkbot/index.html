@@ -309,6 +309,9 @@ body.einfach .pro{display:none !important}
     <button class="plos an" id="p_forsch" onclick="forscher(true)">🔬 Große Recherche</button>
     <button class="plos an" id="p_ki" style="display:none" onclick="kiPaket()">🔎 Aufträge im KI-Modus lösen</button>
     <button class="plos an" id="p_kiholen" style="display:none" onclick="kiHolen()">📥 Antworten einfügen</button>
+    <button class="plos an" id="p_apfel" style="display:none" onclick="apLos(apOffen())">🍏</button>
+    <button class="plos an" id="p_apholen" style="display:none" onclick="apHolen()">📥 Antworten von Apple einfügen</button>
+    <div class="pk" id="p_apinfo" style="display:none" aria-live="polite"></div>
     <button class="plos an" onclick="schichtTeilen(this)">📤 Ergebnis an Claude</button>
     <button class="pmehr" onclick="pultBerichtKopieren(this)">📋 Bericht für Claude kopieren</button>
     <div class="kl" id="p_tun">Auf „Los“ tippen, Handy sperren, weglegen. Du hörst ein leises Rauschen: Das hält die App wach. Andere Musik unterbricht es.</div>
@@ -317,8 +320,8 @@ body.einfach .pro{display:none !important}
     <div class="pk" id="p_augen" style="display:none;white-space:pre-wrap" aria-live="polite"></div>
     <button class="pmehr" id="p_augen2" style="display:none" onclick="augenTeilen(this)">📤 Gesehenes an Claude schicken</button>
     <details class="pk"><summary>📱 iPhone-Kräfte</summary>
-      <button class="pmehr" id="p_bis" onclick="bisWechsel()">⏱</button><button class="pmehr" id="p_auto" onclick="autoWechsel()">🔌</button><button class="pmehr" onclick="augenKlemme()">📋 Bildschirmfoto aus der Zwischenablage</button>
-      <div class="kl"><b>Augen:</b> Bildschirm aufnehmen, anhalten, hier „Bildschirm zeigen“ tippen. Die Bilder gehen an Google. Darum nichts Privates und keine Passwörter filmen.<br><b>Kopfhörer:</b> Die Weiter-Taste liest den Stand vor, auch gesperrt.<br><b>Ladekabel, Wecker, Bluetooth:</b> In „Kurzbefehle“ unter „Automation“ kann FLINK-BOT damit aufgehen. Wie das geht, steht im Handbuch.</div></details>
+      <button class="pmehr" id="p_bis" onclick="bisWechsel()">⏱</button><button class="pmehr" id="p_auto" onclick="autoWechsel()">🔌</button><button class="pmehr" id="p_aptest" onclick="apLos(AP_TEST)">🍏 Apple-Gehirn testen</button><button class="pmehr" onclick="apBauText(this)">📋 Bauanleitung kopieren</button><button class="pmehr" onclick="augenKlemme()">📋 Bildschirmfoto aus der Zwischenablage</button>
+      <div class="kl"><b>Apple-Gehirn:</b> Bauanleitung kopieren, in „Kurzbefehle“ auf + tippen, einsetzen, sichern. Dann hier testen und danach auf „Antworten von Apple einfügen“ tippen.<br><b>Augen:</b> Bildschirm aufnehmen, anhalten, hier „Bildschirm zeigen“ tippen. Die Bilder gehen an Google. Darum nichts Privates und keine Passwörter filmen.<br><b>Kopfhörer:</b> Die Weiter-Taste liest den Stand vor, auch gesperrt.<br><b>Ladekabel, Wecker, Bluetooth:</b> In „Kurzbefehle“ unter „Automation“ kann FLINK-BOT damit aufgehen. Wie das geht, steht im Handbuch.</div></details>
     <details class="pk"><summary>Was ist schon gebaut?</summary><div id="p_liste"></div></details>
     <a class="pmehr" style="text-align:center" href="handbuch.html">📖 Handbuch</a>
     <button class="pmehr" onclick="pult(false)">Alles andere anzeigen</button>
@@ -353,6 +356,7 @@ body.einfach .pro{display:none !important}
 <script src="schleuse.js"></script>
 <script src="mehr.js"></script>
 <script src="dateien.js"></script>
+<script src="pruefer.js"></script>
 <script src="appbau.js"></script>
 <script src="lehren.js"></script>
 <script src="sprache.js"></script>
@@ -363,8 +367,12 @@ body.einfach .pro{display:none !important}
 <script src="forscher-lauf.js"></script>
 <script src="wahl.js"></script>
 <script src="sinn.js"></script>
+<script src="folge.js"></script>
+<script src="netz.js"></script>
+<script src="gedaechtnis.js"></script>
 <script src="dirigent.js"></script>
 <script src="iphone.js"></script>
+<script src="alltag.js"></script>
 <script src="schicht.js"></script>
 <script src="bauer.js"></script>
 <script src="bau-reserve.js"></script>
@@ -373,7 +381,7 @@ body.einfach .pro{display:none !important}
 <script src="trainer/lauf.js"></script>
 <script src="trainer/ui.js"></script>
 <script>
-var VERSION = "7.1 Beta";
+var VERSION = "7.2 Beta";
 var EINFACH = true; try{ EINFACH = JSON.parse(localStorage.getItem("fb_einfach") || "true") !== false; }catch(e){}
 document.body.classList.toggle("einfach", EINFACH);
 var STANDARD_MERK = "- Heißt Atze, ist Projektleiter und kein Techniker. Er erklärt Ideen in eigenen Worten, du setzt sie um.\n- Mag kurze Antworten, ein Schritt nach dem anderen, Links immer vollständig mit https:// und als „Website“.\n- Alles muss kostenlos bleiben (0 Euro). Nichts Bezahltes ohne seine ausdrückliche Zustimmung.\n- Ergebnisse sollen sofort benutzbar sein (fertige Seite oder Datei), nicht Anleitungen zum Selbstbauen.\n- Du sollst ihn so verstehen wie ein enger Mitarbeiter: mitdenken, Lösungen finden, wo keine sind.";
@@ -627,7 +635,7 @@ function frage(c, anh, bot, signal, opt){
     if(i >= modelle.length) return Promise.reject(letzter || new Error("Keine Antwort"));
     var body = {system_instruction: {parts: [{text: opt.system || systemText()}]}, contents: contents, generationConfig: {temperature: opt.temp === undefined ? 0.7 : opt.temp}};
     if(suche) body.tools = [{google_search: {}}];
-    return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelle[i]) + ":streamGenerateContent?alt=sse", {
+    RUFE++; return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelle[i]) + ":streamGenerateContent?alt=sse", {
       method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body: JSON.stringify(body), signal: signal
     }).then(function(r){
       if(!r.ok) return r.text().then(function(t){ var j = {}; try{ j = JSON.parse(t); }catch(e){} var f = new Error((j.error && j.error.message) || ("HTTP " + r.status)); f.status = r.status; throw f; });
@@ -1452,14 +1460,14 @@ function aufHolen(){
     aufDazu((j && j.auftraege || []).filter(function(a){ return a && AUF_NR.test(a.nr || "") && a.text && lies("fb_auf_alt", []).indexOf(a.nr) < 0; }).map(function(a){ return {nr: a.nr, art: String(a.art || "Erledigen").slice(0, 40), von: String(a.von || "Claude").slice(0, 40), text: postGlatt(String(a.text)).slice(0, 6000), stand: "offen", zeit: Date.now()}; }));
   }).catch(function(){});
 }
-function aufEins(a){
+function aufGehirn(a){
   var brief = !!(window.FBSchwarm && FBSchwarm.istBriefing && FBSchwarm.istBriefing(a.art));
-  var prompt = "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\nDu arbeitest hier für eine andere KI. Liefere das fertige Ergebnis auf Deutsch, ohne Rückfragen und ohne Vorrede. Kennzeichne, was du nicht sicher weißt, als ungeprüft.\n\n" + (brief ? FBSchwarm.briefingAuftrag(a.text) : a.text);
+  var prompt = "AUFTRAG VON " + a.von + " (Art: " + a.art + ")\n\n" + (brief ? FBSchwarm.briefingAuftrag(a.text) : a.text);
   var c = {msgs: [{r: "user", t: prompt}]}, bot = {t: "", q: [], stumm: true}, sig = (new AbortController()).signal;
   /* Auftragsarten für andere KIs: die Fachgehirne arbeiten auch für Claude, ChatGPT und Gemini */
-  var fachArt = {recherche: "suche", suche: "suche", app: "app", programm: "code", rechnen: "mathe", kette: "kette", ziel: "ziel", idee: "idee", ideen: "idee"}[String(a.art).trim().toLowerCase()] || "", ohne = function(e){ bot.t = ""; bot.sw = null; bot.q = []; return frageMitErsatz(c, null, bot, sig, {}); };
+  var fachArt = {recherche: "suche", suche: "suche", app: "app", programm: "code", rechnen: "mathe", kette: "kette", ziel: "ziel", idee: "idee", ideen: "idee"}[String(a.art).trim().toLowerCase()] || "", ohne = function(e){ bot.t = ""; bot.sw = null; bot.q = []; return frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP}); };
   if(fachArt) c.msgs = [{r: "user", t: String(a.text)}];
-  var weg = fachArt ? fachLauf(fachArt, c, String(a.text), bot, sig).then(function(){ if(bot.q && bot.q.length) bot.t += "\n\nQuellen:\n" + bot.q.map(function(q, i){ return "[" + (i + 1) + "] " + q.t + " " + q.u; }).join("\n"); if(bot.h) bot.t += "\n\nPrüfung: " + bot.h; }).catch(function(e){ if(/^(app|kette|ziel)$/.test(fachArt)) throw e; return ohne(e); }) : schwarmDa() ? schwarmLauf(c, prompt, bot, sig, false).catch(function(){ bot.t = ""; bot.sw = null; return frageMitErsatz(c, null, bot, sig, {}); }) : frageMitErsatz(c, null, bot, sig, {});
+  var weg = fachArt ? fachLauf(fachArt, c, String(a.text), bot, sig).then(function(){ if(bot.q && bot.q.length) bot.t += "\n\nQuellen:\n" + bot.q.map(function(q, i){ return "[" + (i + 1) + "] " + q.t + " " + q.u; }).join("\n"); if(bot.h) bot.t += "\n\nPrüfung: " + bot.h; }).catch(function(e){ if(/^(app|kette|ziel)$/.test(fachArt)) throw e; return ohne(e); }) : schwarmDa() ? schwarmLauf(c, prompt, bot, sig, false).catch(function(){ bot.t = ""; bot.sw = null; return frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP}); }) : frageMitErsatz(c, null, bot, sig, {system: FBNetz.KNAPP});
   return weg.then(function(){
     if(!bot.t) throw new Error("keine Antwort");
     a.stand = "erledigt"; a.ergebnis = postGlatt(brief ? FBSchwarm.briefingErgebnis(bot.t) : bot.t).slice(0, /^(app|kette|ziel)$/.test(fachArt) ? 80000 : 12000); if(gToken()) a.ablegen = true; a.wer = bot.sw ? "Schwarm" : "ein Gehirn"; a.fertig = Date.now(); delete a.fehler;
@@ -1797,9 +1805,11 @@ function schwarmListe(sig){
 }
 function schwarmJson(r){ if(!r.ok){ var f = new Error("HTTP " + r.status); f.status = r.status; throw f; } return r.json(); }
 /* Ein Gehirn aus dem Schwarm fragen (ohne Strom, mit eigener Zeitgrenze) */
+function tempoBuch(m, ms){ var b = lies("fb_tempo", {}), a = b[m.id]; b[m.id] = Math.round(a ? a * 0.7 + ms * 0.3 : ms); schreib("fb_tempo", b); }
 function schwarmFrage(m, sys, prompt, temp, sig, ms, info){
+  RUFE++;
   info = info || {};
-  var ctl = new AbortController(), uhr = setTimeout(function(){ ctl.abort(); }, ms || 60000), ab = function(){ ctl.abort(); }, p;
+  var ctl = new AbortController(), uhr = setTimeout(function(){ ctl.abort(); }, ms || 60000), ab = function(){ ctl.abort(); }, p, T0 = Date.now();
   if(sig){ if(sig.aborted) ctl.abort(); else sig.addEventListener("abort", ab); }
   var aufr = function(){ clearTimeout(uhr); if(sig) sig.removeEventListener("abort", ab); };
   if(m.anbieter === "gemini"){
@@ -1812,8 +1822,8 @@ function schwarmFrage(m, sys, prompt, temp, sig, ms, info){
     p = fetch(x.base + "/chat/completions", {method: "POST", headers: kopf(x, lies(x.sp, "")), body: JSON.stringify({model: m.modell, messages: [{role: "system", content: sys}, {role: "user", content: prompt}], temperature: temp}), signal: ctl.signal})
       .then(schwarmJson).then(function(j){ info.tok = (j.usage || {}).prompt_tokens || 0; return (((j.choices || [])[0] || {}).message || {}).content || ""; });
   }
-  return p.then(function(t){ aufr(); t = String(t || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim(); if(!t){ var f = new Error("leere Antwort"); f.status = 0; throw f; } return t; }, function(e){
-    aufr();
+  return p.then(function(t){ aufr(); t = String(t || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim(); if(!t){ var f = new Error("leere Antwort"); f.status = 0; throw f; } tempoBuch(m, Date.now() - T0); return t; }, function(e){
+    aufr(); if(!(sig && sig.aborted) && e && e.name === "AbortError") tempoBuch(m, ms || 60000);
     if(sig && sig.aborted){ var a = new Error("abgebrochen"); a.name = "AbortError"; throw a; }
     if(e && e.name === "AbortError"){ var z = new Error("zu langsam"); z.status = 0; throw z; }
     throw e;
@@ -1821,7 +1831,7 @@ function schwarmFrage(m, sys, prompt, temp, sig, ms, info){
 }
 /* Gipfel: drei Gehirne denken gleichzeitig (oder das beste dreimal), eines führt zusammen und prüft. Erfinder: drei Denkrichtungen. */
 function schwarmLauf(c, frageT, bot, sig, erfinder){
-  var art = erfinder ? "idee" : FBSchwarm.art(frageT, FBKern, FBTeam), sys = systemText();
+  var art = erfinder ? "idee" : FBSchwarm.art(frageT, FBKern, FBTeam), sys = bot && bot.stumm ? FBNetz.KNAPP : systemText();
   bot.s = erfinder ? "🐝💡 Der Erfinder-Schwarm sammelt sich …" : "🐝 Der Schwarm sammelt sich …"; MALT = 0; malen(bot);
   return schwarmListe(sig).then(function(liste){
     var buch = lies("fb_schwarm", null), gew = FBSchwarm.waehle(liste, art, buch, {});
@@ -1876,7 +1886,7 @@ function schwer(t){
 function koepfe(c, auftraege, sig, ms){
   return turboFrei().then(function(l){
     if(!l.length) return auftraege.reduce(function(p, a){ return p.then(function(aus){ return einfach(c, a.p, a.sys, sig, a.temp).then(function(b){ aus.push({t: b.t, wer: "Gemini"}); return aus; }, function(e){ if(e && e.name === "AbortError") throw e; return aus; }); }); }, Promise.resolve([]));
-    return Promise.all(auftraege.map(function(a, i){ var v = 0, l2 = FBWahl.ordnen(l, lies("fb_wahl", {}), a.feld || FBWahl.feld(a.sys), a.nicht); return (function los(){ if(v >= l.length || v > 3) return Promise.resolve(null); var m = l2[(i + v++) % l.length]; return schwarmFrage(m, a.sys, a.p, a.temp, sig, ms || 60000).then(function(t){ limitBuch(m); turboGut(m); if(c) c.wer = (c.wer || []).concat([m.id]); return {t: t, wer: FBSchwarm.kurzname(m.id), id: m.id}; }, function(e){ if(e && e.name === "AbortError" && sig && sig.aborted) throw e; turboVoll(m, e); return los(); }); })(); })).then(function(x){ return x.filter(Boolean); });
+    return Promise.all(auftraege.map(function(a, i){ var v = 0, l2 = FBWahl.ordnen(l, lies("fb_wahl", {}), a.feld || FBWahl.feld(a.sys), a.nicht, lies("fb_tempo", {})); return (function los(){ if(v >= l.length || v > 3) return Promise.resolve(null); var m = l2[(i + v++) % l.length]; return schwarmFrage(m, a.sys, a.p, a.temp, sig, ms || 60000).then(function(t){ limitBuch(m); turboGut(m); if(c) c.wer = (c.wer || []).concat([m.id]); return {t: t, wer: FBSchwarm.kurzname(m.id), id: m.id}; }, function(e){ if(e && e.name === "AbortError" && sig && sig.aborted) throw e; turboVoll(m, e); return los(); }); })(); })).then(function(x){ return x.filter(Boolean); });
   }).then(function(x){ if(!x.length) throw new Error("kein Gehirn frei"); return x; });
 }
 function fachLauf(fach, c, t, bot, sig){ return fach === "suche" ? suchGehirn(c, t, bot, sig) : fach === "code" ? codeGehirn(c, t, bot, sig) : fach === "mathe" ? matheGehirn(c, t, bot, sig) : fach === "app" ? appGehirn(c, t, bot, sig) : fach === "kette" ? ketteLauf(c, t, bot, sig) : fach === "ziel" ? zielLauf(c, t, bot, sig) : fach === "idee" ? ideenGehirn(c, t, bot, sig) : schwarmLauf(c, t, bot, sig, false); }
@@ -1891,13 +1901,16 @@ function suchGehirn(c, t, bot, sig){
   fachSagt(bot, "🔎 Das Such-Gehirn überlegt sich Suchwörter …");
   return koepfe(c, [{sys: "Du machst aus Fragen kurze Suchwörter.", p: "Nenne für diese Frage je 2 bis 5 Suchwörter ohne Satzzeichen, genau in zwei Zeilen:\nDE: …\nEN: …\n\nFRAGE: " + frei.slice(0, 500), temp: 0.1}], sig).then(function(x){ return FBFach.woerterAus(x[0].t); }, function(e){ if(sig && sig.aborted) throw e; return {de: "", en: ""}; }).then(function(w){
     var de = w.de || grund, en = w.en || grund, l = FBFach.sucher(t); fachSagt(bot, "🔎 " + l.length + " Suchdienste suchen gleichzeitig …");
-    return Promise.all(l.map(function(s){ return suchHol(s, s.sprache === "en" ? en : de, sig); })).then(function(erg){
+    return Promise.all([Promise.all(l.map(function(s){ return suchHol(s, s.sprache === "en" ? en : de, sig); })), netzSuche(frei, [en, de], sig)]).then(function(beide){ var erg = beide[1].concat(beide[0]); l = l.concat(beide[1]);
       if(sig && sig.aborted){ var ab = new Error("Abbruch"); ab.name = "AbortError"; throw ab; }
       var tr = FBFach.fusion(erg, (de + " " + en).toLowerCase().split(/\s+/), 8), da = erg.filter(function(x){ return !x.aus; }).length;
       bot.q = tr.map(function(x){ return {t: x.t, u: x.u}; }); var fuss = "🔎 Such-Gehirn: " + da + " von " + l.length + " Suchdiensten, " + tr.length + " Treffer";
+      /* Schon Gelesenes kommt dazu, außer bei Fragen nach dem Neuesten */
+      return (FBKern.istAktuell(t) ? Promise.resolve([]) : gedHolen(t)).then(function(ged){ ged = ged.filter(function(g){ return !tr.some(function(x){ return x.u === g.u; }); }).slice(0, 3); if(ged.length){ tr = tr.concat(ged); bot.q = tr.map(function(x){ return {t: x.t, u: x.u}; }); fuss += ", " + ged.length + " aus dem Gedächtnis"; }
       if(!tr.length){ bot.t = FBFach.trefferText(tr); bot.s = fuss; return; }
       fachSagt(bot, "📖 " + tr.length + " Treffer. Liest die besten ganz und sucht die passenden Stellen …");
-      return stellenHolen(tr, t, de + " " + en, sig).then(function(neu){ tr = neu; fachSagt(bot, "✍️ Schreibt die Antwort …"); }).then(function(){ return koepfe(c, [{sys: systemText(), p: FBFach.suchAuftrag(t, tr) + "\n" + FBKern.FREMD_REGEL, temp: 0.2, feld: "lesen"}], sig); }).then(function(x){ bot.s = fuss + ", Antwort von " + x[0].wer; fachSagt(bot, "🔍 Prüft jede Aussage gegen ihre Quelle …"); return belegSicher(x[0].t, tr.map(function(y){ return y.t + "\n" + y.x; }), FBFach.suchAuftrag("", tr), sig, [x[0].id], function(s){ fachSagt(bot, s); }).then(function(r){ bot.t = r.t; bot.h = belegSatz(r.p); bot.q = belegLinks(bot.q, r.p); bot.s = fuss + ", Antwort von " + x[0].wer; }); }).catch(function(e){ if(sig && sig.aborted) throw e; bot.t = FBFach.trefferText(tr.map(function(y){ return Object.assign({}, y, {x: String(y.x || "").slice(0, 300)}); })); bot.s = fuss + " (alle Gehirne voll, darum nur die Treffer)"; });
+      return stellenHolen(tr, t, de + " " + en, sig).then(function(neu){ tr = neu; fachSagt(bot, "✍️ Schreibt die Antwort …"); }).then(function(){ return koepfe(c, [{sys: bot.stumm ? FBNetz.KNAPP : systemText(), p: FBFach.suchAuftrag(t, tr, bot.stumm) + "\n" + FBKern.FREMD_REGEL, temp: 0.2, feld: "lesen"}], sig); }).then(function(x){ bot.s = fuss + ", Antwort von " + x[0].wer; fachSagt(bot, "🔍 Prüft jede Aussage gegen ihre Quelle …"); return belegSicher(x[0].t, tr.map(function(y){ return y.t + "\n" + y.x; }), FBFach.suchAuftrag("", tr), sig, [x[0].id], function(s){ fachSagt(bot, s); }).then(function(r){ bot.t = r.t; bot.h = belegSatz(r.p); bot.q = belegLinks(bot.q, r.p); bot.s = fuss + ", Antwort von " + x[0].wer; }); }).catch(function(e){ if(sig && sig.aborted) throw e; bot.t = FBFach.trefferText(tr.map(function(y){ return Object.assign({}, y, {x: String(y.x || "").slice(0, 300)}); })); bot.s = fuss + " (alle Gehirne voll, darum nur die Treffer)"; });
+      });
     });
   });
 }
@@ -1961,7 +1974,9 @@ function ketteLauf(c, t, bot, sig){
   });
 }
 function matheGehirn(c, t, bot, sig){
-  var k = FBKern.weiche(t, new Date()); if(k){ bot.t = k.antwort; bot.s = "🧮 Vom Code gerechnet, ohne KI"; return Promise.resolve(); }
+  return werkzeug(t).then(function(w){ if(w){ bot.t = w; bot.s = "🧮 Vom Code gerechnet, ohne KI"; return; } return matheKoepfe(c, t, bot, sig); });
+}
+function matheKoepfe(c, t, bot, sig){
   fachSagt(bot, "🧮 Drei Gehirne und Python rechnen getrennt …"); var sys = "Du löst Rechenaufgaben sorgfältig auf Deutsch. Kurzer Rechenweg in höchstens 6 Zeilen. Letzte Zeile genau: ERGEBNIS: und dahinter nur das Ergebnis, mit Einheit wenn nötig.";
   return koepfe(c, [0.1, 0.4, 0.7].map(function(x){ return {sys: sys, p: t, temp: x}; }).concat([{sys: "Schreibe genau einen Python-Codeblock und sonst nichts. Er löst die Aufgabe und gibt am Ende mit print nur das Ergebnis aus. Nur Standardbibliothek, keine Eingaben.", p: t, temp: 0.2, py: 1}]), sig).then(function(l){
     var py = l.filter(function(x){ return FBFach.pythonAus(x.t); })[0], st = l.filter(function(x){ return FBFach.ergebnisAus(x.t); }).map(function(x){ return {wer: x.wer, t: FBFach.ergebnisAus(x.t), weg: x.t}; });
@@ -2227,9 +2242,12 @@ function pultTakt(){
   PB.laeuft = true;
   return pbPlan().then(function(){
     if(navigator.onLine && teilOffen().length) return teilLauf();
+    /* Vorarbeiter: 1. was alles freischaltet, 2. echte Aufträge, 3. was kein Limit kostet, 4. Rezepte und Baupläne, 5. Messlatten nur mit dem, was übrig ist */
+    var wz = werkAlle(); if(wz) return wz;
+    if(!window.__P && navigator.onLine && schwarmDa()){ var zu = etOffen().length ? echtLauf() : null; if(zu) return zu; zu = auftragJetzt(); if(zu) return zu; }
     if(navigator.onLine && !abnDa()) return abnLauf();
-    var bau = bauTakt(t); if(bau) return bau;
-    return planTurbo(t).then(function(ja){ return ja ? undefined : planEinzeln(t); });
+    var bau = bauTakt(t, true); if(bau) return bau;
+    return planTurbo(t).then(function(ja){ return ja ? undefined : bauTakt(t) || planEinzeln(t); });
   }).then(pbNachliefern).then(function(){ PB.laeuft = false;
     if(PB.fertig){ PB.fertig = false; var blieb = $("p_jetzt").textContent; pultAus(blieb); return; } pultZeige(); }, function(){ PB.laeuft = false; pultZeige(); });
 }
@@ -2348,6 +2366,12 @@ function berichtFunk(){
   if(!gToken() || !lies("fb_funk_an", false)) return Promise.resolve(); var tx = pultBericht(), alt = lies("fb_bericht_z", {}); if(alt.v === VERSION && Date.now() - alt.z < 12 * 36e5) return Promise.resolve();
   return funkSchreiben(tx + "\n=== ENDE ===").then(function(){ schreib("fb_bericht_z", {v: VERSION, z: Date.now()}); }, function(){});
 }
+/* Wartende Aufträge gehen vor allem Messen: viele einfache zusammen, sonst einer */
+function auftragJetzt(){
+  var b = bandLauf(); if(b) return b; var a = lies("fb_auftraege", []).filter(function(x){ return x.stand === "offen" && !x.plan && Date.now() > (x.spaeter || 0); })[0]; if(!a) return null;
+  pbJetzt("🔔 Neuer Auftrag von " + a.von + ".", String(a.text).slice(0, 80)); PB.frist = /^ziel$/i.test(a.art) ? 40 * 60000 : /^(app|programm|recherche|kette|idee)$/i.test(a.art) ? 15 * 60000 : 0;
+  return pbLauf(a).then(function(){ PB.frist = 0; PB.wachZ = 0; if(a.stand !== "erledigt"){ var l = lies("fb_auftraege", []); l.forEach(function(x){ if(x.nr === a.nr) x.spaeter = Date.now() + 10 * 60000; }); schreib("fb_auftraege", l); } pbJetzt(a.stand === "erledigt" ? "✅ Auftrag erledigt." : "Auftrag wartet.", a.stand === "erledigt" ? "Das Ergebnis liegt unter 📬 Post." : pbPauseText(a)); });
+}
 function wachModus(){
   belegeZaehlen(); koWieder();
   if(navigator.onLine && (lies("fb_suchdienste", {}).v !== VERSION)){ pbJetzt("🔎 Prüft die Suchdienste.", "Dauert ein paar Sekunden."); return FBFach.probe().then(function(l){ schreib("fb_suchdienste", {v: VERSION, l: l}); PB.letzt = 0; }); }
@@ -2395,6 +2419,7 @@ function pultLos(){
   schreib("fb_auftraege", lies("fb_auftraege", []).map(function(a){ if(a.plan && a.stand === "fehler"){ a.stand = "offen"; a.versuche = 0; } return a; }));
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
   clearInterval(PB.takt); PB.takt = setInterval(pbPuls, 5000); PB.letzt = Date.now();
+  if(!window.__P && teilDa("sinn")) siRuf("lade", {k: "sinn"}, 120000).catch(function(){});
   pultZeige(); pultTakt();
 }
 function pultAus(grund){ PB.an = false; HIRN.stopp = true; if(HIRN.ab) HIRN.ab(); schreib("fb_pult_an", 0); clearInterval(PB.takt); if(!FO.an) tonAus(); if(PB.wach){ try{ PB.wach.release(); }catch(e){} PB.wach = null; } pbJetzt(grund || "Angehalten."); pultZeige(); }
@@ -2411,7 +2436,7 @@ function pultZeige(){
   $("p_bal2").style.width = (mein.length ? Math.round(100 * da / mein.length) : 0) + "%";
   $("p_rest").textContent = BAU.rest === 0 ? "Fertig" : BAU.rest ? "etwa " + (BAU.rest < 90 ? BAU.rest + " Min." : Math.round(BAU.rest / 60) + " Std.") : "wird geschätzt";
   $("p_rest2").textContent = PB.an ? (tonLaeuft() ? "🔒 Läuft. Du kannst das Handy sperren und weglegen." : "Läuft, aber nur bei offenem Bildschirm. Tippe einmal irgendwo hin, dann darfst du sperren.") + (pbBlind().n ? " Gesperrt schon geschafft: " + pbBlind().n + "." : "") : BAU.rest === 0 ? "" : "Steht. Tipp auf „Los“.";
-  $("p_los").textContent = PB.an ? "⏸ Anhalten" : "🧠 Los: Gehirn bauen"; gehirnZeige(); $("p_los").classList.toggle("an", PB.an);
+  $("p_los").textContent = PB.an ? "⏸ Anhalten" : "🧠 Los: Gehirn bauen"; gehirnZeige(); apZeige(); $("p_los").classList.toggle("an", PB.an);
   if("mediaSession" in navigator && window.MediaMetadata && PB.an){ try{ navigator.mediaSession.metadata = new MediaMetadata({title: $("p_jetzt").textContent, artist: "FLINK-BOT · " + da + " von " + mein.length + " Schritten gebaut", artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]}); navigator.mediaSession.playbackState = "playing"; }catch(e){} }
   var kw = kiWartende().length; $("p_ki").style.display = kw ? "block" : "none"; $("p_ki").textContent = "🔎 " + kw + (kw === 1 ? " Auftrag" : " Aufträge") + " im KI-Modus lösen"; kiZeige();
   $("p_google").style.display = gToken() ? "none" : "block";
@@ -2535,7 +2560,7 @@ function turboSchub(t, name, gruppen, fertig){
 /* Eigene Werkzeuge ohne Gehirn: erst der Rechenkern, dann die gebauten Rezepte */
 function werkzeug(p){
   var q = p.replace(/ Nur die Zahl\.$/, ""), k = FBKern.weiche(q, new Date()); if(k) return Promise.resolve(k.antwort);
-  var x = FBBau.LISTE.filter(function(y){ return y.rezept && y.muster.test(q) && bauTeil(y.id); })[0]; return x ? bauRuf(x.id, q).then(function(a){ return typeof a === "string" ? a : ""; }, function(){ return ""; }) : Promise.resolve("");
+  var x = FBBau.LISTE.filter(function(y){ return y.rezept && y.muster.test(q) && (bauTeil(y.id) || (window.FBBauReserve && FBBauReserve[y.id])); })[0]; if(x && !bauTeil(x.id)) return FBBau.lauf(FBBauReserve[x.id], [q], 1500).then(function(r){ var a = r.erg && r.erg[0] && r.erg[0].ok ? r.erg[0].r : ""; return typeof a === "string" ? a : ""; }, function(){ return ""; }); return x ? bauRuf(x.id, q).then(function(a){ return typeof a === "string" ? a : ""; }, function(){ return ""; }) : Promise.resolve("");
 }
 /* A11 Liga: Antworten, die der Code nachprüfen kann, zählen für die Bestenliste. Sie entscheidet, welches Gehirn wann gefragt wird. */
 function ligaBuchen(aufgabe, g, ant, m){
@@ -2544,7 +2569,7 @@ function ligaBuchen(aufgabe, g, ant, m){
 }
 function bauZeit(art, ms){ schreib("fb_bau_zeit", lies("fb_bau_zeit", []).concat([{art: art, ms: ms}]).slice(-40)); }
 /* Ein Schritt der Nacht: erst Bausteine, dann Nachtaufgaben, dann Training. null = nichts mehr zu tun. */
-function bauTakt(t){
+function bauTakt(t, nurBau){
   if(!window.FBBau) return null;
   var zaehl = function(){ t.n++; schreib("fb_plan_tag", t); };
   if(BAU.box === null) return FBBau.lauf("function baustein(e){return e+1}", [1]).then(function(r){ BAU.box = !!(r.erg && r.erg[0].r === 2); }, function(){ BAU.box = false; }).then(function(){ PB.letzt = 0; pbJetzt("Werkstatt ist bereit.", BAU.box ? "" : "Dieser Browser lässt keine sichere Werkstatt zu. Bausteine werden übersprungen."); });
@@ -2575,6 +2600,7 @@ function bauTakt(t){
       return pruefe(code);
     });
   }
+  if(nurBau) return null;
   var na = bauNacht(), a = FBBau.NACHT.filter(function(y){ return !(na[y.id] && na[y.id].bericht); })[0];
   if(a){
     var n = na[a.id] || {d: {}}, s = FBBau.naechsterSchritt(a, n.d), fert = Object.keys(n.d).filter(function(z){ return z.indexOf("t_") !== 0; }).length, sich = function(){ na[a.id] = n; schreib("fb_nacht", na); };
@@ -2674,7 +2700,7 @@ sendenKlick = function(){
   BEF = true; p.then(function(ja){ BEF = false; if(!ja) sendenGrund(); }, function(){ BEF = false; $("feld").value = t; sendenGrund(); });
 };
 var aufEinsGrund = aufEins;
-aufEins = function(a){ var st = lies("fb_stil", ""); if(!st || a.plan) return aufEinsGrund(a); var k = Object.assign({}, a, {text: a.text + "\n\n" + st}); return aufEinsGrund(k).then(function(){ var tx = a.text; Object.assign(a, k); a.text = tx; }); };
+aufEins = function(a){ var st = lies("fb_stil", ""); if(!st || a.plan) return aufEinsGrund(a); var k = Object.assign({}, a, {text: a.text + "\n\n" + st, roh: a.text}); return aufEinsGrund(k).then(function(){ var tx = a.text; Object.assign(a, k); a.text = tx; delete a.roh; }); };
 var einstGrund = einst;
 einst = function(auf){
   einstGrund(auf); if(!auf || !window.FBBau) return; var m = lies("fb_mess", []), g = {}; m.forEach(function(x){ if(FBKern.OHNE_LIMIT.indexOf(x.s) < 0) g[x.s] = 200; });

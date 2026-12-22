@@ -42,6 +42,15 @@ function foVolltext(q){
 /* Offenes Internet: Das Gemini-Gehirn darf mit deinem Schlüssel in Google suchen. Wir nehmen nur die Adressen und lesen die Seiten selbst. Ist das Suchlimit voll, geht es ohne weiter. */
 function foWeb(s, ti){
   if(!schluessel() || (s.webAus || 0) >= 2) return Promise.resolve(); var x = s.teile[ti]; s.zahl.anfragen++;
+  /* Zuerst die freien Suchmaschinen: kostet keine Anfrage an ein Gehirn */
+  return netzSuche(foSicher(x.f), [foSicher(x.en || ""), foSicher(x.de || "")], FO.ab.signal).then(function(l){ var n = 0; l.forEach(function(d){ if(d.treffer.length){ n += d.treffer.length; s.zahl.suchen++; FBForscher.sammeln(s, ti, d.name, d.treffer.map(function(t){ return {t: t.t, u: t.u, x: t.voll, j: t.j, a: "Webseite"}; })); } }); return n ? undefined : foWebAlt(s, ti, x); });
+}
+/* Ein fremdes Gehirn muss jede Aussage des Kapitels mit einer wörtlichen Stelle belegen. Was durchfällt, wird gestrichen */
+function foGegen(s, x){
+  if(x.p.text.length < 120) return Promise.resolve(); var q = []; FBForscher.karten(s, x.i).forEach(function(k){ q[k.q] = (q[k.q] || (s.quellen[k.q].t + "\n" + String(s.quellen[k.q].x || "").slice(0, 1200))) + "\n" + k.z; });
+  return belegPruefung(x.p.text, q, FO.ab && FO.ab.signal, []).then(function(p){ s.zahl.belegt = (s.zahl.belegt || 0) + p.stellen.length; if(!p.mangel.length) return; if(p.mangel.length > p.n * 0.5){ foLog("⚠️ Gegenprüfung zu streng, Kapitel bleibt: " + s.teile[x.i].f.slice(0, 60)); return; } x.p.text = FBSinn.ohne(x.p.text, p.mangel); x.p.gestrichen += p.mangel.length; foLog("🔍 " + p.mangel.length + (p.mangel.length === 1 ? " Aussage" : " Aussagen") + " ohne wörtlichen Beleg gestrichen"); }, function(e){ if(FO.ab && FO.ab.signal.aborted) throw e; });
+}
+function foWebAlt(s, ti, x){
   return Promise.race([einfach({msgs: []}, foSicher(x.f) + "\n\nNutze die Websuche und antworte in 3 Sätzen.", "Du bist ein Rechercheur.", FO.ab.signal, 0.2), new Promise(function(ok){ setTimeout(function(){ ok({q: []}); }, 40000); })]).then(function(b){ if(!(b.q || []).length){ s.webAus = (s.webAus || 0) + 1; return; } s.webAus = 0; s.zahl.suchen++; FBForscher.sammeln(s, ti, "Google-Suche", b.q.map(function(q){ return {t: q.t || q.u, u: q.u, x: "", a: "Webseite"}; })); }, function(){ s.webAus = (s.webAus || 0) + 1; });
 }
 
@@ -83,7 +92,7 @@ var FO_TUN = {
     return foBreite().then(function(n){ off = off.slice(0, n); return foFragen(off.map(function(i){ return FBForscher.kapitelAuftrag(s, i); })); }).then(function(a){
       var nach = []; a.forEach(function(t, k){ if(!t) return; var i = off[k], p = FBForscher.pruefen(t, FBForscher.karten(s, i)); s.kv[i] = (s.kv[i] || 0) + 1; nach.push({i: i, t: t, p: p}); });
       var schlecht = nach.filter(function(x){ return x.p.probleme.length; }), fest = function(x){ if(x.p.text.length < 120) return; s.kapitel[x.i] = x.p.text; s.zahl.gestrichen += x.p.gestrichen; foLog("✍️ Kapitel fertig: " + s.teile[x.i].f.slice(0, 80)); };
-      return (schlecht.length ? foFragen(schlecht.map(function(x){ return FBForscher.kapitelAuftrag(s, x.i, x.p.probleme, x.t); })).then(function(b){ b.forEach(function(t, k){ if(!t) return; var x = schlecht[k], p = FBForscher.pruefen(t, FBForscher.karten(s, x.i)); if(p.text.length > 200 && p.probleme.length <= x.p.probleme.length) x.p = p; }); foLog("🔁 " + schlecht.length + " Kapitel nach Selbstprüfung überarbeitet"); }, function(e){ if(FO.ab.signal.aborted) throw e; }) : Promise.resolve()).then(function(){ nach.forEach(fest); });
+      return (schlecht.length ? foFragen(schlecht.map(function(x){ return FBForscher.kapitelAuftrag(s, x.i, x.p.probleme, x.t); })).then(function(b){ b.forEach(function(t, k){ if(!t) return; var x = schlecht[k], p = FBForscher.pruefen(t, FBForscher.karten(s, x.i)); if(p.text.length > 200 && p.probleme.length <= x.p.probleme.length) x.p = p; }); foLog("🔁 " + schlecht.length + " Kapitel nach Selbstprüfung überarbeitet"); }, function(e){ if(FO.ab.signal.aborted) throw e; }) : Promise.resolve()).then(function(){ return Promise.all(nach.map(function(x){ return foGegen(s, x); })); }).then(function(){ nach.forEach(fest); });
     });
   },
   schluss: function(s){ foLog("📝 Schreibt Kurzfassung und Kernaussagen"); return foFragen([FBForscher.schlussAuftrag(s)], true).then(function(a){ s.schluss = FBForscher.schlussLesen(a[0]); if(!s.schluss.kurz && !(s.sv = (s.sv || 0) + 1, s.sv >= 3)) throw new Error("Die Kurzfassung war unbrauchbar"); s.stufe = "pdf"; }); },

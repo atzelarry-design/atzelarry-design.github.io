@@ -90,7 +90,7 @@
     String(antwort || "").split("\n").forEach(function (z) {
       var m = z.match(/^[\s\-*•]*\[?(?:Quelle\s*)?(\d+)\]?[:.)]?\s*(.+)$/i); if (!m || !nach[m[1]]) return; gesehen[m[1]] = 1; if (/^\W*nichts\W*$/i.test(m[2])) return;
       var p = m[2].split("||"); if (p.length < 2) return; var au = p[0].replace(/\*\*/g, "").trim(), zi = p.slice(1).join(" ").replace(/^[\s„“"'»«]+|[\s„“"'»«]+$/g, ""), q = nach[m[1]];
-      if (au.length < 15 || !R.zitatDa(zi, q.text)) { weg++; return; } var da = R.zahlen(q.text + " " + q.t + " " + (q.j || "")); if (!R.zahlen(au).every(function (n) { return da.indexOf(n) >= 0 || +n <= 3; })) { weg++; return; }
+      if (au.length < 15 || !R.zitatDa(zi, q.text)) { weg++; return; } var da = R.zahlen(q.text + " " + q.t + " " + (q.j || "")); if (!R.zahlen(au).every(function (n) { return da.indexOf(n) >= 0 || +n <= 3; }) || (typeof require !== "undefined" && typeof module !== "undefined" ? require("./pruefer.js") : w.FBPruefer).widerspruch(au, zi)) { weg++; return; }
       aus.push({ q: q.i, ti: ti, a: au.slice(0, 420), z: zi.slice(0, 260) });
     });
     return { karten: aus, verworfen: weg, gelesen: Object.keys(gesehen).length };
