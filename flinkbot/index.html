@@ -2431,6 +2431,7 @@ function tonLaeuft(){ return !!(TON.el && !TON.el.paused); }
 /* Puls: kommt vom Ton und von der Uhr. Prüft Frist und Takt nach echter Uhrzeit, damit eingefrorene Zeitgeber nichts blockieren. */
 function pbPuls(){
   var j = Date.now(); if(!PB.an || j - (PB.puls || 0) < 1000) return; PB.puls = j;
+  try{ if(typeof gfStand==="function" && j - (PB.rep||0) > 60000){ PB.rep = j; gfStand(); } }catch(e){}
   if(PB.laeuft && PB.abbruch && j - PB.seit > (PB.frist || PB_FRIST)){ PB.abbruch(); return; }
   if(!PB.laeuft && j - (PB.letzt || 0) >= (PB.pause > j ? 30000 : 20000)){ PB.letzt = j; pultTakt(); }
 }
@@ -2443,7 +2444,7 @@ function pultLos(){
   PB.an = true; PB.start = Date.now(); PB.pause = 0; PB.pech = 0; HIRN.spaeter = 0; HIRN.pech = 0; HIRN.stopp = false; schreib("fb_pult_an", Date.now()); pbWach(); tonAn();
   schreib("fb_auftraege", lies("fb_auftraege", []).map(function(a){ if(a.plan && a.stand === "fehler"){ a.stand = "offen"; a.versuche = 0; } return a; }));
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
-  clearInterval(PB.takt); PB.takt = setInterval(pbPuls, 5000); PB.letzt = Date.now();
+  clearInterval(PB.takt); PB.takt = setInterval(pbPuls, 5000); PB.letzt = Date.now(); try{ if(typeof gfStand==="function") gfStand(); }catch(e){}
   if(!window.__P && teilDa("sinn")) siRuf("lade", {k: "sinn"}, 120000).catch(function(){});
   pultZeige(); pultTakt();
 }

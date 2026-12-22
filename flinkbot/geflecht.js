@@ -72,18 +72,26 @@ if(typeof cacheLeg === "function"){
   cacheLeg = function(t, bot){
     cacheGf(t, bot);
     try{
-      if(bot && !bot.f && bot.t && bot.t.length > 120 && !/Gehirn im Handy/.test(bot.s || "") && !/nicht erreicht|offline|Fehler/i.test(bot.t.slice(0, 80)))
-        gfMerk("Auftrag „" + String(t).slice(0, 120) + "“ → " + bot.t.replace(/\s*\[[\d,;\s]+\]/g, "").slice(0, 300), "Auftrag");
+      var geprueft = /✓|geprüft|Geprüft/.test(bot.s || "") || (bot.q && bot.q.length > 0) || bot.br === "schwarm";
+      if(bot && !bot.f && bot.t && bot.t.length > 120 && geprueft && !/Gehirn im Handy/.test(bot.s || "") && !FBKern.unsicher(bot.t) && !/nicht erreicht|offline|Fehler/i.test(bot.t.slice(0, 80)))
+        gfMerk("Auftrag „" + String(t).slice(0, 120) + "“ → " + bot.t.replace(/\s*\[[\d,;\s]+\]/g, "").slice(0, 300) + " [geprüft]", "Auftrag");
     }catch(e){}
   };
 }
 
 /* Selbstprüfung: das Handy schreibt seinen Stand in eine eigene Datei im Drive („FLINK-BOT Stand.json“), damit Claude ihn lesen und prüfen kann. Nur lesen von außen, nur diese eine Datei wird geschrieben. */
 var GF_STAND = "FLINK-BOT Stand.json";
+/* Sortiert einen offenen Schritt: braucht er Atzes iPhone, braucht er Zeit zum Messen, oder kann Claude ihn im Code bauen? */
+function gfBraucht(id, name){
+  var t = (id + " " + name).toLowerCase();
+  if(/iphone|kurzbefehl|briefkasten|gerätetest|gerätetest|sperr|wechsel|unterbrech|stopp|rückkehr|rueckkehr|selbstlauf/.test(t)) return "iphone";
+  if(/messlatte|limit|gratis-gehirn|handy-gehirn|handy-schwarm|training|übungss|uebungss|echtbetrieb|probe-auftrag|vergleich|liga|duell|rangliste/.test(t)) return "zeit";
+  return "claude";
+}
 function gfStandText(){
-  var ml = lies("fb_messlatte", null), offen = [];
-  try{ offen = pbSchritte(PB.plan || lies("fb_plan_kopie", null)).filter(function(x){ return x.s === "offen"; }).map(function(x){ return x.id + " " + x.name; }); }catch(e){}
-  return {version: "7.3 Beta", messlatte: ml ? {ok: ml.ok, modell: lies("fb_lokal_mod", "")} : null, baupläne: Object.keys(lies("fb_plan_vor", {})).length, gedaechtnis: lies("fb_geflecht", []).filter(function(x){ return !x.weg; }).length, offen: offen, letzterLauf: lies("fb_plan_tag", null)};
+  var ml = lies("fb_messlatte", null), offen = [], grp = {iphone: [], zeit: [], claude: []};
+  try{ pbSchritte(PB.plan || lies("fb_plan_kopie", null)).filter(function(x){ return x.s === "offen" && !bauKennt(x.id); }).forEach(function(x){ var k = gfBraucht(x.id, x.name); grp[k].push(x.id + " " + x.name); offen.push(x.id); }); }catch(e){}
+  return {version: "7.3 Beta", messlatte: ml ? {ok: ml.ok, modell: lies("fb_lokal_mod", "")} : null, baupläne: Object.keys(lies("fb_plan_vor", {})).length, gedaechtnis: lies("fb_geflecht", []).filter(function(x){ return !x.weg; }).length, offenZahl: offen.length, brauchtIphone: grp.iphone, brauchtZeit: grp.zeit, kannClaude: grp.claude, letzterLauf: lies("fb_plan_tag", null)};
 }
 function gfStand(){
   if(!gToken() || !navigator.onLine) return Promise.resolve(null);
