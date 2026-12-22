@@ -4,6 +4,7 @@
   "use strict";
   var L = {};
   L.ALLE = [
+    { o: ["ki", "erfinder", "forscher"], r: "Prüfen und Erfinden getrennt halten: Belege stufen eine neue Idee ein, sie löschen sie nie. Ohne Studie heißt unerprobt, nicht falsch, und dazu gehört ein kleiner Versuch.", b: "Atze am 22.12.: „Sorg dafür, dass sich das nicht mit neue Lösungswege finden in die Quere kommt“" },
     { o: ["ki", "app"], r: "Kurzbefehle lassen sich am iPhone nicht aus einer Beschreibung erzeugen. Bau sie so klein, dass zwei Aktionen reichen, und führe Atze Schritt für Schritt mit Fotos.", b: "22.12. am iPhone 17 Pro: Hinter + gibt es nur die Aktionssuche. „FLINK Gehirn“ entstand von Hand aus Modell verwenden (Zwischenablage) und In die Zwischenablage kopieren" },
     { o: ["ki", "forscher"], r: "Frei hochgeladene Ablagen (Zenodo) sind keine geprüften Studien. Kennzeichne sie und suche für Zahlen zuerst Übersichtsarbeiten.", b: "Schlaf-Bericht vom 22.12.: Hauptzahl aus einem Schülertest, die große Auswertung Schlaf gegen Wachsein fehlte" },
     { o: ["ki", "erfinder"], r: "Was du nicht kannst oder was nicht klappt: Bau die passende Lösung und lass sie es ab dann für dich erledigen. Sieh zuerst nach, ob es das Werkzeug schon gibt (helfer.js, flink.js, /werk).", b: "Atze am 22.12., zweimal: „Baue für alles was du nicht kannst/was nicht klappt die passende Lösung und lasse es fortan für dich erledigen“" },
