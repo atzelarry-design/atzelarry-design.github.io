@@ -1,6 +1,6 @@
 {
- "stand": "22.12.2026 11:50",
- "jetzt": "Atze: In FLINK-BOT auf „Los“ tippen, Handy sperren und weglegen. Das Handy prüft zuerst alles Gebaute und baut dann im Turbo weiter.",
+ "stand": "22.12.2026 18:20",
+ "jetzt": "Atze: FLINK-BOT öffnen, auf „🤝 Mein Assistent“ tippen und schreiben: „Wo stehen wir im Projekt?“. Unter der Antwort muss „🤝 Assistent“ stehen. Das ist die erste Probe mit einem echten Gehirn.",
  "ziel": "FLINK-BOT – dein eigenes, kostenloses System, das sich im Alltag wie Claude Max anfühlt. Gebaut mit dem Nachbau-Verfahren: beobachten, beschreiben, Stück für Stück neu bauen.",
  "link": {
   "text": "▶ FLINK-BOT öffnen",
@@ -1482,6 +1482,50 @@
      "s": "lauf",
      "p": "repo flinkbot/gedaechtnis.js hat \"var SIRI_BAU2\"",
      "b": "✓ 1/1"
+    }
+   ]
+  },
+  {
+   "id": "AS",
+   "name": "Assistent: ein Gehirn mit Werkzeugen, arbeitet wie die großen Vorbilder (22.12.2026)",
+   "schritte": [
+    {
+     "id": "AS1",
+     "name": "Werkzeug-Schleife: das Gehirn entscheidet selbst und ruft Werkzeuge auf, bis die Aufgabe erledigt ist",
+     "s": "lauf",
+     "p": "repo flinkbot/assistent.js hat \"A.geminiLauf = async function\"; repo flinkbot/tests/assistent.tests.js da",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "AS2",
+     "name": "Werkzeuge: Projektstand, Projekt-Suche, Projekt-Datei, Gedächtnis, Python, Webseite lesen, Websuche",
+     "s": "lauf",
+     "p": "repo flinkbot/assistent.js hat \"projekt_stand\"; repo flinkbot/assistent-ui.js hat \"wz.python\"",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "AS3",
+     "name": "Ganzer Verlauf geht mit, Altes als Zusammenfassung; Modelle kommen aus der Liste des Anbieters",
+     "s": "lauf",
+     "p": "repo flinkbot/assistent.js hat \"A.kontext = function\"; repo flinkbot/assistent.js hat \"A.rangliste = function\"",
+     "b": "✓ 2/2"
+    },
+    {
+     "id": "AS4",
+     "name": "In der App: Knopf „Mein Assistent“, Schalter in den Einstellungen, Rückfall auf den alten Weg",
+     "s": "lauf",
+     "p": "repo flinkbot/index.html hat \"meinAssistent()\"; repo flinkbot/index.html hat \"assistent-ui.js\"; repo flinkbot/sw.js hat \"assistent.js\"",
+     "b": "✓ 3/3"
+    },
+    {
+     "id": "AS5",
+     "name": "Probe mit echtem Gehirn auf dem iPhone (nur Atze kann sie zeigen)",
+     "s": "offen"
+    },
+    {
+     "id": "AS6",
+     "name": "Weitere Werkzeuge anschließen: Drive-Gehirn, große Recherche, Dateien bauen, Team",
+     "s": "offen"
     }
    ]
   },

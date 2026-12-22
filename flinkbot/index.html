@@ -181,7 +181,7 @@ body.einfach .pro{display:none !important}
 
 <div id="schleier" onclick="seite(false)"></div>
 <div id="seite">
-  <button class="gross neu" onclick="neuerChat()">✎ Neu</button><button class="gross" onclick="hausOffen()">🏠 Drive-Gehirn</button><button class="gross neu" onclick="weiterReden()">🤝 Weiter wie mit Claude</button>
+  <button class="gross neu" onclick="neuerChat()">✎ Neu</button><button class="gross" onclick="hausOffen()">🏠 Drive-Gehirn</button><button class="gross neu" onclick="meinAssistent()">🤝 Mein Assistent</button>
   <div class="kl">Gespräche</div>
   <div id="chats"></div>
   <button class="gross" onclick="seiten(true)">🗂 Meine Werke</button>
@@ -221,6 +221,7 @@ body.einfach .pro{display:none !important}
     <input type="text" id="name" autocomplete="off">
     <div class="zeile"><input type="checkbox" id="werkstatt"><span>Alle Werkzeuge einblenden (Team, Selbst-Update, Änderungswunsch und mehr)</span></div>
     <div class="pro">
+    <div class="zeile"><input type="checkbox" id="as_an"><span>🤝 Assistent: ein Gehirn mit Werkzeugen, das selbst entscheidet (Projektstand, Websuche, Python, Gedächtnis, Webseiten). Aus = wie bisher</span></div>
     <div class="zeile"><input type="checkbox" id="suche"><span>Websuche benutzen (für aktuelle Fragen)</span></div>
     <label for="modus">Antwort prüfen</label>
     <div class="kl">Gründlich: FLINK-BOT lässt jede Antwort von einem Prüfer kontrollieren und verbessert sie. Dauert länger, braucht mehr vom kostenlosen Tageslimit.</div>
@@ -321,6 +322,7 @@ body.einfach .pro{display:none !important}
 <div class="ov pult" id="ov_pult">
   <div class="okopf"><b>FLINK-BOT</b></div>
   <div class="inh">
+    <button class="plos" onclick="meinAssistent()" style="margin-bottom:10px">🤝 Mein Assistent</button>
     <button class="plos" id="p_los" onclick="pultLos()">🧠 Los: Gehirn bauen</button>
     <div class="pk"><div class="kl2">Jetzt</div><div style="font-size:17px;font-weight:600;margin-top:4px" id="p_jetzt">Bereit.</div><div class="kl" id="p_jetzt2"></div><div class="kl" id="p_hirn"></div></div>
     <div class="pk"><div class="kl2">Das Gehirn</div><div class="gz" id="p_gehirn0">–</div><div id="p_gehirn"></div></div>
@@ -377,6 +379,7 @@ body.einfach .pro{display:none !important}
 <script src="schwarm.js"></script>
 <script src="sammlung.js"></script>
 <script src="schleuse.js"></script>
+<script src="assistent.js"></script>
 <script src="mehr.js"></script>
 <script src="dateien.js"></script>
 <script src="pruefer.js"></script>
@@ -609,11 +612,11 @@ function chip(b){ $("feld").value = b.textContent + ": "; $("feld").focus(); }
 function schluessel(){ return lies("fb_key", "") || lies("rt_key", ""); }
 function einst(auf){
   seite(false);
-  if(auf){ $("sperr").value = lies("fb_sperr", ""); umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", "Atze"); $("werkstatt").checked = !EINFACH; $("schwarmauto").checked = lies("fb_schwarm_an", true); schwarmZeige(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
+  if(auf){ $("sperr").value = lies("fb_sperr", ""); umbauZeige(); teamZeige(); $("teamauto").checked = lies("fb_team_auto", true); $("rat").checked = lies("fb_rat", false); lernZeige(); $("messinfo").textContent = messText(); $("sparen").checked = lies("fb_sparen", true); $("as_an").checked = lies("fb_as", true) !== false; $("lokal").checked = lies("fb_lokal", false); skillZeige(); EXTRA.forEach(function(x){ $(x.feld).value = lies(x.sp, ""); }); $("verbinfo").textContent = ""; $("key").value = schluessel(); $("name").value = lies("fb_name", "Atze"); $("werkstatt").checked = !EINFACH; $("schwarmauto").checked = lies("fb_schwarm_an", true); schwarmZeige(); $("merk").value = lies("fb_merk", ""); $("suche").checked = lies("fb_suche2", true); $("modus").value = lies("fb_modus", "auto"); $("einstinfo").textContent = ""; }
   $("ov_einst").classList.toggle("offen", auf);
 }
 function einstSpeichern(){
-  schreib("fb_sperr", $("sperr").value.slice(0, 4000)); schreib("fb_key", $("key").value.trim()); schreib("fb_schwarm_an", $("schwarmauto").checked); SCHWARM = null; schreib("fb_schwarm_liste", null); schreib("fb_name", $("name").value.trim().slice(0, 30)); EINFACH = !$("werkstatt").checked; schreib("fb_einfach", EINFACH); document.body.classList.toggle("einfach", EINFACH); zeige(); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
+  schreib("fb_sperr", $("sperr").value.slice(0, 4000)); schreib("fb_key", $("key").value.trim()); schreib("fb_as", $("as_an").checked); schreib("fb_schwarm_an", $("schwarmauto").checked); SCHWARM = null; schreib("fb_schwarm_liste", null); schreib("fb_name", $("name").value.trim().slice(0, 30)); EINFACH = !$("werkstatt").checked; schreib("fb_einfach", EINFACH); document.body.classList.toggle("einfach", EINFACH); zeige(); EXTRA.forEach(function(x){ schreib(x.sp, $(x.feld).value.trim()); }); MODCACHE = {}; schreib("fb_lokal", $("lokal").checked); schreib("fb_sparen", $("sparen").checked); schreib("fb_team_auto", $("teamauto").checked); schreib("fb_rat", $("rat").checked); schreib("fb_merk", $("merk").value.trim()); schreib("fb_suche2", $("suche").checked); schreib("fb_modus", $("modus").value);
   $("einstinfo").textContent = "Gespeichert ✓"; setTimeout(function(){ einst(false); }, 500);
 }
 
@@ -2137,6 +2140,7 @@ function sendenKlick(){
   if(!sm && !anh && !link && !treffer && navigator.onLine && schwarmDa()) fach = FBFach.wahl(t); if(anh && anh.text && (fach === "daten" || (!sm && /\.(csv|tsv|xlsx|xlsm)$/i.test(anh.name || "") && FBKoennen.tabelle(anh.text)))) fach = "daten"; else if((anh && fach !== "daten") || (!nurText.trim() && fach !== "daten")) fach = "";
   if(!fach && !sm && !anh && !link && !treffer && navigator.onLine && schwarmDa() && FBKern.istAktuell(t) && lies("fb_such_aus", "") === new Date().toISOString().slice(0, 10)) fach = "suche";
   if(googleAn() && !sm && !anh && !link){ fach = ""; istRech = istTief = schwarmIdee = schwarmSchwer = false; treffer = null; bot.s = "🌐 Google-KI sucht …"; malen(bot); lauf = googleLauf(c, bot, sig); }
+  else if(typeof asKann === "function" && asKann() && !sm && !istLotse){ fach = ""; treffer = null; lauf = asLauf(c, anh, bot, sig).catch(function(e){ if(e && e.name === "AbortError") throw e; bot.t = ""; bot.q = []; bot.as = 0; bot.s = "🤝 Der Assistent kam nicht durch (" + String(e && e.message || e).slice(0, 80) + "), ein einzelnes Gehirn antwortet …"; MALT = 0; malen(bot); return frageMitErsatz(c, anh, bot, sig); }); }
   else if(treffer){ bot.t = treffer.t; bot.q = treffer.q; bot.s = "Aus dem Speicher (gleiche Frage in den letzten 24 Stunden, spart Tageslimit)"; lauf = Promise.resolve(); }
   else if(fach) lauf = (fach === "daten" ? datenGehirn(c, sm ? sm[2] : t, bot, sig, anh) : fachLauf(fach, c, nurText, bot, sig)).catch(function(e){ if(e && e.name === "AbortError") throw e; if(fach === "bau"){ bot.t = "🏗 Der Baumeister kam nicht durch: " + String(e && e.message || e).slice(0, 200); bot.q = []; bot.s = "🏗 Baumeister"; return; } bot.t = ""; bot.q = []; bot.s = "Das Fachgehirn ist gerade voll, ein einzelnes Gehirn antwortet …"; MALT = 0; malen(bot); return frageMitErsatz(c, fach === "daten" ? anh : null, bot, sig); });
   else if(istRech) lauf = recherche(c, nurText, bot, sig);
@@ -2165,7 +2169,7 @@ function sendenKlick(){
       if(istStark && NOCHMAL && !bot.f && bot.t){ schreib("fb_lernbuch", FBKern.lernNeu(lies("fb_lernbuch", []), {a: "korrektur", f: NOCHMAL.frage, t: "Falsch war: »" + String(NOCHMAL.falsch).slice(0, 140) + "«. Richtig laut starkem Gehirn: " + bot.t.slice(0, 330)})); bot.h = "📒 Gelernt: Das Handy-Gehirn kennt jetzt die richtige Antwort."; NOCHMAL = null; }
     });
   }
-  lauf.then(function(){ if(istRech || istTief || istTeam || treffer || bot.vh || bot.br === "schwarm") return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
+  lauf.then(function(){ if(istRech || istTief || istTeam || treffer || bot.vh || bot.as || bot.br === "schwarm") return; if(!anh && schwer(t) && bot.t.length > 3) return pruefDurchlauf(c, bot, sig); }).catch(function(e){
     if(e.name === "AbortError"){ if(!bot.t) bot.t = "(abgebrochen)"; return; }
     if(bot.t) bot.t += "\n\n(Die Antwort wurde unterbrochen.)"; else { bot.t = fehlerText(e); bot.f = true; var fz = lies("fb_fehlerzahl", {}), fk = String(e && e.status || 0); fz[fk] = (fz[fk] || 0) + 1; schreib("fb_fehlerzahl", fz); bot.ue = !!(e && (e.status === 429 || e.status >= 500)); }
   }).then(function(){ if(istLotse && !bot.f) return lotseMalen(bot, anh); }).then(function(){
@@ -2794,6 +2798,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 <script src="pakete.js"></script>
 <script src="geflecht.js"></script>
 <script src="uebergabe.js"></script>
+<script src="assistent-ui.js"></script>
 <button id="still" onclick="stimmeStopp()" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:9999;padding:12px 20px;border-radius:24px;border:1px solid var(--r);background:var(--k2);color:var(--t);font-size:16px">🔇 Vorlesen stoppen</button>
 <script>
 function stimmeStopp(){ vorlesenStopp(); if(typeof SP !== "undefined" && SP.an) spAus(); $("still").style.display = "none"; }

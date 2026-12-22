@@ -1,6 +1,6 @@
 {
  "projekt": "FLINK-BOT",
- "stand": "2026-12-21T21:06+01:00",
+ "stand": "2026-12-22T18:20+01:00",
  "version": "7.3 Beta",
  "url": "https://atzelarry-design.github.io/flinkbot/",
  "zeitraum": {
@@ -69,7 +69,9 @@
   "trainer_browser": "Chrome im iPhone-Format, lokal und gegen die echte Website: Training, Wechsel, Gegenprobe, Schummler-Test 9/9, Selbstlauf bis zur Ruhe (21.12. 17:57)",
   "gesamttest_labor": "206/206",
   "mehr": "19/19",
-  "bauer": "68/68"
+  "bauer": "68/68",
+  "assistent": "21/21 (Anbieter nachgestellt)",
+  "assistent_browser": "Chrome im iPhone-Format, Anbieter nachgestellt: Projektstand, Merken, Python echt im Handy-Worker (168 Primzahlen unter 1000), gesperrter Pfad, Limit-Rückfall, Schalter aus, Neuladen (22.12. 18:10)"
  },
  "plan": {
   "vom_morgen": {
@@ -107,7 +109,8 @@
   "cloud_kette_mit_echten_schluesseln(gemini_429,kein_openrouter_key)",
   "selbstupdate_team_umbau_mit_echten_gehirnen",
   "schleuse_auf_iphone",
-  "ab_flinkbot_seite(5_fehlt)"
+  "ab_flinkbot_seite(5_fehlt)",
+  "assistent_mit_echtem_gehirn(werkzeug_aufrufe_bei_gemini_gratis,iphone)"
  ],
  "ziel": "wie Claude Max fuer 0 EUR",
  "ziel_erreicht": false,
@@ -147,5 +150,6 @@
   "speicher_gb": 12,
   "kein": "iPhone 7",
   "belegt": "Gesperrt weiterarbeiten mit Ton klappt (18-mal belegt). Handy-Gehirn nur bei offenem Bildschirm."
- }
+ },
+ "assistent": "Ein Gehirn mit Werkzeugen (assistent.js): entscheidet selbst, ruft Projektstand, Projekt-Suche, Projekt-Datei, Gedächtnis, Python, Webseite und Websuche in einer Schleife auf, ganzer Verlauf geht mit. Knopf „Mein Assistent“. Bisher nur mit nachgestellten Anbietern geprüft."
 }
