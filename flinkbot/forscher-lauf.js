@@ -67,8 +67,11 @@ var FO_TUN = {
     return foBreite().then(function(n){
       var st = s.stapel.slice(0, n);
       return Promise.all(st.map(function(b){ return Promise.all(b.q.map(function(i){ return foVolltext(s.quellen[i]).then(function(t){ var x = s.teile[b.ti]; return {i: i, nr: i + 1, t: s.quellen[i].t, j: s.quellen[i].j, text: FBForscher.stellen(t, x.f + " " + x.de + " " + x.en, 2800, FO_BM)}; }); })); })).then(function(mat){
+        /* Quellen ohne lesbaren Text zählen nicht als gelesen und kosten keine Anfrage */
+        mat = mat.map(function(l){ return l.filter(function(x){ return x.text.length > 120; }); }); s.stapel = s.stapel.filter(function(b){ var k = st.indexOf(b); return k < 0 || mat[k].length; });
+        st = st.filter(function(b, k){ return mat[k].length; }); mat = mat.filter(function(l){ return l.length; }); if(!mat.length) return;
         return foFragen(mat.map(function(l, k){ return FBForscher.kartenAuftrag(s.teile[st[k].ti].f, l); })).then(function(a){
-          var weg = []; a.forEach(function(t, k){ if(t === null) return; var r = FBForscher.kartenLesen(t, mat[k], st[k].ti); if(!r.gelesen && st[k].v++ < 1) return; weg.push(st[k]); s.karten = s.karten.concat(r.karten); s.zahl.gelesen += st[k].q.length; s.zahl.verworfen += r.verworfen; foLog("📖 " + st[k].q.length + " Quellen gelesen, " + r.karten.length + " Belege geprüft" + (r.verworfen ? ", " + r.verworfen + " verworfen" : "")); });
+          var weg = []; a.forEach(function(t, k){ if(t === null) return; var r = FBForscher.kartenLesen(t, mat[k], st[k].ti); if(!r.gelesen && st[k].v++ < 1) return; weg.push(st[k]); s.karten = s.karten.concat(r.karten); s.zahl.gelesen += mat[k].length; s.zahl.verworfen += r.verworfen; foLog("📖 " + mat[k].length + " Quellen gelesen, " + r.karten.length + " Belege geprüft" + (r.verworfen ? ", " + r.verworfen + " verworfen" : "")); });
           s.stapel = s.stapel.filter(function(b){ return weg.indexOf(b) < 0; });
         });
       });
