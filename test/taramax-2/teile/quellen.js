@@ -288,29 +288,44 @@ var HWQ = (function () {
     var b = it.biblio || {}, o = ((it.primary_location || {}).source || {}), doi = String(it.doi || "").replace(/^https?:\/\/doi\.org\//i, "").toLowerCase(), wort = [], k, i, inv = it.abstract_inverted_index || {}, frei = (it.open_access || {}).oa_url || "";
     for (k in inv) { for (i = 0; i < inv[k].length; i++) { wort[inv[k][i]] = k; } }
     var typ = it.type === "book" ? "buch" : it.type === "book-chapter" ? "kapitel" : "zeitschrift", t = sauber(it.title), u = "", d = t.indexOf(": "); if (d > 0) { u = t.slice(d + 2); t = t.slice(0, d); }
-    var q = { typ: typ, typRoh: it.type || "", autoren: (it.authorships || []).slice(0, 12).map(function (a) { return nameDrehen(sauber((a.author || {}).display_name)); }).filter(Boolean), institution: "", jahr: it.publication_year || "", titel: t, untertitel: u, zeitschrift: typ === "zeitschrift" ? sauber(o.display_name) : "", sammelband: typ === "kapitel" ? sauber(o.display_name) : "", herausgeber: [], jahrgang: sauber(b.volume), heft: sauber(b.issue), seiten: b.first_page ? b.first_page + (b.last_page && b.last_page !== b.first_page ? "-" + b.last_page : "") : "", doi: doi, verlag: "", ort: "", isbn: "", url: it.doi || it.id || "", kurzfassung: sauber(wort.join(" ")).slice(0, 2500), score: 0, frei: /^https:/.test(frei) ? frei : "", hinweise: [], geprueft: { dienst: "OpenAlex", datum: heute() } };
+    var q = { typ: typ, typRoh: it.type || "", autoren: (it.authorships || []).slice(0, 12).map(function (a) { return nameDrehen(sauber((a.author || {}).display_name)); }).filter(Boolean), institution: "", jahr: it.publication_year || "", titel: t, untertitel: u, zeitschrift: typ === "zeitschrift" ? sauber(o.display_name) : "", sammelband: typ === "kapitel" ? sauber(o.display_name) : "", herausgeber: [], jahrgang: sauber(b.volume), heft: sauber(b.issue), seiten: b.first_page ? b.first_page + (b.last_page && b.last_page !== b.first_page ? "-" + b.last_page : "") : "", doi: doi, verlag: "", ort: "", isbn: "", url: it.doi || it.id || "", kurzfassung: sauber(wort.join(" ")).slice(0, 2500), score: 0, zugang: it.open_access && it.open_access.is_oa !== undefined ? (it.open_access.is_oa ? "frei" : "kosten") : "", frei: /^https:/.test(frei) ? frei : it.open_access && it.open_access.is_oa && doi ? "https://doi.org/" + doi : "", hinweise: [], geprueft: { dienst: "OpenAlex", datum: heute() } };
     if (!doi) { q.hinweise.push("Ohne DOI – Angaben im Original nachsehen."); } if (typ !== "zeitschrift") { q.hinweise.push("Verlag und Ort fehlen im Datensatz – im Buch nachsehen."); } return q;
   }
-  function openAlex(suche, n) { return holen("https://api.openalex.org/works?per-page=" + (n || 6) + "&select=id,doi,title,type,publication_year,authorships,biblio,primary_location,open_access,abstract_inverted_index&search=" + encodeURIComponent(String(suche).slice(0, 200))).then(function (j) { return (j.results || []).map(ausOpenAlex); }); }
-  function recherche(suchen, n) {
+  var OA_FELD = "&select=id,doi,title,type,publication_year,authorships,biblio,primary_location,open_access,abstract_inverted_index";
+  /* Kostet das Geld? OpenAlex weiss zu fast jeder DOI, ob es eine kostenlose Fassung gibt. Ergaenzt auch fehlende Kurzfassungen. */
+  function zugangPruefen(l) {
+    l = l.filter(function (q) { return q.doi && !/[|,]/.test(q.doi); }).slice(0, 40); if (!l.length) { return Promise.resolve(l); }
+    return holen("https://api.openalex.org/works?per-page=50" + OA_FELD + "&filter=doi:" + encodeURIComponent(l.map(function (q) { return q.doi; }).join("|"))).then(function (j) {
+      var da = {}; (j.results || []).map(ausOpenAlex).forEach(function (x) { if (x.doi) { da[x.doi] = x; } });
+      l.forEach(function (q) { var x = da[String(q.doi).toLowerCase()]; if (!x) { return; } q.zugang = x.zugang; if (x.frei) { q.frei = x.frei; } if (!q.kurzfassung) { q.kurzfassung = x.kurzfassung; } }); return l;
+    });
+  }
+  function openAlex(suche, n, nurFrei) { return holen("https://api.openalex.org/works?per-page=" + (n || 6) + OA_FELD + (nurFrei ? "&filter=is_oa:true" : "") + "&search=" + encodeURIComponent(String(suche).slice(0, 200))).then(function (j) { return (j.results || []).map(ausOpenAlex); }); }
+  /* o.frei = nur, was man kostenlos ganz lesen kann. Ohne Angabe gilt die Einstellung der Person (api.nurFrei). */
+  function recherche(suchen, n, o) {
+    var nurFrei = o && o.frei !== undefined ? !!o.frei : !!(api.nurFrei && api.nurFrei());
     var alle = [], gesehen = {}, i = 0, fehlerText = "", crGut = 0;
     /* Treffer aus OpenAlex einsortieren: Bekanntes ergaenzen (freier Volltext, Kurzfassung), Neues aufnehmen */
     function ausOpenAlex(l) {
-      l.forEach(function (q, k) { var key = q.doi || norm(q.titel), da = null; if (!q.titel) { return; } if (gesehen[key]) { alle.forEach(function (x) { if ((x.doi || norm(x.titel)) === key) { da = x; } }); if (da && q.frei) { da.frei = q.frei; } if (da && !da.kurzfassung) { da.kurzfassung = q.kurzfassung; } if (da) { da.rang += 0.3; } return; } gesehen[key] = true; q.rang = 0.75 - k * 0.06 + (q.kurzfassung ? 0.2 : 0) + (q.autoren.length ? 0 : -0.4); alle.push(q); });
+      l.forEach(function (q, k) { var key = q.doi || norm(q.titel), da = null; if (!q.titel) { return; } if (gesehen[key]) { alle.forEach(function (x) { if ((x.doi || norm(x.titel)) === key) { da = x; } }); if (da && q.frei) { da.frei = q.frei; } if (da && q.zugang) { da.zugang = q.zugang; } if (da && !da.kurzfassung) { da.kurzfassung = q.kurzfassung; } if (da) { da.rang += 0.3; } return; } gesehen[key] = true; q.rang = 0.75 - k * 0.06 + (q.kurzfassung ? 0.2 : 0) + (q.autoren.length ? 0 : -0.4); alle.push(q); });
     }
     return new Promise(function (fertig, abbruch) {
       function ende() {
         if (!alle.length && fehlerText) { abbruch(fehler("netz", fehlerText)); return; }
-        alle.sort(function (a, b) { return b.rang - a.rang; }); fertig(alle.slice(0, n || 8));
+        var ohne = alle.filter(function (q) { return q.doi && !q.zugang; });
+        (ohne.length ? zugangPruefen(ohne).then(null, function (e) { if (!fehlerText) { fehlerText = e.message; } }) : Promise.resolve()).then(function () {
+          if (nurFrei) { var vorher = alle.length; alle = alle.filter(function (q) { return q.zugang === "frei"; }); if (!alle.length && vorher && fehlerText) { abbruch(fehler("netz", "Ob etwas kostenlos ist, kann ich gerade nicht prüfen. Versuch es gleich noch einmal.")); return; } }
+          var titel = {}; alle.sort(function (a, b) { return b.rang - a.rang; }); fertig(alle.filter(function (q) { var k = norm(q.titel) + "|" + nachname(q.autoren[0]); if (titel[k]) { return false; } titel[k] = 1; return true; }).slice(0, n || 8));          // dieselbe Arbeit in zwei Auflagen nur einmal
+        });
       }
       function weiter() {
         if (i >= suchen.length) {
           /* OpenAlex wird immer gefragt. Hat Crossref gar nicht geantwortet (23.12.2026 erlebt: Crossref langsam, OpenAlex schnell),
              traegt OpenAlex die Suche allein, dann mit allen Suchworten. Frueher brach die ganze Suche ab. */
-          var worte = crGut ? suchen.slice(0, 2) : suchen.slice(0, 3), j = 0, oaGut = 0;
+          var worte = crGut && !nurFrei ? suchen.slice(0, 2) : suchen.slice(0, 3), j = 0, oaGut = 0;
           (function naechstes() {
             if (j >= worte.length) { ende(); return; }
-            openAlex(worte[j], crGut ? 6 : 8).then(function (l) { oaGut++; ausOpenAlex(l); }, function (e) { if (!fehlerText) { fehlerText = e.message; } if (!oaGut) { j = worte.length; } }).then(function () { j++; setTimeout(naechstes, 120); });
+            openAlex(worte[j], nurFrei ? 12 : crGut ? 6 : 8, nurFrei).then(function (l) { oaGut++; ausOpenAlex(l); }, function (e) { if (!fehlerText) { fehlerText = e.message; } if (!oaGut) { j = worte.length; } }).then(function () { j++; setTimeout(naechstes, 120); });
           })();
           return;
         }
@@ -413,7 +428,7 @@ var HWQ = (function () {
 
   return { api: api, erkenne: erkenne, doiAusText: doiAusText, isbnAusText: isbnAusText, ausCrossref: ausCrossref, crossrefAngabe: crossrefAngabe,
     crossrefThema: crossrefThema, doiSuche: doiSuche, isbnSuche: isbnSuche, wikipedia: wikipedia, vergleich: vergleich, pruefeEintrag: pruefeEintrag,
-    listeTeilen: listeTeilen, listePruefen: listePruefen, suchbegriffe: suchbegriffe, recherche: recherche, trefferBlock: trefferBlock,
+    listeTeilen: listeTeilen, listePruefen: listePruefen, suchbegriffe: suchbegriffe, recherche: recherche, zugangPruefen: zugangPruefen, trefferBlock: trefferBlock,
     belegPruefung: belegPruefung, autorJahr: autorJahr, doisAusText: doisAusText, nennungen: nennungen, kurzAutoren: kurzAutoren, sauber: sauber, norm: norm };
 })();
 if (typeof module !== "undefined") { module.exports = HWQ; }

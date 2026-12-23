@@ -9,7 +9,7 @@
   var downloads = null, dbDoc = null, dbGelesen = false, dbSchreibt = false, dbWartet = false;
   var main = document.getElementById("main");
   var F = { modus: "auto", zwang: "", mitProjekt: true, verlauf: [], laeuft: false, status: "", stopp: null, entwurf: "", zustimmung: false, kern: null, thema: "", angeboten: [] };
-  var QS = { reiter: "pruefen", eingabe: "", erg: null, laeuft: false, liste: "", listeErg: null, listeLaeuft: false, fort: "" };
+  var QS = { reiter: "suchen", such: "", treffer: null, sucht: false, suchFehler: "", dazu: {}, eingabe: "", erg: null, laeuft: false, liste: "", listeErg: null, listeLaeuft: false, fort: "" };
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
@@ -1587,7 +1587,7 @@
   function zeigeAblauf(art, thema, satz, vonIhm) { var a = AB.neu(art, { thema: thema }); F.offen = true; if (vonIhm) { F.verlauf.push({ role: "user", content: vonIhm }); } F.verlauf.push({ role: "assistant", content: satz, meta: { wissen: true, nurAblauf: true, ablauf: a } }); F.warte = { art: "ja", tat: { id: "ablauf", ablauf: a } }; F.entwurf = ""; zeichneChat(); return a; }
   function faehigkeiten() {
     var ta = document.getElementById("f-frage"), t = trim(ta ? ta.value : F.entwurf || "");
-    blatt("Was soll ich machen?", AB.ARTEN.map(function (x) { return { titel: x[1], tun: function () { zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }).concat([{ titel: "Vorlesung mitschreiben", tun: function () { schliesseChat(); location.hash = "#lernen"; } }]));
+    blatt("Was soll ich machen?", AB.ARTEN.map(function (x) { return { titel: x[1], tun: function () { zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }));
   }
   /* Ein „Soll ich …?“ wurde beantwortet, getippt oder geschrieben */
   function tatUrteil(t, ja) {
@@ -1932,7 +1932,7 @@
       var profil = daten().profil.profil_id, liste = el("ol", { "class": "treffer" });
       meta.treffer.forEach(function (q) {
         var zeile = [el("span", { text: HW.text(HW.vollbeleg(q, profil)) + " " })];
-        if (!q.doi && q.url && /^https:\/\//.test(q.url)) { zeile.push(el("a", { href: q.url, target: "_blank", rel: "noopener", text: "Fundstelle" })); zeile.push(document.createTextNode(" ")); }
+        zeile.push(QK.fuss(q));
         zeile.push(knopf("In die Zitierhilfe", function () { uebernimm(q); location.hash = "#quellen"; }, "klein"));
         liste.appendChild(el("li", {}, zeile));
       });
@@ -2037,10 +2037,34 @@
     }
     return el("div", { "class": "verbindung" }, teile);
   }
+  /* Suchen: Woerter rein, echte Quellen raus. Jede mit Preis und deutscher Zusammenfassung. */
+  function quellenSuche() {
+    if (!datenbank()) { return [el("p", { text: "Hier kann ich nicht im Internet suchen." })]; }
+    function los() {
+      var t = wert("qs-such"); if (!t) { fokus("qs-such"); return; } QS.such = t; QS.sucht = true; QS.treffer = null; QS.suchFehler = ""; QS.dazu = {}; zeichne(true);
+      (HWK.kandidaten().length ? suchbegriffeKI(t, [], null).then(null, function () { return null; }) : Promise.resolve(null)).then(function (sb) { return HWQ.recherche(sb && sb.length ? sb : [HWQ.suchbegriffe(t) || t], 10); })
+        .then(function (l) { QS.treffer = l; }, function (e) { QS.suchFehler = fehlerText(e); }).then(function () { QS.sucht = false; if (seite() === "quellen") { zeichne(true); } });
+    }
+    var a = LR.daten().arbeiten.filter(function (x) { return HWA.schritt(x)[0] !== "fertig"; })[0] || LR.daten().arbeiten[0], out = [el("div", { "class": "karte" }, [
+      feld("qs-such", "Wozu suchst du etwas?", "", { wert: QS.such, placeholder: "z. B. Bienen in der Stadt", enterkeyhint: "search", merke: function (v) { QS.such = v; } }), QK.wahl(function () { if (QS.treffer || QS.suchFehler) { los(); } else { zeichne(true); } }), knopf(QS.sucht ? "Sucht …" : "Suchen", los, "haupt", QS.sucht)])];
+    out[0].addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && e.target.id === "qs-such" && !QS.sucht) { e.preventDefault(); los(); } });
+    if (QS.suchFehler) { out.push(el("p", { "class": "fehler-text", role: "alert", text: QS.suchFehler })); }
+    if (QS.treffer && !QS.treffer.length) { out.push(el("p", { id: "qs-nichts", text: nurFrei() ? "Kostenlos lesbar habe ich dazu nichts gefunden. Probier andere Wörter oder tippe auf „Alle Quellen“." : "Dazu habe ich nichts gefunden. Probier andere Wörter." })); }
+    (QS.treffer || []).forEach(function (q, i) {
+      var da = QS.dazu[i] || a && a.quellen.some(function (x) { return (x.doi || x.titel) === (q.doi || q.titel) && x.an; });
+      out.push(el("div", { "class": "karte q-treffer" }, [el("strong", { "class": "block", text: q.titel + (q.untertitel ? ": " + q.untertitel : "") }), el("span", { "class": "leise klein-text block", text: QK.zeile(q) }), QK.fuss(q), el("div", { "class": "zeile" }, [
+        a ? knopf(da ? "Ist in deiner Arbeit" : "In meine Arbeit", function () { UR.quellenDazu(a, [q]); a.quellen.forEach(function (x) { if ((x.doi || x.titel) === (q.doi || q.titel)) { x.an = true; } }); QS.dazu[i] = true; LR.sichern(); zeichne(true); }, "klein", !!da) : null,
+        knopf("Zitieren", function () { uebernimm(q); zeichne(); }, "klein")])]));
+    });
+    if (QS.treffer && QS.treffer.length) { out.push(el("p", { "class": "leise klein-text", text: "Alle Quellen gibt es wirklich (Crossref und OpenAlex). Ob etwas kostenlos ist, sagt OpenAlex, ganz selten stimmt das nicht. Kostet etwas Geld, frag zuerst in deiner Bibliothek." })); }
+    return out;
+  }
+  function nurFrei() { return !Z || Z.quellenAlle !== true; }          // Voreinstellung: nur kostenlose. Studierende haben oft wenig Geld
   function zeigeQuellen() {
     var z = daten(), out = [], k;
     if (!Q.profil) { Q.profil = z.profil.profil_id; }
-    out.push(reiter([["pruefen", "Prüfen"], ["zitieren", "Zitieren"]], QS.reiter, function (r) { QS.reiter = r; zeichne(); }, "Quellen"));
+    out.push(reiter([["suchen", "Suchen"], ["pruefen", "Prüfen"], ["zitieren", "Zitieren"]], QS.reiter, function (r) { QS.reiter = r; zeichne(); }, "Quellen"));
+    if (QS.reiter === "suchen") { return out.concat(quellenSuche()); }
     if (QS.reiter === "zitieren") { return out.concat(zitierhilfe()); }
     out.push(el("p", { "class": "leise", text: "Hier prüfe ich, ob es ein Buch oder einen Text wirklich gibt. Unter „Zitieren“ zeige ich dir, wie du ihn richtig angibst." }));
 
@@ -2376,7 +2400,7 @@
       loeschFrage ? el("div", { "class": "zeile" }, [el("span", { text: "Wirklich alles löschen? Profil, Projekte, Gedanken, Unterlagen, Karten, Texte und Aufnahmen. Dein KI-Zugang bleibt, bis du im Chat „Konto trennen“ schreibst." }),
         knopf("Ja, löschen", function () {
           /* „Alles“ heisst alles: auch Lernraum, Aufnahmen, der aufgehobene alte Stand und die angefangene Einrichtung (23.12.2026: vorher blieben diese liegen) */
-          try { GR.halt(); } catch (eG) {} try { LR.leeren().then(null, function () {}); } catch (eL) {} try { HWM.leeren().then(null, function () {}); } catch (eM) {} try { PK.leeren().then(null, function () {}); } catch (eP) {}
+          try { GR.halt(); } catch (eG) {} try { LR.leeren().then(null, function () {}); } catch (eL) {} try { indexedDB.deleteDatabase("tmzwei-ton" + (WM.variante ? "-" + WM.variante : "")); } catch (eM) {} try { PK.leeren().then(null, function () {}); } catch (eP) {}
           /* auch die Sicherung bei Google, sonst waere nach der naechsten Anmeldung alles wieder da */
           if (driveTokenOk() && DR.dateiId) { driveFetch("/drive/v3/files/" + DR.dateiId, { method: "DELETE" }).then(null, function () {}); } DR.an = false; DR.dateiId = ""; DR.zuletzt = 0; driveMerken();
           try { localStorage.removeItem(RETT_KEY); localStorage.removeItem("tmzwei.ohr.frage"); localStorage.removeItem("tmzwei.steuer.v1"); } catch (eR) {} RETTUNG = ""; anfangVergessen(); try { HWS.zuruecksetzen(); } catch (eS) {}
@@ -2860,7 +2884,8 @@
     chips: function (f) { return UR.chips(f); }, gesichert: function () { if (!Z) { return; } geaendert = Date.now(); try { localStorage.setItem(KEY, JSON.stringify({ z: Z, geaendert: geaendert })); } catch (e) {} driveSpaeter(); }, plagiat: function (z) { SR.pruefeText(z); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
 
   // ------------------------------------------------------------ Meine Uni, Werkstatt, eigene Knoepfe (uniraum.js)
-  var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
+  var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, pille: pille, nurFrei: nurFrei, setzNurFrei: function (an) { Z.quellenAlle = !an; sichern(); }, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
+  var QK = CK.quelle = HWZ_UI(CK, LR); HWQ.api.nurFrei = nurFrei;
   var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR), PK = CK.paket = HWF_UI(CK, LR);
   CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
   CK.werkzeug = function (id) { WE.id = id; }; CK.wartetNicht = function (a) { if (F.warte && F.warte.tat && F.warte.tat.ablauf === a) { F.warte = null; } };

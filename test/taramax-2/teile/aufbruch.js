@@ -68,7 +68,7 @@ function HWG_UI(c, LR, UR) {
   };
   function name(id) { var l = HWG.VORHABEN.filter(function (x) { return x[0] === id; })[0]; return l && id !== "nichts" ? l[1] : "eigene Forschung"; }
   function nenntFach(t) { var w = HWG.woerter(p().studiengang); return !w.length || w.some(function (x) { return HWG.woerter(t).indexOf(x) >= 0; }); }
-  function knapp(q) { return { titel: q.titel, untertitel: q.untertitel || "", autoren: (q.autoren || []).slice(0, 4), jahr: q.jahr || "", zeitschrift: q.zeitschrift || "", doi: q.doi || "", url: q.url || "", frei: q.frei || "", kurzfassung: (q.kurzfassung || "").slice(0, 1200) }; }
+  function knapp(q) { return { titel: q.titel, untertitel: q.untertitel || "", autoren: (q.autoren || []).slice(0, 4), jahr: q.jahr || "", zeitschrift: q.zeitschrift || "", doi: q.doi || "", url: q.url || "", frei: q.frei || "", zugang: q.zugang || "", kurz: q.kurz || "", kurzKi: !!q.kurzKi, kurzfassung: (q.kurzfassung || "").slice(0, 1200) }; }
   function quellenKarten(k, l, n) {
     var a = arbeit(); if (a) { UR.quellenDazu(a, l); LR.sichern(); }
     var gut = l.filter(function (q) { return HWG.passend(k, q); }); gut.sort(function (x, y) { return HWG.wert(k, HWG.quellText(y), j()) - HWG.wert(k, HWG.quellText(x), j()); }).slice(0, n).forEach(function (q) { k.gesehen[HWG.schluessel(q)] = 1; fund({ art: "quelle", name: q.titel, q: knapp(q) }); }); return l.length ? zahl(l.length, "Quelle", "Quellen") + " gefunden" : "";
@@ -102,7 +102,7 @@ function HWG_UI(c, LR, UR) {
   function antworte(f) { var t = c.wert("k-antwort"), a = arbeit(); if (!t) { return; } if (a) { a.meinung = (a.meinung ? a.meinung + "\n" : "") + f.name + " " + t; LR.sichern(); } HWG.lerne(K(), t, 2, j()); f.zeig = t; urteil(f, "ja"); }
 
   function link(u, t) { return u ? el("a", { "class": "klein-text", href: u, target: "_blank", rel: "noopener noreferrer", text: t || "Quelle ansehen" }) : null; }
-  function quelleTeile(q, warum) { return [warum ? el("p", { "class": "leise klein-text", text: warum }) : null, el("h3", { "class": "k-gross", text: q.titel }), el("p", { "class": "leise klein-text", text: q.autoren.slice(0, 3).join("; ") + (q.jahr ? " (" + q.jahr + ")" : "") + (q.zeitschrift ? ", " + q.zeitschrift : "") }), q.kurzfassung ? el("p", { "class": "klein-text", text: q.kurzfassung.slice(0, 260) + (q.kurzfassung.length > 260 ? " …" : "") }) : null, link(q.frei || (q.doi ? "https://doi.org/" + q.doi : q.url), q.frei ? "Frei lesen" : "Ansehen")]; }
+  function quelleTeile(q, warum) { return [warum ? el("p", { "class": "leise klein-text", text: warum }) : null, el("h3", { "class": "k-gross", text: q.titel }), el("p", { "class": "leise klein-text", text: q.autoren.slice(0, 3).join("; ") + (q.jahr ? " (" + q.jahr + ")" : "") + (q.zeitschrift ? ", " + q.zeitschrift : "") }), c.quelle.fuss(q)]; }
   function karteInhalt(f) {
     if (f.art === "leitfaden") { return ["Ist das der Leitfaden für dich?", [el("h3", { "class": "k-gross", text: f.name }), f.passt === false ? el("p", { "class": "warn-text klein-text", text: "Dein Fach kommt darin nicht vor. Schau genau hin." }) : null, el("ul", {}, f.regeln.slice(0, 6).map(function (r) { return el("li", { "class": "klein-text", text: r.name + ": " + r.zeig }); })), link(f.url)]]; }
     if (f.art === "ordnung") { return ["Stimmt das bei dir?", [el("p", { "class": "leise klein-text", text: f.name }), el("h3", { "class": "k-gross", text: f.zeig }), el("p", { "class": "klein-text", text: "Da steht" + (f.seite ? " (Seite " + f.seite + ")" : "") + ": „" + f.stelle + "“" }), f.unsicher ? el("p", { "class": "warn-text klein-text", text: "Vielleicht gilt das für ein anderes Fach." }) : null, el("p", { "class": "leise klein-text", text: "Aus: " + f.quelle }), link(f.url)]]; }
@@ -116,7 +116,9 @@ function HWG_UI(c, LR, UR) {
     var k = el("div", { "class": "karte fk kompass-karte", id: "k-karte" }, [el("p", { "class": "kompass-frage" }, [el("strong", { text: titel }), rest ? el("span", { "class": "leise klein-text", text: rest }) : null])].concat(teile)); c.wischbar(k, ja, nein);
     return [k, el("div", { "class": "kompass-knoepfe" }, [knopf(worte[1], nein, "stop"), weiss ? knopf(worte[2] || "Weiß nicht", weiss, "leicht") : null, knopf(worte[0], ja, "haupt")]), el("p", { "class": "leise klein-text mitte", text: "Oder wischen: rechts " + worte[0] + ", links " + worte[1] + "." })];
   }
-  function offen() { var k = K(); return k ? k.funde.filter(function (f) { return !f.urteil; }) : []; }
+  function offen() { var k = K(); return k ? k.funde.filter(function (f) { return !f.urteil && !(f.art === "quelle" && c.nurFrei() && HWZ.zugang(f.q) === "kosten"); }) : []; }
+  /* Alte Funde wissen noch nicht, ob sie Geld kosten: einmal nachsehen */
+  function preiseHolen() { var k = K(); if (!k || R.preise || navigator.onLine === false) { return; } R.preise = true; var l = k.funde.filter(function (f) { return f.art === "quelle" && !f.urteil && f.q.doi && !HWZ.zugang(f.q); }).map(function (f) { return f.q; }); if (l.length) { HWQ.zugangPruefen(l).then(function () { c.sichern(); if (/^(kompass|start)$/.test(c.seite())) { c.zeichne(true); } }, function () { R.preise = false; }); } }
 
   /* ---------- Taeglich: hoechstens drei Funde, dann ist Schluss ---------- */
   function heuteOffen() { var k = K(), h = k && k.heute; return h && h.tag === HWG.tag(j()) ? h.karten.filter(function (x) { return !x.u; }) : []; }
@@ -163,7 +165,7 @@ function HWG_UI(c, LR, UR) {
     var k = K(); if (!k) { return null; } var o = offen().length, h = heuteOffen().length, t = !k.fertig ? ["Ich stelle mich auf dich ein", "Tippe, um zuzusehen."] : o ? [zahl(o, "Fund wartet", "Funde warten") + " auf dich", "Stimmt das? Einmal wischen genügt."] : h ? ["Für dich heute: " + zahl(h, "Fund", "Funde"), "Dauert eine Minute."] : null; if (!t) { return null; }
     return el("a", { "class": "start-karte", id: "s-kompass", href: "#kompass" }, [el("span", { "class": "k-kopf" }, [el("span", { "class": "k-bild" }, [c.zeichen("funke", 20)]), el("strong", { text: t[0] })]), el("span", { "class": "k-satz", text: t[1] })]);
   }
-  function beimStart() { var k = K(); if (!k) { return; } if (!k.fertig) { if (!R.an) { forsche(); } return; } if (k.taeglich && !offen().length) { heuteHolen(true); } }
+  function beimStart() { var k = K(); if (!k) { return; } preiseHolen(); if (!k.fertig) { if (!R.an) { forsche(); } return; } if (k.taeglich && !offen().length) { heuteHolen(true); } }
   return { zeige: zeige, beginne: beginne, startKarte: startKarte, beimStart: beimStart, halt: function () { R.nr++; R.an = false; }, test: { R: R, K: K, offen: offen, urteil: urteil, heuteHolen: heuteHolen } };
 }
 if (typeof module !== "undefined") { module.exports = HWG_UI; }
