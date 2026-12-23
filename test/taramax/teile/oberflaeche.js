@@ -329,7 +329,7 @@
         el("div", { "class": "anf-unten" }, [knopf("Lieber hier im Browser auspacken", los, "nur-text")])];
     }
     return [el("div", { "class": "splash" }, [geschenkBild(), el("h1", { "class": "geschenk-titel", id: "a-h", tabindex: "-1", text: A.auf ? "Frohe Weihnachten!" : "Für dich" }), el("p", { "class": "splash-satz", text: A.auf ? "Das ist TARAMAX. Es lernt mit dir, kennt deine Uni und hilft dir vom ersten Gedanken bis zur Abgabe." : "Tippe auf das Geschenk." })]),
-      el("div", { "class": "anf-unten" }, [A.auf ? el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Einrichten, dauert eine Minute", klick: function () { A.ausgepackt = true; A.schritt = 0; zeichne(); fokus("a-h"); } }) : el("button", { type: "button", "class": "haupt breit", id: "a-auf", text: "Auspacken", klick: function () { A.auf = true; zeichne(); } })])];
+      el("div", { "class": "anf-unten" }, [A.auf ? el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Einrichten, dauert eine Minute", klick: function () { A.ausgepackt = true; A.schritt = driveMoeglich() ? -1 : 0; zeichne(); fokus("a-h"); } }) : el("button", { type: "button", "class": "haupt breit", id: "a-auf", text: "Auspacken", klick: function () { A.auf = true; zeichne(); } })])];
   }
   var ANF_KEY = "tmtest.anfang" + (WM.variante ? "." + WM.variante : "");
   function anfangHalten() { try { var fr = {}, k; for (k in (A.frei || {})) { if (A.frei[k] !== "laeuft") { fr[k] = A.frei[k]; } } localStorage.setItem(ANF_KEY, JSON.stringify({ t: Date.now(), schritt: A.schritt, ausgepackt: !!A.ausgepackt, browser: !!A.browser, d: A.d, frei: fr })); } catch (e) {} }
@@ -345,11 +345,11 @@
   function anfangSchritte() {
     /* 6.4: nur drei Schritte. Hochschule, Erfahrung und Art der Arbeit fragt der Chat spaeter, wenn sie gebraucht werden. */
     /* 9.0: Atze, 23.12.2026: von Anfang an individuell, mit Hochschule und Fach. Wer nicht studiert, sieht den Schritt nicht. */
-    /* 9.0: Schritt "bereit": alle Freigaben einmal am Anfang, wie bei anderen Apps. Kein Konto, nichts haengt an einem anderen Geraet. */
     /* Atze, 23.12.2026: am Anfang moeglichst viel erfahren, dann einmal gruendlich forschen, dann richtet sich alles ein (kompass.js, aufbruch.js).
-       "bereit" steht vor "mitbringen": Die Anmeldung mit Google laedt die Seite neu, Dateien waeren sonst weg. Alles ausser Name und Zweck ist freiwillig. */
-    var w = A.d.wofuer, mitThema = w === "forschung" || (A.d.vorhaben && A.d.vorhaben !== "nichts"), ende = ["karten", "farbe", "bereit", "mitbringen", "fertig"];
-    return w === "studium" ? ["name", "wofuer", "hochschule", "stand", "vorhaben"].concat(mitThema ? ["frage"] : [], ende) : w === "forschung" ? ["name", "wofuer", "frage"].concat(ende) : w === "verstehen" ? ["name", "wofuer", "farbe", "bereit", "fertig"] : ["name", "wofuer", "bedarf"].concat(ende);
+       Alles ausser Name und Zweck ist freiwillig. */
+    var w = A.d.wofuer, mitThema = w === "forschung" || (A.d.vorhaben && A.d.vorhaben !== "nichts"), ende = ["karten", "farbe", "mitbringen", "fertig"], vorn = A.d.vonGoogle && A.d.name ? ["wofuer"] : ["name", "wofuer"];
+    /* Atze, 23.12.2026: keine Schalterseite mehr. Mikrofon und Speicher fragt TARAMAX erst, wenn es sie braucht; die freie KI geht am Ende mit einem Knopf an. */
+    return vorn.concat(w === "studium" ? ["hochschule", "stand", "vorhaben"].concat(mitThema ? ["frage"] : [], ende) : w === "forschung" ? ["frage"].concat(ende) : w === "verstehen" ? ["farbe", "fertig"] : ["bedarf"].concat(ende));
   }
   function anfangMerken() {
     var d = A.d, m = { "a-name": "name", "a-hochschule": "hochschule", "a-fach": "fach", "a-semester": "semester", "a-titel": "titel", "a-thema": "thema", "a-frist": "frist", "a-erstes": "erstes", "a-institut": "institut", "a-frage": "frage", "a-meinung": "meinung", "a-regeln": "regeln" }, id;
@@ -444,7 +444,9 @@
     if (A.schritt < 0) {
       return [el("div", { "class": "splash" }, [anfangBild(), el("h1", { "class": "splash-marke", text: "TARAMAX" }), el("p", { "class": "splash-satz", text: "Vom ersten Gedanken bis zur Abgabe." }),
           el("p", { "class": "leise", text: "Für Hausarbeit, Abschlussarbeit und eigene Forschung." }), rettungKarte()]),
-        el("div", { "class": "anf-unten" }, [el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Los geht’s", klick: function () { A.schritt = 0; zeichne(); fokus("a-h"); } }),
+        el("div", { "class": "anf-unten" }, [!driveMoeglich() ? null : el("button", { type: "button", "class": "haupt breit", id: "a-google", text: DR.laeuft ? "Einen Moment …" : "Mit Google starten", disabled: DR.laeuft ? "disabled" : null, klick: googleStart }),
+          driveMoeglich() ? el("p", { "class": "leise klein-text mitte", id: "a-google-t", role: "status", text: DR.status || "Holt deinen Namen und sichert Profil und Projekte in deinem Google Drive. Andere Dateien dort sehe ich nicht." }) : null,
+          el("button", { type: "button", "class": driveMoeglich() ? "nur-text" : "haupt breit", id: "a-los", text: driveMoeglich() ? "Ohne Google starten" : "Los geht’s", klick: function () { A.schritt = 0; zeichne(); fokus("a-h"); } }),
           el("button", { type: "button", "class": "nur-text", id: "a-laden", text: "Ich habe schon eine Sicherung", klick: function () { A.laden = true; zeichne(); fokus("a-h"); } })])];
     }
     var s = anfangSchritte(), name = s[A.schritt], gesamt = s.length, innen = [], frei = true, knopfText = "Weiter";
@@ -500,17 +502,6 @@
       kopfzeile("Wobei soll ich dir zuerst helfen?"); wahl([["lernen", "Für Prüfungen lernen", "Karteikarten, Zusammenfassungen, Abfragen"], ["schreiben", "Eine Arbeit schreiben", "Idee, Quellen, Gliederung, Text"], ["beides", "Beides", ""], ["umsehen", "Ich schaue mich erst um", ""]], "bedarf", false, "Bedarf");
     } else if (name === "farbe") {
       kopfzeile("Welche Farbe magst du?"); innen.push(el("div", { "class": "farben", role: "radiogroup", "aria-label": "Farbe" }, FARBEN.map(function (f) { var an = (d.farbe || WM.farbe || FARBEN[0][0]) === f[0], b = el("button", { type: "button", "class": "farbe", role: "radio", "aria-checked": an ? "true" : "false", "aria-label": f[1], klick: function () { d.farbe = f[0]; farbeSetzen(f[0]); zeichne(true); } }, [an ? zeichen("haken", 24) : null]); b.style.background = f[0]; return b; }))); innen.push(el("p", { "class": "leise", text: "Alles andere passt sich an, während du mich benutzt." }));
-    } else if (name === "bereit") {
-      kopfzeile("Einmal einschalten"); innen.push(el("p", { "class": "leise", text: "Tippe an, was du nutzen willst. Nichts davon ist Pflicht. Deine Unterlagen bleiben auf diesem Handy." }));
-      var F = A.frei = A.frei || {}, reihe = function (id, titel, unter, tun) { var z = F[id] || ""; innen.push(el("div", { "class": "frei-zeile", id: "f-" + id }, [el("div", { "class": "wachse" }, [el("strong", { text: titel }), el("span", { "class": "leise klein-text block", id: "f-" + id + "-t", text: z && z !== "an" && z !== "laeuft" ? z : unter })]), z === "an" ? el("span", { "class": "frei-an" }, [zeichen("haken", 20)]) : knopf(z === "laeuft" ? "…" : "Einschalten", function () { F[id] = "laeuft"; zeichne(true); tun(function (ok, text) { F[id] = ok ? "an" : text || "Geht auf diesem Handy nicht."; if (seite() !== undefined) { zeichne(true); } }); }, "klein", z === "laeuft")])); };
-      reihe("speicher", "Daten sicher behalten", "Damit das Handy deine Unterlagen nicht von selbst löscht.", function (f) { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().then(function (ok) { f(ok, "Das Handy entscheidet das selbst. Leg TARAMAX auf den Home-Bildschirm, dann bleibt alles."); }, function () { f(false); }); } else { f(false, "Leg TARAMAX auf den Home-Bildschirm, dann bleibt alles."); } });
-      if (webAdresse()) { reihe("google", "KI mit Google verbinden", "Ein Tipp, kostenlos. Du meldest dich mit deinem Google-Konto bei OpenRouter an, einem Dienst für viele KIs. Etwa 50 Fragen am Tag sind frei.", function () { F.google = ""; anfangHalten(); starteAnmeldung(); }); }
-      if (F.google === "an") { innen.push(el("p", { "class": "leise klein-text", id: "f-google-wer", text: "Verbunden" + (F.googleName ? " (KI: " + F.googleName + ")" : "") + ". Der Zugang liegt nur auf diesem Handy. Kostenlose KIs können Fragen auswerten. Schreib nichts Privates hinein." })); }
-      reihe("ki", F.google === "an" ? "Freie KI als Ersatz" : "Freie KI verbinden", F.google === "an" ? "Springt ein, wenn dein Zugang gerade Pause hat. Ohne Konto, aber langsamer." : "Für Erklärungen, Karten und Texte. Kostet nichts. Ohne Konto, aber langsamer.", function (f) { HWK.setze("frei", true); HWK.frage(function () { return [{ role: "user", content: "Antworte nur mit dem Wort: bereit" }]; }, { maxVersuche: 8, onStatus: function (t) { setzeLive("f-ki-t", t); } }).then(function (r) { F.kiName = r.verbindung.name; f(true); }, function () { f(false, "Gerade antwortet keine freie KI. Ich versuche es später von selbst wieder."); }); });
-      if (F.ki === "an" && F.kiName) { innen.push(el("p", { "class": "leise klein-text", id: "f-ki-wer", text: "Verbunden mit " + F.kiName + ". TARAMAX schickt deinen Namen nicht mit. Aus deinen Unterlagen werden Mail-Adressen und Telefonnummern vorher entfernt." })); }
-      if (HWM.kann()) { reihe("mikro", "Mikrofon", "Damit ich Vorlesungen mitschreiben kann.", function (f) { navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) { st.getTracks().forEach(function (t) { t.stop(); }); f(true); }, function () { f(false, "Nicht erlaubt. Du kannst es später in den Einstellungen des Handys ändern."); }); });
-        reihe("ohr", "Mitschreiben ohne Internet", "Lädt einmal 80 MB. Am besten im WLAN.", function (f) { HWM.imHandy(new Float32Array(16000), function (t) { setzeLive("f-ohr-t", t); }).then(function () { try { localStorage.setItem("tmtest.ohr.da", "1"); } catch (e) {} HWM.aus(); f(true); }, function () { f(false, "Das hat nicht geklappt. Es geht später im Lernraum noch einmal."); }); }); }
-      innen.push(el("p", { "class": "leise klein-text", text: "Google Drive und iCloud: Dateien holst du über „Datei wählen“ direkt von dort. Sicherungen legst du über „Teilen“ dort ab. Eine Anmeldung braucht es dafür nicht." }));
     } else if (name === "vertraut") {
       kopfzeile("Wie vertraut bist du mit wissenschaftlichem Arbeiten?"); wahl(VERTRAUT, "vertraut", false, "Vertrautheit");
     } else if (name === "typ") {
@@ -1082,11 +1073,11 @@
   function kiVerbinden() {
     if (ARTEFAKT) { oeffneChat("Welche KIs kann ich hier nutzen?"); return; }
     var k = [];
-    if (webAdresse()) { k.push({ titel: "Mit Google anmelden", haupt: true, tun: function () { starteAnmeldung(); } }); }
+    if (!HWK.einstellungen().frei) { k.push({ titel: "Ohne Anmeldung: kostenlose KIs nutzen", haupt: true, tun: function () { HWK.setze("frei", true); HWV.entscheide(Z, "ki", true); sichern(); KI_PANEL = true; zeichne(true); hinweis("Kostenlose KIs sind an. Deine Fragen gehen jetzt an KI-Dienste im Internet."); } }); }
+    if (webAdresse()) { k.push({ titel: "Eigenes Konto bei OpenRouter (für Fortgeschrittene)", tun: function () { starteAnmeldung(); } }); }
     else { k.push({ titel: "Mit Google verbinden", haupt: true, tun: function () { oeffneChat("Mit Google verbinden"); } }); }
-    if (!HWK.einstellungen().frei) { k.push({ titel: "Ohne Anmeldung: kostenlose KIs nutzen", tun: function () { HWK.setze("frei", true); HWV.entscheide(Z, "ki", true); sichern(); KI_PANEL = true; zeichne(true); hinweis("Kostenlose KIs sind an. Deine Fragen gehen jetzt an KI-Dienste im Internet."); } }); }
     k.push({ titel: "Meine eigene KI-App benutzen (Gemini, ChatGPT …)", tun: function () { location.hash = "#rat"; } });
-    blatt(webAdresse() ? "Melde dich einmal mit Google an – kostenlos. Danach wählt TARAMAX die KIs selbst aus. Deine Fragen und Notizen gehen dann an die KIs." : "KI dazuholen: Deine Fragen und Notizen gehen dann an KI-Dienste im Internet.", k);
+    blatt(webAdresse() ? "Kostenlose KIs gehen sofort, ohne Konto. Deine Fragen und Notizen gehen dann an KI-Dienste im Internet." : "KI dazuholen: Deine Fragen und Notizen gehen dann an KI-Dienste im Internet.", k);
   }
   /* Betreiber-Angaben fuer das Impressum (leer = noch nicht eingetragen). */
   var BETREIBER = "";
@@ -2333,10 +2324,31 @@
   /* Laeuft direkt aus einem Tipp heraus – sonst blockt der Browser das Google-Fenster. */
   function driveAnmelden() {
     var tc = window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE, callback: function (r) {
+      if (r && r.access_token && !Z && !A.laden) { googleDa(r); return; }
       if (r && r.access_token) { DR.token = r.access_token; DR.bis = Date.now() + (parseInt(r.expires_in, 10) || 3600) * 1000; DR.an = true; driveMerken(); DR.status = "Mit Google verbunden."; driveAbgleich(); }
       else { DR.status = "Google hat den Zugriff nicht erlaubt" + (r && r.error ? " (" + r.error + ")" : "") + "."; zeichne(); }
     }, error_callback: function () { DR.status = "Anmeldung abgebrochen. Du kannst es jederzeit noch einmal versuchen."; zeichne(); } });
     tc.requestAccessToken({ prompt: DR.an ? "" : "consent" });
+  }
+  /* Der Anfang: ein Tipp auf „Mit Google starten“. Name kommt von Google; gibt es schon eine Sicherung, ist sofort alles wieder da. */
+  function googleVor() { if (driveMoeglich() && !driveGisDa() && !DR.holt) { DR.holt = true; driveGis().then(function () { DR.holt = false; }, function () { DR.holt = false; }); } }
+  function googleStart() {
+    if (DR.laeuft) { return; } DR.status = "";
+    if (driveGisDa()) { googleFrag(); return; }
+    DR.laeuft = true; zeichne(true); driveGis().then(function () { DR.laeuft = false; DR.status = "Bereit. Tipp noch einmal."; zeichne(true); }, function (e) { DR.laeuft = false; DR.status = e.message; zeichne(true); });
+  }
+  function googleFrag() {
+    window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: "openid profile " + DRIVE_SCOPE, callback: function (r) { if (r && r.access_token) { googleDa(r); } else { DR.status = "Google hat das nicht erlaubt. Du kannst auch ohne Google starten."; zeichne(true); } },
+      error_callback: function () { DR.status = "Abgebrochen. Tipp noch einmal oder starte ohne Google."; zeichne(true); } }).requestAccessToken();
+  }
+  function googleDa(r) {
+    var darf = String(r.scope || "").split(" ").indexOf(DRIVE_SCOPE) >= 0; DR.token = r.access_token; DR.bis = Date.now() + (parseInt(r.expires_in, 10) || 3600) * 1000; DR.laeuft = true; DR.status = ""; zeichne(true);
+    function weiter() { DR.laeuft = false; if (Z) { return; } A.schritt = 0; anfangHalten(); zeichne(); fokus("a-h"); }
+    fetch(DRIVE_API + "/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + r.access_token } }).then(function (x) { return x.ok ? x.json() : {}; }, function () { return {}; }).then(function (u) {
+      var n = trim(String(u.given_name || u.name || "")).slice(0, 60); if (n) { A.d.name = n; A.d.vonGoogle = true; }
+      if (!darf) { DR.status = "Ohne die Erlaubnis für Drive bleibt alles nur auf diesem Handy."; return; }
+      return driveFinden().then(function (id) { DR.an = true; DR.dateiId = id; driveMerken(); return id ? driveLesen(id) : null; }).then(function (d) { if (d && d.z && d.z.profil) { DR.laeuft = false; driveUebernehmen(d); } });
+    }).then(weiter, function (e) { panneMerken("google", e); DR.status = "Die Sicherung bei Google klappt gerade nicht. Alles bleibt solange auf diesem Handy."; weiter(); });
   }
   function driveFetch(pfad, init) {
     init = init || {}; init.headers = init.headers || {}; init.headers.Authorization = "Bearer " + DR.token;
@@ -2746,7 +2758,7 @@
   HWK.laden();
   HWS.laden();
   lokalLesen();
-  if (!Z) { anfangHolen(); }
+  if (!Z) { anfangHolen(); googleVor(); }
   if (DR.an && driveMoeglich()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // Online-Sicherung war eingeschaltet: Google-Teil vorab laden, damit Weitersichern ein Tipp ist
   ST = selbsttest(); farbeSetzen(); setTimeout(function () { try { UR.nachsehen(); } catch (e) {} try { if (Z) { GR.beimStart(); } } catch (e2) {} }, 4000);
   window.addEventListener("hashchange", function () { if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
