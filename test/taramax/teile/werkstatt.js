@@ -4,6 +4,14 @@ var HWA = (function () {
   "use strict";
   var A = {};
   A.TYPEN = [["hausarbeit", "Hausarbeit"], ["bachelorarbeit", "Bachelorarbeit"], ["masterarbeit", "Masterarbeit"], ["dissertation", "Doktorarbeit"], ["referat", "Referat"], ["expose", "Exposé"], ["forschung", "Eigene Forschung"]];
+  /* Ausgangs-Wächter: Bevor ein KI-Entwurf im Kapitel landet, fliegen doppelte Sätze und erfundene Quellennummern raus. Dazuerfunden wird nichts. */
+  A.waechter = function (text, nummern) {
+    var da = {}, ok = {}; (nummern || []).forEach(function (n) { ok[n] = 1; });
+    return String(text || "").split("\n").map(function (z) {
+      var teile = z.match(/[^.!?]+[.!?]+(\s*\[\d+(?:,\s*(?:S\.\s*)?[\d?–-]+)?\])?["“”]?\s*|[^.!?]+$/g) || [z];
+      return teile.filter(function (t) { var k = t.toLowerCase().replace(/\[[^\]]*\]/g, "").replace(/[^a-zäöüß0-9]+/g, " ").replace(/^ | $/g, ""); if (k.split(" ").length < 4) { return true; } if (da[k]) { return false; } da[k] = 1; return true; }).join("").replace(/\s+$/, "");
+    }).join("\n").replace(/\s*\[(\d+)((?:,\s*(?:S\.\s*)?[\d?–-]+)?)\]/g, function (g, n) { return nummern && !ok[+n] ? "" : g; }).replace(/\n{3,}/g, "\n\n").replace(/^\s+|\s+$/g, "");
+  };
   A.neu = function (o, jetzt) { return { id: "a" + jetzt.toString(36), idee: o.idee, typ: o.typ || "hausarbeit", meinung: o.meinung || "", frist: o.frist || "", titel: "", frage: "", fragen: [], quellen: [], kapitel: [], protokoll: [], zeit: jetzt }; };
   A.schritt = function (a) { if (!a.frage) { return ["frage", "Fragestellung festlegen"]; } if (!a.quellen.some(function (q) { return q.an; })) { return ["quellen", "Quellen aussuchen"]; } if (!a.kapitel.length) { return ["plan", "Gliederung bauen"]; } var k = a.kapitel.filter(function (x) { return !x.text; }); return k.length ? ["text", "Kapitel „" + k[0].t + "“ schreiben"] : ["fertig", "Prüfen und mitnehmen"]; };
   function kopf(a, rahmen) { return (rahmen ? rahmen + "\n\n" : "") + "IDEE DER PERSON: " + a.idee + (a.meinung ? "\nWAS SIE SELBST DARÜBER DENKT: " + a.meinung : "") + (a.frage ? "\nFORSCHUNGSFRAGE: " + a.frage : ""); }

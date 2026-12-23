@@ -25,7 +25,7 @@ function HWZ_UI(c, LR) {
   function original(q) { return q.doi ? "https://doi.org/" + q.doi : q.url; }
   function fuelleZugang(e, q) {
     while (e.firstChild) { e.removeChild(e.firstChild); } var z = K.zugang(q), p = K.preis(q); e.appendChild(c.pille(p[0], p[1]));
-    var l = z === "frei" ? [link(q.frei || original(q), "Kostenlos lesen")] : [link(original(q), z === "kosten" ? "Verlagsseite" : "Ansehen"), link("https://www.worldcat.org/search?q=" + encodeURIComponent(q.titel || ""), "In Bibliotheken suchen")];
+    var l = z === "frei" ? [link(q.frei || original(q), "Kostenlos lesen")] : [link(original(q), z === "kosten" ? "Original-Seite" : "Ansehen"), link("https://www.worldcat.org/search?q=" + encodeURIComponent(q.titel || ""), "In Bibliotheken suchen")];
     l.forEach(function (x) { if (x) { e.appendChild(x); } });
   }
   function fuelleKurz(e, q) {

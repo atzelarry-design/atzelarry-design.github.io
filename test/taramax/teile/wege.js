@@ -77,13 +77,13 @@ function HWWEG_UI(c) {
   function geh(s, u, chat) { menueZu(); c.chat(!!chat); c.setz(s, u || {}); if (c.seite() === s) { c.zeichne(); } else { location.hash = "#" + s; } }
   function nachHause() { geh("start"); }
 
+  /* Oben steht nur, was man zum Zurückfinden braucht: ein Pfeil zurück und das Haus. Auf der Startseite gar nichts. */
   function leisteTeile(chat) {
     var o = c.da() ? hier() : null, j = ST.vorher(), v = ST.hol(j), l = [];
-    l.push(el("button", { type: "button", "class": "w-menue", "aria-label": "Menü öffnen", "aria-expanded": "false", klick: menueAuf }, [zeichen("liste", 22), el("span", { text: "Menü" })]));
-    if (o && o.s === "start" && !o.chat) { l.push(el("span", { "class": "wachse w-mitte" }, [el("span", { "class": "marke", text: "TARAMAX" })])); l.push(el("a", { "class": "rund", href: "#ich", "aria-label": "Profil", title: "Profil" }, [zeichen("person")])); return l; }
-    var ziel = v ? v.name : "Startseite";
+    if (o && o.s === "start" && !o.chat) { return [el("span", { "class": "wachse w-mitte" }, [el("span", { "class": "marke", text: "TARAMAX" })])]; }
+    var ziel = v ? v.name : "Startseite", heim = !v || (v.s === "start" && !v.chat);
     l.push(el("button", { type: "button", "class": "w-zurueck", id: chat ? "chat-zu" : "zurueck", "aria-label": "Zurück zu " + ziel, klick: zurueck }, [zeichen("zurueck", 22), el("span", { "class": "w-ziel" }, [el("span", { "class": "w-klein", text: "Zurück zu" }), el("span", { "class": "w-name", text: ziel })])]));
-    l.push(el("span", { "class": "wachse" })); if (!chat) { l.push(el("button", { type: "button", "class": "rund w-chat", "aria-label": "Chat öffnen: Frag TARAMAX", title: "Chat", klick: function () { c.chat(true); c.zeichneChat(); } }, [zeichen("fragen")])); } l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); return l;
+    l.push(el("span", { "class": "wachse" })); if (!heim) { l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); } return l;
   }
   function fuelle(e, l) { while (e.firstChild) { e.removeChild(e.firstChild); } l.forEach(function (x) { if (x) { e.appendChild(x); } }); }
   function leiste() {
@@ -98,7 +98,7 @@ function HWWEG_UI(c) {
 
   /* ---------- Seitenleiste ---------- */
   function punkt(p, o) {
-    var an = p.nr ? !o.chat && o.s === "projekt" && (o.u || {}).nr === p.nr : W.passt(p, o);
+    var an = W.passt(p, o);
     return el("button", { type: "button", "class": "m-punkt" + (an ? " an" : ""), "aria-current": an ? "page" : null, klick: function () { if (an && !c.name(o.s, o.u)) { menueZu(); return; } if (p.chat) { menueZu(); c.chat(true); c.zeichneChat(); return; } if (p.nr && c.arbeitDa && c.arbeitDa(p.nr)) { menueZu(); return; } geh(p.z, p.u); } },
       [p.b ? zeichen(p.b, 22) : null, el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: p.t }), p.s ? el("span", { "class": "block m-satz", text: p.s }) : null]), an ? el("span", { "class": "m-hier", text: "Hier" }) : null]);
   }
@@ -108,13 +108,14 @@ function HWWEG_UI(c) {
     var w = WACHE[wer]; if (w) { delete WACHE[wer]; try { w.destroy(); } catch (e) {} } if (!zu || !window.CloseWatcher) { return; }
     try { w = WACHE[wer] = new window.CloseWatcher(); w.onclose = function () { if (WACHE[wer] === w) { delete WACHE[wer]; } zu(); }; } catch (e2) {}
   }
+  /* „Mehr“: nur Regale, in denen etwas steht, und die Einstellungen. */
   function menueAuf() {
-    menueZu(); zuvor = document.activeElement; var o = hier(), M = W.menue(c.haeufig()), g = W.gruppe(M, o);
-    var innen = [el("div", { "class": "m-kopf" }, [el("span", { "class": "marke wachse", text: "TARAMAX" }), el("button", { type: "button", "class": "rund", id: "menue-zu", "aria-label": "Menü schließen", text: "✕", klick: menueZu })])];
+    menueZu(); zuvor = document.activeElement; var o = hier(), M = c.mehr();
+    var innen = [el("div", { "class": "m-kopf" }, [el("span", { "class": "marke wachse", text: "Mehr" }), el("button", { type: "button", "class": "rund", id: "menue-zu", "aria-label": "Schließen", text: "✕", klick: menueZu })])];
     M.forEach(function (m) {
       if (!m.k) { innen.push(punkt(m, o)); return; }
-      var k = m.k; if (m.arbeiten) { k = c.arbeiten().slice(0, 8).map(function (x) { return { t: W.kurz(x.titel, 60), s: x.unter, z: "projekt", u: { nr: x.nr }, nr: x.nr }; }).concat(k); }
-      var auf = m === g || offen[m.t], d = el("details", { "class": "m-gruppe" + (m === g ? " an" : "") }, [el("summary", {}, [zeichen(m.b, 22), el("span", { "class": "wachse", text: m.t }), el("span", { "class": "m-pfeil" }, [zeichen("weiter", 18)])]), el("div", { "class": "m-kinder" }, k.map(function (p) { return punkt(p, o); }))]);
+      if (m.auf) { m.k.forEach(function (p) { innen.push(punkt(p, o)); }); return; }
+      var auf = offen[m.t] || m.k.some(function (p) { return W.passt(p, o); }), d = el("details", { "class": "m-gruppe" }, [el("summary", {}, [zeichen(m.b, 22), el("span", { "class": "wachse", text: m.t }), el("span", { "class": "m-pfeil" }, [zeichen("weiter", 18)])]), el("div", { "class": "m-kinder" }, m.k.map(function (p) { return punkt(p, o); }))]);
       if (auf) { d.setAttribute("open", "open"); } d.addEventListener("toggle", function () { offen[m.t] = d.open; }); innen.push(d);
     });
     var blatt = el("nav", { id: "menue", "aria-label": "Menü" }, innen), h = el("div", { id: "menue-huelle", klick: function (e) { if (e.target === h) { menueZu(); } } }, [blatt]);

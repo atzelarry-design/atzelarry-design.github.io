@@ -47,7 +47,14 @@ function HWID_UI(c) {
   }
   function setz(id, t) { var e = document.getElementById(id); if (!e) { return; } e.value = t; try { e.dispatchEvent(new Event("input", { bubbles: true })); } catch (x) {} zeige(id); }
   function knopf(id) { return document.getElementById("idee-" + id); }
-  function zeige(id) { var b = knopf(id), e = document.getElementById(id); if (!b || !e) { return; } if (e.value.trim() && laeuft !== id) { b.setAttribute("hidden", "hidden"); } else { b.removeAttribute("hidden"); } b.lastChild.textContent = laeuft === id ? "Denkt nach …" : "Vorschläge"; b.disabled = laeuft === id; }
+  /* Immer nur ein „Vorschläge“-Knopf: am Feld, in dem man gerade ist, sonst am ersten leeren Feld. */
+  var aktiv = "";
+  function waehle() {
+    var l = [].filter.call(document.querySelectorAll("input[id],textarea[id]"), function (x) { return !!knopf(x.id); }), e = document.getElementById(aktiv);
+    if (!e || !knopf(aktiv) || e.value.trim()) { var f = l.filter(function (x) { return !x.value.trim(); })[0]; aktiv = f ? f.id : ""; }
+    l.forEach(function (x) { zeige(x.id); });
+  }
+  function zeige(id) { var b = knopf(id), e = document.getElementById(id); if (!b || !e) { return; } if ((e.value.trim() || id !== aktiv) && laeuft !== id) { b.setAttribute("hidden", "hidden"); } else { b.removeAttribute("hidden"); } b.lastChild.textContent = laeuft === id ? "Denkt nach …" : "Vorschläge"; b.disabled = laeuft === id; }
   function hole(id) {
     var e = document.getElementById(id); if (!e || laeuft) { return; }
     function selbst(warum) { var l = I.einfach(id, c.fach()); if (!l.length) { c.hinweis(warum); return; } c.blatt("Die KI antwortet gerade nicht. Einfache Vorschläge von mir:", l.map(function (t) { return { titel: t, klasse: "idee", tun: function () { setz(id, t); } }; })); }
@@ -64,8 +71,9 @@ function HWID_UI(c) {
     Object.keys(I.FELDER).forEach(function (id) {
       var e = document.getElementById(id); if (!e || knopf(id) || e.readOnly || (id === "ab-feld" && (e.tagName !== "INPUT" || e.type !== "text"))) { return; } var l = e.parentNode; if (!l || l.nodeName !== "LABEL") { return; }
       var b = el("button", { type: "button", "class": "idee-knopf", id: "idee-" + id, "aria-label": "Vorschläge für: " + label(e), klick: function () { hole(id); } }, [c.zeichen("funke", 18), el("span", { text: "Vorschläge" })]);
-      l.parentNode.insertBefore(b, l.nextSibling); e.addEventListener("input", function () { zeige(id); }); zeige(id);
+      l.parentNode.insertBefore(b, l.nextSibling); e.addEventListener("input", waehle); e.addEventListener("focus", function () { if (!e.value.trim()) { aktiv = id; } waehle(); });
     });
+    waehle();
   }
   return { anbringen: anbringen, hole: hole };
 }

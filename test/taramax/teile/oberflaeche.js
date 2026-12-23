@@ -216,7 +216,7 @@
     wissen: { titel: "Grundwissen", nav: "bereiche", zurueck: "bereiche" }, gedanken: { titel: "Gedanken", nav: "bereiche", zurueck: "bereiche" },
     werkzeuge: { titel: "Planen", nav: "bereiche", zurueck: "bereiche" }, pruefer: { titel: "Zwischenprüfer", nav: "bereiche", zurueck: "bereiche" },
     ich: { titel: "Profil", nav: "bereiche", zurueck: "bereiche" }, mitnehmen: { titel: "Mitnehmen", nav: "bereiche", zurueck: "bereiche" }, ki: { titel: "KI-Verbindungen", nav: "bereiche", zurueck: "bereiche" },
-    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Werkstatt", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, werkzeug: { titel: "Eigene Werkzeuge", nav: "bereiche", zurueck: "bereiche" }, sauber: { titel: "Sauber schreiben", nav: "bereiche", zurueck: "bereiche" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
+    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Meine Arbeiten", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, werkzeug: { titel: "Eigene Werkzeuge", nav: "bereiche", zurueck: "bereiche" }, sauber: { titel: "Sauber schreiben", nav: "bereiche", zurueck: "bereiche" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
   };
   var ALT = { zentrale: "start", zitieren: "quellen", profil: "ich", fragen: "start" };
   function seite() { var h = (location.hash || "#start").slice(1); if (ALT[h]) { h = ALT[h]; } return Object.prototype.hasOwnProperty.call(SEITEN, h) ? h : "start"; }
@@ -261,8 +261,17 @@
         el("p", { "class": "leise klein-text", text: "Fehler: " + String((e && e.message) || e).slice(0, 160) })]));
     } catch (x3) {}
   }
+  /* Ohne Vorab-Befragung: eine leere Zentrale, die kostenlose KI ist an. Wer da schreibt, lernt TARAMAX beim Benutzen. */
+  function stillStart() {
+    Z = HW.neueZentrale({ name: "" }, heute()); Z.farbe = WM.farbe || ""; HWV.bereit(Z);
+    HWK.setze("frei", true); HWV.entscheide(Z, "ki", true);
+    aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); anfangVergessen();
+    sichern(); try { farbeSetzen(); } catch (e) {} setTimeout(function () { try { PK.einbauen(); } catch (e2) {} }, 20000);
+    if (seite() !== "start") { try { history.replaceState(null, "", "#start"); } catch (e3) {} }
+  }
   function zeichneKern(passiv) {
     schriftAnwenden();
+    if (Z && /^#(projekte|neu|bereiche)$/.test(location.hash)) { try { history.replaceState(null, "", location.hash === "#bereiche" ? "#start" : "#werkstatt"); } catch (eh) {} if (location.hash === "#werkstatt") { UR.ort("werkstatt", { id: "" }); } }
     var weg = WG.vorZeichnen(), s = seite(), i, gemerkt = {}, aktivId = "";
     if (passiv === true) {
       var felder = main.querySelectorAll("input[id],textarea[id]");
@@ -271,12 +280,13 @@
     }
     var teile;
     if (Z && torZu()) { document.body.className = "anfang"; while (main.firstChild) { main.removeChild(main.firstChild); } teile = zeigeTor(); }
-    else if (!Z) {                                                            // noch nichts eingerichtet: nur der Einstieg, keine Oberflaeche
+    else if (!Z && WM.geschenk && !A.ausgepackt) {                            // nur die Geschenk-Fassung wird erst ausgepackt
       document.body.className = "anfang";
       while (main.firstChild) { main.removeChild(main.firstChild); }
-      teile = zeigeAnfang();
+      teile = zeigeGeschenk();
     } else {
-      document.body.className = s === "start" ? "auf-start" : s === "lernen" && LR.uebt() ? "uebt" : "";
+      if (!Z) { stillStart(); s = seite(); }                                  // keine Anmeldekarten: Es geht sofort los, gelernt wird nebenbei
+      document.body.className = s === "start" ? "auf-start" : s === "lernen" && LR.uebt() ? "uebt" : s === "werkstatt" ? "in-arbeit" : "";
       // Wer eine Seite oeffnet, hat sich fuer ihren Baustein entschieden: Er wird eingebaut.
       if (s === "werkzeuge" && WZ.reiter !== "gliederung") { WZ.reiter = "zeitplan"; }
       var bid = HWV.SEITE_ZU[s] || (s === "werkzeuge" ? WZ.reiter : "");
@@ -335,7 +345,7 @@
         el("div", { "class": "anf-unten" }, [knopf("Lieber hier im Browser auspacken", los, "nur-text")])];
     }
     return [el("div", { "class": "splash" }, [geschenkBild(), el("h1", { "class": "geschenk-titel", id: "a-h", tabindex: "-1", text: A.auf ? "Frohe Weihnachten!" : "Für dich" }), el("p", { "class": "splash-satz", text: A.auf ? "Das ist TARAMAX. Es lernt mit dir, kennt deine Uni und hilft dir vom ersten Gedanken bis zur Abgabe." : "Tippe auf das Geschenk." })]),
-      el("div", { "class": "anf-unten" }, [A.auf ? el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Einrichten, dauert eine Minute", klick: function () { A.ausgepackt = true; A.schritt = driveMoeglich() ? -1 : 0; zeichne(); fokus("a-h"); } }) : el("button", { type: "button", "class": "haupt breit", id: "a-auf", text: "Auspacken", klick: function () { A.auf = true; zeichne(); } })])];
+      el("div", { "class": "anf-unten" }, [A.auf ? el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Los", klick: function () { A.ausgepackt = true; A.schritt = driveMoeglich() ? -1 : 0; zeichne(); fokus("a-h"); } }) : el("button", { type: "button", "class": "haupt breit", id: "a-auf", text: "Auspacken", klick: function () { A.auf = true; zeichne(); } })])];
   }
   /* Noten je Gehirn (Daumen hoch und runter), nur auf diesem Geraet */
   var GEHIRN_KEY = "tmtest.gehirne";
@@ -753,58 +763,46 @@
     if (!offen && !angabe && !KA.anders) { wischbar(karte, ja, nein); }
     return karte;
   }
+  /* Was es schon gibt. Daraus folgt, was zu sehen ist. Leere Regale bleiben unsichtbar. */
+  function istSchule() { return !!Z && HWV.bereit(Z).funktionen["frage:wofuer"] === "schule"; }
+  function arbeitFuer(pr) {
+    var a = UR.passend(pr); if (a) { return a; }
+    a = HWA.neu({ idee: pr.thema || pr.titel, typ: HWA.TYPEN.some(function (t) { return t[0] === pr.typ; }) ? pr.typ : pr.typ === "schule" ? "referat" : "hausarbeit", frist: pr.frist || "" }, Date.now() + LR.daten().arbeiten.length);
+    LR.daten().arbeiten.unshift(a); LR.sichern(); return a;
+  }
+  var ALT_GEHOLT = false;
+  function alteArbeiten() { if (ALT_GEHOLT || !LR.geladen()) { return; } ALT_GEHOLT = true; Z.projekte.filter(function (x) { return x.status !== "fertig"; }).reverse().forEach(arbeitFuer); }
+  function stufenLage() {
+    alteArbeiten();
+    var D = LR.daten(), a = D.arbeiten.map(function (x) { var st = HWA.schritt(x); return { id: x.id, titel: x.titel || x.frage || x.idee, schritt: st[0] === "fertig" ? "" : "Als Nächstes: " + st[1], fertig: st[0] === "fertig" }; });
+    return { arbeiten: a, karten: D.karten.length, dran: LR.faellig(), unterlagen: D.docs.length, studium: !!(Z.profil.hochschule || Z.profil.studiengang), schule: istSchule(),
+      regale: { schreibtisch: D.texte.length, gedanken: (Z.gedanken || []).length, werkzeug: D.werkzeuge.length, knoepfe: D.knoepfe.length, uni: 1, sauber: D.belege.length, zeitplan: D.arbeiten.some(function (x) { return x.frist; }) ? 1 : 0 } };
+  }
+  function arbeitAuf(id, schritt) { F.offen = false; WG.geh("werkstatt", schritt ? { id: id, s: schritt } : { id: id }); }
+  function startTipp(k) {
+    if (k.id === "weiter") { arbeitAuf(k.nr); return; }
+    if (k.id === "arbeiten") { WG.geh("werkstatt", { id: "" }); return; }
+    if (k.id === "lernen") { WG.geh("lernen"); return; }
+    if (k.id === "t-schreiben") { oeffneChat("Ich möchte einen Text schreiben"); return; }
+    if (k.id === "t-lernen") { oeffneChat("Ich möchte etwas lernen"); return; }
+    oeffneChat();
+  }
+  // ============================================================ Startseite: ein Satz, ein Feld, höchstens drei Sachen zum Antippen
   function zeigeStart() {
-    var z = Z, out = [], laufend = z.projekte.filter(function (x) { return x.status !== "fertig"; });
-    function hat(id) { return HWV.ist(z, id) === "an"; }
-    if (KA.neu) {
-      out.push(el("div", { "class": "eingebaut", id: "eingebaut", role: "status" }, [zeichen("haken"),
-        el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: KA.neu.titel }), KA.neu.text ? el("span", { "class": "klein-text block", text: KA.neu.text }) : null]),
-        KA.neu.id ? bausteinLink(KA.neu.id, "Öffnen") : null]));
-    }
-    // Wie eine ruhige Chat-App: Begruessung, ein Eingabefeld, darunter nur deine Arbeiten.
-    // 6.5: eine grosse persoenliche Zeile, ein leuchtendes Feld in der Mitte, darunter wenige ruhige Karten.
-    var rn = rufname(z.profil.name);
-    out.push(el("h1", { "class": "start-gruss", text: laufend.length ? "Woran arbeiten wir heute" + (rn ? ", " + rn : "") + "?" : "Lass uns loslegen" + (rn ? ", " + rn : "") + "." }));
-    var ein = el("textarea", { id: "s-eingabe", rows: "3", placeholder: laufend.length ? "Schreib oder sprich einfach los …" : "Erzähl mir, was du vorhast. Zum Beispiel: Ich muss ein Referat über Haie halten.", "aria-label": "Deine Nachricht" });
+    var L = stufenLage(), rn = rufname(Z.profil.name), out = [];
+    out.push(el("h1", { "class": "start-gruss", text: "Hallo" + (rn ? " " + rn : "") + "! Wobei soll ich dir helfen?" }));
+    var ein = el("textarea", { id: "s-eingabe", rows: "3", placeholder: L.arbeiten.length ? "Schreib einfach los …" : "Schreib einfach los. Zum Beispiel: Ich muss ein Referat über Haie halten.", "aria-label": "Deine Nachricht" });
     var los = el("button", { type: "button", "class": "start-senden leer", "aria-label": "Senden", klick: function () { var t = trim(ein.value); START_ENTWURF = ""; F.schwarmAufgabe = ""; if (t) { ein.value = ""; oeffneChat(t); } else { oeffneChat(); } } }, ["Los", zeichen("hoch", 18)]);
     if (START_ENTWURF) { ein.value = START_ENTWURF; los.className = "start-senden"; }
     ein.addEventListener("input", function () { START_ENTWURF = ein.value; los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); });
     ein.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); los.click(); } });
-    var plus = el("button", { type: "button", "class": "feld-rund", id: "s-plus", "aria-label": "Mehr Möglichkeiten", klick: function () {
-      blatt("Was möchtest du tun?", [
-        { titel: "Neue Arbeit anlegen", tun: function () { oeffneChat("Ich habe eine neue Arbeit zu schreiben"); } },
-        { titel: "Ideen finden", tun: function () { oeffneChat("Hilf mir, ein Thema zu finden"); } },
-        { titel: "Für eine Prüfung lernen", tun: function () { location.hash = "#lernen"; } },
-        { titel: "Einen Text prüfen lassen", tun: function () { F.schwarmAufgabe = START_AUFGABE.pruefen; oeffneChat("Ich möchte einen Text prüfen lassen"); } }]);
-    } }, [zeichen("plus", 22)]);
-    var mikro = el("button", { type: "button", "class": "feld-rund ohne-rand", id: "s-mikro", "aria-label": "Sprechen", klick: function () {
-      diktat(ein, mikro, function () { los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); });
-    } }, [zeichen("mikro", 22)]);
-    var kw = kiWahl();
-    var chip = el("button", { type: "button", "class": "ki-chip" + (kw.gesamt ? "" : " verbinden"), id: "s-ki", "aria-expanded": KI_PANEL ? "true" : "false", klick: function () {
-      if (!kw.gesamt) { kiVerbinden(); return; }
-      KI_PANEL = !KI_PANEL; zeichne(true);
-    } }, [zeichen("ki", 18), el("span", { text: kw.text }), kw.gesamt ? el("span", { "class": "pfeil", text: KI_PANEL ? "▲" : "▼" }) : null]);
-    var dran = LR.faellig(), lern = el("a", { "class": "start-karte", id: "s-lernen", href: "#lernen" }, [el("span", { "class": "k-kopf" }, [el("span", { "class": "k-bild" }, [zeichen("karten", 20)]), el("strong", { text: dran ? (dran === 1 ? "1 Karte ist" : dran + " Karten sind") + " heute dran" : "Für eine Prüfung lernen" })]), dran ? null : el("span", { "class": "k-satz", text: "Skript oder Folien rein, Karteikarten raus. Ich frage dich ab." })]);
-    /* Genau eine Karte: das, was jetzt am meisten bringt */
-    var vk = UR.karten().slice(0, 1), gk = GR.startKarte(); if (gk && !(vk[0] && vk[0].id === "s-v-arbeit")) { vk = [gk]; } if (vk[0]) { out.push(vk[0]); }
-    out.push(el("div", { "class": "start-feld", id: "s-neu" }, [ein, el("div", { "class": "feld-leiste" }, [plus, kw.gesamt ? null : chip, el("span", { "class": "wachse" }), mikro, los])]));
-    if (KI_PANEL && kw.gesamt) { out.push(kiPanel(kw)); }
-    if (laufend.length) {
-      out.push(el("div", { "class": "liste-kopf" }, [el("span", { text: "Deine Arbeiten" }), laufend.length > 3 || z.projekte.length > laufend.length ? el("a", { href: "#projekte", text: "Alle" }) : null]));
-      out.push(el("div", { "class": "liste", id: "s-weiter" }, laufend.slice(0, 3).map(function (x) { return projektZeile(x); })));
-    } else {
-      out.push(el("div", { "class": "start-karten", id: "s-karten" }, [
-        ["projekte", "Neue Arbeit starten", "Hausarbeit, Referat oder Abschlussarbeit – ich führe dich Schritt für Schritt.", "Ich habe eine neue Arbeit zu schreiben"],
-        ["funke", "Ideen finden", "Ich stelle dir Fragen, bis eine gute Idee da ist – du musst nichts vorbereiten.", "Hilf mir, ein Thema zu finden"]].map(function (k) {
-        return el("button", { type: "button", "class": "start-karte", klick: function () { F.schwarmAufgabe = START_AUFGABE[k[0]] || ""; oeffneChat(k[3]); } }, [
-          el("span", { "class": "k-kopf" }, [el("span", { "class": "k-bild" }, [zeichen(k[0], 20)]), el("strong", { text: k[1] })]), el("span", { "class": "k-satz", text: k[2] })]); })));
-    }
-    if (dran ? !(vk[0] && vk[0].id === "s-v-lernen") : !laufend.length) { out.push(lern); }
-    var eigen = LR.daten().knoepfe; if (eigen.length) { out.push(el("div", { "class": "chips", id: "s-knoepfe" }, HWP.ordne(Z, eigen, function (x) { return "knopf:" + x.id; }, Date.now()).slice(0, 4).map(function (x) { return knopf(x.name, function () { UR.test.K.id = x.id; UR.test.K.erg = ""; HWP.merke(Z, "knopf:" + x.id, Date.now()); location.hash = "#knoepfe"; }, "chip"); }))); }
-    out.push(el("p", { "class": "leise klein-text start-fuss" }, [SPEICHER === OHNE_SPEICHER ? el("a", { href: "#mitnehmen", id: "speicher", text: "Achtung: Hier wird nichts gespeichert – Sicherung machen" }) : el("span", { id: "speicher", text: SPEICHER }),
-      driveOffen() ? " · " : null, driveOffen() ? el("a", { href: "#mitnehmen", id: "s-drive", text: "Online sichern" }) : null,
-      " · ", el("a", { href: "#start", id: "s-datenschutz", text: "Datenschutz", klick: function (e) { if (e && e.preventDefault) { e.preventDefault(); } oeffneChat("Datenschutz"); } })]));
+    var mikro = el("button", { type: "button", "class": "feld-rund ohne-rand", id: "s-mikro", "aria-label": "Sprechen", klick: function () { diktat(ein, mikro, function () { los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); }); } }, [zeichen("mikro", 22)]);
+    out.push(el("div", { "class": "start-feld", id: "s-neu" }, [ein, el("div", { "class": "feld-leiste" }, [el("span", { "class": "wachse" }), mikro, los])]));
+    out.push(el("div", { "class": "start-drei", id: "s-drei" }, HWSTU.start(L).map(function (k) {
+      return el("button", { type: "button", "class": "start-wahl" + (k.haupt ? " haupt" : ""), id: "s-" + k.id, klick: function () { startTipp(k); } }, [el("strong", { "class": "block", text: k.titel }), k.satz ? el("span", { "class": "block klein-text", text: k.satz }) : null]); })));
+    if (SPEICHER === OHNE_SPEICHER) { out.push(el("p", { "class": "klein-text start-warn" }, [el("a", { href: "#mitnehmen", id: "speicher", text: "Achtung: Hier wird nichts gespeichert. Tippe hier für eine Sicherung." })])); }
+    out.push(el("p", { "class": "leise klein-text start-fuss" }, [el("button", { type: "button", "class": "nur-text", id: "s-mehr", text: "Mehr", klick: function () { WG.menueAuf(); } }), " · ",
+      el("a", { href: "#start", id: "s-datenschutz", text: "Datenschutz", klick: function (e) { if (e && e.preventDefault) { e.preventDefault(); } oeffneChat("Datenschutz"); } })]));
     if (ST && ST.ok < ST.gesamt) { out.push(el("div", { "class": "hinweis" }, [el("strong", { text: "Der Selbsttest hat einen Fehler gefunden." }), el("p", { text: "Lade eine frische Kopie von TARAMAX. Betroffen: " + ST.liste.filter(function (t) { return !t.ok; }).map(function (t) { return t.name; }).join(", ") + "." })])); }
     return out;
   }
@@ -995,6 +993,8 @@
     return Promise.resolve();
   }
   function kernKnopf(kn) {
+    if (kn.tun === "arbeit") { return knopf(kn.titel, function () { if (F.warte && F.warte.art === "studium") { F.warte = null; } arbeitAuf(kn.wert, kn.schritt); }, "haupt klein"); }
+    if (kn.tun === "geh") { return knopf(kn.titel, function () { F.offen = false; WG.geh(kn.wert.z, kn.wert.u); }, "klein"); }
     if (kn.tun === "sicherung") {
       var sb = knopf(kn.titel, function () {
         var alt = sb.textContent, txt = Z ? HW.exportMd(Z) : "";
@@ -1161,6 +1161,99 @@
   function vorschlagWeg() {
     return "Er bleibt auf deinem Gerät. Mit „Sicherung kopieren“ kannst du ihn zusammen mit allem anderen weitergeben.";
   }
+  // ============================================================ Lenken: einfache Sätze steuern TARAMAX, auch ganz ohne KI
+  function letzteArbeit() { var l = LR.daten().arbeiten; return l.filter(function (x) { return HWA.schritt(x)[0] !== "fertig"; })[0] || l[0] || null; }
+  function arbeitName(a) { return a.titel || a.frage || a.idee || "Arbeit"; }
+  function arbeitKnopf(a, titel, schritt) { return { titel: titel || "Öffnen", tun: "arbeit", wert: a.id, schritt: schritt || 0 }; }
+  function woerterVon(a) { return a.kapitel.reduce(function (n, k) { return n + ((k.text || "").match(/\S+/g) || []).length; }, 0); }
+  function keineArbeit() { return befehlAntwort("Du hast noch keine Arbeit angefangen. Schreib mir einfach, worüber du schreiben musst. Zum Beispiel: Ich brauche ein Referat über Haie."); }
+  function schuleMerken() { HWV.bereit(Z).funktionen["frage:wofuer"] = "schule"; sichern(); }
+  function studiumFrage(vor) {
+    HWV.bereit(Z).funktionen["frage:studium"] = "gefragt"; sichern();
+    return befehlAntwort((vor ? vor + "\n\n" : "") + "Kurze Frage nebenbei: Was studierst du, und wo? Dann halte ich mich an die Regeln dort.", [{ titel: "Überspringen", tun: "frage", wert: "Überspringen" }], { art: "studium" });
+  }
+  function studiumMerken(text) {
+    var r = HWSTU.studium(text), f = HWV.bereit(Z).funktionen, p = Z.profil;
+    if (r.schule) { schuleMerken(); return befehlAntwort("Alles klar, du gehst zur Schule. Dann lasse ich alles weg, was nur für die Uni ist."); }
+    if (r.leer || (!r.fach && !r.hochschule)) { return befehlAntwort("Okay, kein Problem."); }
+    uniSetzen((r.hochschule || p.hochschule || "").slice(0, 120), (r.fach || p.studiengang || "").slice(0, 120), p.fakultaet || "");
+    if (r.genau) { p.schwerpunkte = [r.genau.slice(0, 300)]; } f["frage:wofuer"] = "studium"; f["frage:studium"] = "gefragt"; HWV.entscheide(Z, "uni", true); sichern();
+    return befehlAntwort("Gemerkt: " + [r.fach, r.hochschule, r.genau].filter(Boolean).join(", ") + ". Stimmt etwas nicht, schreib es mir einfach noch einmal.");
+  }
+  function lenke(text, warte) {
+    var D = LR.daten(), a = letzteArbeit(), t = trim(text), r, n, kiDa = HWK.kandidaten().length > 0 && !(F.kiPauseBis > Date.now());
+    function selbst(neu) { setTimeout(function () { sende(neu, true); }, 0); return true; }
+    if (warte && warte.art === "studium") { if (/\?\s*$/.test(t) || t.split(/\s+/).length > 14 || HWLENK.lies(t)) { warte = null; } else { return studiumMerken(t); } }
+    if (warte && warte.art === "lenk-text") {
+      if (HWS.jaNein(t) === "nein" || /^(abbrechen|doch nicht|egal|nichts)$/i.test(t)) { return befehlAntwort("Okay."); }
+      if (t.length < 40) { return befehlAntwort("Das ist sehr kurz. Füg bitte den ganzen Text ein.", [], warte); }
+      if (!kiDa) { return befehlAntwort("Dafür brauche ich die KI, und die antwortet gerade nicht. Versuch es gleich noch einmal."); }
+      return selbst(HWLENK.auftrag(warte.was, t.slice(0, 12000)));
+    }
+    if (warte && warte.art === "karte-vorn") { if (t.length < 2) { return befehlAntwort("Schreib bitte die Frage für die Vorderseite.", [], warte); } return befehlAntwort("Und was ist die Antwort?", [], { art: "karte-hinten", f: t.slice(0, 400) }); }
+    if (warte && warte.art === "karte-hinten") {
+      var k = HWL.neu({ f: warte.f, a: t.slice(0, 1200) }, "eigen", Date.now()); if (!D.karten.some(function (y) { return y.id === k.id; })) { D.karten.push(k); } LR.sichern();
+      return befehlAntwort("Gespeichert. Die Karte liegt jetzt bei „Lernen“.", [{ titel: "Noch eine Karte", tun: "frage", wert: "Ich will eine neue Karteikarte selbst schreiben" }, { titel: "Jetzt lernen", tun: "geh", wert: { z: "lernen" } }]);
+    }
+    if (warte && warte.art === "themawahl") { n = parseInt(t, 10); var idee = n >= 1 && n <= warte.liste.length && /^\d\.?$/.test(t) ? warte.liste[n - 1] : ""; if (idee) { return fuehreAus({ tun: "projekt", titel: idee.replace(/[?.!]+$/, "").slice(0, 120), typ: "" }); } warte = null; }
+    if (warte) { return null; }
+    r = HWLENK.lies(t); if (!r) { return null; }
+    switch (r.tun) {
+    case "frage": return selbst(r.text);
+    case "einfacher":
+      if (!F.verlauf.some(function (m) { return m.role === "assistant" && String(m.content).length > 40; })) { return befehlAntwort("Gern. Was soll ich einfacher erklären? Schreib mir das Wort, oder füg den Text hier ein."); }
+      return kiDa ? null : befehlAntwort("Dafür brauche ich die KI, und die antwortet gerade nicht. Versuch es gleich noch einmal.");
+    case "neu": F.verlauf = []; F.kern = null; F.thema = ""; zeichneChat(); return true;
+    case "name": Z.profil.name = r.name; sichern(); return befehlAntwort("Schön, " + r.name + ". Das merke ich mir.");
+    case "schule": schuleMerken(); return befehlAntwort("Alles klar, du gehst zur Schule. Dann lasse ich alles weg, was nur für die Uni ist.");
+    case "studium": return studiumMerken(t);
+    case "schreiben": return befehlAntwort("Gern! Worüber? Schreib mir das Thema in ein paar Wörtern. Zum Beispiel: Referat über Haie.", [], { art: "titel" });
+    case "weiter": if (!a) { return keineArbeit(); } arbeitAuf(a.id); return true;
+    case "word":
+      if (!a) { return keineArbeit(); } if (woerterVon(a)) { arbeitAuf(a.id, 4); return true; }
+      return befehlAntwort("„" + arbeitName(a) + "“ hat noch keinen Text. Schreib zuerst ein Kapitel, dann gibt es die Word-Datei.", [arbeitKnopf(a, "Zum Schreiben", 3)]);
+    case "umfang":
+      n = Math.max(10, Math.ceil(r.woerter / r.tage / 10) * 10);
+      return befehlAntwort((r.seiten ? r.seiten + " Seiten sind etwa " + r.woerter + " Wörter. " : "") + "Bei " + r.tage + " Tagen sind das rund " + n + " Wörter am Tag. Das " + (n <= 150 ? "ist etwa ein Absatz" : "sind etwa " + Math.round(n / 120) + " Absätze") + " täglich." + (r.seiten ? " (Gerechnet mit 300 Wörtern pro Seite.)" : ""));
+    case "woerter":
+      if (!a) { return keineArbeit(); } n = woerterVon(a);
+      return befehlAntwort(n ? "„" + arbeitName(a) + "“ hat jetzt " + n + (n === 1 ? " Wort." : " Wörter.") : "„" + arbeitName(a) + "“ hat noch keinen Text.", [arbeitKnopf(a, "Öffnen")]);
+    case "seiten":
+      if (!a) { return keineArbeit(); } if (!woerterVon(a)) { return befehlAntwort("„" + arbeitName(a) + "“ hat noch keinen Text. Darum fehlt auch noch keine Seitenzahl.", [arbeitKnopf(a, "Öffnen")]); }
+      n = (HWA.zusammen(a, HW, Z.profil.profil_id).match(/\?\?/g) || []).length;
+      return befehlAntwort(n ? "An " + n + (n === 1 ? " Stelle" : " Stellen") + " steht noch „??“. Dort fehlt die Seitenzahl. Schlag sie in der Quelle nach und trag sie im Text ein." : "Ich finde keine Stelle ohne Seitenzahl.", [arbeitKnopf(a, "Zur Arbeit", 3)]);
+    case "loeschen":
+      if (!a) { return keineArbeit(); }
+      return befehlAntwort("Ich lösche nichts von selbst, damit nichts verloren geht. So geht es: Öffne die Arbeit, geh zum letzten Schritt, tippe auf „Mehr“ und dann auf „Arbeit löschen“.", [{ titel: "Meine Arbeiten", tun: "geh", wert: { z: "werkstatt", u: { id: "" } } }]);
+    case "sichern": return befehlAntwort("Deine Sachen liegen nur auf diesem Gerät. So nimmst du sie mit: Auf dem alten Gerät machst du eine Sicherung als Datei. Auf dem neuen Gerät liest du diese Datei wieder ein.", [{ titel: "Daten sichern", tun: "geh", wert: { z: "mitnehmen" } }]);
+    case "langsam": return befehlAntwort("Die kostenlose KI teilen sich viele Leute. Darum macht sie manchmal eine kurze Pause. Deine Arbeit geht dabei nicht verloren. Schneller wird es, wenn du dich kostenlos mit Google anmeldest.", [{ titel: "Schneller machen", tun: "geh", wert: { z: "ki" } }]);
+    case "regeln":
+      if (istSchule()) { return befehlAntwort("Frag am besten deine Lehrerin oder deinen Lehrer, was gilt. Schreib es mir dann, und ich halte mich daran."); }
+      if (Z.profil.hochschule) { return befehlAntwort("Die Regeln von „" + Z.profil.hochschule + "“ sammle ich für dich.", [{ titel: "Regeln ansehen", tun: "geh", wert: { z: "uni" } }]); }
+      return studiumFrage("Dafür muss ich wissen, wo du studierst.");
+    case "karte": return befehlAntwort("Gern. Was soll vorn auf der Karte stehen? Schreib die Frage.", [], { art: "karte-vorn" });
+    case "abfragen":
+      if (D.karten.length) { F.offen = false; if (LR.faellig() && LR.uebe()) { WG.geh("lernen", { sicht: "ueben" }); } else { WG.geh("lernen"); } return true; }
+      return befehlAntwort("Gern. Dafür brauche ich etwas zum Lernen: ein Foto, eine PDF oder einen Text von dir. Daraus mache ich Karten und frage dich ab.", [{ titel: "Unterlagen auswählen", tun: "geh", wert: { z: "lernen" } }, { titel: "Karte selbst schreiben", tun: "frage", wert: "Ich will eine neue Karteikarte selbst schreiben" }]);
+    case "arbeitFrage":
+      var th = r.thema.toLowerCase(), da = D.arbeiten.filter(function (x) { return arbeitName(x).toLowerCase().indexOf(th) >= 0 || String(x.idee || "").toLowerCase().indexOf(th) >= 0; })[0];
+      if (!da) { da = HWA.neu({ idee: r.thema.charAt(0).toUpperCase() + r.thema.slice(1), typ: istSchule() ? "referat" : "hausarbeit" }, Date.now()); D.arbeiten.unshift(da); LR.sichern(); }
+      arbeitAuf(da.id, 1); return true;
+    case "thema":
+      if (kiDa) { return selbst("Schlag mir drei gute, einfache Themen für eine Arbeit im Fach " + r.fach + " vor. Nummeriere sie. Je ein kurzer Satz, ohne Fachwörter."); }
+      var li = HWID.einfach("w-neu", r.fach).slice(0, 3);
+      return befehlAntwort("Drei Ideen für " + r.fach + ":\n\n" + li.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n") + "\n\nSchreib mir die Nummer oder dein eigenes Thema.", [], { art: "themawahl", liste: li });
+    case "arbeiten":
+      if (!a) { return keineArbeit(); } n = D.arbeiten.length;
+      if (n === 1) { return befehlAntwort("Du hast eine Arbeit: „" + arbeitName(a) + "“.", [arbeitKnopf(a, "Öffnen")]); }
+      return befehlAntwort("Du hast " + n + " Arbeiten. Die letzte ist „" + arbeitName(a) + "“.", [arbeitKnopf(a, "Weiter mit der letzten"), { titel: "Alle zeigen", tun: "geh", wert: { z: "werkstatt", u: { id: "" } } }]);
+    case "text":
+      var lang = ""; F.verlauf.slice(-4).forEach(function (m) { if (String(m.content).length >= 200 && !(m.meta && m.meta.befehl)) { lang = String(m.content); } });
+      if (lang && /\b(daraus|davon|diesen|diesem|dieses|das|den)\b/i.test(t)) { return kiDa ? selbst(HWLENK.auftrag(r.was, lang.slice(0, 12000))) : befehlAntwort("Dafür brauche ich die KI, und die antwortet gerade nicht. Versuch es gleich noch einmal."); }
+      return befehlAntwort(r.bitte, [], { art: "lenk-text", was: r.was });
+    }
+    return null;
+  }
   function befehlAntwort(text, knoepfe, warte) { return { text: text, knoepfe: knoepfe || [], warte: warte || null }; }
   /* Fuehrt einen Steuerbefehl aus (aus dem Chat, aus einer Ja-Antwort oder aus dem Vorschlag einer KI). Alles ist umkehrbar; nur das Einschalten freier Internet-KIs fragt vorher. */
   function fuehreAus(bf) {
@@ -1322,13 +1415,18 @@
       if (bf.titel) { bf.titel = trim(bf.titel).replace(/^(den|die|das|der|dem|einen|eine|ein|meine|mein)\s+/i, "").replace(/(\s+(und|oder|aber|mit|die|der|das|ist|am|bis))+$/i, ""); bf.titel = bf.titel.charAt(0).toUpperCase() + bf.titel.slice(1); }
       if (!bf.titel) { return befehlAntwort("Gern! Worum geht es? Schreib mir das Thema in ein paar Wörtern – zum Beispiel „Warum Bienen sterben“.", [], { art: "titel", typ: bf.typ, frist: bf.frist }); }
       if (!bf.typ) {
-        return befehlAntwort("Was für eine Arbeit ist „" + bf.titel + "“?", [["hausarbeit", "Hausarbeit"], ["referat", "Referat"], ["schule", "Für die Schule"], ["bachelorarbeit", "Bachelorarbeit"], ["eigen", "Eigene Forschung"]].map(function (x) { return { titel: x[1], tun: "frage", wert: x[1] }; }),
+        return befehlAntwort("Was wird „" + bf.titel + "“?", [["Referat", "Referat"], [istSchule() ? "Facharbeit" : "Hausarbeit", "Hausarbeit"], ["Etwas anderes", "Eigene Forschung"]].map(function (x) { return { titel: x[0], tun: "frage", wert: x[1] }; }),
           { art: "typ", titel: bf.titel, frist: bf.frist });
       }
       var neu = HW.neuesProjekt(Z, { titel: bf.titel, typ: bf.typ, thema: bf.titel, frist: bf.frist || "" }, heute());
-      aktiv = neu.nr; HWV.entscheide(Z, "projekte", true); if (bf.frist) { HWV.entscheide(Z, "zeitplan", true); } sichern(); F.kern = null;
-      var k = HWN.projektSchritt(kernCtx(), "", []); F.kern = k.zustand;
-      return befehlAntwort("Angelegt: „" + bf.titel + "“ (" + (bf.typ === "referat" ? "Referat" : HW.typName(bf.typ)) + ")" + (bf.frist ? ", Abgabe am " + HW.de(bf.frist) : "") + ". Ich führe dich jetzt Schritt für Schritt hindurch.\n\n" + k.text, k.knoepfe);
+      aktiv = neu.nr; HWV.entscheide(Z, "projekte", true); if (bf.frist) { HWV.entscheide(Z, "zeitplan", true); } F.kern = null;
+      var ar = arbeitFuer(neu), fz = HWV.bereit(Z).funktionen, uniFrage = /^(hausarbeit|bachelorarbeit|masterarbeit|dissertation|expose)$/.test(bf.typ) && !istSchule() && !Z.profil.hochschule && !Z.profil.studiengang && !fz["frage:studium"];
+      sichern();
+      var satz = "Alles klar: " + (bf.typ === "referat" ? "Referat" : istSchule() && bf.typ === "hausarbeit" ? "Facharbeit" : HW.typName(bf.typ).split(" / ")[0]) + " über „" + bf.titel + "“" + (bf.frist ? ", Abgabe am " + HW.de(bf.frist) : "") + ". Als Erstes suchen wir die Frage, die deine Arbeit beantwortet.";
+      try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().then(null, function () {}); } } catch (ep) {}
+      if (handy() === "ios" && !alsApp() && !fz["hinweis:woche"]) { fz["hinweis:woche"] = "gesagt"; sichern(); satz += "\n\nTipp: Leg TARAMAX auf deinen Startbildschirm oder mach ab und zu eine Sicherung (unter „Mehr“). Sonst kann das iPhone deine Sachen löschen, wenn du eine Woche nicht hier warst."; }
+      if (uniFrage) { var sf = studiumFrage(satz); sf.knoepfe.unshift(arbeitKnopf(ar, "Los geht’s", 1)); return sf; }
+      return befehlAntwort(satz, [arbeitKnopf(ar, "Los geht’s", 1)]);
     }
     if (bf.tun === "zeitplan") {
       if (!pr || !pr.frist) { return befehlAntwort("Das rechne ich dir gern aus. Wann ist die Abgabe? Schreib zum Beispiel „Abgabe am 20.12.“." + (pr ? "" : " Und lege am besten vorher ein Projekt an: „Ich muss eine Hausarbeit über … schreiben“.")); }
@@ -1535,10 +1633,21 @@
     "Die App fragt die Person dann, ob sie das will. Sonst schreibe keine AKTION-Zeile.";
   function chatVorschlaege() {
     var pr = laufendesProjekt();
-    if (pr) { return ["Wie geht es weiter?", "Finde Texte zu meinem Thema"]; }
-    return ["Ich habe eine neue Arbeit zu schreiben", "Was kannst du?"];
+    if (pr || LR.daten().arbeiten.length) { return ["Mach weiter, wo ich aufgehört habe", "Finde Texte zu meinem Thema"]; }
+    return ["Ich möchte einen Text schreiben", "Was kannst du?"];
   }
-  function zeichneChat() { zeichneChatKern(); WG.pruefe(); IDEE.anbringen(); }
+  /* Die 3-Knöpfe-Grenze im Gespräch: Unter der letzten Antwort bleiben höchstens drei Sachen zum Antippen. Das Wichtigste gewinnt. */
+  function dreiKnoepfe(w) {
+    if (!w) { return; } var l = [], alle = w.querySelectorAll("button, a[href], summary"), i, e, d, zu;
+    for (i = 0; i < alle.length; i++) {
+      e = alle[i]; zu = false; d = e.parentNode; while (d && d !== w) { if (d.tagName === "DETAILS" && !d.open && !(e.tagName === "SUMMARY" && e.parentNode === d)) { zu = true; } d = d.parentNode; }
+      if (zu || e.offsetParent === null) { continue; }
+      l.push({ e: e, n: i, w: /\bhaupt\b/.test(e.className) ? 4 : e.closest && e.closest(".angebot") ? 3 : e.closest && e.closest(".kern-knoepfe") ? 2 : /kopier/i.test(e.className + " " + e.textContent) ? 0 : 1 });
+    }
+    if (l.length <= HWSTU.GRENZE) { return; }
+    l.sort(function (a, b) { return b.w - a.w || a.n - b.n; }).slice(HWSTU.GRENZE).forEach(function (x) { x.e.style.display = "none"; });
+  }
+  function zeichneChat() { zeichneChatKern(); WG.pruefe(); IDEE.anbringen(); if (F.offen && !F.laeuft) { var aw = document.querySelectorAll("#chat .antwort"); dreiKnoepfe(aw[aw.length - 1]); } }
   function zeichneChatKern() {
     var kn = document.getElementById("chat-knopf"), bl = document.getElementById("chat-blatt");
     if (!kn || !bl) { return; }
@@ -1553,8 +1662,6 @@
     var kand = HWK.kandidaten(), pr = laufendesProjekt(), brain = F.thema === "brainstorm", i;
     var status = kand.length ? "mit KI-Hilfe" : "antwortet aus eigenem Wissen";
     bl.appendChild(el("div", { "class": "cb-leiste", id: "chat-leiste" }));
-    bl.appendChild(el("div", { "class": "cb-kopf" }, [el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: "Chat" }), el("span", { "class": "leise klein-text block", text: status + (pr && F.mitProjekt ? " · Projekt „" + pr.titel + "“" : "") })]),
-      F.verlauf.length && !F.laeuft ? knopf("Neu", function () { F.verlauf = []; F.kern = null; F.thema = ""; F.warte = null; zeichneChat(); }, "klein") : null]));
     var log = el("div", { "class": "cb-log", id: "chat" }), innen = el("div", { "class": "cb-innen chat" });
     if (brain) {
       innen.appendChild(el("div", { "class": "karte reihe" }, [bild("funke", true), el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: "Ideen sammeln" }),
@@ -1562,7 +1669,7 @@
     }
     if (!F.verlauf.length) {
       var vor = trim(daten().profil.name || "").split(" ")[0];
-      innen.appendChild(el("div", { "class": "antwort" }, [el("div", { "class": "blase", text: "Hallo" + (vor ? " " + vor : "") + "! Schreib mir einfach, was du brauchst – in deinen eigenen Worten. Ich kümmere mich um den Rest." + (kand.length ? "" : "\n\nIm Moment antworte ich aus meinem eingebauten Wissen. Für freie Antworten schreib „KI einschalten“.") })]));
+      innen.appendChild(el("div", { "class": "antwort" }, [el("div", { "class": "blase", text: "Hallo" + (vor ? " " + vor : "") + "! Schreib mir einfach, was du brauchst. In deinen eigenen Worten." })]));
       innen.appendChild(el("div", { "class": "zeile" }, chatVorschlaege().map(function (v) { return knopf(v, function () { sende(v); }, "klein"); })));
     }
     for (i = 0; i < F.verlauf.length; i++) {
@@ -1582,7 +1689,7 @@
     }
     var cbm = el("button", { type: "button", "class": "cb-mikro", id: "chat-mikro", "aria-label": "Sprechen", klick: function () { diktat(ta, cbm); } }, [zeichen("mikro", 22)]);
     var cbp = el("button", { type: "button", "class": "cb-mikro", id: "chat-plus", "aria-label": "Was TARAMAX für dich machen kann", klick: faehigkeiten }, [zeichen("plus", 22)]);
-    bl.appendChild(el("div", { "class": "cb-fuss" }, [F.laeuft ? null : cbp, ta, F.laeuft ? null : cbm, F.laeuft ? el("button", { type: "button", "class": "cb-senden stop", id: "chat-stopp", "aria-label": "Abbrechen", text: "■" })
+    bl.appendChild(el("div", { "class": "cb-fuss" }, [ta, F.laeuft ? null : cbm, F.laeuft ? el("button", { type: "button", "class": "cb-senden stop", id: "chat-stopp", "aria-label": "Abbrechen", text: "■" })
       : el("button", { type: "button", "class": "cb-senden", id: "chat-senden", "aria-label": "Senden", text: "↑" })]));
     var sb = document.getElementById("chat-senden"); if (sb) { sb.addEventListener("click", function () { sende(document.getElementById("f-frage").value); }); }
     var sp = document.getElementById("chat-stopp"); if (sp) { sp.addEventListener("click", function () { if (F.stopp) { F.stopp.abort(); } }); }
@@ -1609,7 +1716,7 @@
     else if (t.id === "plagiat") { SR.pruefeFrei(t.text); }
     else if (t.id === "paket") { PK.lade(); location.hash = "#wissen"; }
   }
-  function sende(text) {
+  function sende(text, roh) {
     var hin = F.laeuft || F.warte ? null : HWWEG.wohin(text); if (hin) { F.entwurf = ""; var ff = document.getElementById("f-frage"); if (ff) { ff.value = ""; } WG.geh(hin.z, hin.u); return; }          // „Öffne den Schreibtisch“ passiert einfach
     text = trim(text); if (!text || F.laeuft) { return; }
     F.entwurf = ""; F.offen = true;
@@ -1620,6 +1727,8 @@
     if (Z && F.warte && F.warte.tat && F.warte.tat.ablauf && /^(start(en)?|los( geht.?s)?|recherche starten|mach das)[.!]?$/i.test(text)) { tatUrteil(F.warte.tat, true); return; }
     // 1 Hat TARAMAX eben etwas gefragt? Dann ist „ja“, „nein“ oder die Antwort darauf gemeint.
     var warte = F.warte, sofort = null, jn = HWS.jaNein(text), lageB = { heute: heute(), projekt: laufendesProjekt(), datumAus: HWN.datumAus }; F.warte = null;
+    if (Z && HWSTU.schulSatz(text) && !Z.profil.hochschule && !istSchule()) { schuleMerken(); }
+    if (Z && !roh) { var lk = lenke(text, warte); if (lk === true) { F.entwurf = ""; var fl = document.getElementById("f-frage"); if (fl) { fl.value = ""; } return; } if (lk) { sofort = lk; warte = null; } else if (warte && /^(studium|lenk-text|karte-vorn|karte-hinten|themawahl)$/.test(warte.art)) { warte = null; } }
     if (warte && warte.tat && Z && jn) { tatUrteil(warte.tat, jn === "ja"); return; }
     if (warte && Z) {
       if (warte.art === "ja" && jn) {
@@ -2013,7 +2122,7 @@
     }
     if (m.content && !meta.fehler && !meta.befehl && m.content.length > 280) { reihe.push(kopierKnopf("Kopieren", function () { return m.content; }, "klein")); }
     if (reihe.length) { teile.push(el("div", { "class": "zeile" }, reihe)); }
-    if (warum.length) { teile.push(el("details", { "class": "warum" }, [el("summary", { text: "Warum so?" }), el("p", { "class": "leise klein-text", text: warum.join("\n") })])); }
+    if (warum.length) { teile.push(el("details", { "class": "warum grund" }, [el("summary", { text: "Warum so?" }), el("p", { "class": "leise klein-text", text: warum.join("\n") })])); }
     return el("div", { "class": "antwort" }, teile);
   }
 
@@ -2054,7 +2163,7 @@
   function quellenSuche() {
     if (!datenbank()) { return [el("p", { text: "Hier kann ich nicht im Internet suchen." })]; }
     function los() {
-      var t = wert("qs-such"); if (!t) { fokus("qs-such"); return; } QS.such = t; QS.sucht = true; QS.treffer = null; QS.suchFehler = ""; QS.dazu = {}; zeichne(true);
+      var t = wert("qs-such"); if (!t) { fokus("qs-such"); return; } QS.such = t; QS.sucht = true; QS.treffer = null; QS.suchFehler = ""; QS.dazu = {}; QS.auf = -1; zeichne(true);
       (HWK.kandidaten().length ? suchbegriffeKI(t, [], null).then(null, function () { return null; }) : Promise.resolve(null)).then(function (sb) { return HWQ.recherche(sb && sb.length ? sb : [HWQ.suchbegriffe(t) || t], 10); })
         .then(function (l) { QS.treffer = l; }, function (e) { QS.suchFehler = fehlerText(e); }).then(function () { QS.sucht = false; if (seite() === "quellen") { zeichne(true); } });
     }
@@ -2065,19 +2174,19 @@
     if (QS.treffer && !QS.treffer.length) { out.push(el("p", { id: "qs-nichts", text: nurFrei() ? "Kostenlos lesbar habe ich dazu nichts gefunden. Probier andere Wörter oder tippe auf „Alle Quellen“." : "Dazu habe ich nichts gefunden. Probier andere Wörter." })); }
     (QS.treffer || []).forEach(function (q, i) {
       var da = QS.dazu[i] || a && a.quellen.some(function (x) { return (x.doi || x.titel) === (q.doi || q.titel) && x.an; });
-      out.push(el("div", { "class": "karte q-treffer" }, [el("strong", { "class": "block", text: q.titel + (q.untertitel ? ": " + q.untertitel : "") }), el("span", { "class": "leise klein-text block", text: QK.zeile(q) }), QK.fuss(q), el("div", { "class": "zeile" }, [
-        a ? knopf(da ? "Ist in deiner Arbeit" : "In meine Arbeit", function () { UR.quellenDazu(a, [q]); a.quellen.forEach(function (x) { if ((x.doi || x.titel) === (q.doi || q.titel)) { x.an = true; } }); QS.dazu[i] = true; LR.sichern(); zeichne(true); }, "klein", !!da) : null,
-        knopf("Zitieren", function () { uebernimm(q); zeichne(); }, "klein")])]));
+      var kn = a ? knopf(da ? "Ist in deiner Arbeit" : "In meine Arbeit", function () { UR.quellenDazu(a, [q]); a.quellen.forEach(function (x) { if ((x.doi || x.titel) === (q.doi || q.titel)) { x.an = true; } }); QS.dazu[i] = true; QS.auf = i; LR.sichern(); zeichne(true); }, "haupt klein", !!da) : knopf("Zitieren", function () { uebernimm(q); zeichne(); }, "klein");
+      var karte = el("details", { "class": "karte q-treffer", id: "qs-t" + i }, [el("summary", {}, [el("strong", { "class": "block", text: q.titel + (q.untertitel ? ": " + q.untertitel : "") }), el("span", { "class": "leise klein-text block", text: QK.zeile(q) }), QK.fuss(q)]), el("div", { "class": "zeile" }, [kn])]);
+      if (QS.auf === i) { karte.setAttribute("open", "open"); } karte.addEventListener("toggle", function () { if (karte.open) { QS.auf = i; } else if (QS.auf === i) { QS.auf = -1; } }); out.push(karte);
     });
-    if (QS.treffer && QS.treffer.length) { out.push(el("p", { "class": "leise klein-text", text: "Alle Quellen gibt es wirklich (Crossref und OpenAlex). Ob etwas kostenlos ist, sagt OpenAlex, ganz selten stimmt das nicht. Kostet etwas Geld, frag zuerst in deiner Bibliothek." })); }
+    if (QS.treffer && QS.treffer.length) { out.push(el("p", { "class": "leise klein-text", text: "Tippe eine Quelle an, dann kannst du sie lesen oder in deine Arbeit legen. Alle Quellen gibt es wirklich. Kostet etwas Geld, frag zuerst in deiner Bibliothek." })); }
     return out;
   }
   function nurFrei() { return !Z || Z.quellenAlle !== true; }          // Voreinstellung: nur kostenlose. Studierende haben oft wenig Geld
   function zeigeQuellen() {
     var z = daten(), out = [], k;
     if (!Q.profil) { Q.profil = z.profil.profil_id; }
+    if (QS.reiter === "suchen") { return out.concat(quellenSuche(), [el("details", { "class": "fertig-liste", id: "qs-mehr" }, [el("summary", { text: "Mehr" }), el("div", { "class": "zeile" }, [knopf("Eine Quelle prüfen", function () { QS.reiter = "pruefen"; zeichne(); }, "klein"), knopf("Richtig zitieren", function () { QS.reiter = "zitieren"; zeichne(); }, "klein")])])]); }
     out.push(reiter([["suchen", "Suchen"], ["pruefen", "Prüfen"], ["zitieren", "Zitieren"]], QS.reiter, function (r) { QS.reiter = r; zeichne(); }, "Quellen"));
-    if (QS.reiter === "suchen") { return out.concat(quellenSuche()); }
     if (QS.reiter === "zitieren") { return out.concat(zitierhilfe()); }
     out.push(el("p", { "class": "leise", text: "Hier prüfe ich, ob es ein Buch oder einen Text wirklich gibt. Unter „Zitieren“ zeige ich dir, wie du ihn richtig angibst." }));
 
@@ -2351,7 +2460,7 @@
         Z.profil = neu; Q.profil = null; KA.neu = null; sichern(); zeichne();
       }, "haupt")]));
 
-    out.push(el("div", { "class": "karte" }, [el("h3", { text: "Farbe" }), el("div", { "class": "farben" }, FARBEN.map(function (f) { var an = (Z.farbe || WM.farbe || FARBEN[0][0]) === f[0], b = el("button", { type: "button", "class": "farbe", "aria-pressed": an ? "true" : "false", "aria-label": f[1], klick: function () { Z.farbe = f[0]; farbeSetzen(); sichern(); zeichne(true); } }, [an ? zeichen("haken", 24) : null]); b.style.background = f[0]; return b; })), el("a", { "class": "app-link", href: "#kennen", text: "Was ich über dich gelernt habe" }), el("a", { "class": "app-link", href: "#uni", text: "Vorgaben deiner Uni" })]));
+    out.push(el("div", { "class": "karte" }, [el("h3", { text: "Farbe" }), el("div", { "class": "farben" }, FARBEN.map(function (f) { var an = (Z.farbe || WM.farbe || FARBEN[0][0]) === f[0], b = el("button", { type: "button", "class": "farbe", role: "radio", "aria-checked": an ? "true" : "false", "aria-label": f[1], klick: function () { Z.farbe = f[0]; farbeSetzen(); sichern(); zeichne(true); } }, [an ? zeichen("haken", 24) : null]); b.style.background = f[0]; return b; })), ]));
     var bs = [el("summary", {}, [el("strong", { text: "Bausteine ein- und ausschalten" })]), el("p", { "class": "leise", text: "Was eingeschaltet ist, siehst du in deinem TARAMAX. Alles andere bleibt ausgeblendet, bis du es brauchst." })];
     HWV.BAUSTEINE.forEach(function (b) {
       bs.push(schalter("bs-" + b.id, b.name, b.kurz, HWV.ist(Z, b.id) === "an", function (an) { HWV.entscheide(Z, b.id, an); sichern(); zeichne(true); }));
@@ -2366,7 +2475,7 @@
         HWV.bereit(Z).funktionen["frage:zitierweise"] = "gewaehlt"; Q.profil = null; sichern(); zeichne(true);
       })]));
     out.push(el("details", { "class": "karte", id: "p-bausteine" }, bs));
-    return out;
+    return out.slice(0, 2).concat([el("details", { "class": "fertig-liste", id: "ich-mehr" }, [el("summary", { text: "Mehr" }), el("p", {}, [el("a", { "class": "app-link", href: "#kennen", text: "Was ich über dich gelernt habe" })])].concat(out.slice(2)))]);
   }
 
   // ============================================================ Gedanken und Vorlieben
@@ -2399,7 +2508,29 @@
   }
 
   // ============================================================ Mitnehmen (sichern, laden, loeschen)
+  var IMPORT_WARTET = null;
+  function sicherungText() { return JSON.stringify({ art: "taramax-sicherung", v: 1, geaendert: Date.now(), z: Z, lr: LR.daten() }); }
+  function sicherungNimm(d) {
+    Z = HWV.bereit(d.z); if (d.lr && typeof d.lr === "object") { LR.setze(d.lr); } A = neuerAnfang(); KA = neueKarten(); aktiv = null; F.verlauf = []; Q.profil = null; importFehler = ""; IMPORT_WARTET = null; ALT_GEHOLT = false;
+    sichern(); try { farbeSetzen(); } catch (e) {} location.hash = "#start"; zeichne(); try { hinweis("Deine Sicherung ist geladen."); } catch (e2) {}
+  }
+  function sicherungLies(text) {
+    var d = null, L0 = LR.daten(); try { d = JSON.parse(text); } catch (e) { d = null; }
+    if (d && d.z && typeof d.z === "object" && d.z.profil && Array.isArray(d.z.projekte)) {
+      if (!(Z.projekte || []).length && !(Z.gedanken || []).length && !L0.docs.length && !L0.texte.length && !L0.arbeiten.length && !L0.karten.length) { sicherungNimm(d); } else { IMPORT_WARTET = d; zeichne(); } return;
+    }
+    try { var z2 = HWV.bereit(HW.importMd(text)); IMPORT_WARTET = { z: z2 }; importFehler = ""; } catch (e3) { importFehler = "Das ist keine Sicherung von TARAMAX."; } zeichne();
+  }
   function zeigeMitnehmen() {
+    var out = [el("p", { "class": "leise", text: "Alles liegt nur auf diesem Gerät. Mit einer Sicherung nimmst du es auf ein anderes Gerät mit." })], wahl = el("input", { type: "file", id: "sich-datei", accept: ".json,.md,.txt,application/json,text/*", hidden: "hidden" });
+    wahl.addEventListener("change", function () { var f = wahl.files[0]; if (!f) { return; } var r = new FileReader(); r.onload = function () { sicherungLies(String(r.result)); }; r.readAsText(f); });
+    if (IMPORT_WARTET) { out.push(el("div", { "class": "hinweis", id: "sich-frage" }, [el("strong", { text: "Diese Sicherung ersetzt alles, was jetzt hier ist." }), el("div", { "class": "zeile" }, [knopf("Ja, laden", function () { sicherungNimm(IMPORT_WARTET); }, "haupt klein"), knopf("Abbrechen", function () { IMPORT_WARTET = null; zeichne(); }, "klein")])])); return out; }
+    out.push(wahl, knopf("Sicherung speichern", function () { LR.teile(sicherungText(), "TARAMAX-Sicherung.json", "application/json"); }, "haupt breit"), knopf("Sicherung laden", function () { wahl.click(); }, "breit"));
+    if (importFehler) { out.push(el("p", { "class": "fehler-text", role: "alert", text: importFehler })); }
+    out.push(el("details", { "class": "fertig-liste", id: "sich-mehr" }, [el("summary", { text: "Mehr" })].concat(mitnehmenAlt())));
+    return out;
+  }
+  function mitnehmenAlt() {
     var out = [];
     out.push(el("p", { "class": "leise", id: "speicher", text: SPEICHER }));
     out.push(rettungKarte());
@@ -2915,7 +3046,7 @@
     person: function () { if (!Z) { anfangMerken(); } var p = Z ? Z.profil : { studiengang: A.d.fach, schwerpunkte: [A.d.genau], abschluss: A.d.abschluss }, l = [p.studiengang ? "Fach: " + p.studiengang : "", (p.schwerpunkte || []).filter(Boolean).length ? "genauer: " + p.schwerpunkte.filter(Boolean).join("; ").slice(0, 300) : "", p.abschluss && p.abschluss !== "offen" ? p.abschluss : ""]; if (!Z && A.d.vorhaben && A.d.vorhaben !== "nichts") { l.push("schreibt oder lernt für: " + A.d.vorhaben); } return l.filter(Boolean).join(" · "); },
     material: function (id) { return LR.ideenText(id); }, frage: function (t) { var st = typeof AbortController !== "undefined" ? new AbortController() : null, uhr, zuLang = new Promise(function (x, nein) { uhr = setTimeout(function () { if (st) { st.abort(); } nein(new Error("zeit")); }, 40000); }); return Promise.race([zuLang, HWK.frage(function () { return [{ role: "user", content: FBSchleuse.schwaerzen(t, Z && Z.profil.name && Z.profil.name.length > 3 ? [Z.profil.name] : [], {}).text }]; }, { maxVersuche: 3, timeout: 22000, signal: st ? st.signal : undefined }).then(function (r) { clearTimeout(uhr); return r.text; })]); } });
   var WG = HWWEG_UI({ el: el, zeichen: zeichen, seite: seite, seitenTitel: seitenTitel, haeufig: function () { var l = HWV.ist(Z, "frage:bedarf") === "lernen" ? ["lernen", "werkstatt", "quellen"] : ["werkstatt", "lernen", "quellen"]; return HWP.ordne(Z, l.concat(["schreibtisch", "pruefer", "uni", "knoepfe"]), function (x) { return x; }, Date.now()).slice(0, 3); }, da: function () { return !!Z && !torZu(); }, arbeitDa: function (nr) { var x = HW.projekt(Z, nr), w = x && UR.passend(x); if (!w) { return false; } schliesseChat(); UR.oeffne(w.id); if (seite() === "werkstatt") { zeichne(); } else { location.hash = "#werkstatt"; } return true; }, blattZu: schliesseBlatt, installieren: function () { return kannInstalliert() ? installiere : null; }, chatOffen: function () { return !!F.offen; }, chat: function (an) { F.offen = an; if (!an) { F.schwarmAufgabe = ""; } },
-    lies: ortLies, setz: ortSetz, name: ortName, zeichne: zeichne, zeichneChat: zeichneChat, arbeiten: function () { return Z.projekte.filter(function (x) { return x.status !== "fertig"; }).map(function (x) { return { nr: x.nr, titel: x.titel, unter: HW.typName(x.typ).split(" / ")[0] }; }); } });
+    lies: ortLies, setz: ortSetz, name: ortName, zeichne: zeichne, zeichneChat: zeichneChat, mehr: function () { return HWSTU.mehr(stufenLage()); }, arbeiten: function () { return Z.projekte.filter(function (x) { return x.status !== "fertig"; }).map(function (x) { return { nr: x.nr, titel: x.titel, unter: HW.typName(x.typ).split(" / ")[0] }; }); } });
 
   // ------------------------------------------------------------ Start
   HWK.laden();

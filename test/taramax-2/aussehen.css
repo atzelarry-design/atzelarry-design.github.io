@@ -411,3 +411,28 @@ html,body,.cb-log{overscroll-behavior-y:contain}
 .w-leiste li,.w-leiste li+li{margin-top:0}.w-chat svg{color:var(--marker)}
 @media (max-width:400px){.w-menue{padding:0 11px}.w-menue svg{margin-right:4px}.w-menue span{font-size:15px}#leiste-oben>*+*{margin-left:6px}}
 .netz-links{margin:8px 0 0;padding-left:20px}.netz-links li{margin:4px 0;overflow-wrap:anywhere}
+
+/* ---- Stufen (v26): nie mehr zeigen, als man in dieser Sekunde braucht ---- */
+.start-drei{display:flex;flex-direction:column;gap:10px;margin:18px 0 8px}
+.start-wahl{display:block;width:100%;text-align:left;padding:15px 18px;border-radius:16px;border:1.5px solid var(--linie,#d9d9d9);background:var(--blatt,#fff);color:inherit;font:inherit;font-size:1.05rem;min-height:56px;cursor:pointer}
+.start-wahl.haupt{border-color:transparent;background:var(--marker,#ffd92e);color:#111;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.start-wahl .klein-text{opacity:.75;margin-top:2px}
+.start-wahl:active{transform:scale(.985)}
+.start-warn a{color:#b00020;font-weight:600}
+.start-fuss .nur-text{background:none;border:0;padding:6px 2px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0}
+body.auf-start #leiste-oben{background:none;border:0;box-shadow:none}
+body.auf-start #kopf{display:none}
+/* Im Gespräch zeigt nur die letzte Antwort Knöpfe. Daumen gibt es nicht mehr. */
+#chat .antwort:not(:last-child) .zeile,#chat .antwort:not(:last-child) details.warum,#chat .antwort:not(:last-child) .angebot{display:none}
+#chat .daumen{display:none}
+/* Schritt-Anzeige in einer Arbeit: nur Anzeige, kein Knopf */
+.w-fort{margin:4px 0 14px}.w-fort-text{display:block;font-size:.86rem;opacity:.75;margin-bottom:6px}
+.w-fort-bahn{display:block;height:6px;border-radius:6px;background:rgba(127,127,127,.22);overflow:hidden}
+.w-fort-voll{display:block;height:100%;border-radius:6px;background:var(--marker,#ffd92e)}
+.start-fuss .nur-text{display:inline;width:auto}
+body.in-arbeit #kopf{display:none}
+#chat details.grund{display:none}
+/* Quellen: Lesen-Links tauchen erst auf, wenn man die Quelle antippt */
+details.q-treffer>summary{list-style:none;cursor:pointer}details.q-treffer>summary::-webkit-details-marker{display:none}
+details.q-treffer:not([open]) .q-fuss a,.quelle .q-fuss:not(.auf) a{display:none}
+.quelle .q-fuss{cursor:pointer}

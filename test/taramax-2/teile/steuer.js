@@ -355,7 +355,7 @@ var HWS = (function () {
     if (z && weg && z.art === "baustein") { return { tun: "baustein", id: z.id, an: false }; }
     if (z && oeffnen) { return { tun: "oeffne", id: z.id }; }
     if (z && dazu && z.art === "baustein" && n.split(" ").length <= 12) { return { tun: "baustein", id: z.id, an: true }; }
-    if (/\b(aufraumen|weniger (knopfe|sachen|fenster|kram))\b/.test(n) || (n.split(" ").length <= 8 && /\b(einfacher|ubersichtlicher|zu viel|zu viele|zu voll|vereinfach\w*)\b/.test(n) && !/\b(text|antwort\w*|lesen|schreib\w*)\b/.test(n))) { return { tun: "aufraeumen" }; }
+    if (/\b(aufraumen|weniger (knopfe|sachen|fenster|kram))\b/.test(n) || (n.split(" ").length <= 8 && /\b(einfacher|ubersichtlicher|zu viel|zu viele|zu voll|vereinfach\w*)\b/.test(n) && !/\b(text|antwort\w*|lesen|schreib\w*|erklar\w*|versteh\w*|kind|kinder)\b/.test(n))) { return { tun: "aufraeumen" }; }
     return null;
   }
   /* Woertliche Zusaetze, mit denen die Person die Antwortart fuer EINE Frage bestimmt („mit Belegen“, „frag mehrere KIs“). */
