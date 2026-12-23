@@ -14,7 +14,7 @@
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
   var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", ST = null;
-  function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "" } }; }
+  function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
   var KA = neueKarten();            // Kartenstapel auf der Startseite
@@ -215,7 +215,7 @@
     wissen: { titel: "Grundwissen", nav: "bereiche", zurueck: "bereiche" }, gedanken: { titel: "Gedanken", nav: "bereiche", zurueck: "bereiche" },
     werkzeuge: { titel: "Planen", nav: "bereiche", zurueck: "bereiche" }, pruefer: { titel: "Zwischenprüfer", nav: "bereiche", zurueck: "bereiche" },
     ich: { titel: "Profil", nav: "bereiche", zurueck: "bereiche" }, mitnehmen: { titel: "Mitnehmen", nav: "bereiche", zurueck: "bereiche" }, ki: { titel: "KI-Verbindungen", nav: "bereiche", zurueck: "bereiche" },
-    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Werkstatt", nav: "bereiche", zurueck: "start" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
+    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Werkstatt", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
   };
   var ALT = { zentrale: "start", zitieren: "quellen", profil: "ich", fragen: "start" };
   function seite() { var h = (location.hash || "#start").slice(1); if (ALT[h]) { h = ALT[h]; } return Object.prototype.hasOwnProperty.call(SEITEN, h) ? h : "start"; }
@@ -289,7 +289,7 @@
       zeichneRahmen(s);
       while (main.firstChild) { main.removeChild(main.firstChild); }
       teile = { start: zeigeStart, bereiche: zeigeBereiche, projekte: zeigeProjekte, neu: zeigeNeu, projekt: zeigeProjekt, fragen: zeigeFragen, quellen: zeigeQuellen,
-        wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen }[s]();
+        wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen, kompass: GR.zeige }[s]();
     }
     for (i = 0; i < teile.length; i++) { if (teile[i]) { main.appendChild(teile[i]); } }
     for (var id in gemerkt) { var e = document.getElementById(id); if (e && gemerkt[id] && e.value !== gemerkt[id]) { e.value = gemerkt[id]; } }
@@ -302,7 +302,7 @@
   // ============================================================ Einstieg: erst die noetigsten Fragen, dann entsteht die Oberflaeche
   var WOFUER = [["studium", "Fürs Studium", "Lernen, Hausarbeiten, Referate, Abschlussarbeit"],
     ["schule", "Für Schule oder Ausbildung", "Lernen, Referate, Facharbeit"],
-    ["forschung", "Für eigene Forschung oder einen eigenen Text", "ohne Hochschule, zum Beispiel ein Fachartikel oder ein Buch"],
+    ["forschung", "Einfach so forschen", "Ganz ohne Uni: eine eigene Frage, ein Text oder ein Buch"],
     ["verstehen", "Ich will erst verstehen, wie das geht", "Dann erkläre ich alles von Anfang an"]];
   var VERTRAUT = [["neu", "Ich bin neu", "Bitte alles erklären, auch die Grundbegriffe"], ["erfahren", "Ich kenne mich aus", "Kurze Antworten, keine Grundlagen"]];
   var ARBEITEN = [["hausarbeit", "Hausarbeit"], ["bachelorarbeit", "Bachelorarbeit"], ["masterarbeit", "Masterarbeit"], ["dissertation", "Doktorarbeit"],
@@ -336,7 +336,7 @@
   function anfangHolen() {
     try {
       var r = JSON.parse(localStorage.getItem(ANF_KEY) || "null"), k; if (!r || typeof r !== "object" || !(Date.now() - r.t < 3600000) || !r.d || typeof r.d !== "object") { return; }
-      for (k in A.d) { if (typeof r.d[k] === "string") { A.d[k] = r.d[k].slice(0, 300); } }
+      for (k in A.d) { if (typeof r.d[k] === "string") { A.d[k] = r.d[k].slice(0, 1500); } }
       A.ausgepackt = !!r.ausgepackt; A.browser = !!r.browser; A.frei = {}; if (r.frei && typeof r.frei === "object") { for (k in r.frei) { if (typeof r.frei[k] === "string") { A.frei[k] = r.frei[k].slice(0, 200); } } }
       A.schritt = Math.max(-1, Math.min(typeof r.schritt === "number" ? Math.floor(r.schritt) : -1, anfangSchritte().length - 1));
     } catch (e) {}
@@ -346,10 +346,13 @@
     /* 6.4: nur drei Schritte. Hochschule, Erfahrung und Art der Arbeit fragt der Chat spaeter, wenn sie gebraucht werden. */
     /* 9.0: Atze, 23.12.2026: von Anfang an individuell, mit Hochschule und Fach. Wer nicht studiert, sieht den Schritt nicht. */
     /* 9.0: Schritt "bereit": alle Freigaben einmal am Anfang, wie bei anderen Apps. Kein Konto, nichts haengt an einem anderen Geraet. */
-    return A.d.wofuer === "studium" ? ["name", "wofuer", "hochschule", "bedarf", "farbe", "bereit", "fertig"] : A.d.wofuer === "verstehen" ? ["name", "wofuer", "farbe", "bereit", "fertig"] : ["name", "wofuer", "bedarf", "farbe", "bereit", "fertig"];
+    /* Atze, 23.12.2026: am Anfang moeglichst viel erfahren, dann einmal gruendlich forschen, dann richtet sich alles ein (kompass.js, aufbruch.js).
+       "bereit" steht vor "mitbringen": Die Anmeldung mit Google laedt die Seite neu, Dateien waeren sonst weg. Alles ausser Name und Zweck ist freiwillig. */
+    var w = A.d.wofuer, mitThema = w === "forschung" || (A.d.vorhaben && A.d.vorhaben !== "nichts"), ende = ["karten", "farbe", "bereit", "mitbringen", "fertig"];
+    return w === "studium" ? ["name", "wofuer", "hochschule", "stand", "vorhaben"].concat(mitThema ? ["frage"] : [], ende) : w === "forschung" ? ["name", "wofuer", "frage"].concat(ende) : w === "verstehen" ? ["name", "wofuer", "farbe", "bereit", "fertig"] : ["name", "wofuer", "bedarf"].concat(ende);
   }
   function anfangMerken() {
-    var d = A.d, m = { "a-name": "name", "a-hochschule": "hochschule", "a-fach": "fach", "a-semester": "semester", "a-titel": "titel", "a-thema": "thema", "a-frist": "frist", "a-erstes": "erstes" }, id;
+    var d = A.d, m = { "a-name": "name", "a-hochschule": "hochschule", "a-fach": "fach", "a-semester": "semester", "a-titel": "titel", "a-thema": "thema", "a-frist": "frist", "a-erstes": "erstes", "a-institut": "institut", "a-frage": "frage", "a-meinung": "meinung", "a-regeln": "regeln" }, id;
     for (id in m) { if (document.getElementById(id)) { d[m[id]] = wert(id); } }
   }
   function anfangWeiter() {
@@ -357,7 +360,7 @@
     var d = A.d, name = anfangSchritte()[A.schritt];
     A.fehler = "";
     if (name === "name" && !d.name) { A.fehler = "Bitte gib einen Namen ein. Ein Vorname genügt."; zeichne(); fokus("a-name"); return; }
-    if ((name === "wofuer" && !d.wofuer) || (name === "bedarf" && !d.bedarf) || (name === "vertraut" && !d.vertraut) || (name === "typ" && !d.typ)) { return; }
+    if ((name === "wofuer" && !d.wofuer) || (name === "bedarf" && !d.bedarf) || (name === "vertraut" && !d.vertraut) || (name === "typ" && !d.typ) || (name === "vorhaben" && !d.vorhaben)) { return; }
     if (name === "projekt" && !d.titel) { A.fehler = "Bitte gib einen Arbeitstitel ein. Du kannst ihn später ändern."; zeichne(); fokus("a-titel"); return; }
     if (name === "fertig") { anfangFertig(); return; }
     A.schritt += 1; anfangHalten(); zeichne(); fokus("a-h");
@@ -367,8 +370,9 @@
   function anfangFertig() {
     anfangVergessen();
     var d = A.d, studium = d.wofuer === "studium", mitProjekt = d.wofuer !== "verstehen" && d.typ && d.typ !== "nichts", kunst = d.typ === "werkreflexion";
-    Z = HW.neueZentrale({ name: d.name, hochschule: studium ? d.hochschule : "", studiengang: studium ? d.fach : "", erfahrung: d.wofuer === "verstehen" ? "neu" : d.vertraut, semester: studium ? d.semester : "" }, heute());
+    Z = HW.neueZentrale({ name: d.name, hochschule: studium ? d.hochschule : "", studiengang: studium ? d.fach : "", erfahrung: d.wofuer === "verstehen" ? "neu" : d.vertraut, semester: studium ? d.semester : "", fakultaet: studium ? d.institut : "", abschluss: studium && d.abschluss !== "offen" ? d.abschluss : "", vorgaben: studium ? d.regeln : "" }, heute());
     if (studium) { uniStart(); } Z.farbe = d.farbe || WM.farbe || "";
+    if (d.wofuer !== "verstehen" && !d.bedarf) { d.bedarf = d.vorhaben === "klausur" ? "lernen" : d.vorhaben === "nichts" ? "umsehen" : d.wofuer === "forschung" ? "schreiben" : "beides"; }
     HWV.bereit(Z).funktionen["frage:bedarf"] = d.bedarf || "";
     ({ lernen: ["lernraum"], schreiben: ["werkstatt", "schreibtisch", "quellen"], beides: ["lernraum", "werkstatt", "schreibtisch", "quellen"], umsehen: ["lernraum", "werkstatt"] }[d.bedarf] || []).concat(studium ? ["uni"] : []).forEach(function (b) { HWV.entscheide(Z, b, true); });
     HWV.bereit(Z).funktionen["frage:wofuer"] = d.wofuer;
@@ -377,14 +381,26 @@
       aktiv = HW.neuesProjekt(Z, { titel: d.titel, typ: d.typ, thema: kunst ? "" : d.thema, werk: kunst ? d.thema : "", frist: d.frist }, heute()).nr;
       HWV.entscheide(Z, "projekte", true);
     }
+    var lage = {}, frageKurz = trim(d.frage), typ1 = d.wofuer === "forschung" ? "forschung" : d.vorhaben, kompass = d.wofuer !== "verstehen" && !!(d.hochschule || d.fach || frageKurz || LR.daten().start.length);
+    HWG.KARTEN.forEach(function (x, i) { var a = d.karten.charAt(i); if (a === "j" || a === "n") { lage[x.id] = a; if (x[a === "j" ? "ja" : "nein"]) { HWP.stil(Z, x[a === "j" ? "ja" : "nein"]); } } });
+    if (frageKurz && typ1 && !/^(klausur|nichts)$/.test(typ1)) { aktiv = HW.neuesProjekt(Z, { titel: frageKurz.slice(0, 120), typ: typ1, thema: frageKurz, frist: d.frist }, heute()).nr; HWV.entscheide(Z, "projekte", true); }
+    var angaben = { vorhaben: d.wofuer === "forschung" ? "nichts" : d.vorhaben, frage: frageKurz, meinung: trim(d.meinung), frist: d.frist };
     var erstes = trim(d.erstes || ""), mitKi = !!A.mitKi;
     A = neuerAnfang(); KA = neueKarten();
     if (mitKi) { HWK.setze("frei", true); HWV.entscheide(Z, "ki", true); }
     sichern();
+    if (kompass) { farbeSetzen(); GR.beginne(angaben, lage); location.hash = "#kompass"; zeichne(); return; }
     if (seite() !== "start") { location.hash = "#start"; }
     farbeSetzen(); zeichne();
-    if (studium && d.vorgabenSuchen && d.hochschule) { UR.suche(); }
     if (erstes && d.wofuer !== "verstehen") { oeffneChat(ersteArbeit(erstes, d.wofuer)); }
+  }
+  /* Unterlagen in der Einrichtung: eine nach der anderen lesen, Art selbst erkennen, sofort sichern */
+  function mitbringen(l) {
+    var i = 0; A.pech = [];
+    (function weiter() {
+      if (i >= l.length) { A.liest = ""; zeichne(true); return; } var f = l[i++]; A.liest = "Liest „" + f.name + "“ (" + i + " von " + l.length + ") …"; zeichne(true);
+      Promise.resolve().then(function () { return LR.liesDatei(f, function (t) { setzeLive("a-liest", t); }); }).then(function (r) { if (r.text.replace(/\s/g, "").length < 40) { throw new Error("darin steht kaum Text."); } var n = f.name.replace(/\.[^.]+$/, ""); if (!LR.daten().start.some(function (x) { return x.name === n; })) { LR.daten().start.push({ name: n, text: r.text.slice(0, 600000), art: HWG.art(f.name, r.text) }); LR.sichern(); } }).then(null, function (e) { A.pech.push("„" + f.name + "“: " + (e && e.message || "ließ sich nicht lesen.")); }).then(weiter);
+    })();
   }
   /* Der eine Satz aus dem Einstieg („Hausarbeit über Bienen, Abgabe 20.3.“) wird zu einem klaren Befehl, den der Chat sicher versteht. */
   function ersteArbeit(satz, wofuer) {
@@ -455,9 +471,31 @@
       innen.push(el("p", { "class": "leise", text: "Jede Hochschule hat eigene Regeln, oft sogar jedes Institut. Ich suche sie dir heraus. Du kannst alles auch leer lassen." }));
       innen.push(feld("a-hochschule", "Hochschule", "", { wert: d.hochschule, enterkeyhint: "next", list: "liste-hs", autocomplete: "off", placeholder: "z. B. Universität Hildesheim" }));
       innen.push(feld("a-fach", "Fach oder Studiengang", "", { wert: d.fach, enterkeyhint: "next", list: "liste-fach", autocomplete: "off" }));
-      innen.push(feld("a-semester", "Semester", "(freiwillig)", { wert: d.semester, inputmode: "numeric", maxlength: "3" })); innen.push(listen());
-      var vs = el("input", { type: "checkbox", id: "a-vs" }); vs.checked = d.vorgabenSuchen !== false; d.vorgabenSuchen = vs.checked; vs.addEventListener("change", function () { d.vorgabenSuchen = vs.checked; });
-      innen.push(el("label", { "class": "schalter", "for": "a-vs" }, [vs, "Vorgaben gleich im Internet suchen (gesendet werden nur Hochschule und Fach)"]));
+      innen.push(feld("a-institut", "Institut oder Lehrstuhl", "(freiwillig, macht die Suche genauer)", { wert: d.institut, enterkeyhint: "next", autocomplete: "off" })); innen.push(listen());
+      innen.push(knopf("Keine Uni. Ich will einfach so forschen", function () { anfangMerken(); d.hochschule = d.fach = d.institut = ""; d.wofuer = "forschung"; A.schritt = anfangSchritte().indexOf("frage"); anfangHalten(); zeichne(); fokus("a-h"); }, "nur-text"));
+    } else if (name === "stand") {
+      kopfzeile("Was studierst du genau?"); innen.push(el("p", { "class": "leise", text: "Bachelor und Master haben andere Regeln und andere Umfänge." }));
+      wahl(HWG.ABSCHLUSS, "abschluss", true, "Abschluss"); frei = true; innen.push(feld("a-semester", "Semester", "(freiwillig)", { wert: d.semester, inputmode: "numeric", maxlength: "3" }));
+    } else if (name === "vorhaben") {
+      kopfzeile("Was steht bei dir an?"); innen.push(el("p", { "class": "leise", text: "Damit startet dein erstes Projekt." })); wahl(HWG.VORHABEN, "vorhaben", true, "Vorhaben");
+    } else if (name === "frage") {
+      var kl = d.vorhaben === "klausur"; kopfzeile(kl ? "Worum geht es in der Prüfung?" : "Hast du schon ein Thema?");
+      innen.push(el("p", { "class": "leise", text: kl ? "Ein paar Stichworte reichen." : "Eine fertige Forschungsfrage, eine grobe Idee oder noch gar nichts. Alles ist gut." }));
+      innen.push(feld("a-frage", kl ? "Themen" : "Thema oder Forschungsfrage", "", { type: "textarea", rows: "3", wert: d.frage, placeholder: kl ? "z. B. Entwicklungspsychologie, Bindung, Piaget" : "z. B. Warum haben so viele Kitas zu wenig Personal?" }));
+      if (!kl) { innen.push(feld("a-meinung", "Was denkst du selbst darüber?", "(ein Satz genügt)", { type: "textarea", rows: "2", wert: d.meinung })); }
+      innen.push(feld("a-frist", kl ? "Wann ist die Prüfung?" : "Abgabe", "(falls du es schon weißt)", { type: "date", wert: d.frist }));
+      if (d.wofuer === "studium" && !kl) { innen.push(feld("a-regeln", "Was hat deine Lehrperson schon gesagt?", "(Umfang, Form, Wünsche)", { type: "textarea", rows: "2", wert: d.regeln })); }
+    } else if (name === "karten") {
+      var kn = d.karten.length, kk = HWG.KARTEN[kn]; kopfzeile("Wie tickst du?");
+      if (kk) { var wie = function (x) { return function () { d.karten = d.karten.slice(0, kn) + x; anfangHalten(); zeichne(true); }; }, ka = el("div", { "class": "karte fk kompass-karte", id: "k-karte" }, [el("p", { "class": "leise klein-text", text: (kn + 1) + " von " + HWG.KARTEN.length }), el("h2", { text: kk.t })]); wischbar(ka, wie("j"), wie("n"));
+        innen.push(ka, el("div", { "class": "kompass-knoepfe" }, [knopf("Nein", wie("n"), "stop"), knopf("Egal", wie("-"), "leicht"), knopf("Ja", wie("j"), "haupt")]), el("p", { "class": "leise klein-text mitte", text: "Oder wischen: rechts Ja, links Nein." })); knopfText = "Überspringen"; }
+      else { innen.push(el("p", { text: "Danke. Ich passe mich gleich daran an und lerne ab jetzt weiter mit." })); innen.push(knopf("Noch einmal", function () { d.karten = ""; zeichne(true); }, "nur-text")); }
+    } else if (name === "mitbringen") {
+      var st = LR.daten().start, wahlD = el("input", { type: "file", id: "a-dateien", multiple: "multiple", accept: ".pdf,.docx,.pptx,.txt,.md,application/pdf,text/plain,image/*", hidden: "hidden" }); wahlD.addEventListener("change", function () { mitbringen(Array.prototype.slice.call(wahlD.files)); wahlD.value = ""; });
+      kopfzeile("Was hast du schon?"); innen.push(el("p", { "class": "leise", text: "Gib mir alles, was du hast: fertige Hausarbeiten, Skripte, den Leitfaden, die Prüfungsordnung. Ich lese es hier auf dem Handy und schicke es nirgendwohin." }));
+      innen.push(wahlD, knopf(A.liest ? "Liest …" : st.length ? "Noch mehr dazu" : "Dateien wählen", function () { wahlD.click(); }, st.length ? "klein" : "haupt", !!A.liest), el("p", { "class": "klein-text", id: "a-liest", role: "status", text: A.liest || "" }));
+      st.forEach(function (x, i) { innen.push(el("div", { "class": "karte" }, [el("strong", { "class": "block", text: x.name }), auswahl("a-art" + i, "Das ist", HWG.ARTEN, x.art, function (v) { x.art = v; LR.sichern(); }), knopf("Weg", function () { st.splice(i, 1); LR.sichern(); zeichne(true); }, "leicht")])); });
+      if (A.pech && A.pech.length) { innen.push(el("p", { "class": "warn-text klein-text", text: A.pech.join(" ") })); } if (!st.length) { knopfText = "Ich habe noch nichts"; } if (A.liest) { frei = false; }
     } else if (name === "bedarf") {
       kopfzeile("Wobei soll ich dir zuerst helfen?"); wahl([["lernen", "Für Prüfungen lernen", "Karteikarten, Zusammenfassungen, Abfragen"], ["schreiben", "Eine Arbeit schreiben", "Idee, Quellen, Gliederung, Text"], ["beides", "Beides", ""], ["umsehen", "Ich schaue mich erst um", ""]], "bedarf", false, "Bedarf");
     } else if (name === "farbe") {
@@ -491,11 +529,12 @@
       if (d.wofuer === "verstehen") {
         innen.push(el("p", { text: "Schreib mir einfach, was du wissen willst – so wie einer Freundin oder einem Freund. Ich erkläre alles von Anfang an." }));
       } else {
-        innen.push(el("p", { text: "Woran arbeitest du gerade? Ein Satz genügt – den Rest frage ich dich im Chat." }));
-        innen.push(feld("a-erstes", "Deine Arbeit", "(kannst du auch leer lassen)", { wert: d.erstes, enterkeyhint: "go", placeholder: "z. B. Hausarbeit über Bienen, Abgabe 20.3." }));
+        innen.push(el("p", { text: "Jetzt forsche ich einmal gründlich für dich. Danach ist alles auf dich eingestellt." }));
+        innen.push(el("ul", { id: "a-plan" }, [d.hochschule ? "Vorgaben, Prüfungsordnung und Bewertung an deiner Hochschule" : null, d.frage ? "Echte Quellen zu deinem Thema" : d.fach ? "Gute Einstiege in dein Fach" : null, LR.daten().start.length ? "Deine " + (LR.daten().start.length === 1 ? "Unterlage" : LR.daten().start.length + " Unterlagen") : null, d.frist ? "Ein Fahrplan bis zum " + HW.de(d.frist) : null].filter(Boolean).map(function (x) { return el("li", { text: x }); })));
+        innen.push(el("p", { "class": "leise klein-text", text: "Dafür gehen " + (d.wofuer === "studium" ? "Hochschule, Fach, Abschluss und " : "") + "Suchwörter an Suchdienste. Dein Name und deine Unterlagen nicht." }));
       }
       if (!ARTEFAKT && !HWK.einstellungen().frei) {
-        innen.push(el("p", { "class": "leise", text: "Mit KI-Hilfe antworte ich frei auf alles. Dafür gehen deine Fragen und Notizen an kostenlose KI-Dienste im Internet (zuerst in der EU). Schreib nichts Vertrauliches hinein. Abschalten geht jederzeit." }));
+        innen.push(el("p", { "class": "leise", text: "Mit KI-Hilfe antworte ich frei auf alles. Dafür gehen dein Thema und deine Fragen an kostenlose KI-Dienste im Internet. Schreib nichts Vertrauliches hinein. Abschalten geht jederzeit." }));
         knopfText = "Los – mit KI-Hilfe"; A.mitKi = true;
       } else {
         innen.push(el("p", { "class": "leise", text: "Ich sage dir immer ehrlich, wenn ich etwas nicht sicher weiß." }));
@@ -720,6 +759,7 @@
         { titel: "Neue Arbeit anlegen", tun: function () { oeffneChat("Ich habe eine neue Arbeit zu schreiben"); } },
         { titel: "Ideen finden", tun: function () { oeffneChat("Hilf mir, ein Thema zu finden"); } },
         { titel: "Aus einer Idee eine Arbeit machen", tun: function () { location.hash = "#werkstatt"; } },
+        { titel: "Mein Kompass", tun: function () { location.hash = "#kompass"; } },
         { titel: "Eigenen Knopf bauen", tun: function () { location.hash = "#knoepfe"; } },
         { titel: "Für eine Prüfung lernen", tun: function () { location.hash = "#lernen"; } },
         { titel: "Schreiben und als Word mitnehmen", tun: function () { location.hash = "#schreibtisch"; } },
@@ -736,7 +776,7 @@
       KI_PANEL = !KI_PANEL; zeichne(true);
     } }, [zeichen("ki", 18), el("span", { text: kw.text }), kw.gesamt ? el("span", { "class": "pfeil", text: KI_PANEL ? "▲" : "▼" }) : null]);
     var dran = LR.faellig(), lern = el("a", { "class": "start-karte", id: "s-lernen", href: "#lernen" }, [el("span", { "class": "k-kopf" }, [el("span", { "class": "k-bild" }, [zeichen("karten", 20)]), el("strong", { text: dran ? (dran === 1 ? "1 Karte ist" : dran + " Karten sind") + " heute dran" : "Für eine Prüfung lernen" })]), dran ? null : el("span", { "class": "k-satz", text: "Skript oder Folien rein, Karteikarten raus. Ich frage dich ab." })]);
-    var vk = UR.karten(); vk.forEach(function (x) { out.push(x); });
+    var gk = GR.startKarte(); if (gk) { out.push(gk); } var vk = UR.karten(); if (gk) { vk = vk.slice(0, 1); } vk.forEach(function (x) { out.push(x); });
     out.push(el("div", { "class": "start-feld", id: "s-neu" }, [ein, el("div", { "class": "feld-leiste" }, [plus, chip, el("span", { "class": "wachse" }), mikro, los])]));
     if (KI_PANEL && kw.gesamt) { out.push(kiPanel(kw)); }
     if (laufend.length) {
@@ -2262,7 +2302,7 @@
       loeschFrage ? el("div", { "class": "zeile" }, [el("span", { text: "Wirklich alles löschen? Profil, Projekte, Gedanken, Unterlagen, Karten, Texte und Aufnahmen. Dein KI-Zugang bleibt, bis du im Chat „Konto trennen“ schreibst." }),
         knopf("Ja, löschen", function () {
           /* „Alles“ heisst alles: auch Lernraum, Aufnahmen, der aufgehobene alte Stand und die angefangene Einrichtung (23.12.2026: vorher blieben diese liegen) */
-          try { LR.leeren().then(null, function () {}); } catch (eL) {} try { HWM.leeren().then(null, function () {}); } catch (eM) {}
+          try { GR.halt(); } catch (eG) {} try { LR.leeren().then(null, function () {}); } catch (eL) {} try { HWM.leeren().then(null, function () {}); } catch (eM) {}
           try { localStorage.removeItem(RETT_KEY); localStorage.removeItem("tmtest.ohr.frage"); localStorage.removeItem("tmtest.steuer.v1"); } catch (eR) {} RETTUNG = ""; anfangVergessen(); try { HWS.zuruecksetzen(); } catch (eS) {}
           Z = null; aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); loeschFrage = false; geaendert = Date.now(); try { localStorage.removeItem(KEY); if (SW.obj && SW.obj.forget) { try { SW.obj.forget({ keepKey: true }); } catch (e3) {} } for (var lk = localStorage.length - 1; lk >= 0; lk--) { var lkn = localStorage.key(lk); if (lkn && lkn.indexOf("tmtest-airmy:") === 0) { localStorage.removeItem(lkn); } } } catch (e) {} if (dbDoc) { dbDoc["delete"]().then(null, function () {}); } zeichne(); }, "stop klein"),
         knopf("Abbrechen", function () { loeschFrage = false; zeichne(); }, "klein")])
@@ -2695,12 +2735,12 @@
   }
 
   // ------------------------------------------------------------ Lernraum und Schreibtisch (lernraum.js)
-  var LR = HWL_UI({ el: el, knopf: knopf, feld: feld, wert: wert, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, dateiHerunterladen: dateiHerunterladen, fehlerText: fehlerText, Z: function () { return Z; },
+  var LR = HWL_UI({ el: el, bereit: function () { if (!Z && A.schritt >= 0 && /^(mitbringen|fertig)$/.test(anfangSchritte()[A.schritt])) { zeichne(true); } }, knopf: knopf, feld: feld, wert: wert, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, dateiHerunterladen: dateiHerunterladen, fehlerText: fehlerText, Z: function () { return Z; },
     chips: function (f) { return UR.chips(f); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
 
   // ------------------------------------------------------------ Meine Uni, Werkstatt, eigene Knoepfe (uniraum.js)
-  var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, listen: listen, uniSetzen: uniSetzen, Z: function () { return Z; } };
-  var UR = HWU_UI(CK, LR);
+  var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
+  var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR);
 
   // ------------------------------------------------------------ Start
   HWK.laden();
@@ -2708,7 +2748,7 @@
   lokalLesen();
   if (!Z) { anfangHolen(); }
   if (DR.an && driveMoeglich()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // Online-Sicherung war eingeschaltet: Google-Teil vorab laden, damit Weitersichern ein Tipp ist
-  ST = selbsttest(); farbeSetzen(); setTimeout(function () { try { UR.nachsehen(); } catch (e) {} }, 4000);
+  ST = selbsttest(); farbeSetzen(); setTimeout(function () { try { UR.nachsehen(); } catch (e) {} try { if (Z) { GR.beimStart(); } } catch (e2) {} }, 4000);
   window.addEventListener("hashchange", function () { if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
   if (location.hash === "#fragen") { F.offen = true; }
   document.addEventListener("click", function (e) {         // alle alten Wege zur Fragen-Seite oeffnen jetzt den Chat
@@ -2737,7 +2777,7 @@
   if (!verbindeClaude()) { [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(verbindeClaude, ms); }); }
   window.addEventListener("error", function (ev) { panneMerken("fehler", ev && (ev.error || ev.message)); });
   window.addEventListener("unhandledrejection", function (ev) { panneMerken("zusage", ev && ev.reason); });
-  window.APPTEST = { pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
+  window.APPTEST = { pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
     alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; } };
 })();
 

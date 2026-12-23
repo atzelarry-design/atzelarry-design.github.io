@@ -14,8 +14,8 @@ var HWP = (function () {
   var ACHSE = { kuerzer: ["laenge", -1], laenger: ["laenge", 1], einfacher: ["sprache", -1], genauer: ["sprache", 1], beispiel: ["beispiele", 1], ohnebeispiel: ["beispiele", -1] };
   P.KNOEPFE = [["passt", "Passt so"], ["kuerzer", "Kürzer"], ["laenger", "Ausführlicher"], ["einfacher", "Einfacher"], ["genauer", "Fachlicher"], ["beispiel", "Mehr Beispiele"]];
   P.stil = function (z, wie) { var s = P.da(z).stil, a = ACHSE[wie]; if (a) { s[a[0]] = Math.max(-3, Math.min(3, (s[a[0]] || 0) + a[1])); } return z; };
-  P.stilText = function (z) {
-    var s = (z.kennen || {}).stil || {}, l = []; if (s.laenge <= -1) { l.push(s.laenge <= -2 ? "sehr kurz, nur das Nötigste" : "eher kurz"); } if (s.laenge >= 1) { l.push("ausführlich"); } if (s.sprache <= -1) { l.push(s.sprache <= -2 ? "ganz einfache Worte, jedes Fachwort erklären" : "einfache Worte"); } if (s.sprache >= 1) { l.push("fachlich genau"); } if (s.beispiele >= 1) { l.push("mit Beispielen aus dem Alltag"); } return l.length ? "So mag die Person Antworten (gelernt): " + l.join(", ") + "." : "";
+  P.stilText = function (z, ohneLage) {
+    var s = (z.kennen || {}).stil || {}, l = []; if (s.laenge <= -1) { l.push(s.laenge <= -2 ? "sehr kurz, nur das Nötigste" : "eher kurz"); } if (s.laenge >= 1) { l.push("ausführlich"); } if (s.sprache <= -1) { l.push(s.sprache <= -2 ? "ganz einfache Worte, jedes Fachwort erklären" : "einfache Worte"); } if (s.sprache >= 1) { l.push("fachlich genau"); } if (s.beispiele >= 1) { l.push("mit Beispielen aus dem Alltag"); } var lage = typeof HWG !== "undefined" && !ohneLage ? HWG.lageText(z) : ""; return ((l.length ? "So mag die Person Antworten (gelernt): " + l.join(", ") + "." : "") + (lage ? " " + lage : "")).trim();
   };
   /* Was bringt jetzt am meisten? Regeln geben den Wert, das Verhalten verschiebt ihn: Was nie angetippt wird, rutscht nach unten. */
   P.gezeigt = function (z, id) { var w = P.da(z).wahl; w[id] = w[id] || { g: 0, k: 0 }; w[id].g++; };
@@ -33,7 +33,7 @@ var HWP = (function () {
   P.bericht = function (z, karten, jetzt, NAMEN) {
     var k = P.da(z), l = [], n = Object.keys(k.n).filter(function (x) { return NAMEN[x]; }).sort(function (a, b) { return wert(k.n[b], jetzt) - wert(k.n[a], jetzt); }).slice(0, 3).map(function (x) { return NAMEN[x]; }); if (n.length) { l.push("Du nutzt am meisten: " + n.join(", ") + "."); }
     var h = Object.keys(k.zeit).sort(function (a, b) { return wert(k.zeit[b], jetzt) - wert(k.zeit[a], jetzt); })[0]; if (h !== undefined && Object.keys(k.n).reduce(function (a, x) { return a + wert(k.n[x], jetzt); }, 0) > 12) { l.push("Meistens bist du gegen " + h + " Uhr hier."); }
-    var s = P.stilText(z); if (s) { l.push(s.replace("So mag die Person Antworten (gelernt)", "So magst du Antworten")); } var sw = P.schwach(karten); if (sw.length) { l.push("Diese Karten sitzen noch nicht: " + sw.map(function (x) { return "„" + x + "“"; }).join(" ")); } return l;
+    var s = P.stilText(z, true); if (s) { l.push(s.replace("So mag die Person Antworten (gelernt)", "So magst du Antworten")); } var sw = P.schwach(karten); if (sw.length) { l.push("Diese Karten sitzen noch nicht: " + sw.map(function (x) { return "„" + x + "“"; }).join(" ")); } return l;
   };
   P.vergiss = function (z) { delete z.kennen; return z; };
   return P;

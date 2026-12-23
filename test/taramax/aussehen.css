@@ -323,3 +323,9 @@ label .tisch-text,label #w-notiz,label #w-idee,label #w-meinung,label #w-frage,l
 
 .mit-zeit{font-size:2.2rem;font-variant-numeric:tabular-nums;margin:.2rem 0}.mit-balken{height:6px;border-radius:3px;background:rgba(128,128,128,.25);overflow:hidden;margin:.4rem 0 .8rem}.mit-balken div{height:100%;width:0;background:var(--marker);transition:width .18s linear}
 .frei-zeile{display:flex;align-items:center;gap:.8rem;padding:.8rem 0;border-bottom:1px solid rgba(128,128,128,.25)}.frei-an{display:inline-flex;width:2.2rem;height:2.2rem;border-radius:50%;align-items:center;justify-content:center;background:var(--marker);color:var(--auf-marker)}
+
+/* Kompass */
+.kompass-karte{min-height:190px;padding:20px;-ms-touch-action:pan-y;touch-action:pan-y}.kompass-karte>*+*{margin-top:10px}.kompass-frage{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.k-gross{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.kompass-knoepfe{display:flex;gap:10px;align-items:center}.kompass-knoepfe>button{flex:1}.kompass-knoepfe>.leicht{flex:0 1 auto}
+.mitte{text-align:center}.kompass-schritt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;opacity:.6}.kompass-schritt.jetzt,.kompass-schritt:has(.an){opacity:1}.kompass-schritt.jetzt .stufe-punkt{border-color:var(--marker);animation:kompuls 1.4s ease-in-out infinite}.kompass-schritt .an{background:var(--marker);color:#1b1a17}
+@keyframes kompuls{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.kompass-schritt.jetzt .stufe-punkt{animation:none}}

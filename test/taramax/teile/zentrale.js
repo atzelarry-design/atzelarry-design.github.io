@@ -305,6 +305,7 @@ var HW = (function () {
     L.push("ZITIERWEISE: " + PROFILE[p.profil_id].name + (p.schreibweise ? " · SCHREIBWEISE: " + p.schreibweise : ""));
     if (p.regeln && p.regeln.length) { L.push("VORGABEN AUS DEM LEITFADEN DER HOCHSCHULE (gehen immer vor):"); for (i = 0; i < p.regeln.length && i < 14; i++) { L.push("- " + p.regeln[i].name + ": " + String(p.regeln[i].zeig).slice(0, 160)); } }
     if (typeof HWP !== "undefined" && HWP.stilText(z)) { L.push(HWP.stilText(z)); }
+    if (typeof HWG !== "undefined" && HWG.festText(z)) { L.push(HWG.festText(z)); }
     if (z.vorlieben && z.vorlieben.length) {
       L.push("GELERNTE VORLIEBEN:"); for (i = 0; i < z.vorlieben.length; i++) { L.push("- " + z.vorlieben[i].regel); }
     }

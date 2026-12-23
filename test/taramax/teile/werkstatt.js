@@ -3,7 +3,7 @@
 var HWA = (function () {
   "use strict";
   var A = {};
-  A.TYPEN = [["hausarbeit", "Hausarbeit"], ["bachelorarbeit", "Bachelorarbeit"], ["masterarbeit", "Masterarbeit"], ["dissertation", "Doktorarbeit"], ["referat", "Referat"], ["expose", "Exposé"]];
+  A.TYPEN = [["hausarbeit", "Hausarbeit"], ["bachelorarbeit", "Bachelorarbeit"], ["masterarbeit", "Masterarbeit"], ["dissertation", "Doktorarbeit"], ["referat", "Referat"], ["expose", "Exposé"], ["forschung", "Eigene Forschung"]];
   A.neu = function (o, jetzt) { return { id: "a" + jetzt.toString(36), idee: o.idee, typ: o.typ || "hausarbeit", meinung: o.meinung || "", frist: o.frist || "", titel: "", frage: "", fragen: [], quellen: [], kapitel: [], protokoll: [], zeit: jetzt }; };
   A.schritt = function (a) { if (!a.frage) { return ["frage", "Fragestellung festlegen"]; } if (!a.quellen.some(function (q) { return q.an; })) { return ["quellen", "Quellen aussuchen"]; } if (!a.kapitel.length) { return ["plan", "Gliederung bauen"]; } var k = a.kapitel.filter(function (x) { return !x.text; }); return k.length ? ["text", "Kapitel „" + k[0].t + "“ schreiben"] : ["fertig", "Prüfen und mitnehmen"]; };
   function kopf(a, rahmen) { return (rahmen ? rahmen + "\n\n" : "") + "IDEE DER PERSON: " + a.idee + (a.meinung ? "\nWAS SIE SELBST DARÜBER DENKT: " + a.meinung : "") + (a.frage ? "\nFORSCHUNGSFRAGE: " + a.frage : ""); }
