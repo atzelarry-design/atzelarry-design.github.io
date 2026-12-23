@@ -551,8 +551,8 @@
         innen.push(el("p", { "class": "leise klein-text", text: "Dafür gehen " + (d.wofuer === "studium" ? "Hochschule, Fach, deine Beschreibung dazu, Abschluss und " : "") + "Suchwörter an Suchdienste. Dein Name und deine Unterlagen nicht." }));
       }
       if (!ARTEFAKT && !HWK.einstellungen().frei) {
-        innen.push(el("p", { "class": "leise", text: "Mit KI-Hilfe antworte ich frei auf alles. Dafür gehen dein Thema und deine Fragen an kostenlose KI-Dienste im Internet. Schreib nichts Vertrauliches hinein. Abschalten geht jederzeit." }));
-        knopfText = "Los – mit KI-Hilfe"; A.mitKi = true;
+        innen.push(el("p", { "class": "leise", text: "Ich nutze alles, was kostenlos da ist: mein eigenes Wissen, freie Suchmaschinen und kostenlose KIs im Internet. An die KIs gehen dein Thema und deine Fragen, nie dein Name. Schreib nichts Geheimes hinein. Ausschalten kannst du das in den Einstellungen." }));
+        knopfText = "Los"; A.mitKi = true;
       } else {
         innen.push(el("p", { "class": "leise", text: "Ich sage dir immer ehrlich, wenn ich etwas nicht sicher weiß." }));
         knopfText = "Los"; A.mitKi = false;
@@ -567,8 +567,7 @@
         el("div", { "class": "fortschritt", role: "progressbar", "aria-label": "Schritt " + (A.schritt + 1) + " von " + gesamt, "aria-valuemin": "0", "aria-valuemax": String(gesamt), "aria-valuenow": String(A.schritt + 1) }, [balken]),
         el("span", { "class": "rund leer" })]),
       inhalt,
-      el("div", { "class": "anf-unten" }, [el("button", { type: "button", "class": "haupt breit", id: "a-weiter", text: knopfText, klick: anfangWeiter, disabled: frei ? null : "disabled" }),
-        name === "fertig" && A.mitKi ? el("button", { type: "button", "class": "nur-text", id: "a-ohne-ki", text: "Erst mal ohne KI", klick: function () { A.mitKi = false; anfangWeiter(); } }) : null])];
+      el("div", { "class": "anf-unten" }, [el("button", { type: "button", "class": "haupt breit", id: "a-weiter", text: knopfText, klick: anfangWeiter, disabled: frei ? null : "disabled" })])];
   }
 
   // ============================================================ Start: fast leer – eine Frage, ein Feld, und nur was eingebaut wurde
@@ -952,6 +951,14 @@
   }
   function kernName() { return HWN.NAME + " selbst"; }
   /* Schreibt die Antwort des Kerns in die Nachricht und fuehrt aus, was Netz oder Speicher braucht (Quelle pruefen, Literatur suchen, Antwort im Projekt ablegen). */
+  /* Freie Suche als Grundlage: Wikipedia (kurze Erklaerung) und, wenn das nicht passt, die Websuche ohne Konto (boten.js). Gesendet wird nur die Frage. */
+  function netzAntwort(text) {
+    var w = HWQ.suchbegriffe(text), worte = w.split(" ").filter(function (x) { return x.length > 3; }); if (!worte.length) { return Promise.resolve(null); }
+    return HWQ.wikipedia(w).then(function (r) { var t = (r.titel + " " + r.text.slice(0, 400)).toLowerCase(), n = worte.filter(function (x) { return t.indexOf(x.slice(0, 6)) >= 0; }).length; return r.text.length > 80 && n >= Math.min(2, worte.length) ? { text: HWZ.saetze(r.text, 600), von: "Wikipedia", links: [{ t: "Wikipedia: " + r.titel, u: r.url }] } : null; }, function () { return null; }).then(function (a) {
+      if (a) { return a; }
+      return HWB.such(text).then(function (l) { l = l.filter(function (x) { return x.x && x.x.length > 60; }).slice(0, 3); if (!l.length) { return null; } return { text: "Das habe ich im Internet gefunden:\n\n" + l.map(function (x, i) { return (i + 1) + ". " + x.t.slice(0, 120) + "\n" + HWZ.saetze(x.x.replace(/!?\[([^\]]*)\]\([^)]*\)/g, " ").replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?|\bN\/A\b|https?:\/\/\S+/g, " ").replace(/[#*_>|]+/g, " ").replace(/\s+/g, " ").replace(/^ /, ""), 260); }).join("\n\n"), von: "Freie Websuche", links: l.map(function (x) { return { t: x.t.slice(0, 90), u: x.u }; }) }; }, function () { return null; });
+    });
+  }
   function kernAntworten(k, antwort, suche, vorspann) {
     antwort.meta.wissen = true; antwort.meta.von = kernName() + " (" + HWN.kurz + ")";
     antwort.meta.kern = { art: k.art, knoepfe: k.knoepfe || [], sicher: k.sicher };
@@ -1757,6 +1764,11 @@
         stand("Ich schaue in deinem gespeicherten Wissen nach …");
         return PK.denke(text).then(function (d) { if (d && !HWI.finde(text)) { antwort.content = d.text; antwort.meta.fehler = false; antwort.meta.kern = { art: "paket", sicher: true, knoepfe: d.knoepfe }; antwort.meta.von = "deinem gespeicherten Wissen (Offline-Gehirn)"; antwort.meta.ausWissen = true; } });
       })
+      .then(function () {      // Immer noch keine Antwort? Dann von selbst im Internet nachsehen: erst Wikipedia, dann die freie Websuche. Dafuer braucht es keine KI.
+        var mk = antwort.meta.kern; if (antwort.meta.kiId || antwort.meta.ausWissen || antwort.meta.treffer && antwort.meta.treffer.length || !mk || !(mk.sicher === false || mk.art === "unbekannt") || navigator.onLine === false || !datenbank() || text.length < 8 || text.length > 300 || HWI.finde(text) || (signal && signal.aborted)) { return; }
+        stand("Ich suche im Internet …");
+        return netzAntwort(text).then(function (n) { if (!n) { return; } antwort.content = n.text; antwort.meta.fehler = false; antwort.meta.links = n.links; antwort.meta.kern = { art: "netz", sicher: true, knoepfe: [] }; antwort.meta.von = n.von + ". Aus dem Internet, von mir nicht geprüft"; antwort.meta.ausWissen = true; }, function () {});
+      })
       .then(function () {
         // Was die Frage ueber den Bedarf verraet: merken – und wenn ein passender Baustein fehlt, ihn gleich hier anbieten.
         if (!antwort.meta.einzel) {
@@ -1950,6 +1962,7 @@
       }
       teile.push(el("div", { "class": "verbindung", id: "f-quelle" }, qt));
     }
+    if (meta.links && meta.links.length) { teile.push(el("ul", { "class": "netz-links klein-text" }, meta.links.map(function (x) { return el("li", {}, [el("a", { href: x.u, target: "_blank", rel: "noopener noreferrer", text: x.t })]); }))); }
     if (meta.kern && meta.kern.knoepfe.length) { teile.push(el("div", { "class": "zeile kern-knoepfe" }, meta.kern.knoepfe.slice(0, 2).map(kernKnopf))); if (meta.kern.knoepfe.length > 2) { teile.push(el("details", { "class": "warum" }, [el("summary", { text: "Mehr" }), el("div", { "class": "zeile kern-knoepfe" }, meta.kern.knoepfe.slice(2, 5).map(kernKnopf))])); } }
     if (meta.team && meta.team.length) {
       var gang = meta.team.map(function (s) {
@@ -2810,7 +2823,11 @@
       .concat(gruppe("eigen").map(verbindungsZeile));
     if (KI.neu) { eigen.push(neuFormular()); } else { eigen.push(knopf("Konto verbinden", function () { KI.neu = { vorlage: "openrouter", name: "", art: "openai", basis: HWK.VORLAGEN[0].basis, modell: "", schluessel: "", lokal: false }; KI.modelle = null; KI.modellFehler = ""; zeichne(); })); }
     out.push(el("div", { "class": "karte" }, eigen));
-    return out;
+    if (ARTEFAKT) { return out; }
+    /* Einfach zuerst: Was laeuft, und der eine Schritt, der es besser macht. Alles andere ist eingeklappt. */
+    var eig = gruppe("eigen").length, einzel = el("details", { "class": "fertig-liste", id: "ki-alles" }, [el("summary", { text: "Alle Einzelheiten (für Neugierige)" })].concat(out)); if (KI.neu || KI.prueft || KI.offen) { einzel.setAttribute("open", "open"); } einzel.addEventListener("toggle", function () { KI.offen = einzel.open; });
+    return [el("div", { "class": "karte", id: "ki-einfach" }, [el("h2", { text: "Du musst hier nichts tun" }), el("p", { text: E.frei ? "TARAMAX nutzt von selbst kostenlose KIs und freie Suchmaschinen. Du brauchst dafür kein Konto." : "Die kostenlosen KIs sind gerade ausgeschaltet. TARAMAX antwortet nur aus eigenem Wissen und mit freien Suchmaschinen." }), E.frei ? null : knopf("Kostenlose KIs einschalten", function () { HWK.setze("frei", true); zeichne(); }, "haupt breit")]),
+      el("div", { "class": "karte", id: "ki-besser" }, [el("h3", { text: eig ? "Dein eigenes Konto ist verbunden" : "Freiwillig: bessere Antworten" }), el("p", { text: eig ? "Darüber laufen stärkere KIs. Die kostenlosen springen ein, wenn dein Konto Pause hat." : "Die kostenlosen KIs machen oft Pause. Wenn du dich einmal mit deinem Google-Konto bei OpenRouter anmeldest, bekommst du stärkere KIs mit weniger Wartezeit. Das kostet nichts. OpenRouter ist ein Dienst, über den viele KIs laufen." }), eig ? null : knopf("Mit Google anmelden (kostenlos)", function () { oeffneChat("Mit Google verbinden"); }, "haupt breit"), el("p", { "class": "leise klein-text", text: "Dein Passwort sieht TARAMAX dabei nie." })]), einzel];
   }
   function neuFormular() {
     var n = KI.neu, teile = [];

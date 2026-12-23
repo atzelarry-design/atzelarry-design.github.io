@@ -410,3 +410,4 @@ html,body,.cb-log{overscroll-behavior-y:contain}
 #chat-knopf{display:none!important}#sicher-streifen{right:16px}#app{padding-bottom:70px}
 .w-leiste li,.w-leiste li+li{margin-top:0}.w-chat svg{color:var(--marker)}
 @media (max-width:400px){.w-menue{padding:0 11px}.w-menue svg{margin-right:4px}.w-menue span{font-size:15px}#leiste-oben>*+*{margin-left:6px}}
+.netz-links{margin:8px 0 0;padding-left:20px}.netz-links li{margin:4px 0;overflow-wrap:anywhere}
