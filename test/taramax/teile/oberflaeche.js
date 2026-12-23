@@ -287,7 +287,7 @@
   }
   function zeichneKern(passiv) {
     schriftAnwenden();
-    if (Z && /^#(projekte|neu|bereiche)$/.test(location.hash)) { try { history.replaceState(null, "", location.hash === "#bereiche" ? "#start" : "#werkstatt"); } catch (eh) {} if (location.hash === "#werkstatt") { UR.ort("werkstatt", { id: "" }); } }
+    if (Z && /^#(projekte|neu)$/.test(location.hash)) { try { history.replaceState(null, "", "#werkstatt"); } catch (eh) {} if (location.hash === "#werkstatt") { UR.ort("werkstatt", { id: "" }); } }
     var weg = WG.vorZeichnen(), s = seite(), i, gemerkt = {}, aktivId = "";
     if (passiv === true) {
       var felder = main.querySelectorAll("input[id],textarea[id]");
@@ -1723,7 +1723,7 @@
     var ta = document.getElementById("f-frage") || document.getElementById("s-eingabe"), t = trim(ta ? ta.value : F.entwurf || ""), wahl = document.getElementById("plus-datei");
     if (!wahl) { wahl = el("input", { type: "file", id: "plus-datei", multiple: "multiple", hidden: "hidden", accept: ".pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.html,application/pdf,text/plain,image/*" }); wahl.addEventListener("change", function () { var l = [].slice.call(wahl.files); if (!l.length) { return; } F.offen = false; WG.geh("lernen"); LR.dateien(l); wahl.value = ""; }); document.body.appendChild(wahl); }
     blatt("Was soll ich machen?", [{ titel: "Datei oder Foto hochladen", haupt: true, tun: function () { wahl.click(); } }, { titel: "Neues Projekt anfangen", tun: function () { oeffneChat("Ich möchte einen Text schreiben"); } }]
-      .concat(AB.ARTEN.map(function (x) { return { titel: x[1], tun: function () { F.offen = true; zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }), [{ titel: "Mich abfragen", tun: function () { oeffneChat("Frag mich ab"); } }]));
+      .concat(AB.ARTEN.map(function (x) { return { titel: x[1], tun: function () { F.offen = true; zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }), [{ titel: "Mich abfragen", tun: function () { oeffneChat("Frag mich ab"); } }, { titel: "Alle Werkzeuge zeigen", tun: function () { HWV.alleAn(Z); sichern(); F.offen = false; WG.geh("bereiche"); } }]));
   }
   /* Ein „Soll ich …?“ wurde beantwortet, getippt oder geschrieben */
   function tatUrteil(t, ja) {
