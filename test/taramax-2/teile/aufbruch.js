@@ -131,11 +131,12 @@ function HWG_UI(c, LR, UR) {
   /* ---------- Seite ---------- */
   function zeige() {
     var k = K(), out = []; if (!k) { return [el("div", { "class": "karte" }, [el("h2", { text: "Noch kein Kompass" }), el("p", { text: "Ich kann mich genau auf dein Studium oder dein Thema einstellen. Dafür forsche ich einmal gründlich." }), c.feld("k-thema", "Dein Thema oder deine Forschungsfrage", "(kannst du leer lassen)", { type: "textarea", rows: "2" }), knopf("Forschen", function () { beginne({ frage: c.wert("k-thema"), vorhaben: "nichts" }, {}); }, "haupt", !p().studiengang && !p().hochschule && false)])]; }
-    if (!k.fertig) {
-      if (!R.an) { setTimeout(function () { if (!R.an) { forsche(); } }, 0); }
-      out.push(el("h2", { text: "Ich stelle mich auf dich ein" }), el("p", { "class": "leise", text: "Das passiert nur einmal und dauert ein paar Minuten. Lass TARAMAX dabei offen." }));
+    if (!k.fertig || R.zusehen) {
+      if (!k.fertig) { R.zusehen = true; }
+      if (!k.fertig && !R.an) { setTimeout(function () { if (!R.an) { forsche(); } }, 0); }
+      out.push(el("h2", { text: k.fertig ? "Fertig. Ich bin auf dich eingestellt" : "Ich stelle mich auf dich ein" }), el("p", { "class": "leise", text: k.fertig ? "Schau dir in Ruhe an, was ich gefunden habe." : "Das passiert nur einmal und dauert ein paar Minuten. Lass TARAMAX dabei offen." }));
       out.push(el("div", { "class": "karte", id: "k-lauf" }, (k.liste || []).map(function (s) { var x = k.schritte[s], da = x && x.s !== "offen", jetzt = R.jetzt === s && !da; return el("div", { "class": "kompass-schritt" + (jetzt ? " jetzt" : "") }, [el("span", { "class": "stufe-punkt" + (da && x.s === "da" ? " an" : "") }, [da && x.s === "da" ? c.zeichen("haken", 16) : null]), el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: NAMEN[s] }), el("span", { "class": "leise klein-text block", id: jetzt ? "k-live" : null, text: da ? x.t : jetzt ? R.live || "Fängt an …" : "" })])]); })));
-      out.push(el("a", { "class": "app-link", href: "#start", text: "Schon mal umschauen" })); return out;
+      out.push(k.fertig ? knopf("Ergebnisse ansehen", function () { R.zusehen = false; c.zeichne(); }, "haupt breit") : el("a", { "class": "app-link", href: "#start", text: "Schon mal umschauen" })); return out;
     }
     var o = offen();
     if (o.length) { var f = o[0], x = karteInhalt(f), beurteilt = k.funde.length - o.length, rf = f.art === "rueckfrage"; if (!beurteilt) { out.push(el("h2", { text: "Das habe ich herausgefunden" }), el("p", { "class": "leise", text: "Schau kurz drüber. Jede Karte macht mich genauer." })); }

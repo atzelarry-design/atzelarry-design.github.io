@@ -83,7 +83,7 @@ function HWWEG_UI(c) {
     if (o && o.s === "start" && !o.chat) { l.push(el("span", { "class": "wachse w-mitte" }, [el("span", { "class": "marke", text: "TARAMAX" })])); l.push(el("a", { "class": "rund", href: "#ich", "aria-label": "Profil", title: "Profil" }, [zeichen("person")])); return l; }
     var ziel = v ? v.name : "Startseite";
     l.push(el("button", { type: "button", "class": "w-zurueck", id: chat ? "chat-zu" : "zurueck", "aria-label": "Zurück zu " + ziel, klick: zurueck }, [zeichen("zurueck", 22), el("span", { "class": "w-ziel" }, [el("span", { "class": "w-klein", text: "Zurück zu" }), el("span", { "class": "w-name", text: ziel })])]));
-    l.push(el("span", { "class": "wachse" })); l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); return l;
+    l.push(el("span", { "class": "wachse" })); if (!chat) { l.push(el("button", { type: "button", "class": "rund w-chat", "aria-label": "Chat öffnen: Frag TARAMAX", title: "Chat", klick: function () { c.chat(true); c.zeichneChat(); } }, [zeichen("fragen")])); } l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); return l;
   }
   function fuelle(e, l) { while (e.firstChild) { e.removeChild(e.firstChild); } l.forEach(function (x) { if (x) { e.appendChild(x); } }); }
   function leiste() {
@@ -99,7 +99,7 @@ function HWWEG_UI(c) {
   /* ---------- Seitenleiste ---------- */
   function punkt(p, o) {
     var an = p.nr ? !o.chat && o.s === "projekt" && (o.u || {}).nr === p.nr : W.passt(p, o);
-    return el("button", { type: "button", "class": "m-punkt" + (an ? " an" : ""), "aria-current": an ? "page" : null, klick: function () { if (an && !c.name(o.s, o.u)) { menueZu(); return; } if (p.chat) { menueZu(); c.chat(true); c.zeichneChat(); return; } geh(p.z, p.u); } },
+    return el("button", { type: "button", "class": "m-punkt" + (an ? " an" : ""), "aria-current": an ? "page" : null, klick: function () { if (an && !c.name(o.s, o.u)) { menueZu(); return; } if (p.chat) { menueZu(); c.chat(true); c.zeichneChat(); return; } if (p.nr && c.arbeitDa && c.arbeitDa(p.nr)) { menueZu(); return; } geh(p.z, p.u); } },
       [p.b ? zeichen(p.b, 22) : null, el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: p.t }), p.s ? el("span", { "class": "block m-satz", text: p.s }) : null]), an ? el("span", { "class": "m-hier", text: "Hier" }) : null]);
   }
   /* Zurück-Taste (Android) und Esc (PC) schließen zuerst, was obendrauf liegt. Ohne CloseWatcher räumt popstate auf. */

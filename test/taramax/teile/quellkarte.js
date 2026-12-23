@@ -39,15 +39,17 @@ function HWZ_UI(c, LR) {
   function braucht(q) { return !q.kurz && q.kurzfassung && q.kurzfassung.length >= 80 && !K.deutsch(q.kurzfassung) && !versucht[K.schluessel(q)]; }
   function halte() { try { LR.sichern(); c.sichern(); } catch (e) {} }
   function erneuere() { zeigt = zeigt.filter(function (x) { return document.body.contains(x.z); }); zeigt.forEach(function (x) { fuelleKurz(x.k, x.q); fuelleZugang(x.z, x.q); }); }
-  /* Fasst zusammen, höchstens fünf auf einmal. Schlägt etwas fehl, bleibt das Original stehen. */
+  /* Nebensache: erst wenn die KI gerade nichts Wichtiges zu tun hat, und nur solange die Quelle noch zu sehen ist */
+  function ruhe(l, n) { if (HWK.voll()) { return Promise.resolve(true); } if (n > 120 || !zeigt.some(function (x) { return l.indexOf(x.q) >= 0 && document.body.contains(x.z); })) { return Promise.resolve(false); } return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () { return ruhe(l, n + 1); }); }
+  /* Fasst zusammen, höchstens acht auf einmal. Schlägt etwas fehl, bleibt das Original stehen. */
   function fasse(l) {
-    l = l.filter(braucht); if (!l.length || !LR.kiDa() || navigator.onLine === false) { return Promise.resolve(); } var t = l.slice(0, 5); t.forEach(function (q) { var s = K.schluessel(q); mal[s] = (mal[s] || 0) + 1; versucht[s] = mal[s] > 1; });          // zwei Versuche, dann bleibt das Original
-    return LR.kiText(K.auftrag(t), {}).then(function (r) { K.nimm(t, HWL.json(r.text), HWL.fremdeZahlen); }, function () {}).then(function () { halte(); erneuere(); return fasse(l.slice(5).concat(t.filter(braucht))); });
+    l = l.filter(braucht); if (!l.length || !LR.kiDa() || navigator.onLine === false) { return Promise.resolve(); } var t = l.slice(0, 8); t.forEach(function (q) { var s = K.schluessel(q); mal[s] = (mal[s] || 0) + 1; versucht[s] = mal[s] > 1; });          // zwei Versuche, dann bleibt das Original
+    return LR.kiText(K.auftrag(t), {}).then(function (r) { K.nimm(t, HWL.json(r.text), HWL.fremdeZahlen); }, function () {}).then(function () { halte(); erneuere(); return fasse(l.slice(8).concat(t.filter(braucht))); });
   }
   function los() {
     if (laeuft || !warten.length) { return; } laeuft = true; var l = warten; warten = [];
     var ohne = l.filter(function (q) { return !K.zugang(q) && q.doi && !q.gefragt; }); ohne.forEach(function (q) { q.gefragt = 1; });
-    (ohne.length ? HWQ.zugangPruefen(ohne).then(function () { halte(); erneuere(); }, function () {}) : Promise.resolve()).then(function () { return fasse(l); }).then(function () { laeuft = false; if (warten.length) { los(); } });
+    (ohne.length ? HWQ.zugangPruefen(ohne).then(function () { halte(); erneuere(); }, function () {}) : Promise.resolve()).then(function () { return new Promise(function (ok) { setTimeout(ok, 1500); }); }).then(function () { return ruhe(l, 0); }).then(function (gut) { return gut ? fasse(l) : null; }).then(function () { laeuft = false; if (warten.length) { los(); } });
   }
   function gesehen(q) { if (warten.indexOf(q) < 0) { warten.push(q); } clearTimeout(uhr); uhr = setTimeout(los, 350); }
   /* Preis, Link und Zusammenfassung. Erst wenn man es sieht, wird die KI gefragt: das spart Guthaben. */

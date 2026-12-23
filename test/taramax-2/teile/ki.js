@@ -172,6 +172,10 @@ var HWK = (function () {
     if (s.n >= 1) { s.n -= 1; return 0; }
     var ms = Math.ceil((1 - s.n) * r.je); s.n -= 1; return ms;
   }
+  /* Wie viele Fragen gehen gerade sofort? Nebensaechliches (Zusammenfassungen unter Quellen) wartet, bis voller Vorrat da ist, damit das Wichtige nie warten muss. */
+  var laufend = 0;
+  function vorrat() { if (laufend) { return 0; } var v = beste(), r = v && v.dienst && TAKT[v.dienst], s = r && taktStand[v.dienst]; if (!v) { return 0; } return !r ? 9 : !s ? r.voll : Math.min(r.voll, s.n + (U.jetzt() - s.t) / r.je); }
+  function voll() { var v = beste(), r = v && v.dienst && TAKT[v.dienst]; return !!v && vorrat() >= (r ? r.voll - 0.05 : 1); }
   function schlaf(ms, signal) {
     return new Promise(function (ok, nein) {
       if (!ms) { ok(); return; }
@@ -471,17 +475,18 @@ var HWK = (function () {
   }
   function rufe(v, nachrichten, o) {
     o = o || {};
-    var start = U.jetzt(), p;
+    var start = U.jetzt(), p; laufend++; function fertig() { laufend = Math.max(0, laufend - 1); }
     if (v.art === "claude") { p = claudeChat(v, nachrichten, o); }
     else if (v.art === "chrome") { p = chromeChat(v, nachrichten, o); }
     else if (v.art === "webllm") { p = webChat(v, nachrichten, o); }
     else if (v.art === "anthropic") { p = anthropicChat(v, nachrichten, o); }
     else {
       var ms = taktWarte(v);
-      if (ms && o.onStatus) { o.onStatus("Der freie Dienst lässt nur wenige Fragen pro Minute zu. Weiter in " + Math.ceil(ms / 1000) + " Sekunden."); }
-      p = schlaf(ms, o.signal).then(function () { start = U.jetzt(); return openaiChat(v, nachrichten, o); });
+      var bis = U.jetzt() + ms, zaehler = null; function sagt() { o.onStatus("Die kostenlose KI macht kurz Pause. Weiter in " + Math.max(1, Math.ceil((bis - U.jetzt()) / 1000)) + " Sekunden."); }
+      if (ms && o.onStatus) { sagt(); if (!U.timer) { zaehler = setInterval(sagt, 1000); } }
+      p = schlaf(ms, o.signal).then(function () { clearInterval(zaehler); start = U.jetzt(); return openaiChat(v, nachrichten, o); }, function (e) { clearInterval(zaehler); if (taktStand[v.dienst]) { taktStand[v.dienst].n += 1; } throw e; });
     }
-    return p.then(function (t) { status[v.id] = { ok: true, chat: true, ms: U.jetzt() - start, zeit: U.jetzt() }; if (v.dienst) { taktGut[v.dienst] = true; } merkeFrei(v, true); return t; }, function (e) {
+    p.then(fertig, fertig); return p.then(function (t) { status[v.id] = { ok: true, chat: true, ms: U.jetzt() - start, zeit: U.jetzt() }; if (v.dienst) { taktGut[v.dienst] = true; } merkeFrei(v, true); return t; }, function (e) {
       /* Ein freier Dienst, der eben noch geantwortet hat und jetzt "nicht erreichbar" ist, obwohl das Geraet online ist, bremst nur: kurze Pause statt zehn Minuten Sperre */
       if (e.code === "netz" && v.dienst && taktGut[v.dienst] && online()) { e = kiFehler("limit", "Limit erreicht – der Dienst bremst gerade"); e.warte = 25; if (taktStand[v.dienst]) { taktStand[v.dienst].n = Math.min(taktStand[v.dienst].n, 0); } }
       var s = { ok: e.code === "limit" ? true : false, zeit: U.jetzt(), fehler: e.message };
@@ -808,7 +813,7 @@ var HWK = (function () {
   }
 
   return { U: U, laden: laden, einstellungen: function () { return E; }, setze: setze, schalte: schalte, bevorzuge: bevorzuge, eigeneSpeichern: eigeneSpeichern, eigeneLoeschen: eigeneLoeschen,
-    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
+    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
     erkenneLokal: erkenneLokal, pruefeGeraet: pruefeGeraet, lokalHinweis: function () { return hinweisLokal; }, setzeClaude: function (s) { claudeSample = s; },
     webModelle: webModelle, webStarten: webStarten, webEntfernen: webEntfernen, webAuswahl: webAuswahl, webZustand: function () { return web; },
     staerke: staerke, ohneDenken: ohneDenken, VORLAGEN: VORLAGEN, PRIVAT: PRIVAT,

@@ -402,3 +402,11 @@ html,body,.cb-log{overscroll-behavior-y:contain}
 .m-installieren{margin-top:10px;border-top:1px solid var(--linie);border-radius:0}
 .q-fuss{margin-top:8px}.q-kurz{line-height:1.45}.q-zugang{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px}.q-zugang>*{margin:4px 14px 4px 0}.q-zugang a{min-height:32px;display:inline-flex;align-items:center;font-weight:700}
 .quelle{flex-wrap:wrap}.quelle .q-fuss{width:100%;padding-left:36px;margin-top:4px}.q-treffer strong{line-height:1.3}.wahl.q-wahl{margin:12px 0}
+.idee-knopf{display:inline-flex;align-items:center;min-height:40px;margin-top:6px!important;padding:6px 14px 6px 10px;border-radius:99px;background:transparent;border:1px solid var(--linie);color:var(--marker);font-size:15px}.idee-knopf svg{margin-right:6px;flex:none}.idee-knopf[hidden]{display:none}
+.blatt{max-height:88vh;overflow-y:auto}.blatt-knopf.idee{text-align:left;font-weight:400;height:auto;padding:14px 16px;line-height:1.4}
+.w-leiste{list-style:none;display:flex;margin:10px 0 6px;padding:0}.w-leiste li{flex:1}.w-leiste li+li{margin-left:6px}.w-leiste button{display:block;width:100%;min-height:44px;padding:6px 0;background:transparent;color:var(--leise);font-size:13px;font-weight:600;text-align:left;border-radius:8px}.w-strich{display:block;height:5px;border-radius:3px;background:var(--linie);margin-bottom:6px}.w-leiste .war .w-strich{background:rgba(var(--marker-rgb),.5)}.w-leiste .jetzt .w-strich{background:var(--marker)}.w-leiste .jetzt button{color:var(--tinte)}
+.w-gut{color:var(--gut);font-weight:700}.w-lauf{border:1.5px solid var(--marker)}button.breit{display:block;width:100%}
+/* Der Chat sitzt oben in der Leiste, nichts verdeckt mehr einen Knopf */
+#chat-knopf{display:none!important}#sicher-streifen{right:16px}#app{padding-bottom:70px}
+.w-leiste li,.w-leiste li+li{margin-top:0}.w-chat svg{color:var(--marker)}
+@media (max-width:400px){.w-menue{padding:0 11px}.w-menue svg{margin-right:4px}.w-menue span{font-size:15px}#leiste-oben>*+*{margin-left:6px}}
