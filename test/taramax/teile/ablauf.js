@@ -1,4 +1,4 @@
-/* TARAMAX – eine Karte fuer alles (Atze, 23.12.2026): Plan zeigen, „Starten“, zusehen, „Oeffnen“. Jede groessere Faehigkeit laeuft genau so ab.
+/* TARAMAX – eine Karte fuer alles (): Plan zeigen, „Starten“, zusehen, „Oeffnen“. Jede groessere Faehigkeit laeuft genau so ab.
    Die Karte steht im Chat. Man kann den Chat verlassen, die Arbeit laeuft weiter, am Ende kommt ein Hinweis. */
 function HWO_UI(c, LR, UR, SR, PK) {
   "use strict";

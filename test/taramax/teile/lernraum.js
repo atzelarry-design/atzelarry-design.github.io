@@ -19,8 +19,8 @@ function HWL_UI(c) {
 
   function teilen(inhalt, name, typ) {
     name = name.replace(/[^\wäöüÄÖÜß .\-]+/g, " ").replace(/\s+/g, " ").replace(/^ | $/g, ""); var f = null; try { f = new File([inhalt], name, { type: typ }); } catch (e) {}
-    function laden() { c.dateiHerunterladen(name, inhalt, typ); }
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).then(null, function (e) { if (!e || e.name !== "AbortError") { laden(); } }); } else { laden(); }
+    function laden() { if (c.dateiHerunterladen(name, inhalt, typ) && c.hinweisDatei) { c.hinweisDatei(name); } }          // nur Apple-Handys: Woanders kennt Teilen kein „Sichern“ und keine Word-Dateien
+    if (f && (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).then(null, function (e) { if (!e || e.name !== "AbortError") { laden(); } }); } else { laden(); }
   }
   function melde(t, fehler) { S.meldung = fehler ? "" : t; S.fehler = fehler ? t : ""; c.zeichne(true); }
   function meldungen() { return [el("p", { "class": "klein-text", id: "l-meldung", role: "status", text: S.meldung, hidden: S.meldung ? null : "hidden" }), S.fehler ? el("p", { "class": "fehler-text", id: "l-fehler", text: S.fehler }) : null]; }

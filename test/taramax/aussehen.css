@@ -395,3 +395,8 @@ button:active,a:active,summary:active,.lern-zeile:active,.liste-zeile:active{fil
 /* Datumsfeld: auf dem iPhone sonst breiter als die Karte */
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
 .wo:empty{display:none}.nur-vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#kopf>.wo:empty+.titel{margin-top:14px}
+/* Alle Geräte: nicht aus Versehen neu laden (Android), Tastatur offen = Platz sparen, Maus zeigt, was klickbar ist (PC) */
+html,body,.cb-log{overscroll-behavior-y:contain}
+@media (max-height:460px) and (max-width:700px){.cb-kopf{display:none}.anf-unten{padding-top:6px}}
+@media (hover:hover){button:hover:not(:disabled),a.rund:hover,.start-karte:hover,.lern-zeile:hover,.liste-zeile:hover,.m-gruppe>summary:hover{filter:brightness(1.14)}.m-punkt:hover{background:var(--hoch)}}
+.m-installieren{margin-top:10px;border-top:1px solid var(--linie);border-radius:0}

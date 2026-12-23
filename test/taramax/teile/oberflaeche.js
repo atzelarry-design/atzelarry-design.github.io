@@ -289,7 +289,7 @@
     for (i = 0; i < teile.length; i++) { if (teile[i]) { main.appendChild(teile[i]); } }
     for (var id in gemerkt) { var e = document.getElementById(id); if (e && gemerkt[id] && e.value !== gemerkt[id]) { e.value = gemerkt[id]; } }
     if (aktivId) { fokus(aktivId); }
-    WG.nachZeichnen(weg, passiv);
+    WG.nachZeichnen(weg, passiv); WG.horche("anfang", !Z && A.laden ? function () { A.laden = false; importFehler = ""; zeichne(); } : !Z && A.schritt >= 0 ? anfangZurueck : null);
     var st = document.getElementById("sicher-streifen"); if (st) { st.parentNode.removeChild(st); }
     if (Z && driveOffen() && navigator.onLine !== false && !F.offen && !torZu()) { document.body.appendChild(el("button", { type: "button", id: "sicher-streifen", text: DR.laeuft ? "Sichert …" : "Sicherung pausiert. Tippen zum Sichern", klick: function () { googleStart(); } })); }
     zeichneChat();
@@ -320,7 +320,9 @@
   var FARBEN = [["#ffd92e", "Gelb"], ["#ff9d85", "Koralle"], ["#7fe0b5", "Mint"], ["#8cc8ff", "Himmel"], ["#c9b1ff", "Flieder"], ["#ffb3d1", "Rosé"]];
   function farbeSetzen(f) { f = f || (Z && Z.farbe) || WM.farbe || FARBEN[0][0]; if (!/^#[0-9a-f]{6}$/i.test(f)) { return; } var s = document.documentElement.style; s.setProperty("--marker", f); s.setProperty("--marker-rgb", [1, 3, 5].map(function (i) { return parseInt(f.slice(i, i + 2), 16); }).join(",")); }
   /* Geschenk: im Browser erst einrichten, in der App auspacken */
-  var INSTALL = null; window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL = e; if (!Z) { zeichne(true); } });
+  var INSTALL = null; window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL = e; if (!Z) { zeichne(true); } }); window.addEventListener("appinstalled", function () { INSTALL = null; if (!Z) { zeichne(true); } });
+  function kannInstalliert() { return !ARTEFAKT && !alsApp() && /^https?:$/.test(location.protocol); }
+  function installiere() { if (INSTALL) { var e = INSTALL; INSTALL = null; e.prompt(); } else { oeffneChat("als App installieren"); } }
   function alsApp() { try { return !!navigator.standalone || window.matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; } }
   function handy() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "ios" : /Android/.test(navigator.userAgent) ? "android" : ""; }
   function geschenkBild() { var d = el("div", { "class": "paket" + (A.auf ? " auf" : ""), "aria-hidden": "true" }); d.innerHTML = '<svg viewBox="0 0 240 230" width="240" height="230"><g class="paket-karte"><rect x="72" y="70" width="96" height="112" rx="10" fill="#f3f0e8"/><rect x="86" y="92" width="68" height="18" rx="4" style="fill:var(--marker)"/><path d="M88 128h64M88 144h64M88 160h38" stroke="#1b1a17" stroke-width="5" stroke-linecap="round"/></g><rect x="40" y="118" width="160" height="96" rx="10" style="fill:var(--marker)"/><rect x="108" y="118" width="24" height="96" fill="#f3f0e8"/><g class="paket-deckel"><rect x="30" y="92" width="180" height="34" rx="9" style="fill:var(--marker)"/><rect x="30" y="118" width="180" height="8" fill="rgba(0,0,0,.18)"/><rect x="108" y="92" width="24" height="34" fill="#f3f0e8"/><path d="M120 92c-34-2-52-20-40-34 12-13 34 6 40 34zM120 92c34-2 52-20 40-34-12-13-34 6-40 34z" fill="none" stroke="#f3f0e8" stroke-width="12" stroke-linejoin="round"/></g></svg>'; return d; }
@@ -352,11 +354,11 @@
   function anfangVergessen() { try { localStorage.removeItem(ANF_KEY); } catch (e) {} }
   function anfangSchritte() {
     /* 6.4: nur drei Schritte. Hochschule, Erfahrung und Art der Arbeit fragt der Chat spaeter, wenn sie gebraucht werden. */
-    /* 9.0: Atze, 23.12.2026: von Anfang an individuell, mit Hochschule und Fach. Wer nicht studiert, sieht den Schritt nicht. */
-    /* Atze, 23.12.2026: am Anfang moeglichst viel erfahren, dann einmal gruendlich forschen, dann richtet sich alles ein (kompass.js, aufbruch.js).
+    /* 9.0: von Anfang an individuell, mit Hochschule und Fach. Wer nicht studiert, sieht den Schritt nicht. */
+    /* am Anfang moeglichst viel erfahren, dann einmal gruendlich forschen, dann richtet sich alles ein (kompass.js, aufbruch.js).
        Alles ausser Name und Zweck ist freiwillig. */
     var w = A.d.wofuer, mitThema = w === "forschung" || (A.d.vorhaben && A.d.vorhaben !== "nichts"), ende = ["karten", "farbe", "mitbringen", "fertig"], vorn = A.d.vonGoogle && A.d.name ? ["wofuer"] : ["name", "wofuer"];
-    /* Atze, 23.12.2026: keine Schalterseite mehr. Mikrofon und Speicher fragt TARAMAX erst, wenn es sie braucht; die freie KI geht am Ende mit einem Knopf an. */
+    /* keine Schalterseite mehr. Mikrofon und Speicher fragt TARAMAX erst, wenn es sie braucht; die freie KI geht am Ende mit einem Knopf an. */
     return vorn.concat(w === "studium" ? ["hochschule", "fach", "stand", "vorhaben"].concat(mitThema ? ["frage"] : [], ende) : w === "forschung" ? ["frage"].concat(ende) : w === "verstehen" ? ["farbe", "fertig"] : ["bedarf"].concat(ende));
   }
   function anfangMerken() {
@@ -441,7 +443,7 @@
     teil("path", { d: "M36 58v14M29 65h14M208 30v10M203 35h10M44 150v8M40 154h8", stroke: "#ffd92e", "stroke-width": 3, "stroke-linecap": "round", fill: "none" });
     return s;
   }
-  /* Atze, 23.12.2026: wie bei jeder modernen App ein Bildschirm, an dem man nicht vorbeikommt: einmal mit Google bestaetigen, dann geht es los.
+  /* wie bei jeder modernen App ein Bildschirm, an dem man nicht vorbeikommt: einmal mit Google bestaetigen, dann geht es los.
      Notausgang nur, wenn Google selbst zweimal streikt, damit niemand wegen einer Stoerung ausgesperrt ist. */
   function torZu() { return driveMoeglich() && !DR.an && !DR.notaus; }
   function zeigeTor() {
@@ -463,7 +465,8 @@
       return [el("div", { "class": "splash" }, [anfangBild(), el("h1", { "class": "splash-marke", text: "TARAMAX" }), el("p", { "class": "splash-satz", text: "Vom ersten Gedanken bis zur Abgabe." }),
           el("p", { "class": "leise", text: "Für Hausarbeit, Abschlussarbeit und eigene Forschung." }), rettungKarte()]),
         el("div", { "class": "anf-unten" }, [el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Los geht’s", klick: function () { A.schritt = 0; zeichne(); fokus("a-h"); } }),
-          el("button", { type: "button", "class": "nur-text", id: "a-laden", text: "Ich habe schon eine Sicherung", klick: function () { A.laden = true; zeichne(); fokus("a-h"); } })])];
+          el("button", { type: "button", "class": "nur-text", id: "a-laden", text: "Ich habe schon eine Sicherung", klick: function () { A.laden = true; zeichne(); fokus("a-h"); } }),
+          INSTALL && !alsApp() ? el("button", { type: "button", "class": "nur-text", id: "a-installieren", text: "Als App installieren", klick: installiere }) : null])];
     }
     var s = anfangSchritte(), name = s[A.schritt], gesamt = s.length, innen = [], frei = true, knopfText = "Weiter";
     function kopfzeile(t) { innen.push(el("h1", { id: "a-h", tabindex: "-1", text: t })); }
@@ -582,7 +585,7 @@
     z.addEventListener("touchstart", function (e) { var t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY }; lang = setTimeout(function () { lang = null; t0 = null; projektMenue(x); }, 550); }, { passive: true });
     z.addEventListener("touchmove", function (e) { if (!t0) { return; } var t = e.touches[0]; if (Math.abs(t.clientX - t0.x) > 10 || Math.abs(t.clientY - t0.y) > 10) { clearTimeout(lang); } if (t0.x - t.clientX > 70 && Math.abs(t.clientY - t0.y) < 30) { t0 = null; projektMenue(x); } }, { passive: true });
     z.addEventListener("touchend", function () { clearTimeout(lang); t0 = null; });
-    z.addEventListener("contextmenu", function (e) { e.preventDefault(); projektMenue(x); });
+    z.addEventListener("contextmenu", function (e) { e.preventDefault(); clearTimeout(lang); projektMenue(x); });
     return z;
   }
   /* Ein Blatt von unten: Titel, ein paar grosse Knoepfe, Abbrechen. Optional ein Eingabefeld. */
@@ -600,10 +603,10 @@
     var b = el("div", { "class": "blatt" }, inhalt);
     huelle.appendChild(b);
     huelle.addEventListener("click", function (e) { if (e.target === huelle) { schliesseBlatt(); } });
-    document.body.appendChild(huelle);
+    document.body.appendChild(huelle); WG.horche("blatt", schliesseBlatt);
     if (inp) { setTimeout(function () { inp.focus(); try { inp.select(); } catch (e) {} }, 60); }
   }
-  function schliesseBlatt() { var h = document.getElementById("blatt"); if (h && h.parentNode) { h.parentNode.removeChild(h); } }
+  function schliesseBlatt() { WG.horche("blatt", null); var h = document.getElementById("blatt"); if (h && h.parentNode) { h.parentNode.removeChild(h); } }
   var RUECK = null;
   function hinweis(text, rueck) {
     var alt = document.getElementById("toast"); if (alt && alt.parentNode) { alt.parentNode.removeChild(alt); }
@@ -1019,7 +1022,7 @@
     if (DIKTAT) { try { DIKTAT.stop(); } catch (e) {} return; }
     if (!SR) {
       feldEl.focus();
-      hinweis(window.innerWidth < 900 ? "Tipp auf das Mikrofon deiner Tastatur und sprich einfach." : "Starte die Diktierfunktion deines Computers (Mac: zweimal Fn) und sprich einfach.");
+      hinweis(window.innerWidth < 900 ? "Tipp auf das Mikrofon deiner Tastatur und sprich einfach." : "Starte die Diktierfunktion deines Computers und sprich einfach (Windows: Windows-Taste und H, Mac: zweimal Fn).");
       return;
     }
     if (!(Z && Z.diktatOk)) {
@@ -1028,12 +1031,10 @@
         { titel: "Lieber tippen", tun: function () { feldEl.focus(); } }]);
       return;
     }
-    var rec = new SR(), basis = feldEl.value ? feldEl.value.replace(/\s*$/, " ") : "", fertigText = "";
-    rec.lang = "de-DE"; rec.interimResults = true; rec.continuous = true;
+    var rec = new SR(), basis = feldEl.value ? feldEl.value.replace(/\s*$/, " ") : "";
+    rec.lang = "de-DE"; rec.interimResults = true; rec.continuous = handy() !== "android";          // Android meldet im Dauerbetrieb jedes Zwischenergebnis noch einmal als fertig
     rec.onresult = function (e) {
-      var zwischen = "", i;
-      for (i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) { fertigText += e.results[i][0].transcript; } else { zwischen += e.results[i][0].transcript; } }
-      feldEl.value = basis + fertigText + zwischen;
+      feldEl.value = basis + HWWEG.gehoert(e.results);
       try { feldEl.dispatchEvent(new Event("input")); } catch (x) {}
       if (nachher) { nachher(); }
     };
@@ -1189,7 +1190,7 @@
       var istApp = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
       if (istApp) { return befehlAntwort("TARAMAX ist schon als App installiert. Es geht auch ohne Internet – nur KI und Bücher-Suche brauchen Netz."); }
       return befehlAntwort(ios ? "So kommt TARAMAX als App auf deinen Home-Bildschirm:\n\n1. Öffne diese Seite in Safari.\n2. Tipp unten auf das Teilen-Symbol (Viereck mit Pfeil nach oben).\n3. Wähle „Zum Home-Bildschirm“ und tipp auf „Hinzufügen“.\n\nDann startet TARAMAX wie eine App – auch ohne Internet."
-        : "So kommt TARAMAX als App auf dein Gerät:\n\n1. Tipp im Browser oben rechts auf das Menü (⋮).\n2. Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.\n\nDann startet TARAMAX wie eine App – auch ohne Internet.");
+        : "So kommt TARAMAX als App auf dein Gerät:\n\n" + (handy() === "android" ? "1. Tipp im Browser auf das Menü (drei Punkte oder drei Striche).\n2. Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“." : /Macintosh/.test(navigator.userAgent) && !/Chrome|Firefox/.test(navigator.userAgent) ? "1. Klick oben in der Menüleiste auf „Ablage“.\n2. Wähle „Zum Dock hinzufügen“." : "Am Computer geht das mit Chrome oder Edge: Klick rechts in der Adresszeile auf das Installieren-Symbol, oder im Menü auf „App installieren“. In Firefox speicherst du TARAMAX einfach als Lesezeichen.") + "\n\nDann startet TARAMAX wie eine App – auch ohne Internet.");
     }
     if (bf.tun === "datenschutz") {
       var E2 = HWK.einstellungen(), kis = kiWahl().liste.filter(function (x) { return x.an; }).map(function (x) { return x.name; });
@@ -1280,7 +1281,7 @@
       if (dbGelesen) { return befehlAntwort("Du musst nichts tun: Ich speichere alles automatisch in deinem Claude-Konto. Wenn du TARAMAX auf einem anderen Gerät über denselben Link öffnest, ist alles da.\n\nWenn du ganz sicher gehen willst, mach ab und zu eine Sicherung.", skn); }
       var anleitung = "\n\nSo behältst du alles:\n1. Tipp auf „Sicherung kopieren“.\n2. Füg den Text dort ein, wo er bleibt – zum Beispiel in der Notizen-App.\n3. Beim nächsten Mal tippst du auf „Sicherung laden“ und fügst den Text wieder ein.";
       if (SPEICHER === OHNE_SPEICHER) { return befehlAntwort("Ehrlich gesagt: Hier kann ich nichts speichern. Wenn du diese Ansicht schließt, ist dein Stand weg." + anleitung + "\n\nMach das am besten jedes Mal, bevor du aufhörst.", skn); }
-      if (!ARTEFAKT && location.protocol === "https:") { anleitung += "\n\nNoch sicherer: Hol dir TARAMAX als App auf den Home-Bildschirm (schreib „als App installieren“). Sonst kann Safari Daten löschen, wenn du die Seite länger als eine Woche nicht öffnest."; }
+      if (!ARTEFAKT && location.protocol === "https:") { anleitung += "\n\nNoch sicherer: Hol dir TARAMAX als App auf den Home-Bildschirm (schreib „als App installieren“). Sonst kann dein Browser Daten löschen, wenn du die Seite länger als eine Woche nicht öffnest."; }
       if (warSchonDa) { return befehlAntwort("Du musst nichts tun: Ich speichere alles automatisch auf diesem Gerät. Das klappt hier – dein Stand vom letzten Mal war noch da.\n\nAuf einem anderen Gerät ist er aber nicht. Und wenn du die App oder die Datei löschst, ist er weg. Darum mach ab und zu eine Sicherung." + anleitung, skn); }
       return befehlAntwort("Ich speichere alles automatisch auf diesem Gerät. Ob diese Ansicht sich das nach dem Schließen wirklich merkt, kann ich erst beim nächsten Öffnen sehen. Manche Vorschauen vergessen alles.\n\nDarum geh auf Nummer sicher:" + anleitung.replace(/^\n\nSo behältst du alles:/, ""), skn);
     }
@@ -1768,7 +1769,7 @@
           var ang = brain || antwort.meta.ausfall || kern.sicher === false || kern.passtFrage === false ? null : HWV.nachSignal(Z, kern.art === "unbekannt" ? "" : kern.art, { kiDa: kiDa, projekt: laufendesProjekt() }, text);
           if (ang && F.angeboten.indexOf(ang.id) === -1) { F.angeboten.push(ang.id); antwort.meta.angebot = ang;
             F.warte = { art: "ja", bf: ang.id === "projekte" && !laufendesProjekt() ? { tun: "projekt" } : { tun: "baustein", id: ang.id, an: true }, nein: { tun: "baustein", id: ang.id, an: false }, angebot: ang }; }
-          else if (!F.warte && !brain && !(F.kern && F.kern.erwartet)) {      // „Soll ich …?“ (Atze, 23.12.2026): TARAMAX schlaegt selbst vor, welche Faehigkeit jetzt hilft
+          else if (!F.warte && !brain && !(F.kern && F.kern.erwartet)) {      // „Soll ich …?“ (): TARAMAX schlaegt selbst vor, welche Faehigkeit jetzt hilft
             var mk2 = antwort.meta.kern || {}, tat = F.tatPause > 0 && !HWI.finde(text) ? null : HWE.vorschlag({ absicht: HWI.finde(text), frage: text, antwort: antwort.meta.wissen ? "" : antwort.content, kiDa: kiDa, belege: !!antwort.meta.treffer, fach: PK.fach(), paket: PK.hatPaket(), unsicher: mk2.sicher === false || mk2.art === "unbekannt" || !antwort.meta.wissen, offline: navigator.onLine === false, fehler: antwort.meta.ausfall, nein: Z.vorschlagNein || {} });
             F.tatPause = tat && !tat.ziel ? 1 : 0; if (tat && tat.ziel && (mk2.sicher === false || mk2.art === "unbekannt") && !antwort.meta.kiId) { antwort.content = "Dabei kann ich dir helfen."; antwort.meta.fehler = false; antwort.meta.kern = { art: "befehl", sicher: true, knoepfe: [] }; } if (tat) { tat.text = text; tat.antwort = antwort.content; antwort.meta.tat = tat; var ta0 = TAT_ART[tat.id], ab0 = ta0 && AB.neu(ta0, { thema: /^a-|paket/.test(tat.id) ? "" : text, frist: ta0 === "plan" ? HWN.datumAus(text, heute()) || (laufendesProjekt() || {}).frist : "", frage: true }); if (ab0 && !(ta0 === "gliederung" && !ab0.thema)) { tat.ablauf = ab0; ab0.tat = tat; antwort.meta.ablauf = ab0; } F.warte = { art: "ja", tat: tat }; }
           }
@@ -1828,7 +1829,7 @@
     try { return sw.exportReport({ extra: { app: "TARAMAX", version: APP_VERSION } }); } catch (e) { return null; }
   }
   function dateiHerunterladen(name, text, typ) {
-    try { var b = new Blob([text], { type: typ || "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 1000); return true; } catch (e) { return false; }
+    try { var b = new Blob([text], { type: typ || "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 60000); return true; } catch (e) { return false; }
   }
 
   function suchbegriffeKI(text, meiden, signal) {
@@ -2469,7 +2470,7 @@
     if (!driveTokenOk()) { return Promise.reject(new Error("anmelden")); }
     if (DR.dateiId && !DR.verglichen) { DR.verglichen = true; return driveLesen(DR.dateiId).then(function (d) { if (d && d.z && (d.geaendert || 0) > Math.max(DR.zuletzt, 0) + 60000 && (d.geaendert || 0) > geaendert + 1000) { DR.angebot = d; zeichne(true); return; } return driveSchreiben(); }, function (e) { if (e.status === 404) { DR.dateiId = ""; return driveSchreiben(); } DR.verglichen = false; throw e; }); }
     if (!LR.geladen()) { return new Promise(function (ok) { setTimeout(ok, 500); }).then(driveSchreiben); }      // nie eine halbe Sicherung ueber eine ganze schreiben
-    /* Atze, 23.12.2026: wirklich alles: auch Unterlagen, Karten, Texte und Arbeiten aus dem Lernraum */
+    /* wirklich alles: auch Unterlagen, Karten, Texte und Arbeiten aus dem Lernraum */
     var inhalt = JSON.stringify({ app: "TARAMAX", version: APP_VERSION, geaendert: geaendert, z: Z, lr: LR.daten() }), p; DR.gross = inhalt.length;
     if (inhalt.length > 4000000) {      // ab 5 MB verlangt Google das Hochladen in zwei Schritten
       p = driveFetch("/upload/drive/v3/files" + (DR.dateiId ? "/" + DR.dateiId : "") + "?uploadType=resumable&fields=id", { method: DR.dateiId ? "PATCH" : "POST", headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/json" }, body: JSON.stringify(DR.dateiId ? {} : { name: DRIVE_NAME, parents: ["appDataFolder"] }) })
@@ -2855,7 +2856,7 @@
   }
 
   // ------------------------------------------------------------ Lernraum und Schreibtisch (lernraum.js)
-  var LR = HWL_UI({ el: el, bereit: function () { if (!Z && A.schritt >= 0 && /^(mitbringen|fertig)$/.test(anfangSchritte()[A.schritt])) { zeichne(true); } }, knopf: knopf, feld: feld, wert: wert, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, dateiHerunterladen: dateiHerunterladen, fehlerText: fehlerText, Z: function () { return Z; },
+  var LR = HWL_UI({ el: el, bereit: function () { if (!Z && A.schritt >= 0 && /^(mitbringen|fertig)$/.test(anfangSchritte()[A.schritt])) { zeichne(true); } }, knopf: knopf, feld: feld, wert: wert, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, dateiHerunterladen: dateiHerunterladen, hinweisDatei: function (n) { hinweis("„" + n + "“ liegt in deinen Downloads."); }, fehlerText: fehlerText, Z: function () { return Z; },
     chips: function (f) { return UR.chips(f); }, gesichert: function () { if (!Z) { return; } geaendert = Date.now(); try { localStorage.setItem(KEY, JSON.stringify({ z: Z, geaendert: geaendert })); } catch (e) {} driveSpaeter(); }, plagiat: function (z) { SR.pruefeText(z); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
 
   // ------------------------------------------------------------ Meine Uni, Werkstatt, eigene Knoepfe (uniraum.js)
@@ -2867,7 +2868,7 @@
   CK.gehirnStand = gehirnStand;
   var AB = HWO_UI(CK, LR, UR, SR, PK);
 
-  var WG = HWWEG_UI({ el: el, zeichen: zeichen, seite: seite, seitenTitel: seitenTitel, haeufig: function () { var l = HWV.ist(Z, "frage:bedarf") === "lernen" ? ["lernen", "werkstatt", "quellen"] : ["werkstatt", "lernen", "quellen"]; return HWP.ordne(Z, l.concat(["schreibtisch", "pruefer", "uni", "knoepfe"]), function (x) { return x; }, Date.now()).slice(0, 3); }, da: function () { return !!Z && !torZu(); }, chatOffen: function () { return !!F.offen; }, chat: function (an) { F.offen = an; if (!an) { F.schwarmAufgabe = ""; } },
+  var WG = HWWEG_UI({ el: el, zeichen: zeichen, seite: seite, seitenTitel: seitenTitel, haeufig: function () { var l = HWV.ist(Z, "frage:bedarf") === "lernen" ? ["lernen", "werkstatt", "quellen"] : ["werkstatt", "lernen", "quellen"]; return HWP.ordne(Z, l.concat(["schreibtisch", "pruefer", "uni", "knoepfe"]), function (x) { return x; }, Date.now()).slice(0, 3); }, da: function () { return !!Z && !torZu(); }, blattZu: schliesseBlatt, installieren: function () { return kannInstalliert() ? installiere : null; }, chatOffen: function () { return !!F.offen; }, chat: function (an) { F.offen = an; if (!an) { F.schwarmAufgabe = ""; } },
     lies: ortLies, setz: ortSetz, name: ortName, zeichne: zeichne, zeichneChat: zeichneChat, arbeiten: function () { return Z.projekte.filter(function (x) { return x.status !== "fertig"; }).map(function (x) { return { nr: x.nr, titel: x.titel, unter: HW.typName(x.typ).split(" / ")[0] }; }); } });
 
   // ------------------------------------------------------------ Start

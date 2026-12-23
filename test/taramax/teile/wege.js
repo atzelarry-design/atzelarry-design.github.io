@@ -27,6 +27,11 @@ var HWWEG = (function () {
     for (i = 0; i < NAMEN.length; i++) { if (new RegExp("^(?:" + NAMEN[i][1] + ")$").test(x)) { return { z: NAMEN[i][0], u: {} }; } }
     for (i in P) { if (P[i].t.toLowerCase() === x || P[i].t.toLowerCase().replace(/^(meine|eigene|großer) /, "") === x) { return { z: P[i].z, u: P[i].u || {} }; } } return null;
   }
+  /* Gesprochenes zusammensetzen. Manche Android-Geräte melden „hallo“, „hallo du“, „hallo du da“ als drei fertige Stücke: Dann zählt nur das letzte. */
+  function gehoert(l) {
+    var fertig = [], i, t, a, b, n; for (i = 0; i < l.length; i++) { t = String(l[i][0] && l[i][0].transcript || "").replace(/\s+/g, " "); a = t.replace(/^ | $/g, "").toLowerCase(); n = fertig.length; b = n ? fertig[n - 1].replace(/^ | $/g, "").toLowerCase() : ""; if (!a) { continue; } if (b && (a === b || a.indexOf(b + " ") === 0)) { fertig[n - 1] = t; } else { fertig.push(t); } }
+    return fertig.map(function (x) { return x.replace(/^ | $/g, ""); }).join(" ");
+  }
   function kurz(t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 1).replace(/\s+$/, "") + "…" : t; }
   function neuerStapel() {
     var l = [], i = -1;
@@ -38,7 +43,7 @@ var HWWEG = (function () {
       hol: function (j) { return l[j] || null; }, setz: function (j) { if (l[j]) { i = j; } return l[i] || null; }, leere: function () { l = []; i = -1; }
     };
   }
-  return { PUNKTE: P, REST: REST, menue: menue, schluessel: schluessel, passt: passt, gruppe: gruppe, wohin: wohin, kurz: kurz, neuerStapel: neuerStapel };
+  return { PUNKTE: P, REST: REST, menue: menue, schluessel: schluessel, passt: passt, gruppe: gruppe, wohin: wohin, gehoert: gehoert, kurz: kurz, neuerStapel: neuerStapel };
 })();
 
 /* c: el, zeichen, seite, seitenTitel(s), da(), chatOffen(), chat(an), lies(s), setz(s,u), name(s,u), zeichne, zeichneChat, arbeiten(), haeufig() */
@@ -65,7 +70,7 @@ function HWWEG_UI(c) {
     leiste();
   }
   /* Der Browser ist gewandert (Pfeil, Wischen vom Rand, Zurück-Taste) */
-  window.addEventListener("popstate", function (e) { var s = e.state; if (!s || s.lauf !== LAUF || !c.da()) { return; } if (s.platz === ST.platz() && W.schluessel(hier()) === W.schluessel(ST.ort())) { return; } var o = ST.setz(s.platz); if (o && c.seite() === o.s) { stelleHer(o); } });
+  window.addEventListener("popstate", function (e) { var s = e.state; if (!s || s.lauf !== LAUF || !c.da()) { return; } if (s.platz === ST.platz() && W.schluessel(hier()) === W.schluessel(ST.ort())) { return; } menueZu(); c.blattZu(); var o = ST.setz(s.platz); if (o && c.seite() === o.s) { stelleHer(o); } });
   /* Hat popstate schon alles gezeichnet? Dann muss hashchange nichts mehr tun. */
   function schonDa() { var o = ST.ort(); return !!o && zustand() === ST.platz() && c.seite() === malSeite && W.schluessel(hier()) === W.schluessel(o); }
   function zurueck() { var j = ST.vorher(); if (j < 0) { nachHause(); return; } if (zustand() === ST.platz()) { H.go(j - ST.platz()); } else { var o = ST.hol(j); geh(o.s, o.u, o.chat); } }
@@ -97,6 +102,12 @@ function HWWEG_UI(c) {
     return el("button", { type: "button", "class": "m-punkt" + (an ? " an" : ""), "aria-current": an ? "page" : null, klick: function () { if (an && !c.name(o.s, o.u)) { menueZu(); return; } if (p.chat) { menueZu(); c.chat(true); c.zeichneChat(); return; } geh(p.z, p.u); } },
       [p.b ? zeichen(p.b, 22) : null, el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: p.t }), p.s ? el("span", { "class": "block m-satz", text: p.s }) : null]), an ? el("span", { "class": "m-hier", text: "Hier" }) : null]);
   }
+  /* Zurück-Taste (Android) und Esc (PC) schließen zuerst, was obendrauf liegt. Ohne CloseWatcher räumt popstate auf. */
+  var WACHE = {};
+  function horche(wer, zu) {
+    var w = WACHE[wer]; if (w) { delete WACHE[wer]; try { w.destroy(); } catch (e) {} } if (!zu || !window.CloseWatcher) { return; }
+    try { w = WACHE[wer] = new window.CloseWatcher(); w.onclose = function () { if (WACHE[wer] === w) { delete WACHE[wer]; } zu(); }; } catch (e2) {}
+  }
   function menueAuf() {
     menueZu(); zuvor = document.activeElement; var o = hier(), M = W.menue(c.haeufig()), g = W.gruppe(M, o);
     var innen = [el("div", { "class": "m-kopf" }, [el("span", { "class": "marke wachse", text: "TARAMAX" }), el("button", { type: "button", "class": "rund", id: "menue-zu", "aria-label": "Menü schließen", text: "✕", klick: menueZu })])];
@@ -107,15 +118,17 @@ function HWWEG_UI(c) {
       if (auf) { d.setAttribute("open", "open"); } d.addEventListener("toggle", function () { offen[m.t] = d.open; }); innen.push(d);
     });
     var blatt = el("nav", { id: "menue", "aria-label": "Menü" }, innen), h = el("div", { id: "menue-huelle", klick: function (e) { if (e.target === h) { menueZu(); } } }, [blatt]);
-    document.body.appendChild(h); ["app", "chat-blatt"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.setAttribute("inert", ""); } }); document.documentElement.style.overflow = "hidden";
+    var ins = c.installieren(); if (ins) { blatt.appendChild(el("button", { type: "button", "class": "m-punkt m-installieren", klick: function () { menueZu(); ins(); } }, [zeichen("mitnehmen", 22), el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: "Als App installieren" })])])); }
+    document.body.appendChild(h); horche("menue", menueZu); ["app", "chat-blatt"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.setAttribute("inert", ""); } }); document.documentElement.style.overflow = "hidden";
     document.getElementById("menue-zu").focus(); var an = blatt.querySelector(".m-punkt.an"); if (an && an.offsetTop > blatt.clientHeight - 80) { blatt.scrollTop = an.offsetTop - blatt.clientHeight / 2; }
   }
   function menueZu() {
+    horche("menue", null);
     var h = document.getElementById("menue-huelle"); if (!h) { return; } h.parentNode.removeChild(h); ["app", "chat-blatt"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.removeAttribute("inert"); } });
     document.documentElement.style.overflow = c.chatOffen() ? "hidden" : ""; if (zuvor && document.body.contains(zuvor)) { try { zuvor.focus({ preventScroll: true }); } catch (e) {} } zuvor = null;
   }
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) { menueZu(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" || e.keyCode === 27) { menueZu(); if (!window.CloseWatcher) { c.blattZu(); } } });
   document.addEventListener("touchstart", function () {}, { passive: true });          // erst damit zeigt das iPhone, was man gerade antippt
-  return { pruefe: pruefe, vorZeichnen: vorZeichnen, nachZeichnen: nachZeichnen, schonDa: schonDa, zurueck: zurueck, geh: geh, nachHause: nachHause, menueAuf: menueAuf, menueZu: menueZu, stapel: ST, hier: hier };
+  return { horche: horche, pruefe: pruefe, vorZeichnen: vorZeichnen, nachZeichnen: nachZeichnen, schonDa: schonDa, zurueck: zurueck, geh: geh, nachHause: nachHause, menueAuf: menueAuf, menueZu: menueZu, stapel: ST, hier: hier };
 }
 if (typeof module !== "undefined") { module.exports = HWWEG; }

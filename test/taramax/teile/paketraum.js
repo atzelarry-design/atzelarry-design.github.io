@@ -19,7 +19,7 @@ function HWF_UI(c, LR) {
   function lernePaket(P, melde) { var st = HWE.stellenPaket(P, HWF); return lerneStellen(st, melde, function () { return V.halt; }).then(function (v) { P.stellen = st; P.vek = v; try { localStorage.setItem("tmtest.denken.da", "1"); } catch (e) {} return tx("readwrite", function (s) { return s.put(P); }); }); }
   /* Eigene Unterlagen still nachlernen, wenn das Gehirn schon da ist */
   function lerneEigene() { if (!gehirnDa() || G.lernt || V.laeuft) { return Promise.resolve(); } var D = LR.daten().docs, stand = D.map(function (d) { return d.id; }).join(); if (!D.length || G.eigen && G.eigen.stand === stand) { return Promise.resolve(); } G.lernt = true; var st = HWE.stellenEigen(D); return lerneStellen(st).then(function (v) { G.eigen = { id: "#eigen", stand: stand, stellen: st, vek: v }; return tx("readwrite", function (s) { return s.put(G.eigen); }); }).then(null, function () {}).then(function () { G.lernt = false; }); }
-  /* Atze, 23.12.2026: Das Gehirn soll von Anfang an drinstecken. Es kommt nach der Einrichtung von selbst und kennt sofort das eingebaute Grundwissen. */
+  /* Das Gehirn soll von Anfang an drinstecken. Es kommt nach der Einrichtung von selbst und kennt sofort das eingebaute Grundwissen. */
   function einbauen() {
     if (G.lernt || V.laeuft || navigator.onLine === false && !gehirnDa()) { return Promise.resolve(); } var n = navigator.connection || {}; if (!gehirnDa() && (n.saveData || n.type === "cellular")) { return Promise.resolve(); }
     var st = HWE.stellenKern(HWW.EINTRAEGE), stand = st.length + "-" + st.reduce(function (a, s) { return a + s.x.length; }, 0); if (G.kern && G.kern.stand === stand && gehirnDa()) { return Promise.resolve(); } G.lernt = true;
