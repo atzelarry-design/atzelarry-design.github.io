@@ -63,7 +63,7 @@ function HWG_UI(c, LR, UR) {
       }, function () { ohne(); return "Suchwörter gebildet, die KI hat gerade nicht geantwortet"; });
     },
     quellen: function (k) { sag("Sucht in Crossref und OpenAlex …"); if (!k.suche.length) { k.suche = [HWQ.suchbegriffe(k.angaben.frage) || k.angaben.frage]; } var s = k.suche, w = s.length > 3 ? [s[0], s[2], s[1], s[3]] : s; return HWQ.recherche(w, 14).then(function (l) { return quellenKarten(k, l, 6); }); },
-    fach: function (k) { sag("Sucht gute Einstiege in dein Fach …"); var f = p().studiengang.replace(/\s*\(.*\)/, ""); k.suche = [f + " Einführung", f + " Forschung"]; return HWQ.recherche([f + " Einführung", f + " Grundlagen"], 8).then(function (l) { return quellenKarten(k, l, 4); }); },
+    fach: function (k) { sag("Sucht gute Einstiege in dein Fach …"); var f = p().studiengang.replace(/\s*\(.*\)/, ""); var g = ((p().schwerpunkte || [])[0] || "").split(/[.!?\n]/)[0], gw = HWG.kernworte(g, f); k.suche = [f + " Einführung", gw ? f + " " + gw : f + " Forschung"]; return HWQ.recherche(gw ? [f + " " + gw, f + " Einführung"] : [f + " Einführung", f + " Grundlagen"], 8).then(function (l) { return quellenKarten(k, l, 4); }); },
     plan: function (k) { var z = HWT.zeitplan(k.angaben.frist, HWG.tag(j())); if (!z || !z.etappen || !z.etappen.length) { return ""; } k.plan = z.etappen.map(function (e) { return { name: e.name, von: e.von, bis: e.bis }; }); return "noch " + zahl(z.tage, "Tag", "Tage"); }
   };
   function name(id) { var l = HWG.VORHABEN.filter(function (x) { return x[0] === id; })[0]; return l && id !== "nichts" ? l[1] : "eigene Forschung"; }

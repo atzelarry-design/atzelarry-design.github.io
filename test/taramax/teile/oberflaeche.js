@@ -357,10 +357,10 @@
        Alles ausser Name und Zweck ist freiwillig. */
     var w = A.d.wofuer, mitThema = w === "forschung" || (A.d.vorhaben && A.d.vorhaben !== "nichts"), ende = ["karten", "farbe", "mitbringen", "fertig"], vorn = A.d.vonGoogle && A.d.name ? ["wofuer"] : ["name", "wofuer"];
     /* Atze, 23.12.2026: keine Schalterseite mehr. Mikrofon und Speicher fragt TARAMAX erst, wenn es sie braucht; die freie KI geht am Ende mit einem Knopf an. */
-    return vorn.concat(w === "studium" ? ["hochschule", "stand", "vorhaben"].concat(mitThema ? ["frage"] : [], ende) : w === "forschung" ? ["frage"].concat(ende) : w === "verstehen" ? ["farbe", "fertig"] : ["bedarf"].concat(ende));
+    return vorn.concat(w === "studium" ? ["hochschule", "fach", "stand", "vorhaben"].concat(mitThema ? ["frage"] : [], ende) : w === "forschung" ? ["frage"].concat(ende) : w === "verstehen" ? ["farbe", "fertig"] : ["bedarf"].concat(ende));
   }
   function anfangMerken() {
-    var d = A.d, m = { "a-name": "name", "a-hochschule": "hochschule", "a-fach": "fach", "a-semester": "semester", "a-titel": "titel", "a-thema": "thema", "a-frist": "frist", "a-erstes": "erstes", "a-institut": "institut", "a-frage": "frage", "a-meinung": "meinung", "a-regeln": "regeln" }, id;
+    var d = A.d, m = { "a-name": "name", "a-hochschule": "hochschule", "a-fach": "fach", "a-genau": "genau", "a-semester": "semester", "a-titel": "titel", "a-thema": "thema", "a-frist": "frist", "a-erstes": "erstes", "a-institut": "institut", "a-frage": "frage", "a-meinung": "meinung", "a-regeln": "regeln" }, id;
     for (id in m) { if (document.getElementById(id)) { d[m[id]] = wert(id); } }
   }
   function anfangWeiter() {
@@ -378,7 +378,7 @@
   function anfangFertig() {
     anfangVergessen();
     var d = A.d, studium = d.wofuer === "studium", mitProjekt = d.wofuer !== "verstehen" && d.typ && d.typ !== "nichts", kunst = d.typ === "werkreflexion";
-    Z = HW.neueZentrale({ name: d.name, hochschule: studium ? d.hochschule : "", studiengang: studium ? d.fach : "", erfahrung: d.wofuer === "verstehen" ? "neu" : d.vertraut, semester: studium ? d.semester : "", fakultaet: studium ? d.institut : "", abschluss: studium && d.abschluss !== "offen" ? d.abschluss : "", vorgaben: studium ? d.regeln : "" }, heute());
+    Z = HW.neueZentrale({ name: d.name, hochschule: studium ? d.hochschule : "", studiengang: studium ? d.fach : "", erfahrung: d.wofuer === "verstehen" || (studium && !d.vertraut && trim(d.semester) === "1") ? "neu" : d.vertraut, schwerpunkte: studium ? trim(d.genau || "").replace(/\s*;\s*/g, ", ").slice(0, 400) : "", semester: studium ? d.semester : "", fakultaet: studium ? d.institut : "", abschluss: studium && d.abschluss !== "offen" ? d.abschluss : "", vorgaben: studium ? d.regeln : "" }, heute());
     if (studium) { uniStart(); } Z.farbe = d.farbe || WM.farbe || "";
     if (d.wofuer !== "verstehen" && !d.bedarf) { d.bedarf = d.vorhaben === "klausur" ? "lernen" : d.vorhaben === "nichts" ? "umsehen" : d.wofuer === "forschung" ? "schreiben" : "beides"; }
     HWV.bereit(Z).funktionen["frage:bedarf"] = d.bedarf || "";
@@ -486,14 +486,20 @@
       kopfzeile("Wofür möchtest du TARAMAX nutzen?"); wahl(WOFUER, "wofuer", false, "Wofür");
     } else if (name === "hochschule") {
       kopfzeile("Wo studierst du?");
-      innen.push(el("p", { "class": "leise", text: "Jede Hochschule hat eigene Regeln, oft sogar jedes Institut. Ich suche sie dir heraus. Du kannst alles auch leer lassen." }));
-      innen.push(feld("a-hochschule", "Hochschule", "", { wert: d.hochschule, enterkeyhint: "next", list: "liste-hs", autocomplete: "off", placeholder: "z. B. Universität Hildesheim" }));
-      innen.push(feld("a-fach", "Fach oder Studiengang", "", { wert: d.fach, enterkeyhint: "next", list: "liste-fach", autocomplete: "off" }));
-      innen.push(feld("a-institut", "Institut oder Lehrstuhl", "(freiwillig, macht die Suche genauer)", { wert: d.institut, enterkeyhint: "next", autocomplete: "off" })); innen.push(listen());
-      innen.push(knopf("Keine Uni. Ich will einfach so forschen", function () { anfangMerken(); d.hochschule = d.fach = d.institut = ""; d.wofuer = "forschung"; A.schritt = anfangSchritte().indexOf("frage"); anfangHalten(); zeichne(); fokus("a-h"); }, "nur-text"));
+      innen.push(el("p", { "class": "leise", text: "Jede Hochschule hat eigene Regeln für Arbeiten. Ich suche sie dir heraus. Weißt du es noch nicht? Dann lass das Feld leer." }));
+      innen.push(feld("a-hochschule", "Hochschule", "(Universität, Fachhochschule, Akademie …)", { wert: d.hochschule, enterkeyhint: "next", list: "liste-hs", autocomplete: "off", placeholder: "z. B. Universität Hildesheim" }));
+      innen.push(el("details", { "class": "karte" }, [el("summary", {}, [el("strong", { text: "Kennst du dein Institut?" })]), el("p", { "class": "klein-text", text: "Ein Institut ist die Abteilung für dein Fach, zum Beispiel „Institut für Biologie“. Ein Lehrstuhl ist das Team rund um eine Professorin oder einen Professor. Beides steht auf der Webseite deiner Hochschule. Du brauchst es nicht, meine Suche wird damit nur genauer." }),
+        feld("a-institut", "Institut oder Lehrstuhl", "(freiwillig)", { wert: d.institut, enterkeyhint: "next", autocomplete: "off" })])); innen.push(listen());
+      innen.push(knopf("Keine Uni. Ich will einfach so forschen", function () { anfangMerken(); d.hochschule = d.fach = d.genau = d.institut = ""; d.wofuer = "forschung"; A.schritt = anfangSchritte().indexOf("frage"); anfangHalten(); zeichne(); fokus("a-h"); }, "nur-text"));
+    } else if (name === "fach") {
+      kopfzeile("Was studierst du?");
+      innen.push(el("p", { "class": "leise", text: "Zum Beispiel Biologie, Physik oder Lehramt. Noch nicht entschieden? Dann lass es leer." }));
+      innen.push(feld("a-fach", "Dein Fach", "(auch Studiengang genannt)", { wert: d.fach, enterkeyhint: "next", list: "liste-fach", autocomplete: "off" }));
+      innen.push(feld("a-genau", "Magst du es genauer beschreiben?", "(freiwillig, in deinen Worten)", { type: "textarea", rows: "3", wert: d.genau, placeholder: "z. B. Grundschule, mit Deutsch und Sachunterricht" })); innen.push(listen());
     } else if (name === "stand") {
-      kopfzeile("Was studierst du genau?"); innen.push(el("p", { "class": "leise", text: "Bachelor und Master haben andere Regeln und andere Umfänge." }));
-      wahl(HWG.ABSCHLUSS, "abschluss", true, "Abschluss"); frei = true; innen.push(feld("a-semester", "Semester", "(freiwillig)", { wert: d.semester, inputmode: "numeric", maxlength: "3" }));
+      if (!d.abschluss && /lehramt/i.test(d.fach || "")) { d.abschluss = "Lehramt"; }
+      kopfzeile("Welchen Abschluss machst du?"); innen.push(el("p", { "class": "leise", text: "Je nach Abschluss gelten andere Regeln und Längen. Unsicher? Nimm „Etwas anderes“." }));
+      wahl(HWG.ABSCHLUSS, "abschluss", true, "Abschluss"); frei = true; innen.push(feld("a-semester", "Semester", "(freiwillig. Ein Semester ist ein halbes Jahr, am Anfang also 1)", { wert: d.semester, inputmode: "numeric", maxlength: "3" }));
     } else if (name === "vorhaben") {
       kopfzeile("Was steht bei dir an?"); innen.push(el("p", { "class": "leise", text: "Damit startet dein erstes Projekt." })); wahl(HWG.VORHABEN, "vorhaben", true, "Vorhaben");
     } else if (name === "frage") {
@@ -539,7 +545,7 @@
         innen.push(el("p", { text: "Jetzt forsche ich einmal gründlich für dich. Danach ist alles auf dich eingestellt." }));
         innen.push(el("ul", { id: "a-plan" }, [d.hochschule ? "Vorgaben, Prüfungsordnung und Bewertung an deiner Hochschule" : null, d.frage ? "Echte Quellen zu deinem Thema" : d.fach ? "Gute Einstiege in dein Fach" : null, LR.daten().start.length ? "Deine " + (LR.daten().start.length === 1 ? "Unterlage" : LR.daten().start.length + " Unterlagen") : null, d.frist ? "Ein Fahrplan bis zum " + HW.de(d.frist) : null].filter(Boolean).map(function (x) { return el("li", { text: x }); })));
         if (!PK.gehirnDa() && !ARTEFAKT) { innen.push(el("p", { "class": "leise klein-text", text: "Nebenbei lade ich mein Offline-Gehirn, einmal 120 MB, am besten im WLAN. Danach helfe ich dir auch ohne Internet." })); }
-        innen.push(el("p", { "class": "leise klein-text", text: "Dafür gehen " + (d.wofuer === "studium" ? "Hochschule, Fach, Abschluss und " : "") + "Suchwörter an Suchdienste. Dein Name und deine Unterlagen nicht." }));
+        innen.push(el("p", { "class": "leise klein-text", text: "Dafür gehen " + (d.wofuer === "studium" ? "Hochschule, Fach, deine Beschreibung dazu, Abschluss und " : "") + "Suchwörter an Suchdienste. Dein Name und deine Unterlagen nicht." }));
       }
       if (!ARTEFAKT && !HWK.einstellungen().frei) {
         innen.push(el("p", { "class": "leise", text: "Mit KI-Hilfe antworte ich frei auf alles. Dafür gehen dein Thema und deine Fragen an kostenlose KI-Dienste im Internet. Schreib nichts Vertrauliches hinein. Abschalten geht jederzeit." }));
