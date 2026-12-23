@@ -355,3 +355,43 @@ label #sa-notiz,label #sa-eigen,label #sa-frei,label #sa-neu{font-weight:400}
 .g-eng .karte{padding:12px}.g-eng main>*+*{margin-top:10px}.g-weit .karte{padding:26px}.g-weit main>*+*{margin-top:28px}
 /* Eigenes Werkzeug */
 .wz-rahmen{display:block;width:100%;height:72vh;height:calc(100dvh - 230px);min-height:420px;border:1.5px solid var(--linie);border-radius:18px;background:#fff}
+
+/* Feste Leiste oben: Menü, Zurück, Startseite (wege.js) */
+#leiste-oben,.cb-leiste{display:flex;align-items:center;background:var(--grund)}
+#leiste-oben{position:-webkit-sticky;position:sticky;top:0;z-index:22;margin:-14px -16px 0;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.cb-leiste{width:100%;max-width:720px;margin:0 auto;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+#leiste-oben>*+*,.cb-leiste>*+*{margin-left:8px}
+.w-menue,.w-zurueck{display:flex;align-items:center;height:46px;min-height:46px;border-radius:23px;background:var(--blatt);border:1px solid var(--linie);padding:0 14px 0 12px;flex:none}
+.w-menue svg,.w-zurueck svg{flex:none;margin-right:6px}
+.w-zurueck{flex:0 1 auto;min-width:0;text-align:left;padding-left:8px}
+.w-ziel{min-width:0;display:block;line-height:1.15}
+.w-klein,.w-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-klein{font-size:12px;font-weight:400;color:var(--leise)}.w-name{font-size:15px}
+.w-mitte{text-align:center}
+#leiste-oben .rund,.cb-leiste .rund{width:46px;height:46px;border:1px solid var(--linie);padding:0}
+#leiste-oben:empty,body.anfang #leiste-oben{display:none}
+.wo{color:var(--leise);font-size:15px;margin-top:12px;overflow-wrap:anywhere}.wo strong{color:var(--marker)}
+#kopf>.wo+.titel{margin-top:6px}
+#chat-blatt[data-eng] .cb-kopf{display:none}
+.cb-kopf{padding:4px 16px 8px}
+@media (max-width:350px){.w-menue span{display:none}.w-menue{padding:0 11px}.w-menue svg{margin:0}}
+/* Seitenleiste */
+#menue-huelle{position:fixed;top:0;left:0;right:0;bottom:0;z-index:55;background:rgba(0,0,0,.6);animation:blatt-ein .16s ease-out}
+#menue{position:absolute;top:0;left:0;bottom:0;width:86%;max-width:350px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--blatt);border-right:1px solid var(--linie);padding:8px 12px calc(24px + env(safe-area-inset-bottom,0px));padding-top:calc(8px + env(safe-area-inset-top,0px));animation:menue-rein .2s ease-out}
+@keyframes menue-rein{from{transform:translateX(-40px)}to{transform:none}}
+.m-kopf{display:flex;align-items:center;padding:0 0 8px 4px}.m-kopf .marke{flex:0 1 auto;margin-right:auto}.m-kopf .rund{background:var(--hoch);padding:0}
+.m-punkt,.m-gruppe>summary{display:flex;align-items:center;width:100%;min-height:52px;padding:8px 12px;border-radius:14px;background:transparent;text-align:left;font-weight:700;font-size:17px;list-style:none;cursor:pointer}
+.m-gruppe>summary::-webkit-details-marker{display:none}
+.m-punkt>svg,.m-gruppe>summary>svg{flex:none;margin-right:12px;color:var(--leise)}
+.m-pfeil{display:flex;color:var(--leise);transition:transform .15s}.m-gruppe[open]>summary .m-pfeil{transform:rotate(90deg)}
+.m-kinder{margin:0 0 8px 22px;padding-left:10px;border-left:2px solid var(--linie)}
+.m-kinder .m-punkt{min-height:48px;font-size:16px;font-weight:600}
+.m-satz{font-weight:400;font-size:14px;color:var(--leise);line-height:1.3}
+.m-titel{overflow-wrap:anywhere}
+.m-punkt.an{background:rgba(var(--marker-rgb),.14);color:var(--marker)}.m-punkt.an>svg,.m-gruppe.an>summary,.m-gruppe.an>summary>svg{color:var(--marker)}
+.m-hier{flex:none;margin-left:8px;font-size:13px;border-radius:99px;padding:2px 9px;background:var(--marker);color:var(--auf-marker)}
+/* Man sieht, was man gerade antippt */
+button:active,a:active,summary:active,.lern-zeile:active,.liste-zeile:active{filter:brightness(1.3);box-shadow:0 0 0 2px var(--marker)}
+/* Datumsfeld: auf dem iPhone sonst breiter als die Karte */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+.wo:empty{display:none}.nur-vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#kopf>.wo:empty+.titel{margin-top:14px}

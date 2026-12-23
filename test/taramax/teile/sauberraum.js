@@ -112,6 +112,8 @@ function HWC_UI(c, LR, UR) {
   function material(a) { var l = karten().filter(function (k) { return k.art === "eigen" || (doc(k.doc) && doc(k.doc).q); }).slice(-24); return l.length ? "\nMERKKARTEN DER PERSON (bevorzugt benutzen, Nummer mit Seite übernehmen):\n" + l.map(function (k) { return "- " + HWC.karteText(k, k.art === "eigen" ? "" : beleg(doc(k.doc).q, k.seite, { a: a })) + (k.art === "eigen" ? " (eigener Gedanke)" : ""); }).join("\n").slice(0, 4500) : ""; }
   function pruefeText(z) { V.ziel = z; V.erg = null; V.sicht = "pruefen"; V.meldung = V.fehler = V.neu = ""; V.netz = []; V.netzDa = false; if (ziel(z) && ziel(z).lies().length > 60) { pruefe(); } if (c.seite() === "sauber") { c.zeichne(); } else { location.hash = "#sauber"; } }
   function zurueck() { if (!V.sicht) { return false; } geh(""); return true; }
-  return { zeige: zeige, zurueck: zurueck, pruefeText: pruefeText, pruefeFrei: function (t) { V.frei = t; pruefeText(""); }, kurz: kurz, material: material, karten: function () { V.sicht = "karten"; location.hash = "#sauber"; }, setzZiel: function (z) { V.ziel = z; }, test: { V: V, karten: karten } };
+  function ort(s, u) { if (!u) { return V.sicht === "lesen" ? doc(V.doc) ? { sicht: "lesen", doc: V.doc } : {} : V.sicht ? { sicht: V.sicht } : {}; } V.sicht = u.sicht || ""; if (u.doc) { V.doc = u.doc; } V.meldung = V.fehler = V.neu = ""; return u; }
+  function ortName(s, u) { var d = u.sicht === "lesen" && doc(u.doc); return d ? d.name : u.sicht === "karten" ? "Deine Belege" : u.sicht === "pruefen" ? "Text prüfen" : ""; }
+  return { ort: ort, ortName: ortName, zeige: zeige, zurueck: zurueck, pruefeText: pruefeText, pruefeFrei: function (t) { V.frei = t; pruefeText(""); }, kurz: kurz, material: material, karten: function () { V.sicht = "karten"; location.hash = "#sauber"; }, setzZiel: function (z) { V.ziel = z; }, test: { V: V, karten: karten } };
 }
 if (typeof module !== "undefined") { module.exports = HWC_UI; }
