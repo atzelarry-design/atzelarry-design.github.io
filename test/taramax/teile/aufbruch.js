@@ -32,9 +32,9 @@ function HWG_UI(c, LR, UR) {
     unterlagen: function (k) {
       var st = LR.daten().start.slice(), texte = [], namen = [], n = { skript: 0, karten: 0 };
       st.forEach(function (d) {
-        if (d.art === "leitfaden") { var r = HWU.lesen(d.text); if (r.length) { fund({ art: "leitfaden", name: d.name, url: "", regeln: r, von: "datei" }); } else { LR.ablegen(d.name, d.text, false); } }
+        if (d.art === "leitfaden") { var r = HWU.lesen(d.text); if (r.length) { fund({ art: "leitfaden", name: d.name, url: "", regeln: r, von: "datei" }); } else { LR.ablegen(d.name, d.text, false, "leitfaden"); } }
         else if (d.art === "ordnung") { var o = HWG.ordnung(d.text, p().abschluss); o.forEach(function (x) { fund({ art: "ordnung", name: x.name, zeig: x.zeig, stelle: x.stelle, seite: x.seite, quelle: d.name, url: "" }); }); LR.ablegen(d.name, d.text, false); }
-        else if (d.art === "arbeit") { texte.push(d.text); namen.push(d.name); HWG.lerne(k, HWG.themen(d.text, 8).join(" "), 1, j()); LR.ablegen(d.name, d.text, false); }
+        else if (d.art === "arbeit") { texte.push(d.text); namen.push(d.name); HWG.lerne(k, HWG.themen(d.text, 8).join(" "), 1, j()); LR.ablegen(d.name, d.text, false, "arbeit"); }
         else { n.skript++; n.karten += LR.ablegen(d.name, d.text, true); }
       });
       var s = texte.length ? HWG.stil(texte) : null; if (s) { k.stil = s; Z().stilprofil = { kurz: s.kurz, quellen: namen, erstellt: HWG.tag(j()) }; if (s.gendern && !p().schreibweise) { p().schreibweise = s.gendern; } fund({ art: "stil", name: "So schreibst du", zeig: s.kurz, themen: s.themen, quelle: zahl(namen.length, "Arbeit", "Arbeiten") }); }

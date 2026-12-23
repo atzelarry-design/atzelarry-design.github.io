@@ -13,6 +13,8 @@ var HWV = (function () {
       frage: "Musst du für eine Prüfung lernen? Lade dein Skript hoch, dann mache ich Karteikarten daraus und frage dich ab." },
     { id: "schreibtisch", kurz: "Schreiben und als Word-Datei oder Folien mitnehmen", name: "Schreibtisch", bild: "stift", ziel: "schreibtisch",
       frage: "Soll ich einen Schreibtisch einbauen? Dort schreibst du deine Arbeit und bekommst sie als Word-Datei mit Titelblatt oder als Folien." },
+    { id: "sauber", kurz: "Lesen, zuklappen, mit eigenen Worten schreiben. Die Quelle bleibt immer dran", name: "Sauber schreiben", bild: "schild", ziel: "sauber",
+      frage: "Soll ich dir helfen, dass dir nie aus Versehen ein Plagiat passiert? Du liest, klappst zu und schreibst mit eigenen Worten. Die Quelle bleibt immer dran." },
     { id: "werkstatt", kurz: "Aus einer Idee wird Schritt für Schritt eine Arbeit: Frage, Quellen, Gliederung, Kapitel", name: "Werkstatt", bild: "werkzeuge", ziel: "werkstatt",
       frage: "Hast du eine Idee für eine Arbeit? In der Werkstatt machen wir daraus Schritt für Schritt eine Fragestellung, Quellen, eine Gliederung und Kapitel." },
     { id: "uni", kurz: "Live die Vorgaben deiner Hochschule holen: Zitierweise, Ränder, Umfang", name: "Meine Uni", bild: "wissen", ziel: "uni",
@@ -45,13 +47,14 @@ var HWV = (function () {
       frage: "Soll ich eine Sicherung einbauen? Damit nimmst du deinen TARAMAX auf ein anderes Gerät mit." }
   ];
   /* Welche Seite gehoert zu welchem Baustein (wer eine Seite oeffnet, hat sich damit fuer den Baustein entschieden). */
-  var SEITE_ZU = { werkstatt: "werkstatt", uni: "uni", knoepfe: "knoepfe", lernen: "lernraum", schreibtisch: "schreibtisch", projekte: "projekte", neu: "projekte", projekt: "projekte", quellen: "quellen", wissen: "wissen", gedanken: "gedanken", ki: "ki", rat: "rat", mitnehmen: "mitnehmen", pruefer: "pruefer" };
+  var SEITE_ZU = { sauber: "sauber", werkstatt: "werkstatt", uni: "uni", knoepfe: "knoepfe", lernen: "lernraum", schreibtisch: "schreibtisch", projekte: "projekte", neu: "projekte", projekt: "projekte", quellen: "quellen", wissen: "wissen", gedanken: "gedanken", ki: "ki", rat: "rat", mitnehmen: "mitnehmen", pruefer: "pruefer" };
   /* Was eine Frage ueber die Absicht verraet (Art der Antwort des eingebauten Kerns) -> Baustein. */
   var SIGNAL_ZU = { quelle: "quellen", recherche: "quellen", zeitplan: "zeitplan", frist: "zeitplan", gliederung: "gliederung", textpruefung: "pruefer" };
 
   /* Was die Person schreibt, verraet manchmal direkt, was sie braucht – auch wenn der eingebaute Kern die Frage anders einordnet. */
   var ABSICHT = [
     ["uni", /\b(leitfaden|vorgaben (meiner|der) (uni|hochschule)|seitenrand|seitenrander|zeilenabstand|schriftgrosse|formatierung)\b/],
+    ["sauber", /\b(plagiat|plagiate|plagiatspruf\w*|sauber schreiben|merkkarten|aus versehen (abschreiben|abgeschrieben))\b/],
     ["werkstatt", /\b(arbeit schreiben lassen|rohfassung|kapitel schreiben|forschungsfrage (finden|entwickeln)|thema fur (eine|meine) (hausarbeit|bachelorarbeit|masterarbeit))\b/],
     ["lernraum", /\b(karteikart\w*|lernkart\w*|abfragen|frag mich ab|auswendig|klausur\w*|prufung lernen|fur (die|eine|meine) prufung|skript\w* (lernen|hochladen|zusammenfassen)|pdf\w* (lernen|hochladen|lesen))\b/],
     ["schreibtisch", /\b(word datei|worddatei|docx|powerpoint|pptx|folien (machen|erstellen|bauen)|prasentation (machen|erstellen|bauen)|titelblatt)\b/],

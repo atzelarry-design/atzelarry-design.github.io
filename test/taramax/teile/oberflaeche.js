@@ -215,7 +215,7 @@
     wissen: { titel: "Grundwissen", nav: "bereiche", zurueck: "bereiche" }, gedanken: { titel: "Gedanken", nav: "bereiche", zurueck: "bereiche" },
     werkzeuge: { titel: "Planen", nav: "bereiche", zurueck: "bereiche" }, pruefer: { titel: "Zwischenprüfer", nav: "bereiche", zurueck: "bereiche" },
     ich: { titel: "Profil", nav: "bereiche", zurueck: "bereiche" }, mitnehmen: { titel: "Mitnehmen", nav: "bereiche", zurueck: "bereiche" }, ki: { titel: "KI-Verbindungen", nav: "bereiche", zurueck: "bereiche" },
-    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Werkstatt", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
+    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Werkstatt", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, sauber: { titel: "Sauber schreiben", nav: "bereiche", zurueck: "bereiche" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
   };
   var ALT = { zentrale: "start", zitieren: "quellen", profil: "ich", fragen: "start" };
   function seite() { var h = (location.hash || "#start").slice(1); if (ALT[h]) { h = ALT[h]; } return Object.prototype.hasOwnProperty.call(SEITEN, h) ? h : "start"; }
@@ -242,7 +242,7 @@
         el("span", { "class": "kopf-knoepfe" }, [document.createElement("claude-share"), rund("person", "Profil", "ich")])]));
       if (s !== "start") { k.appendChild(el("h1", { text: info.titel })); }
     } else {
-      k.appendChild(el("div", { "class": "kopf-zeile" }, [el("a", { "class": "rund", href: "#" + zur, "aria-label": "Zurück", title: "Zurück", klick: function (e) { if (LR.zurueck(s) || UR.zurueck(s)) { e.preventDefault(); } } }, [zeichen("zurueck")]),
+      k.appendChild(el("div", { "class": "kopf-zeile" }, [el("a", { "class": "rund", href: "#" + zur, "aria-label": "Zurück", title: "Zurück", klick: function (e) { if (LR.zurueck(s) || UR.zurueck(s) || (s === "sauber" && SR.zurueck())) { e.preventDefault(); } } }, [zeichen("zurueck")]),
         el("h1", { "class": "titel", text: info.titel }), el("span", { "class": "rund leer" })]));
     }
     for (i = 0; i < links.length; i++) { if (links[i].getAttribute("href") === "#" + navZiel) { links[i].setAttribute("aria-current", "page"); } else { links[i].removeAttribute("aria-current"); } }
@@ -289,7 +289,7 @@
       zeichneRahmen(s);
       while (main.firstChild) { main.removeChild(main.firstChild); }
       teile = { start: zeigeStart, bereiche: zeigeBereiche, projekte: zeigeProjekte, neu: zeigeNeu, projekt: zeigeProjekt, fragen: zeigeFragen, quellen: zeigeQuellen,
-        wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen, kompass: GR.zeige }[s]();
+        wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen, kompass: GR.zeige, sauber: SR.zeige }[s]();
     }
     for (i = 0; i < teile.length; i++) { if (teile[i]) { main.appendChild(teile[i]); } }
     for (var id in gemerkt) { var e = document.getElementById(id); if (e && gemerkt[id] && e.value !== gemerkt[id]) { e.value = gemerkt[id]; } }
@@ -374,7 +374,7 @@
     if (studium) { uniStart(); } Z.farbe = d.farbe || WM.farbe || "";
     if (d.wofuer !== "verstehen" && !d.bedarf) { d.bedarf = d.vorhaben === "klausur" ? "lernen" : d.vorhaben === "nichts" ? "umsehen" : d.wofuer === "forschung" ? "schreiben" : "beides"; }
     HWV.bereit(Z).funktionen["frage:bedarf"] = d.bedarf || "";
-    ({ lernen: ["lernraum"], schreiben: ["werkstatt", "schreibtisch", "quellen"], beides: ["lernraum", "werkstatt", "schreibtisch", "quellen"], umsehen: ["lernraum", "werkstatt"] }[d.bedarf] || []).concat(studium ? ["uni"] : []).forEach(function (b) { HWV.entscheide(Z, b, true); });
+    ({ lernen: ["lernraum"], schreiben: ["werkstatt", "sauber", "schreibtisch", "quellen"], beides: ["lernraum", "werkstatt", "sauber", "schreibtisch", "quellen"], umsehen: ["lernraum", "werkstatt"] }[d.bedarf] || []).concat(studium ? ["uni"] : []).forEach(function (b) { HWV.entscheide(Z, b, true); });
     HWV.bereit(Z).funktionen["frage:wofuer"] = d.wofuer;
     aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; Q.profil = null;
     if (mitProjekt) {
@@ -2133,7 +2133,7 @@
     out.push(el("div", { "class": "karte" }, [feld("zp-text", "Dein Text", "(bleibt auf diesem Gerät)", { type: "textarea", wert: ZP.text, merke: function (t) { ZP.text = t; } }),
       knopf("Prüfen", function () {
         ZP.text = wert("zp-text"); ZP.regeln = HWT.textCheck(ZP.text); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(ZP.text, P); ZP.ki = ""; ZP.kiVon = ""; ZP.fehler = ""; zeichne();
-      }, "haupt")]));
+      }, "haupt"), knopf("Auf Plagiat prüfen", function () { ZP.text = wert("zp-text"); SR.pruefeFrei(ZP.text); }, "klein")]));
     if (e && e.fehler) { out.push(el("div", { "class": "hinweis", id: "zp-fehler" }, [el("p", { text: e.fehler })])); }
     else if (e && v) {
       out.push(el("div", { "class": "karte", id: "zp-regeln" }, [el("h3", { text: "Feste Regeln: " + anzahlHinweise(e.hinweise.length) }),
@@ -2736,11 +2736,11 @@
 
   // ------------------------------------------------------------ Lernraum und Schreibtisch (lernraum.js)
   var LR = HWL_UI({ el: el, bereit: function () { if (!Z && A.schritt >= 0 && /^(mitbringen|fertig)$/.test(anfangSchritte()[A.schritt])) { zeichne(true); } }, knopf: knopf, feld: feld, wert: wert, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, dateiHerunterladen: dateiHerunterladen, fehlerText: fehlerText, Z: function () { return Z; },
-    chips: function (f) { return UR.chips(f); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
+    chips: function (f) { return UR.chips(f); }, plagiat: function (z) { SR.pruefeText(z); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
 
   // ------------------------------------------------------------ Meine Uni, Werkstatt, eigene Knoepfe (uniraum.js)
   var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
-  var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR);
+  var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR);
 
   // ------------------------------------------------------------ Start
   HWK.laden();
@@ -2777,7 +2777,7 @@
   if (!verbindeClaude()) { [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(verbindeClaude, ms); }); }
   window.addEventListener("error", function (ev) { panneMerken("fehler", ev && (ev.error || ev.message)); });
   window.addEventListener("unhandledrejection", function (ev) { panneMerken("zusage", ev && ev.reason); });
-  window.APPTEST = { pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
+  window.APPTEST = { pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
     alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; } };
 })();
 
