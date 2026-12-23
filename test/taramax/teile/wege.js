@@ -20,6 +20,13 @@ var HWWEG = (function () {
   /* Passt der Menüpunkt zum Ort? */
   function passt(p, o) { if (!o || o.chat) { return !!(o && p.chat); } if (p.z !== o.s) { return false; } return !p.u || !p.u.reiter || p.u.reiter === (o.u || {}).reiter; }
   function gruppe(m, o) { for (var i = 0; i < m.length; i++) { var g = m[i]; if (passt(g, o) || (g.arbeiten && !o.chat && o.s === "projekt") || (g.k && g.k.some(function (p) { return passt(p, o); }))) { return g; } } return null; }
+  /* „Öffne den Schreibtisch“, „Wo ist mein Zeitplan?“: nur ganz klare Sätze, sonst null */
+  var NAMEN = [["start", "startseite|start|hauptseite|home"], ["projekte", "(?:alle |meine )?arbeiten|projekte"], ["ich", "profil"], ["ki", "ki-verbindungen|ki verbindungen"], ["mitnehmen", "sicherung|sichern und mitnehmen"], ["lernen", "lernen|lernraum|karteikarten"], ["pruefer", "zwischenprüfer|prüfer"], ["bereiche", "bausteine|alle werkzeuge"], ["kennen", "über dich"]];
+  function wohin(text) {
+    var m = /^(?:bitte )?(?:öffne|öffnen|zeig(?:e)?(?: mir)?|geh(?:e)?(?: bitte)?(?: zu[rm]?| in| auf| an)|wo (?:ist|sind|finde ich)|bring mich zu[rm]?)\s+(?:bitte\s+)?(?:(?:den|die|das|der|dem|meine[nmr]?|mein)\s+)?(.{3,30}?)(?:\s+bitte)?[.!?\s]*$/i.exec(String(text || "").trim()), i, x; if (!m) { return null; } x = m[1].toLowerCase();
+    for (i = 0; i < NAMEN.length; i++) { if (new RegExp("^(?:" + NAMEN[i][1] + ")$").test(x)) { return { z: NAMEN[i][0], u: {} }; } }
+    for (i in P) { if (P[i].t.toLowerCase() === x || P[i].t.toLowerCase().replace(/^(meine|eigene|großer) /, "") === x) { return { z: P[i].z, u: P[i].u || {} }; } } return null;
+  }
   function kurz(t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 1).replace(/\s+$/, "") + "…" : t; }
   function neuerStapel() {
     var l = [], i = -1;
@@ -31,7 +38,7 @@ var HWWEG = (function () {
       hol: function (j) { return l[j] || null; }, setz: function (j) { if (l[j]) { i = j; } return l[i] || null; }, leere: function () { l = []; i = -1; }
     };
   }
-  return { PUNKTE: P, REST: REST, menue: menue, schluessel: schluessel, passt: passt, gruppe: gruppe, kurz: kurz, neuerStapel: neuerStapel };
+  return { PUNKTE: P, REST: REST, menue: menue, schluessel: schluessel, passt: passt, gruppe: gruppe, wohin: wohin, kurz: kurz, neuerStapel: neuerStapel };
 })();
 
 /* c: el, zeichen, seite, seitenTitel(s), da(), chatOffen(), chat(an), lies(s), setz(s,u), name(s,u), zeichne, zeichneChat, arbeiten(), haeufig() */

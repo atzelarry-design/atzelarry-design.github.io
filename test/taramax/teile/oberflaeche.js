@@ -1596,6 +1596,7 @@
     else if (t.id === "paket") { PK.lade(); location.hash = "#wissen"; }
   }
   function sende(text) {
+    var hin = F.laeuft || F.warte ? null : HWWEG.wohin(text); if (hin) { F.entwurf = ""; var ff = document.getElementById("f-frage"); if (ff) { ff.value = ""; } WG.geh(hin.z, hin.u); return; }          // „Öffne den Schreibtisch“ passiert einfach
     text = trim(text); if (!text || F.laeuft) { return; }
     F.entwurf = ""; F.offen = true;
     var sm = /\b(AIza[0-9A-Za-z_\-]{30,45})\b/.exec(text) || /\b(sk-or-v1-[0-9a-f]{40,80})\b/.exec(text);
