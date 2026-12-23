@@ -190,7 +190,8 @@ button.stop{color:var(--stop)}
 button:disabled{opacity:.45;cursor:default}
 label{display:block;font-weight:700;font-size:15px}
 label span{font-weight:400;color:var(--leise)}
-input,select,textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1.5px solid var(--linie);border-radius:12px;background:var(--grund);min-height:46px}
+/* Unter 16px zoomt das iPhone beim Antippen heran */
+input,select,textarea{font-size:max(17px,calc(16.5px / var(--zoom,1)))!important;display:block;width:100%;margin-top:5px;padding:10px 12px;border:1.5px solid var(--linie);border-radius:12px;background:var(--grund);min-height:46px}
 textarea{min-height:96px;resize:vertical}
 input[type=checkbox],input[type=radio]{display:inline-block;width:20px;height:20px;min-height:0;margin:0 8px 0 0;vertical-align:-4px;flex:none;accent-color:var(--marker)}
 input[type=file]{padding:9px}
