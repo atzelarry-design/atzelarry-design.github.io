@@ -7,7 +7,8 @@ function HWO_UI(c, LR, UR, SR, PK) {
   function gross(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function warte(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function offline() { return navigator.onLine === false; }
-  function frage(auftrag, a, i) { return Promise.race([LR.kiText(auftrag, { signal: a.stopp && a.stopp.signal, onStatus: function (t) { a.sag(i, t); } }), warte(150000).then(function () { throw new Error("Die KI braucht zu lange."); })]); }
+  /* Kostenlose KIs sind manchmal langsam (23.12.2026 gemessen: ueber zwei Minuten fuer ein Programm). Darum sieht man, dass noch gearbeitet wird. */
+  function frage(auftrag, a, i, ms) { var t0 = Date.now(), wort = a.live[i] || T[a.art].schritte()[i], uhr = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); if (s > 5 && a.i === i) { a.sag(i, wort + " (KI arbeitet seit " + (s < 60 ? s + " Sekunden" : Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + " Minuten") + ")"); } }, 3000); return Promise.race([LR.kiText(auftrag, { signal: a.stopp && a.stopp.signal, onStatus: function () {} }), warte(ms || 170000).then(function () { throw new Error("Die KI braucht gerade zu lange. Versuch es später noch einmal."); })]).then(function (r) { clearInterval(uhr); if (a.i === i) { a.sag(i, wort); } return r; }, function (e) { clearInterval(uhr); throw e; }); }
   function thema() { var l = LR.daten().arbeiten[0], k = c.Z().kompass; return l && (l.frage || l.idee) || k && k.angaben && k.angaben.frage || ""; }
 
   /* ---------- Die Faehigkeiten. los(a) liefert {text, ziel, knopf}; a.sag(i, text) meldet Schritt i ---------- */
@@ -20,6 +21,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
     plagiat: { name: "Plagiat-Prüfung", bild: "schild", lang: true, was: "Füg deinen Text ein", dauer: "Ist sofort fertig", frage: "Soll ich deinen Text auf Plagiat prüfen?", schritte: function () { return ["Mit deinen Quellen vergleichen", "Fehlende Belege suchen"]; }, los: plagiat },
     paket: { name: "Grundwissen", bild: "mitnehmen", was: "Welches Gebiet?", dauer: "Dauert ein paar Minuten", frage: "Soll ich das Grundwissen dazu herunterladen?", schritte: function () { return ["Begriffe und Theorien sammeln", "Bücher und Studien nachschlagen", "Fürs Lernen ohne Internet speichern"]; }, los: paket }
   };
+  T.werkzeug = { name: "Eigenes Werkzeug", bild: "werkzeuge", eigen: true, was: "Was soll es können?", dauer: "Dauert ein paar Minuten", frage: "Soll ich dir dafür ein eigenes Werkzeug bauen?", schritte: function () { return ["Bauplan machen", "Bauen", "Jeden Knopf selbst ausprobieren", "Nachbessern"]; }, los: werkzeug };
   O.ARTEN = Object.keys(T).map(function (k) { return [k, T[k].name]; });
 
   function recherche(a) {
@@ -51,12 +53,21 @@ function HWO_UI(c, LR, UR, SR, PK) {
     return (LR.kiDa() ? frage(function () { return HWA.planAuftrag(x, UR.rahmen(), basis); }, a, 2).then(function (r) { a.von = r.von; return (HWL.json(r.text) || []).filter(function (k) { return k && k.titel; }).map(function (k) { return { t: String(k.titel).replace(/^\d+(\.\d+)*\.?\s*/, "").slice(0, 120), ziel: String(k.ziel || "").slice(0, 300), woerter: Math.max(100, Math.min(8000, parseInt(k.woerter, 10) || 400)) }; }); }, function () { return []; }) : Promise.resolve([])).then(function (l) {
       if (!l.length) { l = (g.kapitel || []).map(function (k) { return { t: k.titel, ziel: k.inhalt, woerter: k.woerter }; }); a.von = ""; } if (x.kapitel.some(function (k) { return k.text; })) { x.altKapitel = x.kapitel; } x.kapitel = l; HWA.merke(x, "Gliederung vorschlagen lassen", a.von, Date.now()); LR.sichern(); a.oeffnen = function () { UR.oeffne(x.id); }; return { text: l.length + " Kapitel, etwa " + s + " Seiten", ziel: "werkstatt" }; });
   }
+  /* Der Werkzeug-Bauer aus FLINK-BOT: Plan, Bau, echter Probelauf in einem abgeschotteten Rahmen, Nachbessern mit den gemessenen Fehlern. Es kommt nur an, was messbar laeuft. */
+  function werkzeug(a) {
+    if (!LR.kiDa()) { throw new Error("Zum Bauen brauche ich eine KI. Schreib „KI einschalten“."); } var B = window.FBApp, p, alle = [], runde = 0; a.sag(0);
+    function ki(t, i) { return frage(t, a, i, 400000); } function bauen(t) { return ki(B.SYS + "\n\n" + t, runde ? 3 : 1).then(function (r) { a.von = r.von; var code = B.codeAus(r.text); if (!code) { return null; } a.sag(2); return B.probe(code).then(function (e) { var x = { code: code, p: e }; alle.push(x); return x; }); }); }
+    return ki(B.planAuftrag(a.thema), 0).then(function (r) { p = B.planLesen(r.text, a.thema); a.sag(0, "Bauplan: " + p.name); a.sag(1); return bauen(B.bauAuftrag(a.thema, p) + "\nHalte den Code knapp: höchstens etwa 180 Zeilen."); }).then(function nach(x) {
+      var f = x ? x.p.fehler.concat((x.p.sehen || []).slice(0, 4)) : []; if (x && !x.p.fehler.length && f.length < 3 || runde >= 2) { return x; } runde++; a.sag(3, x ? "Bessert nach: " + kurz(f[0] || "", 60) : "Versucht es noch einmal"); return bauen(x ? B.reparatur(p, x.code, f) : B.bauAuftrag(a.thema, p)).then(nach, function (e) { if (!alle.length || a.stopp && a.stopp.signal.aborted) { throw e; } return null; });
+    }).then(function () { var b = B.beste(alle); if (!b || b.p.tot || b.p.fehler.some(function (x) { return /^Fehler im Code|startet nicht|von außen/.test(x); })) { throw new Error("Es ist noch kein Werkzeug entstanden, das sauber läuft. Beschreib es etwas einfacher und versuch es noch einmal."); }
+      var w = { id: "w" + Date.now().toString(36), name: p.name, idee: a.thema, code: b.code, daten: {}, zeit: Date.now(), von: a.von || "" }; LR.daten().werkzeuge.unshift(w); LR.sichern(); a.oeffnen = function () { c.werkzeug(w.id); }; return { text: "„" + p.name + "“ läuft. " + b.p.kn + (b.p.kn === 1 ? " Knopf" : " Knöpfe") + " ausprobiert.", ziel: "werkzeug" }; });
+  }
   function plan(a) { a.sag(0); var h = new Date(), heute = h.getFullYear() + "-" + ("0" + (h.getMonth() + 1)).slice(-2) + "-" + ("0" + h.getDate()).slice(-2), z = HWT.zeitplan(a.frist, heute); if (z.fehler) { throw new Error(z.fehler); } a.sag(1); var A = LR.daten().arbeiten[0]; if (A && !A.frist) { A.frist = a.frist; LR.sichern(); } a.oeffnen = function () { c.zeitplan(a.frist); }; return Promise.resolve({ text: z.tage + " Tage, " + z.etappen.length + " Etappen", ziel: "werkzeuge" }); }
   function plagiat(a) { a.sag(0); a.sag(1); a.oeffnen = function () { SR.pruefeFrei(a.thema); }; return Promise.resolve({ text: "Geprüft", ziel: "sauber" }); }
   function paket(a) { if (offline()) { throw new Error("Dafür brauche ich Internet."); } a.sag(0); return PK.ladeGebiet(a.thema, function (t) { a.sag(/Buch|Bücher|Studien|wirklich gibt/.test(t) ? 1 : /Speichert|Lernt|Offline|Gehirn/.test(t) ? 2 : 0, t); }).then(function (P) { return { text: P.artikel.length + " Einträge, " + P.werke.length + " Bücher, " + P.studien.length + " Studien", ziel: "wissen" }; }); }
 
   /* ---------- Karte ---------- */
-  O.neu = function (art, o) { o = o || {}; var t = T[art], a = { art: art, thema: String(o.thema || "").trim(), frist: o.frist || "", stand: "plan", i: -1, live: [], frage: !!o.frage, zeit: Date.now() }; if (!a.thema && !t.lang && !t.datum) { a.thema = art === "paket" ? c.Z().profil.studiengang || thema() : thema(); } a.offen = t.datum ? !a.frist : a.thema.length < (t.lang ? 60 : 3); return a; };
+  O.neu = function (art, o) { o = o || {}; var t = T[art], a = { art: art, thema: String(o.thema || "").trim(), frist: o.frist || "", stand: "plan", i: -1, live: [], frage: !!o.frage, zeit: Date.now() }; if (!a.thema && !t.lang && !t.datum && !t.eigen) { a.thema = art === "paket" ? c.Z().profil.studiengang || thema() : thema(); } a.offen = t.datum ? !a.frist : a.thema.length < (t.lang ? 60 : 3); return a; };
   O.titel = function (a) { var t = T[a.art]; return t.datum ? a.frist ? "Plan bis zum " + HW.de(a.frist) : t.name : t.lang ? t.name + (a.thema ? ": " + kurz(a.thema, 40) : "") : a.thema ? gross(kurz(a.thema, 80)) : t.name; };
   O.starte = function (a) {
     var t = T[a.art]; if (a.stand === "laeuft") { return; } if (laeuft && laeuft.stand === "laeuft") { c.hinweis("Eine Sache läuft gerade noch. Danach geht es weiter."); return; }
@@ -83,6 +94,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
 HWO_UI.befehl = function (text) {
   var t = String(text || "").trim(), lang = t.length > 400, m, z;
   function rest(re) { z = t.replace(re, "").replace(/^[\s:,–-]+/, "").replace(/^\s*(mir|bitte|mal|doch|eine?n?|aus|von|zu|zum|zur|über|ueber|für|fuer|nach|dazu|zu dem thema|zum thema|thema)\b[\s:,]*/i, "").replace(/^\s*(zu|zum|zur|über|ueber|für|fuer|nach|thema|dem thema)\b[\s:,]*/i, "").replace(/[.!]+$/, "").trim(); return z; }
+  if (typeof window !== "undefined" && window.FBApp && window.FBApp.istWerkzeug(t) && !/\b(karteikarten|lernkarten|gliederung|recherche|zeitplan)\b/i.test(t)) { return { art: "werkzeug", thema: t }; }
   if (/^(bitte |kannst du |könntest du )?(mir )?(mach|erstell|starte|führ|leg)\w* .{0,30}\b(deep ?research|recherche)\b/i.test(t) || /^(bitte )?(recherchier|deep ?research)/i.test(t)) { return { art: "recherche", thema: rest(/^.*?\b(recherchier\w*|deep ?research|recherche)\b( durch)?/i) }; }
   if (!lang && /^(kannst|könntest|würdest) du\b.{0,40}\b(deep ?research|recherche)\b.*\b(machen|starten|durchführen)\b/i.test(t)) { return { art: "recherche", thema: rest(/^.*?\b(deep ?research|recherche)\b/i).replace(/\s*\b(machen|starten|durchführen)\b\??$/i, "") }; }
   if ((m = /^(bitte )?(mach|erstell|bau|schreib)\w*\b.{0,30}\b(karteikarten|lernkarten|karten)\b/i.exec(t))) { z = rest(/^.*?\b(karteikarten|lernkarten|karten)\b( aus( diesem| dem)? text)?( daraus| hieraus)?/i); return { art: "karten", thema: z.length > 60 ? z : "" }; }

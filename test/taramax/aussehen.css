@@ -290,7 +290,7 @@ h1.splash-marke{font:800 46px/1 var(--display);letter-spacing:.04em;background:l
 .warn-text{color:var(--warn)}
 a.start-karte{text-decoration:none}
 .lern-heute .zeile{margin-top:14px}
-.lern-karte{background:var(--tinte);color:#1b1a17;border-radius:20px;padding:28px 22px;min-height:150px;display:flex;align-items:center}
+.lern-karte{background:var(--tinte);color:var(--grund);border-radius:20px;padding:28px 22px;min-height:150px;display:flex;align-items:center}
 .lern-frage{font:700 22px/1.35 var(--display);overflow-wrap:break-word;word-wrap:break-word;min-width:0}
 .lern-antwort{font-size:19px;line-height:1.45}
 .lern-wahl{display:flex;margin:14px -4px 0}.lern-wahl button{flex:1;margin:0 4px;min-height:56px;padding:0 6px}
@@ -347,3 +347,10 @@ label #sa-notiz,label #sa-eigen,label #sa-frei,label #sa-neu{font-weight:400}
 @media (prefers-reduced-motion:reduce){.ab-schritt.jetzt .ab-punkt{animation:none}}
 .cb-fuss #chat-plus{margin:0 8px 0 0;border:0}
 .ablauf>.ab-schritte{margin-top:16px}
+#sicher-streifen{position:fixed;left:16px;right:96px;bottom:92px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;min-height:44px;border-radius:22px;background:var(--hoch);color:var(--tinte);border:1.5px solid var(--warn);font-size:15px;padding:8px 16px}body.anfang #sicher-streifen{display:none}
+
+/* Aussehen per Satz */
+.g-rund button,.g-rund .karte,.g-rund .kachel,.g-rund input,.g-rund select,.g-rund textarea,.g-rund .lern-zeile,.g-rund .option{border-radius:26px}.g-eckig button:not(.rund):not(.farbe),.g-eckig .karte,.g-eckig .kachel,.g-eckig input,.g-eckig select,.g-eckig textarea,.g-eckig .option,.g-eckig .ablauf,.g-eckig .blase{border-radius:4px}
+.g-eng .karte{padding:12px}.g-eng main>*+*{margin-top:10px}.g-weit .karte{padding:26px}.g-weit main>*+*{margin-top:28px}
+/* Eigenes Werkzeug */
+.wz-rahmen{display:block;width:100%;height:72vh;height:calc(100dvh - 230px);min-height:420px;border:1.5px solid var(--linie);border-radius:18px;background:#fff}

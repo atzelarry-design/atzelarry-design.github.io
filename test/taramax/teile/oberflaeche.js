@@ -216,7 +216,7 @@
     wissen: { titel: "Grundwissen", nav: "bereiche", zurueck: "bereiche" }, gedanken: { titel: "Gedanken", nav: "bereiche", zurueck: "bereiche" },
     werkzeuge: { titel: "Planen", nav: "bereiche", zurueck: "bereiche" }, pruefer: { titel: "Zwischenprüfer", nav: "bereiche", zurueck: "bereiche" },
     ich: { titel: "Profil", nav: "bereiche", zurueck: "bereiche" }, mitnehmen: { titel: "Mitnehmen", nav: "bereiche", zurueck: "bereiche" }, ki: { titel: "KI-Verbindungen", nav: "bereiche", zurueck: "bereiche" },
-    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Werkstatt", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, sauber: { titel: "Sauber schreiben", nav: "bereiche", zurueck: "bereiche" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
+    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Werkstatt", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, werkzeug: { titel: "Eigene Werkzeuge", nav: "bereiche", zurueck: "bereiche" }, sauber: { titel: "Sauber schreiben", nav: "bereiche", zurueck: "bereiche" }, uni: { titel: "Meine Uni", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Über dich", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
   };
   var ALT = { zentrale: "start", zitieren: "quellen", profil: "ich", fragen: "start" };
   function seite() { var h = (location.hash || "#start").slice(1); if (ALT[h]) { h = ALT[h]; } return Object.prototype.hasOwnProperty.call(SEITEN, h) ? h : "start"; }
@@ -291,12 +291,14 @@
       zeichneRahmen(s);
       while (main.firstChild) { main.removeChild(main.firstChild); }
       teile = { start: zeigeStart, bereiche: zeigeBereiche, projekte: zeigeProjekte, neu: zeigeNeu, projekt: zeigeProjekt, fragen: zeigeFragen, quellen: zeigeQuellen,
-        wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen, kompass: GR.zeige, sauber: SR.zeige }[s]();
+        wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen, kompass: GR.zeige, sauber: SR.zeige, werkzeug: zeigeWerkzeug }[s]();
     }
     for (i = 0; i < teile.length; i++) { if (teile[i]) { main.appendChild(teile[i]); } }
     for (var id in gemerkt) { var e = document.getElementById(id); if (e && gemerkt[id] && e.value !== gemerkt[id]) { e.value = gemerkt[id]; } }
     if (aktivId) { fokus(aktivId); }
     if (passiv !== true && window.scrollTo) { try { window.scrollTo(0, 0); } catch (err) {} }
+    var st = document.getElementById("sicher-streifen"); if (st) { st.parentNode.removeChild(st); }
+    if (Z && driveOffen() && navigator.onLine !== false && !F.offen && !torZu()) { document.body.appendChild(el("button", { type: "button", id: "sicher-streifen", text: DR.laeuft ? "Sichert …" : "Sicherung pausiert. Tippen zum Sichern", klick: function () { googleStart(); } })); }
     zeichneChat();
   }
   function aendern(fn) { return function () { fn(); if (Z) { sichern(); } zeichne(); }; }
@@ -440,8 +442,8 @@
   function torZu() { return driveMoeglich() && !DR.an && !DR.notaus; }
   function zeigeTor() {
     return [el("div", { "class": "splash", id: "tor" }, [anfangBild(), el("h1", { "class": "splash-marke", id: "a-h", tabindex: "-1", text: "TARAMAX" }), el("p", { "class": "splash-satz", text: "Ein Tipp, dann geht es los." }),
-        el("p", { "class": "leise", text: "Alles liegt auf deinem Handy. Eine Kopie kommt in dein Google Drive. Andere Dateien dort sehe ich nicht." }), rettungKarte()]),
-      el("div", { "class": "anf-unten" }, [DR.status ? el("p", { "class": "mitte", id: "a-google-t", role: "status", text: DR.status }) : null, el("button", { type: "button", "class": "haupt breit", id: "a-google", text: DR.laeuft ? "Einen Moment …" : "Mit Google bestätigen", disabled: DR.laeuft ? "disabled" : null, klick: googleStart }),
+        el("p", { "class": "leise", text: "Alles liegt auf deinem Handy. Eine Kopie kommt in dein Google Drive. Andere Dateien dort sehe ich nicht." }), el("a", { "class": "klein-text", href: "datenschutz.html".replace(/^/, (window.WM || {}).basis || ""), text: "Datenschutz" }), rettungKarte()]),
+      el("div", { "class": "anf-unten" }, [DR.status ? el("p", { "class": "mitte", id: "a-google-t", role: "status", text: DR.status }) : null, el("button", { type: "button", "class": "haupt breit", id: "a-google", text: DR.laeuft ? "Einen Moment …" : "Mit Google fortfahren", disabled: DR.laeuft ? "disabled" : null, klick: googleStart }),
         DR.fehl >= 2 ? el("button", { type: "button", "class": "nur-text", id: "a-notaus", text: "Google geht gerade nicht. Erst mal ohne weiter", klick: function () { DR.notaus = true; DR.status = ""; zeichne(); } }) : null])];
   }
   function zeigeAnfang() {
@@ -806,7 +808,7 @@
   // ============================================================ Bereiche: was eingebaut ist – und was es noch gibt
   function zeigeBereiche() {
     var fehlt = HWV.BAUSTEINE.filter(function (b) { return HWV.ist(Z, b.id) !== "an"; }), out = [];
-    out.push(el("div", { "class": "kacheln", id: "bereiche-kacheln" }, HWP.ordne(Z, HWV.an(Z), function (b) { return b.id === "lernraum" ? "lernen" : b.ziel; }, Date.now()).map(bausteinKachel).concat([kachel("Chat", "fragen", "fragen"), kachel("Profil", "person", "ich")])));
+    out.push(el("div", { "class": "kacheln", id: "bereiche-kacheln" }, HWP.ordne(Z, HWV.an(Z), function (b) { return b.id === "lernraum" ? "lernen" : b.ziel; }, Date.now()).map(bausteinKachel).concat(LR.daten().werkzeuge.length ? [kachel("Eigene Werkzeuge", "werkzeuge", "werkzeug")] : []).concat([kachel("Chat", "fragen", "fragen"), kachel("Profil", "person", "ich")])));
     if (fehlt.length) {
       var fe = [el("summary", { text: "Mehr Werkzeuge (" + fehlt.length + ")" })];
       fehlt.forEach(function (b) {
@@ -993,6 +995,7 @@
       else if (kn.tun === "frei") { sende("KI einschalten"); }
       else if (kn.tun === "anmelden") { starteAnmeldung(); }
       else if (kn.tun === "link") { try { var w = window.open(kn.wert, "_blank", "noopener"); if (!w) { location.href = kn.wert; } } catch (e) { location.href = kn.wert; } }
+      else if (kn.tun === "aussehen") { try { var av = JSON.parse(kn.wert); Z.ansicht = av[0] || {}; Z.farbe = av[1]; sichern(); zeichne(true); } catch (e) {} }
       else if (kn.tun === "paket") { PK.oeffne(kn.wert); location.hash = "#wissen"; }
       else if (kn.tun === "ki") { location.hash = "#ki"; }
       else if (kn.tun === "belege") { F.zwang = "belege"; sende(kn.wert); }      // nur diese eine Frage mit Datenbanksuche
@@ -1100,7 +1103,32 @@
     ["Was ist falsch? „Bienen sind wichtig“ (Müller 2020). – Der Satz steht bei Müller genau so.", "Bei einem wörtlichen Zitat gehört die Seitenzahl dazu: „Bienen sind wichtig“ (Müller, 2020, S. 12). Ob ein Komma zwischen Name und Jahr kommt, hängt von deiner Zitierweise ab – bei APA ja."],
     ["Darf Wikipedia ins Literaturverzeichnis?", "Meist nicht. Wikipedia ist gut, um ein Thema zu verstehen und Stichwörter zu finden. Zitieren solltest du die Fachliteratur, auf die Wikipedia verweist – nachdem du sie selbst gelesen hast."],
     ["Du hast einen Gedanken aus einem Buch, aber ganz anders formuliert. Brauchst du einen Beleg?", "Ja. Auch fremde Gedanken in eigenen Worten brauchen eine Quelle. Ohne Beleg wäre es ein Plagiat – selbst wenn kein Wort gleich ist."]];
+  /* Aussehen per Satz: nur gepruefte Werte (gestalten.js), sofort sichtbar, mit einem Tipp zurueck */
+  var AUSSEHEN_AN = [], AUSSEHEN_K = "";
+  function aussehenAnwenden() {
+    var a = Z && Z.ansicht || {}, k = JSON.stringify([a, Z && Z.farbe]); if (k === AUSSEHEN_K) { return; } AUSSEHEN_K = k; var w = HWD.werte({ grund: a.grund, farbe: Z && Z.farbe, art: a.art, ecken: a.ecken, luft: a.luft }), st = document.documentElement.style, n;
+    AUSSEHEN_AN.forEach(function (x) { st.removeProperty(x); }); AUSSEHEN_AN = Object.keys(w.v); for (n in w.v) { st.setProperty(n, w.v[n]); } if (!w.v["--marker"]) { farbeSetzen(); } st.colorScheme = w.hell ? "light" : ""; document.documentElement.className = document.documentElement.className.replace(/\bg-(rund|eckig|eng|weit)\b/g, "").trim() + (w.klassen.length ? " " + w.klassen.join(" ") : ""); var m = document.querySelector('meta[name="theme-color"]'); if (m) { m.setAttribute("content", w.v["--grund"] || "#1b1a17"); }
+  }
+  function gestalte(text, o) {
+    var vor = JSON.stringify([Z.ansicht || null, Z.farbe || ""]); F.offen = true; F.entwurf = ""; F.warte = null; F.verlauf.push({ role: "user", content: text });
+    function sag(t, kn) { F.verlauf.push({ role: "assistant", content: t, meta: { wissen: true, kern: { art: "befehl", sicher: true, knoepfe: kn || [] } } }); }
+    function setz(x) { var a = Z.ansicht = Z.ansicht || {}; if (x.farbe) { Z.farbe = x.farbe; } ["schrift", "art", "ecken", "luft", "grund"].forEach(function (k) { if (x[k]) { a[k] = x[k]; } }); sichern(); sag("Gemacht: " + HWD.sag(x) + ".", [{ titel: "Zurück", tun: "aussehen", wert: vor }]); }
+    if (o.zurueck) { Z.ansicht = {}; Z.farbe = ""; sichern(); sag("Es sieht wieder aus wie am Anfang.", [{ titel: "Doch nicht", tun: "aussehen", wert: vor }]); zeichne(true); return; }
+    if (!o.unklar) { setz(o); zeichne(true); return; }
+    if (!HWK.kandidaten().length) { sag("Sag mir genauer, was anders sein soll. Zum Beispiel: „Mach die Knöpfe grün“, „heller Hintergrund“, „größere Schrift“ oder „mehr Abstand“."); zeichne(true); return; }
+    F.laeuft = true; F.status = "Ich überlege, wie das aussehen könnte …"; F.verlauf.push({ role: "assistant", content: "", meta: {} }); zeichneChat(); var platz = F.verlauf.length - 1;
+    HWK.frage([{ role: "user", content: HWD.auftrag(text, { farbe: Z.farbe, ansicht: Z.ansicht }) }], { maxVersuche: 3 }).then(function (r) { var m = /\{[\s\S]*\}/.exec(r.text), j = null; try { j = JSON.parse(m[0]); } catch (e) {} return HWD.pruefe(j); }, function () { return null; }).then(function (x) { F.verlauf.splice(platz, 1); F.laeuft = false; F.status = ""; if (x) { setz(x); } else { sag("Das konnte ich nicht umsetzen. Sag es bitte genauer, zum Beispiel: „Mach die Knöpfe grün“ oder „heller Hintergrund“."); } zeichne(true); });
+  }
+  /* Selbst gebaute Werkzeuge: abgeschotteter Rahmen ohne Zugriff auf TARAMAX und ohne Netz */
+  var WE = { id: "", weg: "" };
+  window.addEventListener("message", function (e) { var f = document.getElementById("wz-rahmen"), d = e.data, w; if (!f || e.source !== f.contentWindow || !d || d.wz !== 1 || typeof d.d !== "object") { return; } w = LR.daten().werkzeuge.filter(function (x) { return x.id === WE.id; })[0]; if (w && JSON.stringify(d.d).length < 200000) { w.daten = d.d; LR.sichern(); } });
+  function zeigeWerkzeug() {
+    var l = LR.daten().werkzeuge, w = l.filter(function (x) { return x.id === WE.id; })[0], out = [];
+    if (w) { var f = el("iframe", { id: "wz-rahmen", "class": "wz-rahmen", title: w.name, sandbox: "allow-scripts" }); f.srcdoc = window.FBApp.mitSpeicher(w.code, w.daten); out.push(el("h2", { text: w.name }), f, el("div", { "class": "zeile" }, [knopf("Ändern", function () { var a = zeigeAblauf("werkzeug", w.idee, "Was soll anders sein? Schreib es dazu."); a.offen = true; zeichneChat(); }, "klein"), knopf(WE.weg === w.id ? "Wirklich löschen?" : "Löschen", function () { if (WE.weg !== w.id) { WE.weg = w.id; this.textContent = "Wirklich löschen?"; return; } LR.daten().werkzeuge = l.filter(function (x) { return x !== w; }); LR.sichern(); WE.id = WE.weg = ""; location.hash = "#bereiche"; }, "leicht")]), el("p", { "class": "leise klein-text", text: "Von einer KI gebaut und von mir ausprobiert. Rechne Wichtiges einmal nach." })); return out; }
+    out.push(el("p", { "class": "leise", text: "Schreib mir, was du brauchst, zum Beispiel „Bau mir einen Notenrechner“." })); l.forEach(function (x) { out.push(el("button", { type: "button", "class": "lern-zeile", klick: function () { WE.id = x.id; zeichne(); } }, [el("span", { "class": "zeile-titel", text: x.name }), el("span", { "class": "zeile-unter", text: x.idee.slice(0, 90) })])); }); out.push(knopf("Neues Werkzeug", function () { zeigeAblauf("werkzeug", "", "So gehe ich vor:"); }, "haupt")); return out;
+  }
   function schriftAnwenden() {
+    aussehenAnwenden();
     var f = Z && Z.ansicht && Z.ansicht.schrift || 1;
     try { document.documentElement.style.zoom = f === 1 ? "" : String(f); } catch (e) {}
   }
@@ -1574,6 +1602,7 @@
     F.entwurf = ""; F.offen = true;
     var sm = /\b(AIza[0-9A-Za-z_\-]{30,45})\b/.exec(text) || /\b(sk-or-v1-[0-9a-f]{40,80})\b/.exec(text);
     if (sm && Z) { verbindeSchluessel(sm[1]); return; }
+    var gest = Z && !(F.warte && F.warte.art !== "ja") && HWD.lies(text, Z.ansicht); if (gest) { gestalte(text, gest); return; }
     var best = Z && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best) { if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
     if (Z && F.warte && F.warte.tat && F.warte.tat.ablauf && /^(start(en)?|los( geht.?s)?|recherche starten|mach das)[.!]?$/i.test(text)) { tatUrteil(F.warte.tat, true); return; }
     // 1 Hat TARAMAX eben etwas gefragt? Dann ist „ja“, „nein“ oder die Antwort darauf gemeint.
@@ -2355,8 +2384,8 @@
   var GOOGLE_CLIENT_ID = "";      // Betreiber: einmal eintragen (Google Cloud → OAuth-Client „Webanwendung“, autorisierte Herkunft = eigene Webadresse)
   var DRIVE_KEY = "tmtest.drive.v1", DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata", DRIVE_NAME = "workmax-sicherung.json", DRIVE_API = "https://www.googleapis.com";
   var DR = { an: false, dateiId: "", zuletzt: 0, token: "", bis: 0, status: "", angebot: null, laeuft: false, timer: null };
-  (function () { try { var d = JSON.parse(localStorage.getItem(DRIVE_KEY) || "null"); if (d) { DR.an = !!d.an; DR.dateiId = d.dateiId || ""; DR.zuletzt = d.zuletzt || 0; } } catch (e) {} })();
-  function driveMerken() { try { localStorage.setItem(DRIVE_KEY, JSON.stringify({ an: DR.an, dateiId: DR.dateiId, zuletzt: DR.zuletzt })); } catch (e) {} }
+  (function () { try { var d = JSON.parse(localStorage.getItem(DRIVE_KEY) || "null"); if (d) { DR.an = !!d.an; DR.dateiId = d.dateiId || ""; DR.zuletzt = d.zuletzt || 0; DR.mail = d.mail || ""; } var t = JSON.parse(sessionStorage.getItem(DRIVE_KEY + ".kurz") || "null"); if (t && t.bis > Date.now() + 60000) { DR.token = t.t; DR.bis = t.bis; } } catch (e) {} })();
+  function driveMerken() { try { localStorage.setItem(DRIVE_KEY, JSON.stringify({ an: DR.an, dateiId: DR.dateiId, zuletzt: DR.zuletzt, mail: DR.mail || "" })); } catch (e) {} }
   function driveMoeglich() { return !ARTEFAKT && !!GOOGLE_CLIENT_ID && location.protocol === "https:" && typeof fetch !== "undefined"; }
   function driveGisDa() { var g = window.google; return !!(g && g.accounts && g.accounts.oauth2); }
   function driveGis() {
@@ -2372,14 +2401,9 @@
   function driveZeit(ms) { try { return new Date(ms).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return new Date(ms).toISOString().slice(0, 16).replace("T", " "); } }
   function driveText() { return DR.zuletzt ? "Zuletzt online gesichert: " + driveZeit(DR.zuletzt) : "Noch nicht online gesichert."; }
   /* Laeuft direkt aus einem Tipp heraus – sonst blockt der Browser das Google-Fenster. */
-  function driveAnmelden() {
-    var tc = window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE, callback: function (r) {
-      if (r && r.access_token && !Z && !A.laden) { googleDa(r); return; }
-      if (r && r.access_token) { DR.token = r.access_token; DR.bis = Date.now() + (parseInt(r.expires_in, 10) || 3600) * 1000; DR.an = true; driveMerken(); DR.status = "Mit Google verbunden."; driveAbgleich(); }
-      else { DR.status = "Google hat den Zugriff nicht erlaubt" + (r && r.error ? " (" + r.error + ")" : "") + "."; zeichne(); }
-    }, error_callback: function () { DR.status = "Anmeldung abgebrochen. Du kannst es jederzeit noch einmal versuchen."; zeichne(); } });
-    tc.requestAccessToken({ prompt: DR.an ? "" : "consent" });
-  }
+  function driveAnmelden() { googleFrag(); }
+  function driveZugang(r) { DR.token = r.access_token; DR.bis = Date.now() + (parseInt(r.expires_in, 10) || 3600) * 1000; DR.nurWeiterleiten = false; try { sessionStorage.setItem(DRIVE_KEY + ".kurz", JSON.stringify({ t: DR.token, bis: DR.bis })); } catch (e) {} }
+  function driveZugangWeg() { DR.token = ""; DR.bis = 0; try { sessionStorage.removeItem(DRIVE_KEY + ".kurz"); } catch (e) {} }
   /* Der Anfang: ein Tipp auf „Mit Google starten“. Name kommt von Google; gibt es schon eine Sicherung, ist sofort alles wieder da. */
   function googleVor() { if (driveMoeglich() && !driveGisDa() && !DR.holt) { DR.holt = true; driveGis().then(function () { DR.holt = false; }, function () { DR.holt = false; }); } }
   function googleStart() {
@@ -2387,40 +2411,65 @@
     if (driveGisDa()) { googleFrag(); return; }
     DR.laeuft = true; zeichne(true); driveGis().then(function () { DR.laeuft = false; DR.status = "Bereit. Tipp noch einmal."; zeichne(true); }, function (e) { DR.laeuft = false; DR.fehl = (DR.fehl || 0) + 1; DR.status = e.message; zeichne(true); });
   }
+  /* Gemini-Bericht 23.12.2026: EIN Recht genuegt (drive.appdata), Name und Mail liefert Drive selbst. Kein zweites Haekchen, das man abwaehlen koennte. */
   function googleFrag() {
-    window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: "openid profile " + DRIVE_SCOPE, callback: function (r) { if (r && r.access_token) { googleDa(r); } else { DR.status = "Es fehlt noch dein Ja bei Google. Tipp noch einmal."; zeichne(true); } },
-      error_callback: function () { DR.status = "Das Google-Fenster ist zu. Tipp noch einmal."; zeichne(true); } }).requestAccessToken();
+    if (DR.nurWeiterleiten) { googleWeiterleiten(); return; } var uhr = null, o = DR.an ? { prompt: "", login_hint: DR.mail || undefined } : { prompt: "select_account" };
+    if (alsApp()) { uhr = setTimeout(function () { DR.nurWeiterleiten = true; DR.status = "Kein Google-Fenster gesehen? Tipp noch einmal."; zeichne(true); }, 9000); }
+    try {
+      window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE, callback: function (r) { clearTimeout(uhr); if (r && r.access_token) { googleDa(r); } else { DR.status = "Es fehlt noch dein Ja bei Google. Tipp noch einmal."; zeichne(true); } },
+        error_callback: function (e) { clearTimeout(uhr); if (e && e.type === "popup_failed_to_open") { googleWeiterleiten(); return; } DR.status = "Das Google-Fenster ist zu. Tipp noch einmal."; zeichne(true); } }).requestAccessToken(o);
+    } catch (x) { clearTimeout(uhr); googleWeiterleiten(); }
+  }
+  /* Nur wenn das iPhone das Fenster nicht oeffnet: ganze Seite zu Google und zurueck. Google raet vom direkten Weg ab, darum nur als Ausweg,
+     mit Pruefwert gegen untergeschobene Antworten, und der Zugang verschwindet sofort aus der Adresse. */
+  var G_WERT = "tmtest.google.wert";
+  function googleWeiterleiten() {
+    var b = new Uint8Array(24); window.crypto.getRandomValues(b); var w = b64url(b); try { localStorage.setItem(G_WERT, JSON.stringify({ w: w, t: Date.now() })); } catch (e) {} if (!Z) { anfangHalten(); }
+    location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + [["client_id", GOOGLE_CLIENT_ID], ["redirect_uri", location.origin + location.pathname.replace(/index\.html$/, "")], ["response_type", "token"], ["scope", DRIVE_SCOPE], ["state", w]].concat(DR.mail ? [["login_hint", DR.mail]] : [["prompt", "select_account"]]).map(function (x) { return x[0] + "=" + encodeURIComponent(x[1]); }).join("&"));
+  }
+  function googleZurueck() {
+    var h = location.hash || "", o = {}, g = null; if (!/[#&](access_token|error)=/.test(h) || !/[#&]state=/.test(h)) { return null; }
+    try { history.replaceState(null, "", location.pathname); } catch (e) {} h.slice(1).split("&").forEach(function (x) { var i = x.indexOf("="); o[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1).replace(/\+/g, " ")); });
+    try { g = JSON.parse(localStorage.getItem(G_WERT) || "null"); localStorage.removeItem(G_WERT); } catch (e2) {}
+    if (!g || g.w !== o.state || Date.now() - g.t > 600000) { DR.status = "Die Anmeldung kam in einem anderen Fenster an. Geh zurück zu TARAMAX und tipp noch einmal."; return null; }
+    if (!o.access_token) { DR.status = "Es fehlt noch dein Ja bei Google. Tipp noch einmal."; return null; } return o;
   }
   function googleDa(r) {
-    var darf = String(r.scope || "").split(" ").indexOf(DRIVE_SCOPE) >= 0; DR.token = r.access_token; DR.bis = Date.now() + (parseInt(r.expires_in, 10) || 3600) * 1000; DR.laeuft = true; DR.status = ""; zeichne(true);
+    var darf = String(r.scope || "").split(" ").indexOf(DRIVE_SCOPE) >= 0; if (darf) { driveZugang(r); } DR.laeuft = true; DR.status = ""; zeichne(true);
+    if (!darf) { DR.laeuft = false; DR.status = "Fast. Setz bei Google noch den Haken bei Drive. Tipp noch einmal."; zeichne(true); return; }
     function weiter() { DR.laeuft = false; if (!DR.an) { zeichne(true); return; } if (Z) { return; } A.schritt = 0; anfangHalten(); zeichne(); fokus("a-h"); }
-    fetch(DRIVE_API + "/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + r.access_token } }).then(function (x) { return x.ok ? x.json() : {}; }, function () { return {}; }).then(function (u) {
-      var n = trim(String(u.given_name || u.name || "")).slice(0, 60); if (n) { A.d.name = n; A.d.vonGoogle = true; }
-      if (!darf) { DR.status = "Fast. Setz bei Google noch den Haken bei Drive. Tipp noch einmal."; return; }
+    driveFetch("/drive/v3/about?fields=" + encodeURIComponent("user(displayName,emailAddress)")).then(function (x) { return x.json(); }).then(null, function () { return {}; }).then(function (u) {
+      u = u && u.user || {}; if (u.emailAddress) { DR.mail = String(u.emailAddress).slice(0, 120); } var n = trim(String(u.displayName || "")).split(/\s+/)[0].slice(0, 60); if (n && !A.d.name) { A.d.name = n; A.d.vonGoogle = true; }
       if (Z) { DR.an = true; driveMerken(); DR.status = "Mit Google verbunden."; driveAbgleich(); return; }
-      return driveFinden().then(function (id) { DR.an = true; DR.dateiId = id; driveMerken(); return id ? driveLesen(id) : null; }).then(function (d) { if (d && d.z && d.z.profil) { DR.laeuft = false; driveUebernehmen(d); } });
+      return driveFinden().then(function (id) { DR.dateiId = id; return id ? driveLesen(id) : null; }).then(function (d) { DR.an = true; driveMerken(); if (d && d.z && d.z.profil) { DR.laeuft = false; driveUebernehmen(d); } });
     }).then(weiter, function (e) { panneMerken("google", e); DR.an = false; DR.fehl = (DR.fehl || 0) + 1; DR.status = "Google antwortet gerade nicht. Tipp noch einmal."; weiter(); });
   }
   function driveFetch(pfad, init) {
     init = init || {}; init.headers = init.headers || {}; init.headers.Authorization = "Bearer " + DR.token;
-    return fetch(DRIVE_API + pfad, init).then(function (r) {
-      if (r.status === 401) { DR.token = ""; DR.bis = 0; throw new Error("anmelden"); }
+    return fetch(/^https:/.test(pfad) ? pfad : DRIVE_API + pfad, init).then(function (r) {
+      if (r.status === 401) { driveZugangWeg(); throw new Error("anmelden"); }
+      if ((r.status === 429 || r.status >= 500) && (init.mal || 0) < 3) { init.mal = (init.mal || 0) + 1; return new Promise(function (ok) { setTimeout(ok, Math.pow(2, init.mal) * 700 + Math.random() * 400); }).then(function () { return driveFetch(pfad, init); }); }
+      if (r.status === 403) { return r.text().then(function (t) { var q = new Error(/storageQuota/.test(t) ? "Dein Google Drive ist voll. Auf dem Handy ist alles sicher." : "Google Drive erlaubt das gerade nicht."); q.status = 403; throw q; }); }
       if (!r.ok) { var e = new Error("Google Drive meldet Fehler " + r.status + "."); e.status = r.status; throw e; }
       return r;
     });
   }
   function driveFinden() {
-    return driveFetch("/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q=" + encodeURIComponent("name='" + DRIVE_NAME + "'"))
+    return driveFetch("/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&orderBy=" + encodeURIComponent("modifiedTime desc") + "&q=" + encodeURIComponent("name='" + DRIVE_NAME + "'"))
       .then(function (r) { return r.json(); }).then(function (j) { var f = (j.files || [])[0]; return f ? f.id : ""; });
   }
   function driveLesen(id) { return driveFetch("/drive/v3/files/" + id + "?alt=media").then(function (r) { return r.json(); }); }
   function driveSchreiben() {
     if (!Z) { return Promise.resolve(); }
     if (!driveTokenOk()) { return Promise.reject(new Error("anmelden")); }
+    if (DR.dateiId && !DR.verglichen) { DR.verglichen = true; return driveLesen(DR.dateiId).then(function (d) { if (d && d.z && (d.geaendert || 0) > Math.max(DR.zuletzt, 0) + 60000 && (d.geaendert || 0) > geaendert + 1000) { DR.angebot = d; zeichne(true); return; } return driveSchreiben(); }, function (e) { if (e.status === 404) { DR.dateiId = ""; return driveSchreiben(); } DR.verglichen = false; throw e; }); }
     if (!LR.geladen()) { return new Promise(function (ok) { setTimeout(ok, 500); }).then(driveSchreiben); }      // nie eine halbe Sicherung ueber eine ganze schreiben
     /* Atze, 23.12.2026: wirklich alles: auch Unterlagen, Karten, Texte und Arbeiten aus dem Lernraum */
     var inhalt = JSON.stringify({ app: "TARAMAX", version: APP_VERSION, geaendert: geaendert, z: Z, lr: LR.daten() }), p; DR.gross = inhalt.length;
-    if (DR.dateiId) {
+    if (inhalt.length > 4000000) {      // ab 5 MB verlangt Google das Hochladen in zwei Schritten
+      p = driveFetch("/upload/drive/v3/files" + (DR.dateiId ? "/" + DR.dateiId : "") + "?uploadType=resumable&fields=id", { method: DR.dateiId ? "PATCH" : "POST", headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/json" }, body: JSON.stringify(DR.dateiId ? {} : { name: DRIVE_NAME, parents: ["appDataFolder"] }) })
+        .then(function (r) { var z = r.headers.get("Location"); if (!z) { throw new Error("Google hat keinen Platz zum Hochladen genannt."); } return driveFetch(z, { method: "PUT", headers: { "Content-Type": "application/json" }, body: inhalt }); }).then(function (r) { return r.json(); }).then(function (j) { DR.dateiId = j.id || DR.dateiId; }, function (e) { if (e.status === 404 && DR.dateiId) { DR.dateiId = ""; return driveSchreiben(); } throw e; });
+    } else if (DR.dateiId) {
       p = driveFetch("/upload/drive/v3/files/" + DR.dateiId + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: inhalt })
         .then(null, function (e) { if (e.status === 404) { DR.dateiId = ""; return driveSchreiben(); } throw e; });
     } else {
@@ -2454,7 +2503,7 @@
   }
   var driveBereitGemacht = false;
   function driveSpaeter() {
-    if (!DR.an || !driveMoeglich()) { return; }
+    if (!DR.an || !driveMoeglich()) { return; } if (!driveTokenOk() && !document.getElementById("sicher-streifen") && driveOffen()) { setTimeout(function () { zeichne(true); }, 1500); }
     if (!driveBereitGemacht && !driveGisDa()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // einmal eingeschaltet: Google-Teil vorab laden, damit „Weiter sichern“ mit einem Tipp geht
     if (!driveTokenOk() || DR.angebot) { return; }
     clearTimeout(DR.timer); DR.timer = setTimeout(function () { driveSchreiben().then(null, function (e) { if (e.message === "anmelden") { zeichne(true); } }); }, DR.gross > 1500000 ? 25000 : 4000);
@@ -2486,7 +2535,7 @@
     if (DR.an) {
       k.push(knopf("Google trennen", function () {
         try { if (DR.token && driveGisDa()) { window.google.accounts.oauth2.revoke(DR.token, function () {}); } } catch (e) {}
-        DR.an = false; DR.token = ""; DR.bis = 0; DR.angebot = null; driveMerken();
+        DR.an = false; driveZugangWeg(); DR.mail = ""; DR.angebot = null; driveMerken();
         DR.status = "Ausgeschaltet. Die Datei in deinem Google Drive bleibt, bis du sie dort löschst (Drive → Einstellungen → Apps verwalten → TARAMAX).";
         zeichne();
       }, "nur-text"));
@@ -2808,7 +2857,7 @@
   var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
   var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR), PK = CK.paket = HWF_UI(CK, LR);
   CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
-  CK.wartetNicht = function (a) { if (F.warte && F.warte.tat && F.warte.tat.ablauf === a) { F.warte = null; } };
+  CK.werkzeug = function (id) { WE.id = id; }; CK.wartetNicht = function (a) { if (F.warte && F.warte.tat && F.warte.tat.ablauf === a) { F.warte = null; } };
   CK.geh = function (z) { schliesseChat(); if (seite() === z) { zeichne(); } else { location.hash = "#" + z; } }; CK.zeitplan = function (frist) { WZ.reiter = "zeitplan"; WZ.frist = frist; WZ.plan = true; }; CK.nein = function (a) { if (a.tat) { tatUrteil(a.tat, false); } };
   var AB = HWO_UI(CK, LR, UR, SR, PK);
 
@@ -2816,7 +2865,7 @@
   HWK.laden();
   HWS.laden();
   lokalLesen();
-  if (!Z) { anfangHolen(); } googleVor();
+  if (!Z) { anfangHolen(); } var gz = GOOGLE_CLIENT_ID ? googleZurueck() : null; if (gz) { setTimeout(function () { googleDa(gz); }, 0); } googleVor();
   if (DR.an && driveMoeglich()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // Online-Sicherung war eingeschaltet: Google-Teil vorab laden, damit Weitersichern ein Tipp ist
   ST = selbsttest(); farbeSetzen(); setTimeout(function () { try { UR.nachsehen(); } catch (e) {} try { if (Z) { GR.beimStart(); } } catch (e2) {} }, 4000);
   window.addEventListener("hashchange", function () { if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
