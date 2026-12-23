@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rap-Maschine</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rap-Maschine">
+<meta name="description" content="Reime finden und Strophen bauen, auf Deutsch.">
+<meta name="theme-color" content="#151416">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(schrift/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(schrift/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(schrift/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(schrift/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(schrift/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+/* Jeder Vokal hat eine Farbe: Was sich reimt, hat dieselben Farben in derselben Reihenfolge. Sonst ist alles ruhig. */
+:root{color-scheme:dark;--bg:#151416;--fl:#211f23;--fl2:#2c2a2f;--li:#3a373e;--ink:#f6f3f7;--leise:#a8a2ad;--akz:#ffe45c;--ak-ink:#1b1900;--gut:#7fd6a0;--rot:#ff8f7d;
+--va:#ff6b57;--ve:#ffc53d;--vi:#5cc8ff;--vo:#ff9a3d;--vu:#a98bff;--vö:#8fd14f;--vü:#35d0ba;--vei:#ff7fc0;--vau:#d9a066;--veu:#c4d94a;--vs:#625d68}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2,.gross{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:var(--fl2);padding:0 16px;cursor:pointer;font-weight:600;touch-action:manipulation}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--akz);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.kopf{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}h1{font-size:24px}.kopf small{color:var(--leise);font-size:14px}
+.ein{display:flex;gap:8px}.ein input{flex:1;height:60px;border-radius:14px;border:2px solid var(--li);background:var(--fl);padding:0 16px;font:700 28px "Barlow Condensed","Arial Narrow",sans-serif}
+.ein input::placeholder{color:#7d7784;font-weight:600}.ein button{height:60px;font-size:18px}
+#kloetze{display:flex;gap:4px;align-items:flex-end;min-height:104px;margin:16px 0 6px}
+#kloetze button{flex:1 1 0;padding:0 2px;border-radius:10px;color:#141215;font:700 clamp(17px,5.4vw,30px)/1 "Barlow Condensed","Arial Narrow",sans-serif;display:grid;place-items:center;overflow:hidden;transition:opacity .18s,height .18s}
+#kloetze button.aus{opacity:.25}
+.hin{color:var(--leise);font-size:15px;margin:0 0 14px}
+.haupt{width:100%;min-height:56px;background:var(--akz);color:var(--ak-ink);font-size:19px;border-radius:14px}
+.zeile{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.melde{color:var(--leise);font-size:15px;min-height:22px;margin:10px 0}.melde.f{color:var(--rot)}.melde a{color:var(--ink)}.heim{color:var(--leise);font-size:15px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 0}
+.wahl{display:flex;gap:6px;overflow-x:auto;margin:6px -16px 8px;padding:2px 16px;scrollbar-width:none}.wahl::-webkit-scrollbar{display:none}
+.wahl button{flex:none;background:transparent;border:1px solid var(--li);color:var(--leise)}.wahl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reim{display:grid;grid-template-columns:1fr auto auto;gap:4px;align-items:center;border-bottom:1px solid var(--li);padding:9px 0}
+.reim .t{font-size:18px;line-height:1.3;overflow-wrap:anywhere;color:var(--leise)}.reim .t b{color:var(--ink);font-weight:600}
+.punkte{display:flex;gap:3px;margin-top:6px}.punkte i{width:22px;height:6px;border-radius:3px}.punkte i.st{height:9px;margin-top:-3px}
+.reim .art{font-size:13px;color:var(--leise);margin-left:8px;line-height:1}
+.rund{width:44px;padding:0;display:grid;place-items:center;background:var(--fl2)}.rund.an{background:var(--gut);color:#0d2416}.still{background:transparent;color:var(--leise)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;inset:auto 0 0 0;background:rgba(21,20,22,.94);border-top:1px solid var(--li);padding:8px 16px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:5}
+nav button{flex:1;max-width:364px;min-height:50px;background:transparent;color:var(--leise)}nav button[aria-current=page]{background:var(--fl2);color:var(--ink)}
+</style>
+<main>
+<section id="s_reime">
+  <div class="kopf"><h1>Rap-Maschine</h1><button class="still" id="h_auf" style="padding:0 4px;min-height:44px;font-size:15px">Gehirn</button></div>
+  <form class="ein" id="suchform"><input id="ziel" aria-label="Wort oder Zeile" placeholder="Wort oder Zeile" autocomplete="off" autocapitalize="sentences" enterkeyhint="search" maxlength="90"><button>Los</button></form>
+  <div id="kloetze" aria-label="Silben"></div>
+  <p class="hin" id="spanntext"></p>
+  <button class="haupt" id="erfinden">Neue Reime erfinden</button>
+  <p class="melde" id="m_reim" role="status"></p>
+  <div class="wahl" id="filter"></div>
+  <p class="hin" id="wortstand" style="margin:0">Wortschatz lädt</p>
+  <div id="liste"></div>
+  <button id="mehr" hidden style="width:100%;margin-top:12px">Mehr zeigen</button>
+</section>
+
+<style>
+#s_strophe input,#s_strophe textarea,.blatt textarea{width:100%;border:1px solid var(--li);background:var(--fl);border-radius:12px;padding:12px 14px;font-size:17px}
+label{display:block;color:var(--leise);font-size:15px;margin:14px 0 6px}
+.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.drei button{padding:0 6px;background:transparent;border:1px solid var(--li);color:var(--leise)}.drei button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.vers{border-radius:14px;background:var(--fl);padding:10px 10px 6px 14px;margin-top:8px;position:relative}
+.vers.fest{box-shadow:inset 0 0 0 2px var(--gut)}
+#s_strophe .vers textarea{border:0;background:transparent;padding:0;font-size:20px;line-height:1.35;font-weight:500;resize:none;overflow:hidden;display:block;border-radius:4px}
+.vers .ende{font-size:20px;font-weight:600;color:var(--akz)}
+.vers .fuss{display:flex;align-items:center;gap:8px;color:var(--leise);font-size:14px;margin-top:2px}.vers .fuss .punkte{margin:0;flex:1 1 60px}.vers .fuss .punkte i{flex:1;width:auto;max-width:22px}.vers .fuss{white-space:nowrap}@media(max-width:480px){.vers .fuss{gap:4px}.vers .fuss .rund{width:40px}}.vers .fuss b{color:var(--ink);font-family:"Barlow Condensed";font-size:18px}
+.vers .rund{background:transparent;color:var(--leise)}.vers .rund.an{color:var(--gut)}
+.warn{color:var(--rot)}
+details{border-top:1px solid var(--li);margin-top:18px;padding-top:4px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.leer{padding:36px 8px;text-align:center;color:var(--leise)}.leer .gross{font-size:30px;color:var(--ink);display:block;margin-bottom:8px}
+</style>
+<section id="s_strophe" hidden>
+  <div class="kopf"><h1>Strophe</h1><div class="zeile"><button class="rund still" id="zurueck" aria-label="Rückgängig" disabled></button><button class="rund still" id="neu" aria-label="Neue Strophe"></button></div></div>
+  <input id="thema" aria-label="Thema" placeholder="Worum geht es? (kannst du leer lassen)" maxlength="160">
+  <div id="verse"></div>
+  <button id="plus" style="width:100%;margin-top:8px;background:transparent;border:1px dashed var(--li);color:var(--leise)">Eigene Zeile schreiben</button>
+  <label id="l_n">Länge</label><div class="drei" id="w_n" role="group" aria-labelledby="l_n"></div>
+  <label id="l_r">Was reimt sich</label><div class="drei" id="w_r" role="group" aria-labelledby="l_r"></div>
+  <button class="haupt" id="bauen" style="margin-top:14px">Strophe schreiben</button>
+  <p class="melde" id="m_strophe" role="status"></p>
+  <div class="zeile"><button id="kopie">Kopieren</button><button id="beat">Beat</button><button id="sichern">Speichern</button></div>
+  <details><summary>Meine Texte</summary><div id="texte"></div></details>
+  <details><summary>Mein Stil</summary><textarea id="stil" rows="7" aria-label="Mein Stil"></textarea><button id="stilneu" style="margin-top:8px">Zurücksetzen</button></details>
+  <details><summary>Mit ChatGPT oder Gemini schreiben</summary>
+    <p class="hin">Auftrag kopieren, in der anderen KI einfügen. Ihre Antwort hier einfügen: Das Ohr prüft sie genauso.</p>
+    <div class="zeile"><button id="k_reim">Auftrag für Reime</button><button id="k_strophe">Auftrag für Strophe</button></div>
+    <textarea id="fremd" rows="4" style="margin-top:8px" placeholder="Antwort der anderen KI" aria-label="Antwort der anderen KI"></textarea>
+    <div class="zeile" style="margin-top:8px"><button id="f_reim">Als Reime prüfen</button><button id="f_strophe">Als Strophe prüfen</button></div>
+  </details>
+  <p class="hin" style="margin-top:18px;font-size:14px">Sätze: Tatoeba (CC BY 2.0), Auswahl. Wörter: Wortschatz Leipzig (CC BY 4.0), german-morph-dictionaries (CC BY-SA 4.0), FrequencyWords (CC BY-SA 4.0), Wortliste von davidak, alles bearbeitet. Schrift: Barlow (OFL).</p>
+</section>
+
+<style>
+#s_analyse textarea,#s_hirn input{width:100%;border:1px solid var(--li);background:var(--fl);border-radius:12px;padding:12px 14px;font-size:17px;line-height:1.5}
+.zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}.zahlen div{background:var(--fl);border-radius:12px;padding:10px 4px;text-align:center}.zahlen b{display:block;font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}.zahlen span{font-size:13px;color:var(--leise)}
+.tipp{display:block;width:100%;text-align:left;background:var(--fl);border-radius:12px;padding:12px 14px;margin-top:6px;font-weight:400;line-height:1.4}.tipp.gutes{box-shadow:inset 3px 0 0 var(--gut)}.tipp.schlecht{box-shadow:inset 3px 0 0 var(--akz)}
+.az{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--li);padding:9px 0;scroll-margin-top:12px}.az .bu{font:700 22px/1 "Barlow Condensed","Arial Narrow",sans-serif}.az .tx{font-size:17px;line-height:1.4;overflow-wrap:anywhere}.az .tx mark{background:none;color:inherit;border-bottom:3px solid var(--m);padding-bottom:1px}.az small{display:block;color:var(--leise);font-size:13px;margin-top:3px}.az small.warn{color:var(--rot)}.az .punkte i{width:14px}
+.absatz{height:18px}
+.takt{display:flex;gap:8px;align-items:center;margin-top:16px}.takt input{flex:1;min-width:0;accent-color:var(--akz);height:44px}.takt output{min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.coach{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--fl);border-radius:14px;padding:14px;margin-top:10px;line-height:1.5}
+</style>
+<section id="s_analyse" hidden>
+  <div class="kopf"><h1>Analyse</h1></div>
+  <textarea id="atext" rows="7" aria-label="Dein Text" placeholder="Füge deinen Text ein, eine Zeile pro Zeile."></textarea>
+  <div class="zeile" style="margin-top:8px"><button class="haupt" id="a_los" style="flex:1">Analysieren</button><button id="a_strophe" style="min-height:56px">Meine Strophe</button></div>
+  <p class="melde" id="m_analyse" role="status"></p>
+  <div id="a_erg"></div>
+</section>
+
+<section id="s_hirn" hidden>
+  <div class="kopf"><h1>Gehirn</h1><button class="still" id="h_zu">Fertig</button></div>
+  <p class="hin" id="h_stand"></p>
+  <button class="haupt" id="h_an">Kostenlos anmelden (OpenRouter)</button>
+  <p class="hin" style="margin-top:10px">Du meldest dich einmal an, zum Beispiel mit Google. Kosten entstehen nicht: Die App benutzt nur kostenlose Gehirne. Es gibt ein Tageslimit.</p>
+  <button id="h_frei" style="width:100%"></button>
+  <p class="hin" style="margin-top:10px">Ohne Konto fragt die App offene Dienste (OVHcloud in Frankreich, sonst Pollinations). Dein Suchwort, dein Thema und deine Strophe gehen dann dorthin. Langsamer und schwächer.</p>
+  <details><summary>Ich habe einen Google-Schlüssel</summary><label for="h_google">Schlüssel aus Google AI Studio</label><input id="h_google" type="password" autocomplete="off"><button id="h_gs" style="margin-top:8px">Speichern</button><p class="hin" style="margin-top:8px">Er bleibt auf diesem Gerät und geht nur an Google.</p></details>
+  <p class="melde" id="m_hirn" role="status"></p>
+</section>
+</main>
+<nav><button id="n_reime" aria-current="page">Reime</button><button id="n_strophe">Strophe</button><button id="n_analyse">Analyse</button></nav>
+
+<script src="laut.js"></script>
+<script src="ohr.js"></script>
+<script src="gehirn.js"></script>
+<script src="analyse.js"></script>
+<script src="anbindung.js"></script>
+<script src="hirn.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
