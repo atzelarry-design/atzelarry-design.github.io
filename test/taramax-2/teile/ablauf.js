@@ -1,14 +1,66 @@
 /* TARAMAX – eine Karte fuer alles (): Plan zeigen, „Starten“, zusehen, „Oeffnen“. Jede groessere Faehigkeit laeuft genau so ab.
    Die Karte steht im Chat. Man kann den Chat verlassen, die Arbeit laeuft weiter, am Ende kommt ein Hinweis. */
+/* Wach bleiben, auch wenn der Bildschirm aus ist („Spotify bekommt das auch hin“).
+   Handys halten eine Webseite an, sobald der Bildschirm aus ist. Die Ausnahme: Sie spielt Ton. So läuft auch Musik im Browser weiter.
+   Darum läuft während langer Arbeit ein Ton, den man nicht hört (25 Hertz, sehr leise). Nur am Handy und Tablet, abschaltbar.
+   Geht der Ton nicht an, bleibt alles wie vorher: Der Bildschirm bleibt an, und nach einer Pause geht es von selbst weiter. */
+var HWWACH = (function () {
+  "use strict";
+  var W = { geaendert: null, schluessel: "tmzwei.lauf.ton" }, ton = null, adr = "", stand = "aus", will = false, schluss = null;
+  function mobil() { try { var n = navigator; return /Android|iPhone|iPad|iPod/.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1); } catch (e) { return false; } }
+  function abgewaehlt() { try { return localStorage.getItem(W.schluessel) === "aus"; } catch (e) { return false; } }
+  function welle() {
+    if (adr) { return adr; }
+    var rate = 8000, n = rate * 30, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), i;
+    function s(o, t) { for (var k = 0; k < t.length; k++) { v.setUint8(o + k, t.charCodeAt(k)); } }
+    s(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); s(8, "WAVE"); s(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) { v.setInt16(44 + i * 2, Math.round(20 * Math.sin(2 * Math.PI * 25 * i / rate)), true); }
+    adr = URL.createObjectURL(new Blob([b], { type: "audio/wav" })); return adr;
+  }
+  function setz(neu) { if (stand !== neu) { stand = neu; if (W.geaendert) { try { W.geaendert(); } catch (e) {} } } }
+  function schild(titel, unter) { try { if (navigator.mediaSession && window.MediaMetadata) { navigator.mediaSession.metadata = new window.MediaMetadata({ title: titel || "TARAMAX", artist: unter || "", album: "TARAMAX" }); } } catch (e) {} }
+  W.mobil = mobil;
+  W.gewollt = function () { return mobil() && !abgewaehlt(); };
+  W.waehle = function (ja) { try { if (ja) { localStorage.removeItem(W.schluessel); } else { localStorage.setItem(W.schluessel, "aus"); } } catch (e) {} };
+  W.laeuft = function () { return stand === "an" || stand === "startet"; };
+  W.stand = function () { return stand; };
+  /* Am besten direkt aus einem Tippen heraus rufen, sonst erlauben manche Handys keinen Ton. Ob es geklappt hat, sagt W.laeuft(). */
+  W.an = function (titel, unter) {
+    if (schluss) { clearTimeout(schluss); schluss = null; }
+    will = true; if (!W.gewollt() || typeof Audio === "undefined") { return; }
+    try {
+      if (!ton) {
+        ton = new Audio(); ton.loop = true; ton.preload = "auto"; ton.setAttribute("playsinline", ""); ton.src = welle();
+        ton.addEventListener("pause", function () { if (stand === "an" || stand === "startet") { setz(will ? "fehl" : "aus"); } });
+        ton.addEventListener("playing", function () { if (will) { setz("an"); } });
+      }
+      schild(titel, unter); if (stand !== "an") { stand = "startet"; }
+      var p = ton.play(); if (p && p.then) { p.then(function () { if (!will) { try { ton.pause(); } catch (e) {} } else { setz("an"); } }, function () { if (will) { setz("fehl"); } }); }
+    } catch (e2) { setz("fehl"); }
+  };
+  W.sag = function (titel, unter) { if (W.laeuft()) { schild(titel, unter); } };
+  /* Aus. Mit Text bleibt er noch kurz auf dem Sperrbildschirm stehen („Fertig“). */
+  W.aus = function (titel, unter) {
+    will = false; if (!ton) { stand = "aus"; return; } var war = W.laeuft(); if (titel && war) { schild(titel, unter); }
+    function stopp() { schluss = null; if (will) { return; } stand = "aus"; try { ton.pause(); } catch (e) {} }
+    if (schluss) { clearTimeout(schluss); schluss = null; }
+    if (titel && war) { schluss = setTimeout(stopp, 1500); } else { stopp(); }
+  };
+  return W;
+})();
+
 function HWO_UI(c, LR, UR, SR, PK) {
   "use strict";
+  HWWACH.schluessel = (c.laufKey || "tmzwei.lauf") + ".ton"; HWWACH.geaendert = function () { if (laeuft && laeuft.stand === "laeuft") { c.zeichneChat(); } };
   var el = c.el, knopf = c.knopf, O = {}, laeuft = null;
   function kurz(t, n) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n).replace(/\s\S*$/, "") + " …" : t; }
   function gross(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function warte(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function offline() { return navigator.onLine === false; }
   /* Kostenlose KIs sind manchmal langsam (23.12.2026 gemessen: ueber zwei Minuten fuer ein Programm). Darum sieht man, dass noch gearbeitet wird. */
-  function frage(auftrag, a, i, ms) { var t0 = Date.now(), wort = a.live[i] || T[a.art].schritte()[i], uhr = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); if (s > 5 && a.i === i) { a.sag(i, wort + " (KI arbeitet seit " + (s < 60 ? s + " Sekunden" : Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + " Minuten") + ")"); } }, 3000); return Promise.race([LR.kiText(auftrag, { signal: a.stopp && a.stopp.signal, onStatus: function () {}, gehirn: typeof HWX !== "undefined" ? HWX.fuer(a.art) : "" }), warte(ms || 170000).then(function () { throw new Error("Die KI braucht gerade zu lange. Versuch es später noch einmal."); })]).then(function (r) { clearInterval(uhr); if (a.i === i) { a.sag(i, wort); } return r; }, function (e) { clearInterval(uhr); throw e; }); }
+  function frage(auftrag, a, i, ms) { var t0 = Date.now(), wort = a.live[i] || T[a.art].schritte()[i], uhr = setInterval(function () { var s = Math.round((Date.now() - t0) / 1000); if (s > 5 && a.i === i) { a.sag(i, wort + " (KI arbeitet seit " + (s < 60 ? s + " Sekunden" : Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2) + " Minuten") + ")"); } }, 3000); var ende = typeof AbortController !== "undefined" ? new AbortController() : null, durch = false; if (ende && a.stopp) { a.stopp.signal.addEventListener("abort", function () { ende.abort(); }); }          // läuft die Zeit ab, wird die Anfrage wirklich beendet (früher lief sie im Hintergrund weiter)
+    return Promise.race([LR.kiText(auftrag, { signal: ende ? ende.signal : a.stopp && a.stopp.signal, onStatus: function () {}, gehirn: typeof HWX !== "undefined" ? HWX.fuer(a.art) : "" }), warte(ms || 170000).then(function () { if (durch) { return null; } if (ende) { ende.abort(); } throw new Error("Die KI braucht gerade zu lange. Versuch es später noch einmal."); })]).then(function (r) { durch = true; clearInterval(uhr); if (a.i === i) { a.sag(i, wort); } return r; }, function (e) { durch = true; clearInterval(uhr); throw e; }); }
   function thema() { var l = LR.daten().arbeiten[0], k = c.Z().kompass; return l && (l.frage || l.idee) || k && k.angaben && k.angaben.frage || ""; }
 
   /* ---------- Die Faehigkeiten. los(a) liefert {text, ziel, knopf}; a.sag(i, text) meldet Schritt i ---------- */
@@ -73,17 +125,20 @@ function HWO_UI(c, LR, UR, SR, PK) {
   function vergiss() { try { localStorage.removeItem(c.laufKey); } catch (e) {} }
   function wach(an) {
     if (!an) { if (sperre) { try { sperre.release(); } catch (e) {} sperre = null; } if (pulsUhr) { clearInterval(pulsUhr); pulsUhr = null; } return; }
-    if (!pulsUhr) { puls = Date.now(); pulsUhr = setInterval(function () { puls = Date.now(); }, 2000); }
+    if (!pulsUhr) { puls = Date.now(); pulsUhr = setInterval(function () { var j = Date.now(); if (j - puls > 10000 && laeuft) { laeuft.gefroren = true; } puls = j; }, 2000); }
     try { if (navigator.wakeLock && !sperre && !(DOK && DOK.hidden)) { navigator.wakeLock.request("screen").then(function (w) { if (laeuft && laeuft.stand === "laeuft") { sperre = w; w.addEventListener("release", function () { if (sperre === w) { sperre = null; } }); } else { w.release(); } }, function () {}); } } catch (e) {}
   }
   function halte(a) { if (a.stopp) { a.stopp.abort(); } if (a.art === "paket") { PK.halt(); } }
-  function nochmal(a) { if (a.nochmal && !(DOK && DOK.hidden) && !(laeuft && laeuft.stand === "laeuft")) { a.nochmal = false; a.versuch = (a.versuch || 0) + 1; O.starte(a, true); } }
+  function nochmal(a) { if (a.nochmal && !(laeuft && laeuft.stand === "laeuft")) { a.nochmal = false; a.versuch = (a.versuch || 0) + 1; O.starte(a, true); } }
+  /* Sieht der Fehler nach „kein Netz“ oder „zu lange“ aus? Nur dann lohnt ein neuer Versuch. „Nichts gefunden“ bleibt ein Ergebnis. */
+  function netzFehler(e) { return !!e && (e.code === "netz" || /TypeError|AbortError/.test(e.name || "") || /Verbindung|online|Internet|zu lange|fetch|Load failed|network/i.test(e.message || "")); }
+  function tonText(a) { var t = T[a.art]; return t.name + (a.thema && !t.lang ? ": " + kurz(a.thema, 60) : ""); }
   var wartend = null;
   if (DOK) { DOK.addEventListener("visibilitychange", function () {
     var a = laeuft && laeuft.stand === "laeuft" ? laeuft : null;
     if (DOK.hidden) { if (a) { a.weg = true; merke(a); } return; }
-    if (a) { if (Date.now() - puls > 30000 && (a.versuch || 0) < 3) { a.neuStart = true; halte(a); } else { wach(true); } }          // war wirklich eingefroren: die Anfrage ist tot, sauber neu anfangen
-    else if (wartend) { var w = wartend; wartend = null; nochmal(w); }
+    if (a) { if (Date.now() - puls > 75000 && (a.versuch || 0) < 3) { a.neuStart = true; halte(a); } else { wach(true); } }          // war lange eingefroren: die Anfrage ist tot, sauber neu anfangen
+    else if (wartend) { var w = wartend; wartend = null; if (w.spaeter) { w.spaeter = false; w.versuch = 0; } nochmal(w); }
   }); }
   /* Nach einem Neuladen: Lief noch etwas? Hoechstens eine halbe Stunde alt. */
   O.offen = function () { try { var r = JSON.parse(localStorage.getItem(c.laufKey) || "null"); vergiss(); return r && T[r.art] && Date.now() - r.zeit < 1800000 ? r : null; } catch (e) { return null; } };
@@ -94,14 +149,20 @@ function HWO_UI(c, LR, UR, SR, PK) {
   O.starte = function (a, wieder) {
     var t = T[a.art]; if (a.stand === "laeuft") { return; } if (laeuft && laeuft.stand === "laeuft") { c.hinweis("Eine Sache läuft gerade noch. Danach geht es weiter."); return; }
     if (t.datum ? !a.frist : a.thema.length < (t.lang ? 60 : 3)) { a.offen = true; a.fehler = t.datum ? "Such zuerst einen Tag aus." : t.lang ? "Füg zuerst einen Text ein, mindestens einen Absatz." : "Schreib zuerst, worum es geht."; c.zeichneChat(); return; }
-    if (!wieder) { a.versuch = 0; } a.nochmal = a.neuStart = false; a.weg = !!(DOK && DOK.hidden); merke(a);
-    c.wartetNicht(a); laeuft = a; wach(true); a.stand = "laeuft"; a.offen = false; a.fehler = ""; a.i = 0; a.live = []; a.stopp = typeof AbortController !== "undefined" ? new AbortController() : null;
-    a.sag = function (i, text) { if (a.stand !== "laeuft") { return; } var neu = i > a.i; a.i = Math.max(a.i, i); if (text) { a.live[i] = text; } if (neu) { c.zeichneChat(); } else { c.setzeLive("ab-" + a.zeit + "-" + i, a.live[i] || t.schritte()[i]); } }; c.zeichneChat();
+    if (!wieder) { a.versuch = 0; } a.nochmal = a.neuStart = a.gefroren = a.spaeter = false; a.weg = !!(DOK && DOK.hidden); merke(a);
+    c.wartetNicht(a); laeuft = a; wach(true); HWWACH.an("TARAMAX arbeitet", tonText(a)); a.stand = "laeuft"; a.offen = false; a.fehler = ""; a.i = 0; a.live = []; a.stopp = typeof AbortController !== "undefined" ? new AbortController() : null;
+    a.sag = function (i, text) { if (a.stand !== "laeuft") { return; } var neu = i > a.i; a.i = Math.max(a.i, i); if (text) { a.live[i] = text; } if (neu) { HWWACH.sag("TARAMAX arbeitet", t.schritte()[i]); c.zeichneChat(); } else { c.setzeLive("ab-" + a.zeit + "-" + i, a.live[i] || t.schritte()[i]); } }; c.zeichneChat();
     var ab = new Promise(function (ok, nein) { if (a.stopp) { a.stopp.signal.addEventListener("abort", function () { nein(new Error("angehalten")); }); } });
     return Promise.race([Promise.resolve().then(function () { return t.los(a); }), ab]).then(function (r) { a.stand = "fertig"; a.erg = r; vergiss(); if (!c.chatOffen()) { c.hinweis(t.name + " ist fertig."); } }, function (e) {
-      var halt = e && e.message === "angehalten" && !a.neuStart; a.stand = "plan"; a.i = -1;
-      if (!halt && (a.neuStart || a.weg) && (a.versuch || 0) < 3) { a.nochmal = true; a.fehler = ""; } else { vergiss(); a.fehler = halt ? "Angehalten." : c.fehlerText(e); }
-    }).then(function () { if (laeuft === a) { laeuft = null; } wach(false); if (a.nochmal) { if (DOK && DOK.hidden) { wartend = a; c.zeichneChat(); } else { nochmal(a); } return; } c.zeichneChat(); });
+      var halt = e && e.message === "angehalten" && !a.neuStart, kalt = a.gefroren || Date.now() - puls > 10000, kann = !halt && (a.neuStart || kalt || a.weg && netzFehler(e)); a.stand = "plan"; a.i = -1;
+      if (kann && (a.versuch || 0) < 3) { a.nochmal = true; a.fehler = ""; }
+      else if (kann && DOK && DOK.hidden) { a.nochmal = a.spaeter = true; a.fehler = ""; }          // im Hintergrund oft genug versucht: warten, bis jemand zurück ist
+      else { vergiss(); a.fehler = halt ? "Angehalten." : c.fehlerText(e); }
+    }).then(function () {
+      if (laeuft === a) { laeuft = null; } wach(false);
+      if (a.nochmal) { if (a.spaeter || DOK && DOK.hidden && !HWWACH.laeuft()) { wartend = a; HWWACH.aus(); c.zeichneChat(); } else { nochmal(a); } return; }
+      HWWACH.aus(a.stand === "fertig" ? "Fertig: " + t.name : "", a.stand === "fertig" ? O.titel(a) : ""); c.zeichneChat();
+    });
   };
   O.karte = function (a) {
     var t = T[a.art], teile = [el("div", { "class": "ab-kopf" }, [c.zeichen(t.bild, 24), el("strong", { "class": "wachse", text: O.titel(a) })])], kn = [];
@@ -111,7 +172,14 @@ function HWO_UI(c, LR, UR, SR, PK) {
     if (a.stand === "plan" && a.nochmal) { teile.push(el("p", { "class": "leise klein-text", role: "status", text: "Pause. Ich mache gleich von selbst weiter." })); }
     else if (a.stand === "plan") { teile.push(el("p", { "class": "leise klein-text ab-dauer" }, [c.zeichen("zeit", 18), " " + t.dauer])); if (a.fehler) { teile.push(el("p", { "class": "fehler-text", role: "alert", text: a.fehler })); }
       if (a.frage) { kn.push(knopf("Nein", function () { c.nein(a); }, "klein")); } if (!a.offen) { kn.push(knopf("Ändern", function () { a.offen = true; c.zeichneChat(); }, "klein")); } kn.push(knopf(a.fehler && !a.offen ? "Noch einmal" : "Starten", function () { var f = document.getElementById("ab-feld"); if (f && a.offen) { if (t.datum) { a.frist = f.value; } else { a.thema = f.value.trim(); } } O.starte(a); }, "haupt klein")); }
-    else if (a.stand === "laeuft") { teile.push(el("p", { "class": "leise klein-text", text: "Der Bildschirm bleibt so lange von selbst an. Machst du ihn aus oder gehst kurz weg, mache ich weiter, sobald du wieder da bist." })); kn.push(knopf("Anhalten", function () { a.neuStart = false; halte(a); }, "klein")); }
+    else if (a.stand === "laeuft") {
+      var mitTon = HWWACH.laeuft();
+      teile.push(el("p", { "class": "leise klein-text", id: "ab-wach", text: mitTon ? "Du kannst den Bildschirm ausmachen, ich arbeite weiter. Dafür läuft ein Ton, den du nicht hörst. Andere Musik kann dabei stoppen."
+        : HWWACH.mobil() ? "Der Bildschirm bleibt so lange von selbst an. Soll ich auch bei ausgeschaltetem Bildschirm arbeiten? Dann läuft ein Ton, den du nicht hörst."
+        : "Du kannst den Chat verlassen. Lass nur die Seite offen." }));
+      if (HWWACH.mobil()) { kn.push(mitTon ? knopf("Ohne Ton", function () { HWWACH.waehle(false); HWWACH.aus(); c.zeichneChat(); }, "klein") : knopf("Ja, mit Ton", function () { HWWACH.waehle(true); HWWACH.an("TARAMAX arbeitet", tonText(a)); c.zeichneChat(); }, "klein")); }
+      kn.push(knopf("Anhalten", function () { a.neuStart = false; halte(a); }, "klein"));
+    }
     else { teile.push(el("p", { "class": "ab-fertig" }, [c.zeichen("haken", 18), " " + a.erg.text])); kn.push(knopf("Öffnen", function () { if (a.oeffnen) { a.oeffnen(); } if (a.text) { LR.oeffneText(a.text); } c.geh(a.erg.ziel); }, "haupt klein")); }
     teile.push(el("div", { "class": "ab-knoepfe" }, kn)); return el("div", { "class": "ablauf", "data-stand": a.stand }, teile);
   };
@@ -132,4 +200,4 @@ HWO_UI.befehl = function (text) {
   if (!lang && /^(bitte )?(lad|hol|speicher)\w*\b.{0,30}\bgrundwissen\b/i.test(t)) { return { art: "paket", thema: rest(/^.*?\bgrundwissen\b( herunter| runter)?/i).replace(/\s*(herunter|runter)$/i, "") }; }
   return null;
 };
-if (typeof module !== "undefined") { module.exports = HWO_UI; }
+if (typeof module !== "undefined") { module.exports = HWO_UI; module.exports.WACH = HWWACH; }

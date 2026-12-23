@@ -7,10 +7,11 @@ var HWLENK = (function () {
   var ARBEIT = "(arbeit|arbeiten|projekt|projekte|referat|referate|hausarbeit|hausarbeiten|text|texte|aufsatz|sachen)";
   /* Aufgaben, für die TARAMAX erst einen Text braucht */
   var TEXT = [
-    ["kuerzen", / (kurz|kurze|kurzen|kurzer|kurzere) .*(text|absatz|abschnitt)| (text|absatz|abschnitt) .*(kurzer|kurzen|kurze) /, "Kürze diesen Text deutlich. Der Inhalt bleibt gleich, nichts wird dazuerfunden."],
+    /* „kürze den Text“ und „mach den Absatz kürzer“ ja, „schreib mir einen kurzen Text“ nein (23.12.2026 am echten Satz gemerkt) */
+    ["kuerzen", /^ (bitte |kannst du |konntest du )?(mir )?(kurze?|kurzt) (mir |bitte |mal )*(den|diesen|meinen|das|dies|folgend|einen)\w* .*(text|absatz|abschnitt)| (text|absatz|abschnitt) (bitte |mal |etwas |deutlich |viel )*(kurzer|kurzen)( machen)? +$| (text|absatz|abschnitt) .* zu lang /, "Kürze diesen Text deutlich. Der Inhalt bleibt gleich, nichts wird dazuerfunden."],
     ["uebersetzen", / ubersetz\w* /, "Übersetze diesen Text ins Deutsche. Ist er schon deutsch, dann ins Englische. Nichts weglassen, nichts dazuerfinden."],
     ["testfragen", / (testfragen|quizfragen|prufungsfragen|ubungsfragen) /, "Mach aus diesem Text 5 Testfragen mit Lösung. Nimm nur, was im Text steht."],
-    ["umformulieren", / formulier\w* .*um | umformulier\w* | in eigenen worten | umschreib\w* | schreib\w* .*um /, "Formuliere diesen Text in anderen Worten. Der Inhalt bleibt genau gleich."],
+    ["umformulieren", / formulier\w* .* um | umformulier\w* | in eigenen worten | umschreib\w* | schreib\w* (mir |bitte |mal )*(den|diesen|meinen|das|dies|folgend)\w* .* um /, "Formuliere diesen Text in anderen Worten. Der Inhalt bleibt genau gleich."],
     ["punkte", / (fass\w*|zusammenfass\w*) .*(text|abschnitt|absatz)/, "Fasse diesen Text in 5 kurzen Punkten zusammen. Nimm nur, was im Text steht."]];
   var BITTE = { kuerzen: "Gern. Füg den Text hier ein, dann kürze ich ihn.", uebersetzen: "Gern. Füg den Text hier ein, dann übersetze ich ihn.", testfragen: "Gern. Füg den Text hier ein, aus dem ich Fragen machen soll.", umformulieren: "Gern. Füg den Absatz hier ein.", punkte: "Gern. Füg den Text hier ein, dann fasse ich ihn zusammen." };
   function auftrag(was, text) { for (var i = 0; i < TEXT.length; i++) { if (TEXT[i][0] === was) { return TEXT[i][2] + "\n\n" + text; } } return text; }

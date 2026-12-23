@@ -157,14 +157,35 @@ var HWK = (function () {
       if (PRIVAT[a.privat].rang !== PRIVAT[b.privat].rang) { return PRIVAT[b.privat].rang - PRIVAT[a.privat].rang; }
       return (a.status.ms || 9e9) - (b.status.ms || 9e9);
     });
-    return l;
+    return nachTempo(l);
   }
   function beste() { var k = kandidaten(); return k.length ? k[0] : null; }
+  /* Tempo (23.12.2026 abends gemessen): Die kostenlosen Modelle wechseln oft. Manche schreiben nach einer Sekunde, manche denken zwei Minuten, bevor das erste Wort kommt.
+     Darum merkt sich TARAMAX je Modell, wie lange das erste Wort gebraucht hat, und fragt die schnellen zuerst. Gilt einen Tag, nur unter den kostenlosen Modellen;
+     eigene Zugänge und Angeheftetes bleiben, wo sie sind. */
+  var WETT = 8000;
+  function tempoMerken(v, ms, mind) { if (!v || !v.id) { return; } E.tempo = E.tempo || {}; E.tempo[v.id] = { ms: Math.round(ms), mind: !!mind, zeit: U.jetzt() }; try { sichern(); } catch (e) {} }
+  function tempoKlasse(v) { var t = E.tempo && E.tempo[v.id]; if (!t || U.jetzt() - t.zeit > 86400000) { return 1; } return !t.mind && t.ms < (U.wette || WETT) ? 0 : 2; }
+  function nachTempo(l) {
+    var frei = [], platz = [];
+    l.forEach(function (v, i) { if (v.gruppe === "frei" && v.id !== E.pin) { frei.push({ v: v, i: frei.length, k: tempoKlasse(v) }); platz.push(i); } });
+    if (frei.length < 2) { return l; }
+    function rang(x) { var t = E.tempo[x.v.id]; return (t.mind ? 1e9 : 0) + t.ms; }          // unter den Langsamen: wer schon einmal geliefert hat, vor denen, die nur gedacht haben
+    frei.sort(function (a, b) { if (a.k !== b.k) { return a.k - b.k; } if (a.k === 2 && rang(a) !== rang(b)) { return rang(a) - rang(b); } return a.i - b.i; });
+    var out = l.slice(); platz.forEach(function (p, n) { out[p] = frei[n].v; }); return out;
+  }
+  /* Wie lange bekommt ein Modell Vorsprung, bevor das nächste dazukommt? Bewährt schnell: acht Sekunden. Unbekannt: gut zwei. Hat zuletzt nur gedacht: eine.
+     Bewährt, aber gemächlich: anderthalbmal seine übliche Zeit. */
+  function vorsprung(v) { var w = U.wette || WETT, t = E.tempo && E.tempo[v.id]; if (!t || U.jetzt() - t.zeit > 86400000) { return w * 0.3; } return t.mind ? w * 0.125 : Math.max(w, t.ms * 1.5); }
+  function reihe(opts) {
+    if (opts.verbindung) { return [finde(opts.verbindung)].filter(function (v) { return v; }); }
+    var l = kandidaten(opts); if (opts.ordnen) { l = opts.ordnen(l); } return nachTempo(l);
+  }
 
   // ------------------------------------------------------------------ Takt
   /* Freie Dienste ohne Konto lassen nur wenige Anfragen kurz hintereinander zu (Kilo, 23.12.2026 gemessen: zwei gehen sofort, danach etwa eine alle 20 Sekunden;
      wer schneller fragt, bekommt eine Absage, die wie "kein Netz" aussieht). Darum wartet TARAMAX selbst, statt zu scheitern. */
-  var TAKT = { kilo: { voll: 2, je: 20000 }, horde: { voll: 1, je: 10000 } }, taktStand = {};
+  var TAKT = { kilo: { voll: 4, je: 20000 }, horde: { voll: 1, je: 10000 } }, taktStand = {};          // Kilo: 200 Fragen je Stunde und Anschluss; 4 sofort + 180 je Stunde bleibt darunter
   function taktWarte(v) {
     var r = v.dienst && TAKT[v.dienst]; if (!r) { return 0; }
     var s = taktStand[v.dienst] || (taktStand[v.dienst] = { n: r.voll, t: U.jetzt() }), j = U.jetzt();
@@ -487,6 +508,8 @@ var HWK = (function () {
       p = schlaf(ms, o.signal).then(function () { clearInterval(zaehler); start = U.jetzt(); return openaiChat(v, nachrichten, o); }, function (e) { clearInterval(zaehler); if (taktStand[v.dienst]) { taktStand[v.dienst].n += 1; } throw e; });
     }
     p.then(fertig, fertig); return p.then(function (t) { status[v.id] = { ok: true, chat: true, ms: U.jetzt() - start, zeit: U.jetzt() }; if (v.dienst) { taktGut[v.dienst] = true; } merkeFrei(v, true); return t; }, function (e) {
+      /* Abgebrochen (vom Menschen, oder weil ein anderes Modell schneller war): Das sagt nichts über den Dienst. Früher galt er danach zehn Minuten als kaputt. */
+      if (o.signal && o.signal.aborted) { throw kiFehler("abbruch", "Abgebrochen."); }
       /* Ein freier Dienst, der eben noch geantwortet hat und jetzt "nicht erreichbar" ist, obwohl das Geraet online ist, bremst nur: kurze Pause statt zehn Minuten Sperre */
       if (e.code === "netz" && v.dienst && taktGut[v.dienst] && online()) { e = kiFehler("limit", "Limit erreicht – der Dienst bremst gerade"); e.warte = 25; if (taktStand[v.dienst]) { taktStand[v.dienst].n = Math.min(taktStand[v.dienst].n, 0); } }
       var s = { ok: e.code === "limit" ? true : false, zeit: U.jetzt(), fehler: e.message };
@@ -498,11 +521,10 @@ var HWK = (function () {
   }
   /* Stellt eine Frage an die beste verfuegbare KI und weicht bei Fehlern auf die naechste aus.
      bauer: Nachrichten-Liste oder Funktion(verbindung) -> Liste (damit Umfang und Persoenliches zur Verbindung passen). */
-  function frage(bauer, opts) {
+  function frageEine(bauer, opts) {
     opts = opts || {};
     auffrischen(false).then(null, function () {});       // im Hintergrund; wirkt ab der naechsten Frage
-    var liste = opts.verbindung ? [finde(opts.verbindung)].filter(function (v) { return v; }) : kandidaten(opts), versuche = [], i = 0, gezaehlt = 0, jeDienst = {}, runden = 0, max = opts.maxVersuche || 5;
-    if (opts.ordnen && !opts.verbindung) { liste = opts.ordnen(liste); }      // die Steuerzentrale legt die Reihenfolge je Aufgabe fest (aus dem, was sie gelernt hat)
+    var liste = reihe(opts), versuche = [], i = 0, gezaehlt = 0, jeDienst = {}, runden = 0, max = opts.maxVersuche || 5;      // die Steuerzentrale legt die Reihenfolge je Aufgabe fest, das gemessene Tempo rückt Langsame nach hinten
     if (!liste.length) { return Promise.reject(kiFehler("keine", "Es ist keine KI verbunden.")); }
     function naechste() {
       // Nicht alle Versuche bei EINEM Dienst verbrauchen: nach zwei Fehlschlaegen (oder wenn er eben ein Konto verlangt hat) zum naechsten Dienst.
@@ -513,7 +535,8 @@ var HWK = (function () {
         if (bald && runden < 2 && !(opts.signal && opts.signal.aborted)) {
           runden++; var ms = bald - U.jetzt() + 500;
           if (opts.onStatus) { opts.onStatus("Der freie Dienst bremst kurz. Weiter in " + Math.ceil(ms / 1000) + " Sekunden."); }
-          return schlaf(ms, opts.signal).then(function () { liste = (opts.verbindung ? [finde(opts.verbindung)].filter(function (v) { return v; }) : kandidaten(opts)); if (opts.ordnen && !opts.verbindung) { liste = opts.ordnen(liste); } i = 0; gezaehlt = 0; jeDienst = {}; return naechste(); });
+          if (opts.beiWarten) { try { opts.beiWarten(); } catch (eW) {} }          // im Wettlauf: nicht alle warten lassen, das nächste Modell startet sofort
+          return schlaf(ms, opts.signal).then(function () { liste = reihe(opts); i = 0; gezaehlt = 0; jeDienst = {}; return naechste(); });
         }
         var e = kiFehler("alle", "Keine der verbundenen KIs hat geantwortet."); e.versuche = versuche; return Promise.reject(e);
       }
@@ -533,6 +556,60 @@ var HWK = (function () {
       });
     }
     return naechste();
+  }
+  /* Wettlauf unter den kostenlosen Modellen: Kommt nach acht Sekunden kein erstes Wort, startet das nächste dazu. Wer zuerst schreibt, gewinnt,
+     die anderen werden abgebrochen. Fällt eines aus (zum Beispiel „gerade überlastet“), startet sofort das nächste. Sind alle im Feld durch,
+     übernimmt die geduldige alte Reihenfolge den Rest (zum Beispiel AI Horde). Eigene Zugänge, Angeheftetes und eine fest gewählte KI laufen einzeln wie bisher. */
+  function mit(a, b) { var o = {}, k; for (k in a) { o[k] = a[k]; } for (k in b) { o[k] = b[k]; } return o; }
+  function frage(bauer, opts) {
+    opts = opts || {};
+    var liste = opts.verbindung ? [] : reihe(opts), feld = [], k;
+    for (k = 0; k < liste.length && feld.length < 3 && liste[k].gruppe === "frei" && liste[k].id !== E.pin; k++) { feld.push(liste[k]); }
+    if (feld.length < 2) { return frageEine(bauer, opts); }
+    var abstand = U.wette || WETT;
+    return new Promise(function (fertig, abbruch) {
+      var letzter = null;
+      var laeufe = [], sieger = null, zu = false, uhr = null, n = 0, versuche = [];
+      function schluss(fn, x) { if (zu) { return; } zu = true; clearTimeout(uhr); laeufe.forEach(function (l) { if (l !== sieger) { l.stopp(); } }); fn(x); }
+      function offen() { return laeufe.some(function (l) { return !l.aus; }); }
+      function rest() {
+        frageEine(bauer, mit(opts, { meiden: (opts.meiden || []).concat(feld.map(function (v) { return v.id; })) })).then(function (r) { r.versuche = versuche.concat(r.versuche || []); schluss(fertig, r); }, function (e) {
+          if (e && e.code === "abbruch") { schluss(abbruch, e); return; }
+          var f = kiFehler("alle", "Keine der verbundenen KIs hat geantwortet."); f.versuche = versuche.concat((e && e.versuche) || []); schluss(abbruch, f);
+        });
+      }
+      function plane() { clearTimeout(uhr); if (zu || sieger || n >= feld.length) { return; } uhr = setTimeout(function () { if (!zu && !sieger) { start(); plane(); } }, letzter ? vorsprung(letzter) : abstand); if (uhr && uhr.unref) { uhr.unref(); } }
+      function start() {
+        if (zu || sieger || n >= feld.length) { return false; }
+        var v = feld[n++], ctrl = typeof AbortController !== "undefined" ? new AbortController() : null, l = { v: v, aus: false, wort: false, t0: U.jetzt() };
+        l.stopp = function () { if (l.aus) { return; } l.aus = true; if (!l.wort && sieger && U.jetzt() - l.t0 >= abstand * 0.25) { tempoMerken(v, U.jetzt() - l.t0, true); } if (ctrl) { try { ctrl.abort(); } catch (e) {} } };
+        laeufe.push(l); letzter = v;
+        frageEine(bauer, mit(opts, { verbindung: v.id, signal: ctrl ? ctrl.signal : opts.signal,
+          onText: function (t) {
+            if (zu || l.aus) { return; }
+            if (t && !l.wort) { l.wort = true; if (!sieger) { sieger = l; clearTimeout(uhr); tempoMerken(v, U.jetzt() - l.t0, false); laeufe.forEach(function (x) { if (x !== l) { x.stopp(); } }); } }
+            if (sieger === l && opts.onText) { opts.onText(t); }
+          },
+          onStatus: function (t) { if (!zu && !l.aus && (sieger ? sieger === l : laeufe[laeufe.length - 1] === l) && opts.onStatus) { opts.onStatus(t); } },
+          beiWarten: function () { if (!zu && !sieger && !l.aus && start()) { plane(); } } }))
+        .then(function (r) {
+          if (zu || (l.aus && sieger !== l)) { return; } l.aus = true;
+          if (!sieger) { sieger = l; if (!l.wort) { tempoMerken(v, U.jetzt() - l.t0, false); } }
+          if (sieger !== l) { return; }
+          r.versuche = versuche.concat(r.versuche || []); schluss(fertig, r);
+        }, function (e) {
+          if (zu) { return; } var war = l.aus; l.aus = true;
+          if (war && sieger !== l) { return; }                                   // abgebrochener Verlierer: zählt nicht
+          ((e && e.versuche) || [{ id: v.id, name: v.name, fehler: e && e.message }]).forEach(function (x) { versuche.push(x); });
+          if (opts.signal && opts.signal.aborted) { schluss(abbruch, kiFehler("abbruch", "Abgebrochen.")); return; }
+          if (sieger === l) { sieger = null; if (opts.onText) { opts.onText(""); } }          // der Führende ist mitten im Schreiben ausgefallen
+          if (start()) { plane(); } else if (!offen()) { rest(); }
+        });
+        return true;
+      }
+      if (opts.signal) { opts.signal.addEventListener("abort", function () { schluss(abbruch, kiFehler("abbruch", "Abgebrochen.")); }); }
+      start(); plane();
+    });
   }
   /* Der Auftrag an die zusammenfuehrende KI; budget = Zeichen, die alle Antworten zusammen hoechstens einnehmen duerfen. */
   function ratAuftrag(frageText, antworten, budget) {
@@ -813,7 +890,7 @@ var HWK = (function () {
   }
 
   return { U: U, laden: laden, einstellungen: function () { return E; }, setze: setze, schalte: schalte, bevorzuge: bevorzuge, eigeneSpeichern: eigeneSpeichern, eigeneLoeschen: eigeneLoeschen,
-    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
+    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, frageEine: frageEine, nachTempo: nachTempo, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
     erkenneLokal: erkenneLokal, pruefeGeraet: pruefeGeraet, lokalHinweis: function () { return hinweisLokal; }, setzeClaude: function (s) { claudeSample = s; },
     webModelle: webModelle, webStarten: webStarten, webEntfernen: webEntfernen, webAuswahl: webAuswahl, webZustand: function () { return web; },
     staerke: staerke, ohneDenken: ohneDenken, VORLAGEN: VORLAGEN, PRIVAT: PRIVAT,

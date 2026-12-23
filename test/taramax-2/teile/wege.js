@@ -115,10 +115,10 @@ function HWWEG_UI(c) {
     innen.push(el("p", { "class": "m-titel-klein", text: "Projekte" }));
     pr.k.slice().reverse().forEach(function (p, i) { if (i === 0) { p.b = "plus"; } innen.push(punkt(p, o)); });
     if (pr.k.length === 1) { innen.push(el("p", { "class": "leise klein-text m-leer", text: "Noch kein Projekt. Schreib einfach los, zum Beispiel: Hausarbeit über Bienen." })); }
+    var ins = c.installieren(); if (ins) { d.lastChild.appendChild(el("button", { type: "button", "class": "m-punkt m-installieren", klick: function () { menueZu(); ins(); } }, [zeichen("mitnehmen", 22), el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: "Als App installieren" })])])); }
     innen.push(el("div", { "class": "wachse-hoch" }), d);
     innen.push(el("div", { "class": "m-fuss" }, [el("button", { type: "button", "class": "rund", id: "m-rad", "aria-label": "Grundeinstellungen", title: "Grundeinstellungen", klick: function () { d.open = !d.open; if (d.open && d.scrollIntoView) { d.scrollIntoView(false); } } }, [zeichen("einstellungen", 22)]), el("span", { "class": "wachse" }), el("button", { type: "button", "class": "m-chat", id: "m-chat", klick: function () { menueZu(); c.neuChat(); } }, [zeichen("stift", 20), el("span", { text: "Chat" })])]));
     var blatt = el("nav", { id: "menue", "aria-label": "Menü" }, innen), h = el("div", { id: "menue-huelle", klick: function (e) { if (e.target === h) { menueZu(); } } }, [blatt]);
-    var ins = c.installieren(); if (ins) { blatt.appendChild(el("button", { type: "button", "class": "m-punkt m-installieren", klick: function () { menueZu(); ins(); } }, [zeichen("mitnehmen", 22), el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: "Als App installieren" })])])); }
     document.body.appendChild(h); horche("menue", menueZu); ["app", "chat-blatt"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.setAttribute("inert", ""); } }); document.documentElement.style.overflow = "hidden";
     document.getElementById("menue-zu").focus(); var an = blatt.querySelector(".m-punkt.an"); if (an && an.offsetTop > blatt.clientHeight - 80) { blatt.scrollTop = an.offsetTop - blatt.clientHeight / 2; }
   }

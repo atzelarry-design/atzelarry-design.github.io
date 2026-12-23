@@ -279,7 +279,7 @@
   function stillStart(d) {
     d = d || { name: "" }; Z = HW.neueZentrale(d, heute()); Z.farbe = WM.farbe || ""; HWV.bereit(Z);
     if (d.hochschule || d.studiengang) { try { uniStart(); } catch (eu) {} HWV.bereit(Z).funktionen["frage:wofuer"] = "studium"; HWV.bereit(Z).funktionen["frage:studium"] = "gefragt"; HWV.entscheide(Z, "uni", true); }
-    HWK.setze("frei", true); HWV.entscheide(Z, "ki", true);
+    HWK.setze("frei", true); HWV.entscheide(Z, "ki", true); try { HWK.auffrischen(true).then(null, function () {}); } catch (eA) {}          // die Liste der kostenlosen Modelle gleich holen, nicht erst bei der ersten Frage
     aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); anfangVergessen();
     sichern(); try { farbeSetzen(); } catch (e) {} setTimeout(function () { try { PK.einbauen(); } catch (e2) {} }, 20000);
     if (seite() !== "start") { try { history.replaceState(null, "", "#start"); } catch (e3) {} }
@@ -3052,6 +3052,8 @@
   (function () { var k = document.getElementById("chat-knopf"); k.appendChild(zeichen("fragen", 30)); k.addEventListener("click", function () { oeffneChat(); }); })();
   (function () { var fab = document.getElementById("fab"); fab.appendChild(zeichen("plus")); fab.appendChild(document.createTextNode("Neu")); })();
   zeichne();
+  /* Lief beim Schliessen noch eine Aufgabe? Dann hier weitermachen. Gelesen wird sofort, damit ein neuer Auftrag nie doppelt erscheint. */
+  (function () { var o = Z ? AB.offen() : null; if (!o) { return; } setTimeout(function () { if (!Z || AB.laeuft()) { return; } var a = zeigeAblauf(o.art, o.thema, "Ich mache hier weiter:"); if (o.frist) { a.frist = o.frist; a.offen = false; } if (!a.offen) { AB.starte(a); } }, 500); })();
   try { anmeldungZurueck(); } catch (e) {}
   // Auf einer eigenen Webadresse: als App installierbar und offline nutzbar (nicht als Datei, nicht im Artefakt).
   if (!ARTEFAKT && (location.protocol === "https:" || location.hostname === "localhost")) {
@@ -3071,8 +3073,6 @@
   if (!verbindeClaude()) { [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(verbindeClaude, ms); }); }
   window.addEventListener("error", function (ev) { panneMerken("fehler", ev && (ev.error || ev.message)); });
   window.addEventListener("unhandledrejection", function (ev) { panneMerken("zusage", ev && ev.reason); });
-  /* Lief beim Schliessen noch eine Aufgabe? Dann hier weitermachen. */
-  setTimeout(function () { if (!Z) { return; } var o = AB.offen(); if (!o) { return; } var a = zeigeAblauf(o.art, o.thema, "Ich mache hier weiter:"); if (o.frist) { a.frist = o.frist; a.offen = false; } if (!a.offen) { AB.starte(a); } }, 500);
   window.APPTEST = { wege: WG, pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, paket: PK, ablauf: AB, zeigeAblauf: zeigeAblauf, laeuft: function () { return F.laeuft; }, verlauf: function () { return F.verlauf; }, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
     alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; } };
 })();

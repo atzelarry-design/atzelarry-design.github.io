@@ -14,7 +14,7 @@ var HWQ = (function () {
     var d = new Date(); function z(n) { return (n < 10 ? "0" : "") + n; }
     return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
   }
-  function holen(url, opts) {
+  function einmal(url, opts) {
     var f = api.fetch || (typeof fetch !== "undefined" ? fetch : null);
     if (!f) { return Promise.reject(fehler("kein_netz", "Dieser Browser kann keine Internetabfragen senden.")); }
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -24,13 +24,40 @@ var HWQ = (function () {
     return f(url, init).then(function (r) {
       clearTimeout(timer);
       if (r.status === 404) { throw fehler("nicht_gefunden", "nicht gefunden"); }
-      if (r.status === 429) { throw fehler("limit", "Der Dienst bremst gerade (zu viele Anfragen). Versuch es in einer Minute noch einmal."); }
+      if (r.status === 429) {
+        var w = parseInt(r.headers && r.headers.get && r.headers.get("retry-after"), 10) || 0;
+        return (r.text ? r.text().then(null, function () { return ""; }) : Promise.resolve("")).then(function (t) {
+          /* OpenAlex gibt jedem Anschluss ohne Konto nur ein kleines Tagesguthaben (seit Februar 2026). Ist es leer, hilft Warten nicht. */
+          if (/daily_budget|daily budget|daily limit/i.test(String(t))) { throw fehler("tageslimit", "Diese Datenbank hat für heute genug Anfragen von deinem Anschluss bekommen. Morgen geht es wieder."); }
+          var e = fehler("limit", "Der Dienst bremst gerade (zu viele Anfragen). Versuch es in einer Minute noch einmal."); e.warte = w; throw e;
+        });
+      }
       if (!r.ok) { throw fehler("http", "Der Dienst antwortet mit Fehler " + r.status + "."); }
       return r.json();
     }, function () {
       clearTimeout(timer);
       throw fehler("netz", "Keine Verbindung zur Datenbank. Bist du online?");
     });
+  }
+  /* Mehrere Leute im selben WLAN zählen bei den Datenbanken als ein Anschluss. Crossref erlaubt ohne Anmeldung eine Suche pro Sekunde
+     und nur eine zur selben Zeit (seit Juli 2026). Darum stehen Suchen dort an, und wer gebremst wird, wartet kurz und fragt noch einmal. */
+  var reihe = Promise.resolve(), zuletzt = 0;
+  function anstehen(tun) {
+    var lauf = reihe.then(function () { var rest = 1100 - (Date.now() - zuletzt); return rest > 0 ? new Promise(function (ok) { setTimeout(ok, rest); }) : null; }).then(function () { zuletzt = Date.now(); return tun(); });
+    reihe = lauf.then(function () {}, function () {}); return lauf;
+  }
+  function holen(url, opts) {
+    var echt = !api.fetch, cr = echt && url.indexOf(api.crossref + "/works?") === 0, n = 0;
+    function los() { return cr ? anstehen(function () { return einmal(url, opts); }) : einmal(url, opts); }
+    return (function versuch() {
+      var t0 = Date.now();
+      return los().then(null, function (e) {
+        /* Bremst Crossref, fehlt der Antwort die Erlaubnis für Browser. Dann sieht es aus wie „kein Netz“, kommt aber sofort. Auch das ist ein Bremsen. */
+        var gebremst = e.code === "limit" || cr && e.code === "netz" && Date.now() - t0 < 4000 && !(typeof navigator !== "undefined" && navigator.onLine === false);
+        if (!gebremst || !echt || n >= 2) { throw e; } n++;
+        return new Promise(function (ok) { setTimeout(ok, Math.max(1200, Math.min(6000, (e.warte || 0) * 1000 || 1500 * n))); }).then(versuch);
+      });
+    })();
   }
 
   // ------------------------------------------------------------------ Hilfen
@@ -304,7 +331,7 @@ var HWQ = (function () {
   /* o.frei = nur, was man kostenlos ganz lesen kann. Ohne Angabe gilt die Einstellung der Person (api.nurFrei). */
   function recherche(suchen, n, o) {
     var nurFrei = o && o.frei !== undefined ? !!o.frei : !!(api.nurFrei && api.nurFrei());
-    var alle = [], gesehen = {}, i = 0, fehlerText = "", crGut = 0;
+    var alle = [], gesehen = {}, i = 0, fehlerText = "", crGut = 0, oaVoll = false;
     /* Treffer aus OpenAlex einsortieren: Bekanntes ergaenzen (freier Volltext, Kurzfassung), Neues aufnehmen */
     function ausOpenAlex(l) {
       l.forEach(function (q, k) { var key = q.doi || norm(q.titel), da = null; if (!q.titel) { return; } if (gesehen[key]) { alle.forEach(function (x) { if ((x.doi || norm(x.titel)) === key) { da = x; } }); if (da && q.frei) { da.frei = q.frei; } if (da && q.zugang) { da.zugang = q.zugang; } if (da && !da.kurzfassung) { da.kurzfassung = q.kurzfassung; } if (da) { da.rang += 0.3; } return; } gesehen[key] = true; q.rang = 0.75 - k * 0.06 + (q.kurzfassung ? 0.2 : 0) + (q.autoren.length ? 0 : -0.4); alle.push(q); });
@@ -313,8 +340,8 @@ var HWQ = (function () {
       function ende() {
         if (!alle.length && fehlerText) { abbruch(fehler("netz", fehlerText)); return; }
         var ohne = alle.filter(function (q) { return q.doi && !q.zugang; });
-        (ohne.length ? zugangPruefen(ohne).then(null, function (e) { if (!fehlerText) { fehlerText = e.message; } }) : Promise.resolve()).then(function () {
-          if (nurFrei) { var vorher = alle.length; alle = alle.filter(function (q) { return q.zugang === "frei"; }); if (!alle.length && vorher && fehlerText) { abbruch(fehler("netz", "Ob etwas kostenlos ist, kann ich gerade nicht prüfen. Versuch es gleich noch einmal.")); return; } }
+        (ohne.length && !oaVoll ? zugangPruefen(ohne).then(null, function (e) { if (e.code === "tageslimit") { oaVoll = true; } if (!fehlerText) { fehlerText = e.message; } }) : Promise.resolve()).then(function () {
+          if (nurFrei) { var vorher = alle.length; alle = alle.filter(function (q) { return q.zugang === "frei"; }); if (!alle.length && vorher && (fehlerText || oaVoll)) { abbruch(oaVoll ? fehler("tageslimit", "Was kostenlos lesbar ist, kann ich heute nicht mehr prüfen: Die Datenbank dafür hat für deinen Anschluss ihr Tageslimit erreicht. Tippe auf „Alle Quellen“ oder versuch es morgen.") : fehler("netz", "Ob etwas kostenlos ist, kann ich gerade nicht prüfen. Versuch es gleich noch einmal.")); return; } }
           var titel = {}; alle.sort(function (a, b) { return b.rang - a.rang; }); fertig(alle.filter(function (q) { var k = norm(q.titel) + "|" + nachname(q.autoren[0]); if (titel[k]) { return false; } titel[k] = 1; return true; }).slice(0, n || 8));          // dieselbe Arbeit in zwei Auflagen nur einmal
         });
       }
@@ -325,7 +352,7 @@ var HWQ = (function () {
           var worte = crGut && !nurFrei ? suchen.slice(0, 2) : suchen.slice(0, 3), j = 0, oaGut = 0;
           (function naechstes() {
             if (j >= worte.length) { ende(); return; }
-            openAlex(worte[j], nurFrei ? 12 : crGut ? 6 : 8, nurFrei).then(function (l) { oaGut++; ausOpenAlex(l); }, function (e) { if (!fehlerText) { fehlerText = e.message; } if (!oaGut) { j = worte.length; } }).then(function () { j++; setTimeout(naechstes, 120); });
+            openAlex(worte[j], nurFrei ? 12 : crGut ? 6 : 8, nurFrei).then(function (l) { oaGut++; ausOpenAlex(l); }, function (e) { if (e.code === "tageslimit") { oaVoll = true; j = worte.length; } if (!fehlerText) { fehlerText = e.message; } if (!oaGut) { j = worte.length; } }).then(function () { j++; setTimeout(naechstes, 120); });
           })();
           return;
         }
