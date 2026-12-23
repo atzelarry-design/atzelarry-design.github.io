@@ -26,7 +26,7 @@ function HWC_UI(c, LR, UR) {
   }
   function quellen(z) {
     var l = D().docs.filter(function (d) { return !/^(leitfaden|ordnung)$/.test(d.art || "") && d.text; }).map(function (d) { return { name: d.name, text: d.text, eigen: d.art === "arbeit", q: d.q || null, doc: d.id }; });
-    (z && z.a ? [z.a] : D().arbeiten).forEach(function (a) { a.quellen.forEach(function (q) { if ((q.kurzfassung || "").length > 80) { l.push({ name: q.titel, text: q.kurzfassung, q: q, kurz: true }); } }); }); return l.concat(V.netz);
+    (z && z.a ? [z.a] : D().arbeiten).forEach(function (a) { a.quellen.forEach(function (q) { if ((q.kurzfassung || "").length > 80) { l.push({ name: q.titel, text: q.kurzfassung, q: q, kurz: true }); } }); }); return l.concat(V.netz, c.paket ? c.paket.quellen() : []);
   }
   function pruefe(z) { z = z || ziel(V.ziel); V.quellen = quellen(z); V.erg = z ? HWC.pruefe(z.lies(), V.quellen, D().geklaert) : null; }
   function sag(t, f) { V.meldung = f ? "" : t; V.fehler = f ? t : ""; }

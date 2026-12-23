@@ -242,7 +242,7 @@
         el("span", { "class": "kopf-knoepfe" }, [document.createElement("claude-share"), rund("person", "Profil", "ich")])]));
       if (s !== "start") { k.appendChild(el("h1", { text: info.titel })); }
     } else {
-      k.appendChild(el("div", { "class": "kopf-zeile" }, [el("a", { "class": "rund", href: "#" + zur, "aria-label": "Zurück", title: "Zurück", klick: function (e) { if (LR.zurueck(s) || UR.zurueck(s) || (s === "sauber" && SR.zurueck())) { e.preventDefault(); } } }, [zeichen("zurueck")]),
+      k.appendChild(el("div", { "class": "kopf-zeile" }, [el("a", { "class": "rund", href: "#" + zur, "aria-label": "Zurück", title: "Zurück", klick: function (e) { if (LR.zurueck(s) || UR.zurueck(s) || (s === "sauber" && SR.zurueck()) || (s === "wissen" && PK.zurueck())) { e.preventDefault(); } } }, [zeichen("zurueck")]),
         el("h1", { "class": "titel", text: info.titel }), el("span", { "class": "rund leer" })]));
     }
     for (i = 0; i < links.length; i++) { if (links[i].getAttribute("href") === "#" + navZiel) { links[i].setAttribute("aria-current", "page"); } else { links[i].removeAttribute("aria-current"); } }
@@ -276,7 +276,8 @@
       if (document.activeElement && document.activeElement.id) { aktivId = document.activeElement.id; }
     }
     var teile;
-    if (!Z) {                                                            // noch nichts eingerichtet: nur der Einstieg, keine Oberflaeche
+    if (Z && torZu()) { document.body.className = "anfang"; while (main.firstChild) { main.removeChild(main.firstChild); } teile = zeigeTor(); }
+    else if (!Z) {                                                            // noch nichts eingerichtet: nur der Einstieg, keine Oberflaeche
       document.body.className = "anfang";
       while (main.firstChild) { main.removeChild(main.firstChild); }
       teile = zeigeAnfang();
@@ -433,6 +434,15 @@
     teil("path", { d: "M36 58v14M29 65h14M208 30v10M203 35h10M44 150v8M40 154h8", stroke: "#ffd92e", "stroke-width": 3, "stroke-linecap": "round", fill: "none" });
     return s;
   }
+  /* Atze, 23.12.2026: wie bei jeder modernen App ein Bildschirm, an dem man nicht vorbeikommt: einmal mit Google bestaetigen, dann geht es los.
+     Notausgang nur, wenn Google selbst zweimal streikt, damit niemand wegen einer Stoerung ausgesperrt ist. */
+  function torZu() { return driveMoeglich() && !DR.an && !DR.notaus; }
+  function zeigeTor() {
+    return [el("div", { "class": "splash", id: "tor" }, [anfangBild(), el("h1", { "class": "splash-marke", id: "a-h", tabindex: "-1", text: "TARAMAX" }), el("p", { "class": "splash-satz", text: "Ein Tipp, dann geht es los." }),
+        el("p", { "class": "leise", text: "Alles liegt auf deinem Handy. Eine Kopie kommt in dein Google Drive. Andere Dateien dort sehe ich nicht." }), rettungKarte()]),
+      el("div", { "class": "anf-unten" }, [DR.status ? el("p", { "class": "mitte", id: "a-google-t", role: "status", text: DR.status }) : null, el("button", { type: "button", "class": "haupt breit", id: "a-google", text: DR.laeuft ? "Einen Moment …" : "Mit Google bestätigen", disabled: DR.laeuft ? "disabled" : null, klick: googleStart }),
+        DR.fehl >= 2 ? el("button", { type: "button", "class": "nur-text", id: "a-notaus", text: "Google geht gerade nicht. Erst mal ohne weiter", klick: function () { DR.notaus = true; DR.status = ""; zeichne(); } }) : null])];
+  }
   function zeigeAnfang() {
     var d = A.d;
     if (A.laden) {
@@ -441,12 +451,11 @@
           el("p", { "class": "leise", text: "Danach ist alles wieder da: Profil, Projekte, Gedanken und deine Bausteine." }), driveMoeglich() ? driveKarte() : null, ladeKarte()])];
     }
     if (A.schritt < 0 && WM.geschenk && !A.ausgepackt) { return zeigeGeschenk(); }
+    if (torZu()) { return zeigeTor(); }
     if (A.schritt < 0) {
       return [el("div", { "class": "splash" }, [anfangBild(), el("h1", { "class": "splash-marke", text: "TARAMAX" }), el("p", { "class": "splash-satz", text: "Vom ersten Gedanken bis zur Abgabe." }),
           el("p", { "class": "leise", text: "Für Hausarbeit, Abschlussarbeit und eigene Forschung." }), rettungKarte()]),
-        el("div", { "class": "anf-unten" }, [!driveMoeglich() ? null : el("button", { type: "button", "class": "haupt breit", id: "a-google", text: DR.laeuft ? "Einen Moment …" : "Mit Google starten", disabled: DR.laeuft ? "disabled" : null, klick: googleStart }),
-          driveMoeglich() ? el("p", { "class": "leise klein-text mitte", id: "a-google-t", role: "status", text: DR.status || "Holt deinen Namen und sichert Profil und Projekte in deinem Google Drive. Andere Dateien dort sehe ich nicht." }) : null,
-          el("button", { type: "button", "class": driveMoeglich() ? "nur-text" : "haupt breit", id: "a-los", text: driveMoeglich() ? "Ohne Google starten" : "Los geht’s", klick: function () { A.schritt = 0; zeichne(); fokus("a-h"); } }),
+        el("div", { "class": "anf-unten" }, [el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Los geht’s", klick: function () { A.schritt = 0; zeichne(); fokus("a-h"); } }),
           el("button", { type: "button", "class": "nur-text", id: "a-laden", text: "Ich habe schon eine Sicherung", klick: function () { A.laden = true; zeichne(); fokus("a-h"); } })])];
     }
     var s = anfangSchritte(), name = s[A.schritt], gesamt = s.length, innen = [], frei = true, knopfText = "Weiter";
@@ -982,6 +991,7 @@
       else if (kn.tun === "frei") { sende("KI einschalten"); }
       else if (kn.tun === "anmelden") { starteAnmeldung(); }
       else if (kn.tun === "link") { try { var w = window.open(kn.wert, "_blank", "noopener"); if (!w) { location.href = kn.wert; } } catch (e) { location.href = kn.wert; } }
+      else if (kn.tun === "paket") { PK.oeffne(kn.wert); location.hash = "#wissen"; }
       else if (kn.tun === "ki") { location.hash = "#ki"; }
       else if (kn.tun === "belege") { F.zwang = "belege"; sende(kn.wert); }      // nur diese eine Frage mit Datenbanksuche
       else if (kn.tun === "frage") { sende(kn.wert); }
@@ -1609,7 +1619,7 @@
         return HWQ.recherche(suchen, 8);
       });
     }
-    var kand0 = F.kiPauseBis > Date.now() ? [] : HWK.kandidaten(), kiDa = kand0.length > 0, kern = HWS.kernPruefen(text, HWN.antworte(text, kernCtx(kiDa)), kernCtx(kiDa));
+    var kand0 = F.kiPauseBis > Date.now() ? [] : HWK.kandidaten(), kiDa = kand0.length > 0, kern = HWS.kernPruefen(text, HWN.antworte(text, kernCtx(kiDa)), kernCtx(kiDa)); if (!kiDa) { kern = PK.ergaenze(kern, text); }
     var brain = F.thema === "brainstorm", brainEnde = brain && /^\s*(fertig|stopp|stop|genug|ende|beenden)\b/i.test(text);
     // Die Steuerzentrale entscheidet: welche Aufgabe, welcher Weg, welche KI zuerst. Von Hand gewaehlte Antwortarten gelten und werden als Vorliebe gelernt.
     var modusJetzt = F.zwang || (kiDa ? F.modus : "auto"); F.zwang = "";
@@ -1679,7 +1689,7 @@
       var vorspann = kiDa ? fehlerText(e) + " Darum antworte ich selbst:" : (modus === "belege" ? "Die Bücher-Suche hat gerade keine Verbindung. Bist du online?" : "");
       if (kiDa) { F.kiFehlt = (F.kiFehlt || 0) + 1; }
       if (kiDa && F.kiFehlt >= 2) { F.kiFehlt = 0; F.kiPauseBis = Date.now() + 10 * 60000; vorspann = "Die Internet-KI ist hier gerade nicht erreichbar. Ich antworte jetzt erst mal selbst und versuche es in 10 Minuten wieder. Mit „KI einschalten“ versuche ich es sofort."; }
-      return kernAntworten(HWS.kernPruefen(text, HWN.antworte(text, kc), kc), antwort, suche, vorspann);      // immer eine Antwort – ehrlich, nichts Themenfremdes
+      return kernAntworten(PK.ergaenze(HWS.kernPruefen(text, HWN.antworte(text, kc), kc), text), antwort, suche, vorspann);      // immer eine Antwort – ehrlich, nichts Themenfremdes
     }).then(null, function (e) { antwort.content = fehlerText(e); antwort.meta.fehler = true; })
       .then(function () {
         // Was die Frage ueber den Bedarf verraet: merken – und wenn ein passender Baustein fehlt, ihn gleich hier anbieten.
@@ -2033,7 +2043,8 @@
 
   // ============================================================ Wissen
   function zeigeWissen() {
-    var out = [], liste = el("div", { id: "w-liste" });
+    if (PK.offen()) { return PK.zeige(); }
+    var out = PK.zeige(), liste = el("div", { id: "w-liste" });
     function fuelle() {
       while (liste.firstChild) { liste.removeChild(liste.firstChild); }
       var tr = HWW.suche(W.suche);
@@ -2047,7 +2058,7 @@
         liste.appendChild(d);
       });
     }
-    out.push(el("p", { "class": "leise", text: "Fest eingebaut, funktioniert ohne Internet und ohne KI. Was genau gilt, legt jede Hochschule selbst fest." }));
+    out.push(el("h2", { text: "Wissenschaftlich arbeiten" })); out.push(el("p", { "class": "leise", text: "Fest eingebaut, funktioniert ohne Internet und ohne KI. Was genau gilt, legt jede Hochschule selbst fest." }));
     out.push(feld("w-suche", "Suchen", "(z. B. Fußnote, Fragestellung, Plagiat)", { wert: W.suche, merke: function (v) { W.suche = v; fuelle(); } }));
     fuelle(); out.push(liste);
     return out;
@@ -2293,7 +2304,9 @@
       loeschFrage ? el("div", { "class": "zeile" }, [el("span", { text: "Wirklich alles löschen? Profil, Projekte, Gedanken, Unterlagen, Karten, Texte und Aufnahmen. Dein KI-Zugang bleibt, bis du im Chat „Konto trennen“ schreibst." }),
         knopf("Ja, löschen", function () {
           /* „Alles“ heisst alles: auch Lernraum, Aufnahmen, der aufgehobene alte Stand und die angefangene Einrichtung (23.12.2026: vorher blieben diese liegen) */
-          try { GR.halt(); } catch (eG) {} try { LR.leeren().then(null, function () {}); } catch (eL) {} try { HWM.leeren().then(null, function () {}); } catch (eM) {}
+          try { GR.halt(); } catch (eG) {} try { LR.leeren().then(null, function () {}); } catch (eL) {} try { HWM.leeren().then(null, function () {}); } catch (eM) {} try { PK.leeren().then(null, function () {}); } catch (eP) {}
+          /* auch die Sicherung bei Google, sonst waere nach der naechsten Anmeldung alles wieder da */
+          if (driveTokenOk() && DR.dateiId) { driveFetch("/drive/v3/files/" + DR.dateiId, { method: "DELETE" }).then(null, function () {}); } DR.an = false; DR.dateiId = ""; DR.zuletzt = 0; driveMerken();
           try { localStorage.removeItem(RETT_KEY); localStorage.removeItem("tmtest.ohr.frage"); localStorage.removeItem("tmtest.steuer.v1"); } catch (eR) {} RETTUNG = ""; anfangVergessen(); try { HWS.zuruecksetzen(); } catch (eS) {}
           Z = null; aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); loeschFrage = false; geaendert = Date.now(); try { localStorage.removeItem(KEY); if (SW.obj && SW.obj.forget) { try { SW.obj.forget({ keepKey: true }); } catch (e3) {} } for (var lk = localStorage.length - 1; lk >= 0; lk--) { var lkn = localStorage.key(lk); if (lkn && lkn.indexOf("tmtest-airmy:") === 0) { localStorage.removeItem(lkn); } } } catch (e) {} if (dbDoc) { dbDoc["delete"]().then(null, function () {}); } zeichne(); }, "stop klein"),
         knopf("Abbrechen", function () { loeschFrage = false; zeichne(); }, "klein")])
@@ -2335,20 +2348,21 @@
   function googleStart() {
     if (DR.laeuft) { return; } DR.status = "";
     if (driveGisDa()) { googleFrag(); return; }
-    DR.laeuft = true; zeichne(true); driveGis().then(function () { DR.laeuft = false; DR.status = "Bereit. Tipp noch einmal."; zeichne(true); }, function (e) { DR.laeuft = false; DR.status = e.message; zeichne(true); });
+    DR.laeuft = true; zeichne(true); driveGis().then(function () { DR.laeuft = false; DR.status = "Bereit. Tipp noch einmal."; zeichne(true); }, function (e) { DR.laeuft = false; DR.fehl = (DR.fehl || 0) + 1; DR.status = e.message; zeichne(true); });
   }
   function googleFrag() {
-    window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: "openid profile " + DRIVE_SCOPE, callback: function (r) { if (r && r.access_token) { googleDa(r); } else { DR.status = "Google hat das nicht erlaubt. Du kannst auch ohne Google starten."; zeichne(true); } },
-      error_callback: function () { DR.status = "Abgebrochen. Tipp noch einmal oder starte ohne Google."; zeichne(true); } }).requestAccessToken();
+    window.google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: "openid profile " + DRIVE_SCOPE, callback: function (r) { if (r && r.access_token) { googleDa(r); } else { DR.status = "Es fehlt noch dein Ja bei Google. Tipp noch einmal."; zeichne(true); } },
+      error_callback: function () { DR.status = "Das Google-Fenster ist zu. Tipp noch einmal."; zeichne(true); } }).requestAccessToken();
   }
   function googleDa(r) {
     var darf = String(r.scope || "").split(" ").indexOf(DRIVE_SCOPE) >= 0; DR.token = r.access_token; DR.bis = Date.now() + (parseInt(r.expires_in, 10) || 3600) * 1000; DR.laeuft = true; DR.status = ""; zeichne(true);
-    function weiter() { DR.laeuft = false; if (Z) { return; } A.schritt = 0; anfangHalten(); zeichne(); fokus("a-h"); }
+    function weiter() { DR.laeuft = false; if (!DR.an) { zeichne(true); return; } if (Z) { return; } A.schritt = 0; anfangHalten(); zeichne(); fokus("a-h"); }
     fetch(DRIVE_API + "/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + r.access_token } }).then(function (x) { return x.ok ? x.json() : {}; }, function () { return {}; }).then(function (u) {
       var n = trim(String(u.given_name || u.name || "")).slice(0, 60); if (n) { A.d.name = n; A.d.vonGoogle = true; }
-      if (!darf) { DR.status = "Ohne die Erlaubnis für Drive bleibt alles nur auf diesem Handy."; return; }
+      if (!darf) { DR.status = "Fast. Setz bei Google noch den Haken bei Drive. Tipp noch einmal."; return; }
+      if (Z) { DR.an = true; driveMerken(); DR.status = "Mit Google verbunden."; driveAbgleich(); return; }
       return driveFinden().then(function (id) { DR.an = true; DR.dateiId = id; driveMerken(); return id ? driveLesen(id) : null; }).then(function (d) { if (d && d.z && d.z.profil) { DR.laeuft = false; driveUebernehmen(d); } });
-    }).then(weiter, function (e) { panneMerken("google", e); DR.status = "Die Sicherung bei Google klappt gerade nicht. Alles bleibt solange auf diesem Handy."; weiter(); });
+    }).then(weiter, function (e) { panneMerken("google", e); DR.an = false; DR.fehl = (DR.fehl || 0) + 1; DR.status = "Google antwortet gerade nicht. Tipp noch einmal."; weiter(); });
   }
   function driveFetch(pfad, init) {
     init = init || {}; init.headers = init.headers || {}; init.headers.Authorization = "Bearer " + DR.token;
@@ -2366,7 +2380,9 @@
   function driveSchreiben() {
     if (!Z) { return Promise.resolve(); }
     if (!driveTokenOk()) { return Promise.reject(new Error("anmelden")); }
-    var inhalt = JSON.stringify({ app: "TARAMAX", version: APP_VERSION, geaendert: geaendert, z: Z }), p;
+    if (!LR.geladen()) { return new Promise(function (ok) { setTimeout(ok, 500); }).then(driveSchreiben); }      // nie eine halbe Sicherung ueber eine ganze schreiben
+    /* Atze, 23.12.2026: wirklich alles: auch Unterlagen, Karten, Texte und Arbeiten aus dem Lernraum */
+    var inhalt = JSON.stringify({ app: "TARAMAX", version: APP_VERSION, geaendert: geaendert, z: Z, lr: LR.daten() }), p; DR.gross = inhalt.length;
     if (DR.dateiId) {
       p = driveFetch("/upload/drive/v3/files/" + DR.dateiId + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: inhalt })
         .then(null, function (e) { if (e.status === 404) { DR.dateiId = ""; return driveSchreiben(); } throw e; });
@@ -2386,7 +2402,7 @@
       if (!id) { return driveSchreiben(); }
       return driveLesen(id).then(function (d) {
         var neuer = d && d.z && (d.geaendert || 0) > (geaendert || 0) + 1000;
-        var hierLeer = !Z || (!(Z.projekte || []).length && !(Z.gedanken || []).length);
+        var L0 = LR.daten(), hierLeer = !Z || (!(Z.projekte || []).length && !(Z.gedanken || []).length && !L0.docs.length && !L0.texte.length && !L0.arbeiten.length && !L0.karten.length);
         if (neuer && hierLeer) { driveUebernehmen(d); return; }
         if (neuer) { DR.angebot = d; return; }
         return driveSchreiben();
@@ -2396,6 +2412,7 @@
   }
   function driveUebernehmen(d) {
     Z = HWV.bereit(d.z); A = neuerAnfang(); KA = neueKarten(); aktiv = null; F.verlauf = []; Q.profil = null; DR.angebot = null; importFehler = "";
+    if (d.lr && typeof d.lr === "object") { LR.setze(d.lr); }
     DR.status = "Dein Online-Stand ist geladen."; sichern(); location.hash = "#start"; zeichne();
   }
   var driveBereitGemacht = false;
@@ -2403,7 +2420,7 @@
     if (!DR.an || !driveMoeglich()) { return; }
     if (!driveBereitGemacht && !driveGisDa()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // einmal eingeschaltet: Google-Teil vorab laden, damit „Weiter sichern“ mit einem Tipp geht
     if (!driveTokenOk() || DR.angebot) { return; }
-    clearTimeout(DR.timer); DR.timer = setTimeout(function () { driveSchreiben().then(null, function (e) { if (e.message === "anmelden") { zeichne(true); } }); }, 4000);
+    clearTimeout(DR.timer); DR.timer = setTimeout(function () { driveSchreiben().then(null, function (e) { if (e.message === "anmelden") { zeichne(true); } }); }, DR.gross > 1500000 ? 25000 : 4000);
   }
   function driveOffen() { return DR.an && driveMoeglich() && !driveTokenOk() && geaendert > DR.zuletzt + 1000; }
   function driveKarte() {
@@ -2430,7 +2447,7 @@
       k.push(knopf(DR.laeuft ? "Sichert …" : "Jetzt online sichern", function () { DR.laeuft = true; zeichne(); driveSchreiben().then(function () { DR.laeuft = false; DR.status = "Gesichert."; zeichne(); }, function (e) { DR.laeuft = false; DR.status = e.message === "anmelden" ? "Bitte noch einmal mit Google verbinden." : e.message; zeichne(); }); }, "klein", DR.laeuft));
     }
     if (DR.an) {
-      k.push(knopf("Online-Sicherung ausschalten", function () {
+      k.push(knopf("Google trennen", function () {
         try { if (DR.token && driveGisDa()) { window.google.accounts.oauth2.revoke(DR.token, function () {}); } } catch (e) {}
         DR.an = false; DR.token = ""; DR.bis = 0; DR.angebot = null; driveMerken();
         DR.status = "Ausgeschaltet. Die Datei in deinem Google Drive bleibt, bis du sie dort löschst (Drive → Einstellungen → Apps verwalten → TARAMAX).";
@@ -2748,17 +2765,17 @@
 
   // ------------------------------------------------------------ Lernraum und Schreibtisch (lernraum.js)
   var LR = HWL_UI({ el: el, bereit: function () { if (!Z && A.schritt >= 0 && /^(mitbringen|fertig)$/.test(anfangSchritte()[A.schritt])) { zeichne(true); } }, knopf: knopf, feld: feld, wert: wert, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, dateiHerunterladen: dateiHerunterladen, fehlerText: fehlerText, Z: function () { return Z; },
-    chips: function (f) { return UR.chips(f); }, plagiat: function (z) { SR.pruefeText(z); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
+    chips: function (f) { return UR.chips(f); }, gesichert: function () { if (!Z) { return; } geaendert = Date.now(); try { localStorage.setItem(KEY, JSON.stringify({ z: Z, geaendert: geaendert })); } catch (e) {} driveSpaeter(); }, plagiat: function (z) { SR.pruefeText(z); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
 
   // ------------------------------------------------------------ Meine Uni, Werkstatt, eigene Knoepfe (uniraum.js)
   var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
-  var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR);
+  var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR), PK = CK.paket = HWF_UI(CK, LR);
 
   // ------------------------------------------------------------ Start
   HWK.laden();
   HWS.laden();
   lokalLesen();
-  if (!Z) { anfangHolen(); googleVor(); }
+  if (!Z) { anfangHolen(); } googleVor();
   if (DR.an && driveMoeglich()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // Online-Sicherung war eingeschaltet: Google-Teil vorab laden, damit Weitersichern ein Tipp ist
   ST = selbsttest(); farbeSetzen(); setTimeout(function () { try { UR.nachsehen(); } catch (e) {} try { if (Z) { GR.beimStart(); } } catch (e2) {} }, 4000);
   window.addEventListener("hashchange", function () { if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
@@ -2789,7 +2806,7 @@
   if (!verbindeClaude()) { [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(verbindeClaude, ms); }); }
   window.addEventListener("error", function (ev) { panneMerken("fehler", ev && (ev.error || ev.message)); });
   window.addEventListener("unhandledrejection", function (ev) { panneMerken("zusage", ev && ev.reason); });
-  window.APPTEST = { pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
+  window.APPTEST = { pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, paket: PK, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
     alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; } };
 })();
 

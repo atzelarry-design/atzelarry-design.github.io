@@ -335,3 +335,6 @@ label .tisch-text,label #w-notiz,label #w-idee,label #w-meinung,label #w-frage,l
 .sauber-karte{border-left:5px solid var(--blau)}.sauber-karte.zitat{border-left-color:var(--marker)}.sauber-karte.eigen{border-left-color:var(--gut)}
 .sauber-stelle{font-family:var(--serif);background:var(--hoch);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}.sauber-art::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;background:var(--leise)}.sauber-art.stufe3::before{background:var(--stop)}.sauber-art.stufe2::before{background:var(--warn)}
 label #sa-notiz,label #sa-eigen,label #sa-frei,label #sa-neu{font-weight:400}
+
+/* Grundwissen-Paket */
+.pk-text{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}.pk-werk{border-top:1px solid var(--linie);padding:12px 0;overflow-wrap:anywhere}
