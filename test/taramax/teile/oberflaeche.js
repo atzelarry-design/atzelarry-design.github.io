@@ -811,7 +811,7 @@
     var L = stufenLage(), rn = rufname(Z.profil.name), out = [];
     out.push(el("h1", { "class": "start-gruss", text: "Hallo" + (rn ? " " + rn : "") + "! Wobei soll ich dir helfen?" }));
     var ein = el("textarea", { id: "s-eingabe", rows: "1", placeholder: "Frag TARAMAX", "aria-label": "Deine Nachricht" });
-    var los = el("button", { type: "button", "class": "start-senden leer", "aria-label": "Senden", klick: function () { var t = trim(ein.value); START_ENTWURF = ""; F.schwarmAufgabe = ""; if (t) { ein.value = ""; oeffneChat(t); } else { oeffneChat(); } } }, [zeichen("hoch", 20)]);
+    var los = el("button", { type: "button", "class": "start-senden leer", "aria-label": "Senden", klick: function () { diktatAus(); var t = trim(ein.value); START_ENTWURF = ""; F.schwarmAufgabe = ""; if (t) { ein.value = ""; oeffneChat(t); } else { oeffneChat(); } } }, [zeichen("hoch", 20)]);
     if (START_ENTWURF) { ein.value = START_ENTWURF; los.className = "start-senden"; }
     ein.addEventListener("input", function () { START_ENTWURF = ein.value; los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); ein.style.height = "auto"; ein.style.height = Math.min(150, ein.scrollHeight) + "px"; });
     ein.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); los.click(); } });
@@ -1044,9 +1044,11 @@
   // ============================================================ Der Chat: immer erreichbar, steuert die ganze App
   /* Sprechen statt tippen: Spracherkennung des Browsers (Safari: Apple, Chrome: Google). Beim ersten Mal kurz fragen. Nochmal tippen = aufhoeren. */
   var DIKTAT = null;
+  /* Mikro sofort ganz aus: Knopf zurueck, spaete Ergebnisse zaehlen nicht mehr. Nicht auf onend warten, das kommt am iPhone manchmal nie. */
+  function diktatAus() { if (DIKTAT) { DIKTAT.aus(); } }
   function diktat(feldEl, knopfEl, nachher) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (DIKTAT) { try { DIKTAT.stop(); } catch (e) {} return; }
+    if (DIKTAT) { diktatAus(); return; }
     if (!SR) {
       feldEl.focus();
       hinweis(window.innerWidth < 900 ? "Tipp auf das Mikrofon deiner Tastatur und sprich einfach." : "Starte die Diktierfunktion deines Computers und sprich einfach (Windows: Windows-Taste und H, Mac: zweimal Fn).");
@@ -1058,20 +1060,30 @@
         { titel: "Lieber tippen", tun: function () { feldEl.focus(); } }]);
       return;
     }
-    var rec = new SR(), basis = feldEl.value ? feldEl.value.replace(/\s*$/, " ") : "";
-    rec.lang = "de-DE"; rec.interimResults = true; rec.continuous = handy() !== "android";          // Android meldet im Dauerbetrieb jedes Zwischenergebnis noch einmal als fertig
+    var rec = new SR(), basis = feldEl.value ? feldEl.value.replace(/\s*$/, " ") : "", tot = false, lauf = {};
+    rec.lang = "de-DE"; rec.interimResults = true; rec.continuous = handy() !== "android" && handy() !== "ios";   // am Handy: ein Satz, dann von selbst aus (Dauerbetrieb haengt am iPhone und doppelt auf Android)
+    function fertig() {
+      if (tot) { return; }
+      tot = true; if (DIKTAT === lauf) { DIKTAT = null; }
+      knopfEl.className = knopfEl.className.replace(/\s*hoert/g, ""); knopfEl.setAttribute("aria-label", "Sprechen"); if (nachher) { nachher(); }
+    }
+    lauf.aus = function () { fertig(); try { rec.abort(); } catch (e) { try { rec.stop(); } catch (e3) {} } };
     rec.onresult = function (e) {
+      if (tot) { return; }
+      if (document.body.contains && !document.body.contains(feldEl)) { lauf.aus(); return; }
       feldEl.value = basis + HWWEG.gehoert(e.results);
       try { feldEl.dispatchEvent(new Event("input")); } catch (x) {}
       if (nachher) { nachher(); }
     };
     rec.onerror = function (e) {
+      if (tot) { return; }
       if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { hinweis("Das Mikrofon ist gesperrt. Erlaube es in den Einstellungen deines Browsers – oder nimm das Mikrofon der Tastatur."); }
       else if (e && e.error === "network") { hinweis("Für die Spracherkennung braucht es Internet. Nimm sonst das Mikrofon der Tastatur."); }
+      fertig();
     };
-    rec.onend = function () { DIKTAT = null; knopfEl.className = knopfEl.className.replace(/\s*hoert/g, ""); knopfEl.setAttribute("aria-label", "Sprechen"); if (nachher) { nachher(); } };
-    try { rec.start(); DIKTAT = rec; knopfEl.className += " hoert"; knopfEl.setAttribute("aria-label", "Aufhören"); }
-    catch (e2) { DIKTAT = null; feldEl.focus(); hinweis("Sprechen klappt hier gerade nicht. Nimm das Mikrofon der Tastatur."); }
+    rec.onend = fertig;
+    try { rec.start(); DIKTAT = lauf; knopfEl.className += " hoert"; knopfEl.setAttribute("aria-label", "Aufhören"); }
+    catch (e2) { tot = true; feldEl.focus(); hinweis("Sprechen klappt hier gerade nicht. Nimm das Mikrofon der Tastatur."); }
   }
   /* KI-Auswahl im Startfeld: Standard „Alle KIs“ – die Steuerzentrale nutzt alle, wie es passt. Aufklappen = einzelne abwaehlen. */
   var KI_PANEL = false, START_ENTWURF = "";
@@ -1168,7 +1180,7 @@
     try { if (/\.netlify\.app$/i.test(location.hostname) || document.querySelector("script[data-nf-variant]")) { document.documentElement.className += /plakette/.test(document.documentElement.className) ? "" : " plakette"; } } catch (e) {}
   }
   plaketteMerken(); window.addEventListener("load", plaketteMerken);
-  function oeffneChat(text) { F.offen = true; zeichneChat(); if (text) { setTimeout(function () { sende(text); }, 0); } else { setTimeout(function () { fokus("f-frage"); }, 30); } }
+  function oeffneChat(text) { diktatAus(); F.offen = true; zeichneChat(); if (text) { setTimeout(function () { sende(text); }, 0); } else { setTimeout(function () { fokus("f-frage"); }, 30); } }
   function schliesseChat() { F.offen = false; F.schwarmAufgabe = ""; zeichneChat(); }
   function bausteinName(id) { var b = HWV.finde(id); return b ? b.name : id; }
   /* Verbesserungsvorschlaege bleiben auf dem Geraet (in der Zentrale, also auch in jeder Sicherung). Verschickt wird nichts. */
@@ -1739,6 +1751,7 @@
     else if (t.id === "paket") { PK.lade(); location.hash = "#wissen"; }
   }
   function sende(text, roh) {
+    diktatAus();
     var hin = F.laeuft || F.warte ? null : HWWEG.wohin(text); if (hin) { F.entwurf = ""; var ff = document.getElementById("f-frage"); if (ff) { ff.value = ""; } WG.geh(hin.z, hin.u); return; }          // „Öffne den Schreibtisch“ passiert einfach
     text = trim(text); if (!text || F.laeuft) { return; }
     F.entwurf = ""; F.offen = true;
@@ -3077,7 +3090,7 @@
   if (!Z) { anfangHolen(); } var gz = GOOGLE_CLIENT_ID ? googleZurueck() : null; if (gz) { setTimeout(function () { googleDa(gz); }, 0); } googleVor();
   if (DR.an && driveMoeglich()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // Online-Sicherung war eingeschaltet: Google-Teil vorab laden, damit Weitersichern ein Tipp ist
   ST = selbsttest(); farbeSetzen(); setTimeout(function () { try { UR.nachsehen(); } catch (e) {} try { if (Z) { GR.beimStart(); } } catch (e2) {} }, 4000);
-  window.addEventListener("hashchange", function () { if (WG.schonDa()) { return; } if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
+  window.addEventListener("hashchange", function () { diktatAus(); if (WG.schonDa()) { return; } if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
   if (location.hash === "#fragen") { F.offen = true; }
   document.addEventListener("click", function (e) {         // alle alten Wege zur Fragen-Seite oeffnen jetzt den Chat
     var a = e.target; while (a && a.nodeName !== "A") { a = a.parentNode; }

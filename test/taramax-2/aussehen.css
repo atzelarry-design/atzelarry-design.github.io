@@ -446,3 +446,6 @@ body.auf-start main{padding-bottom:110px}.start-bsp{text-align:center;margin-top
 #menue{display:flex;flex-direction:column}#menue>*{flex:none}.wachse-hoch{flex:1 1 auto!important;min-height:16px}
 .m-fuss{display:flex;align-items:center;padding:10px 2px 0;position:sticky;bottom:0;background:var(--blatt)}
 .m-chat{display:flex;align-items:center;height:48px;min-height:48px;border-radius:24px;padding:0 20px 0 16px;background:var(--marker);color:var(--auf-marker,#111);font-weight:700}.m-chat svg{margin-right:8px}
+
+/* v29: Luft zwischen Mikro und Senden, der Hoer-Ring bleibt klein */
+.start-feld.pille #s-mikro{margin-right:8px}.start-feld.pille #s-mikro.hoert{-webkit-animation:none;animation:none;box-shadow:0 0 0 3px rgba(var(--marker-rgb),.25)}
