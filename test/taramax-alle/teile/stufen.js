@@ -1,0 +1,64 @@
+/* Stufen: TARAMAX zeigt nie Werkzeuge, die man in dieser Sekunde nicht braucht.
+   Am Anfang ist fast nichts da. Jeder Bereich taucht erst auf, wenn es darin etwas gibt.
+   Drei harte Grenzen: höchstens drei Knöpfe, keine leeren Regale, alles Seltene hinter „Mehr“. */
+var HWSTU = (function () {
+  "use strict";
+  var GRENZE = 3;
+  function trim(s) { return String(s === undefined || s === null ? "" : s).replace(/^\s+|\s+$/g, ""); }
+  function kurz(t, n) { t = trim(t); return t.length > n ? trim(t.slice(0, n - 1)) + "…" : t; }
+
+  /* Was auf der Startseite zu tippen ist: nie mehr als drei Sachen.
+     o: { arbeiten: [{ id, titel, schritt, fertig }], karten, dran, unterlagen } */
+  function start(o) {
+    var a = o.arbeiten || [], offen = a.filter(function (x) { return !x.fertig; }), w = offen[0] || a[0], lern = (o.karten || 0) + (o.unterlagen || 0) > 0, l = [];
+    if (w) { l.push({ id: "weiter", haupt: true, titel: "Weiter mit „" + kurz(w.titel, 38) + "“", satz: w.schritt || "", nr: w.id }); }
+    if (a.length > 1) { l.push({ id: "arbeiten", titel: "Meine Arbeiten (" + a.length + ")" }); }
+    if (lern) { l.push({ id: "lernen", titel: o.dran ? (o.dran === 1 ? "1 Karte wiederholen" : o.dran + " Karten wiederholen") : "Lernen" }); }
+    if (!w) { l.push({ id: "t-schreiben", tipp: true, titel: "Text schreiben" }); }
+    if (!lern) { l.push({ id: "t-lernen", tipp: true, titel: "Etwas lernen" }); }
+    l.push({ id: "t-fragen", tipp: true, titel: "Einfach fragen" });
+    return l.slice(0, GRENZE);
+  }
+
+  /* Was hinter „Mehr“ liegt: nur Regale, in denen etwas steht, und die Einstellungen.
+     o: wie oben, dazu regale: { seite: anzahl } und studium (true, wenn eine Hochschule bekannt ist) */
+  var REGALE = [["quellen", "Meine Quellen"], ["schreibtisch", "Meine Texte"], ["gedanken", "Gedanken"], ["zeitplan", "Zeitplan"], ["uni", "Meine Uni"], ["werkzeug", "Eigene Werkzeuge"], ["knoepfe", "Eigene Knöpfe"], ["kompass", "Kompass"], ["wissen", "Grundwissen"], ["sauber", "Sauber schreiben"]];
+  function mehr(o) {
+    var a = o.arbeiten || [], r = o.regale || {}, l = [];
+    if (a.length) { l.push({ t: "Meine Arbeiten (" + a.length + ")", b: "projekte", z: "werkstatt", u: { id: "" }, alle: true }); }
+    if ((o.karten || 0) + (o.unterlagen || 0) > 0) { l.push({ t: "Lernen", b: "karten", z: "lernen" }); }
+    REGALE.forEach(function (x) { if (r[x[0]] > 0 && !(x[0] === "uni" && !o.studium)) { l.push({ t: x[1], z: x[0] === "zeitplan" ? "werkzeuge" : x[0], u: x[0] === "zeitplan" ? { reiter: "zeitplan" } : undefined }); } });
+    l.push({ t: "Einstellungen", b: "person", auf: l.length === 0, k: [{ t: "Name und Aussehen", z: "ich" }, { t: "Daten sichern", z: "mitnehmen" }, { t: "KI", z: "ki" }] });
+    return l;
+  }
+
+  /* Die Seitenleiste: angefangene Projekte und Grundeinstellungen. Mehr nicht. */
+  function leiste(o) {
+    var a = o.arbeiten || [];
+    return [{ t: "Angefangene Projekte", b: "projekte", offen: true, k: a.slice(0, 12).map(function (x) { return { t: kurz(x.titel, 60), s: x.art || "", z: "werkstatt", u: { id: x.id } }; }).reverse().concat([{ t: "Neues Projekt", sag: "Ich möchte einen Text schreiben" }]) },
+      { t: "Grundeinstellungen", b: "person", offen: !a.length, k: [{ t: "Über dich", s: "Name, Fach, Semester, Farbe", z: "ich" }, { t: "Uni und Vorgaben", s: "Regeln für deine Arbeiten", z: "uni" }, { t: "Daten sichern", z: "mitnehmen" }, { t: "KI", z: "ki" }] }];
+  }
+  /* Uni-Wörter: Erst wenn jemand so ein Wort schreibt, fragt TARAMAX einmal nach dem Studium. */
+  function uniWort(t) { return /(^|[^a-zäöüß])(hausarbeit|seminararbeit|bachelor\w*|master\w*|abschlussarbeit|doktorarbeit|dissertation|expos[eé]|studium|studiere\w*|studier|semester|uni|universität|hochschule|fachhochschule|dozent\w*|professor\w*|modul|vorlesung)([^a-zäöüß]|$)/i.test(String(t || "")); }
+  function schulWort(t) { return /(^|[^a-zäöüß])(schule|schüler\w*|klasse|klassenarbeit|lehrer\w*|gymnasium|realschule|gesamtschule|hauptschule|berufsschule|facharbeit|gfs|abi|abitur)([^a-zäöüß]|$)/i.test(String(t || "")); }
+
+  /* Ein Satz, der klar sagt: Diese Person geht zur Schule. */
+  function schulSatz(t) { return /(^|[^a-zäöüß])(mein(e|en|er)?\s+(lehrer|lehrerin|klassenlehrer\w*|klasse)|\d+\.\s*klasse|für die schule|in der schule|klassenarbeit|gfs)([^a-zäöüß]|$)/i.test(String(t || "")) && !uniWort(t); }
+  /* Eine freie Antwort auf „Was studierst du, und wo?“ wird zu Fach, Hochschule und dem Rest. Nichts wird dazuerfunden. */
+  var HS = /((?:technische |freie |duale |pädagogische )?(?:universität|hochschule|fachhochschule|berufsakademie|akademie)\b[^,.;]*|\b(?:uni|tu|th|fh|haw|ph|rwth|lmu|kit|hu|fu)\b[^,.;]*)/i;
+  function studium(text) {
+    var t = trim(text).replace(/[.!]+$/, "");
+    if (!t || /^(nein|nee|nö|nichts|keine ahnung|weiß nicht|weiss nicht|egal|überspringen|später)$/i.test(t)) { return { leer: true }; }
+    if (/studiere\s+(gar\s+|überhaupt\s+)?nicht|kein(e)?\s+(uni|studium|student)/i.test(t) || (schulWort(t) && !uniWort(t))) { return { schule: schulWort(t), leer: !schulWort(t) }; }
+    var m = t.match(HS), hs = m ? trim(m[0]) : "", rest = m ? t.replace(m[0], " ") : t;
+    rest = trim(rest.replace(/^\s*(ich\s+)?(studiere|studier|mache|lerne|bin\s+im)\s+/i, "").replace(/^\s*mein\s+(fach|studiengang|studium)\s+ist\s+/i, ""));
+    rest = rest.replace(/\s+(an|auf|bei|in)(\s+(der|einer|dem))?\s*(?=[,;]|$)/gi, " ");
+    var teile = rest.split(/\s*[,;]\s*|\s+mit\s+(?=schwerpunkt)|\s+(?=schwerpunkt\b)/i).map(trim).filter(Boolean), fach = teile[0] || "";
+    return { fach: fach ? fach.charAt(0).toUpperCase() + fach.slice(1) : "", hochschule: hs, genau: teile.slice(1).join(", ") };
+  }
+  /* Welche Art Arbeit steckt in einem Satz? Für die Schule gibt es keine Uni-Wörter zur Auswahl. */
+  function typAus(t) { t = String(t || "").toLowerCase(); return /referat|vortrag|präsentation/.test(t) ? "referat" : /bachelor/.test(t) ? "bachelorarbeit" : /master/.test(t) ? "masterarbeit" : /doktor|dissertation/.test(t) ? "dissertation" : /expos[eé]/.test(t) ? "expose" : /hausarbeit|seminararbeit|facharbeit|aufsatz/.test(t) ? "hausarbeit" : ""; }
+  function typen(alle, schule) { return schule ? [["referat", "Referat"], ["hausarbeit", "Facharbeit oder Aufsatz"], ["forschung", "Eigenes Projekt"]] : alle; }
+  return { GRENZE: GRENZE, start: start, mehr: mehr, leiste: leiste, uniWort: uniWort, schulWort: schulWort, schulSatz: schulSatz, studium: studium, typAus: typAus, typen: typen, kurz: kurz };
+})();
+if (typeof module !== "undefined") { module.exports = HWSTU; }

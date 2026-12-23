@@ -66,25 +66,52 @@ function HWO_UI(c, LR, UR, SR, PK) {
   function plagiat(a) { a.sag(0); a.sag(1); a.oeffnen = function () { SR.pruefeFrei(a.thema); }; return Promise.resolve({ text: "Geprüft", ziel: "sauber" }); }
   function paket(a) { if (offline()) { throw new Error("Dafür brauche ich Internet."); } a.sag(0); return PK.ladeGebiet(a.thema, function (t) { a.sag(/Buch|Bücher|Studien|wirklich gibt/.test(t) ? 1 : /Speichert|Lernt|Offline|Gehirn/.test(t) ? 2 : 0, t); }).then(function (P) { return { text: P.artikel.length + " Einträge, " + P.werke.length + " Bücher, " + P.studien.length + " Studien", ziel: "wissen" }; }); }
 
+  /* ---------- Bildschirm aus, App gewechselt, Seite neu geladen (): Das Handy friert eine Webseite dann ein.
+     Darum: Der Bildschirm bleibt waehrend der Arbeit von selbst an. Macht man ihn trotzdem aus, geht es beim Zurueckkommen von selbst weiter. ---------- */
+  var sperre = null, puls = 0, pulsUhr = null, DOK = typeof document !== "undefined" ? document : null;
+  function merke(a) { try { localStorage.setItem(c.laufKey, JSON.stringify({ art: a.art, thema: a.thema, frist: a.frist, zeit: Date.now() })); } catch (e) {} }
+  function vergiss() { try { localStorage.removeItem(c.laufKey); } catch (e) {} }
+  function wach(an) {
+    if (!an) { if (sperre) { try { sperre.release(); } catch (e) {} sperre = null; } if (pulsUhr) { clearInterval(pulsUhr); pulsUhr = null; } return; }
+    if (!pulsUhr) { puls = Date.now(); pulsUhr = setInterval(function () { puls = Date.now(); }, 2000); }
+    try { if (navigator.wakeLock && !sperre && !(DOK && DOK.hidden)) { navigator.wakeLock.request("screen").then(function (w) { if (laeuft && laeuft.stand === "laeuft") { sperre = w; w.addEventListener("release", function () { if (sperre === w) { sperre = null; } }); } else { w.release(); } }, function () {}); } } catch (e) {}
+  }
+  function halte(a) { if (a.stopp) { a.stopp.abort(); } if (a.art === "paket") { PK.halt(); } }
+  function nochmal(a) { if (a.nochmal && !(DOK && DOK.hidden) && !(laeuft && laeuft.stand === "laeuft")) { a.nochmal = false; a.versuch = (a.versuch || 0) + 1; O.starte(a, true); } }
+  var wartend = null;
+  if (DOK) { DOK.addEventListener("visibilitychange", function () {
+    var a = laeuft && laeuft.stand === "laeuft" ? laeuft : null;
+    if (DOK.hidden) { if (a) { a.weg = true; merke(a); } return; }
+    if (a) { if (Date.now() - puls > 30000 && (a.versuch || 0) < 3) { a.neuStart = true; halte(a); } else { wach(true); } }          // war wirklich eingefroren: die Anfrage ist tot, sauber neu anfangen
+    else if (wartend) { var w = wartend; wartend = null; nochmal(w); }
+  }); }
+  /* Nach einem Neuladen: Lief noch etwas? Hoechstens eine halbe Stunde alt. */
+  O.offen = function () { try { var r = JSON.parse(localStorage.getItem(c.laufKey) || "null"); vergiss(); return r && T[r.art] && Date.now() - r.zeit < 1800000 ? r : null; } catch (e) { return null; } };
+
   /* ---------- Karte ---------- */
   O.neu = function (art, o) { o = o || {}; var t = T[art], a = { art: art, thema: String(o.thema || "").trim(), frist: o.frist || "", stand: "plan", i: -1, live: [], frage: !!o.frage, zeit: Date.now() }; if (!a.thema && !t.lang && !t.datum && !t.eigen) { a.thema = art === "paket" ? c.Z().profil.studiengang || thema() : thema(); } a.offen = t.datum ? !a.frist : a.thema.length < (t.lang ? 60 : 3); return a; };
   O.titel = function (a) { var t = T[a.art]; return t.datum ? a.frist ? "Plan bis zum " + HW.de(a.frist) : t.name : t.lang ? t.name + (a.thema ? ": " + kurz(a.thema, 40) : "") : a.thema ? gross(kurz(a.thema, 80)) : t.name; };
-  O.starte = function (a) {
+  O.starte = function (a, wieder) {
     var t = T[a.art]; if (a.stand === "laeuft") { return; } if (laeuft && laeuft.stand === "laeuft") { c.hinweis("Eine Sache läuft gerade noch. Danach geht es weiter."); return; }
     if (t.datum ? !a.frist : a.thema.length < (t.lang ? 60 : 3)) { a.offen = true; a.fehler = t.datum ? "Such zuerst einen Tag aus." : t.lang ? "Füg zuerst einen Text ein, mindestens einen Absatz." : "Schreib zuerst, worum es geht."; c.zeichneChat(); return; }
-    c.wartetNicht(a); laeuft = a; a.stand = "laeuft"; a.offen = false; a.fehler = ""; a.i = 0; a.live = []; a.stopp = typeof AbortController !== "undefined" ? new AbortController() : null;
+    if (!wieder) { a.versuch = 0; } a.nochmal = a.neuStart = false; a.weg = !!(DOK && DOK.hidden); merke(a);
+    c.wartetNicht(a); laeuft = a; wach(true); a.stand = "laeuft"; a.offen = false; a.fehler = ""; a.i = 0; a.live = []; a.stopp = typeof AbortController !== "undefined" ? new AbortController() : null;
     a.sag = function (i, text) { if (a.stand !== "laeuft") { return; } var neu = i > a.i; a.i = Math.max(a.i, i); if (text) { a.live[i] = text; } if (neu) { c.zeichneChat(); } else { c.setzeLive("ab-" + a.zeit + "-" + i, a.live[i] || t.schritte()[i]); } }; c.zeichneChat();
     var ab = new Promise(function (ok, nein) { if (a.stopp) { a.stopp.signal.addEventListener("abort", function () { nein(new Error("angehalten")); }); } });
-    return Promise.race([Promise.resolve().then(function () { return t.los(a); }), ab]).then(function (r) { a.stand = "fertig"; a.erg = r; if (!c.chatOffen()) { c.hinweis(t.name + " ist fertig."); } }, function (e) { a.stand = "plan"; a.i = -1; a.fehler = e && e.message === "angehalten" ? "Angehalten." : c.fehlerText(e); }).then(function () { if (laeuft === a) { laeuft = null; } c.zeichneChat(); });
+    return Promise.race([Promise.resolve().then(function () { return t.los(a); }), ab]).then(function (r) { a.stand = "fertig"; a.erg = r; vergiss(); if (!c.chatOffen()) { c.hinweis(t.name + " ist fertig."); } }, function (e) {
+      var halt = e && e.message === "angehalten" && !a.neuStart; a.stand = "plan"; a.i = -1;
+      if (!halt && (a.neuStart || a.weg) && (a.versuch || 0) < 3) { a.nochmal = true; a.fehler = ""; } else { vergiss(); a.fehler = halt ? "Angehalten." : c.fehlerText(e); }
+    }).then(function () { if (laeuft === a) { laeuft = null; } wach(false); if (a.nochmal) { if (DOK && DOK.hidden) { wartend = a; c.zeichneChat(); } else { nochmal(a); } return; } c.zeichneChat(); });
   };
   O.karte = function (a) {
     var t = T[a.art], teile = [el("div", { "class": "ab-kopf" }, [c.zeichen(t.bild, 24), el("strong", { "class": "wachse", text: O.titel(a) })])], kn = [];
     if (a.offen && a.stand === "plan") { teile.push(t.datum ? c.feld("ab-feld", t.was, "", { type: "date", wert: a.frist, merke: function (x) { a.frist = x; } }) : c.feld("ab-feld", t.was, "", t.lang ? { type: "textarea", rows: "4", wert: a.thema, merke: function (x) { a.thema = x.trim(); } } : { wert: a.thema, merke: function (x) { a.thema = x.trim(); } })); }
     if (a.stand !== "fertig") { teile.push(el("ul", { "class": "ab-schritte" }, t.schritte().map(function (s, i) { var st = a.stand !== "laeuft" ? "" : i < a.i ? " fertig" : i === a.i ? " jetzt" : ""; return el("li", { "class": "ab-schritt" + st }, [el("span", { "class": "ab-punkt" }, [st === " fertig" ? c.zeichen("haken", 14) : null]), el("span", { id: "ab-" + a.zeit + "-" + i, text: a.live[i] || s })]); }))); }
     if (a.stand === "plan" && a.art === "recherche") { teile.push(c.quelle.wahl(function () { c.zeichneChat(); })); }
-    if (a.stand === "plan") { teile.push(el("p", { "class": "leise klein-text ab-dauer" }, [c.zeichen("zeit", 18), " " + t.dauer])); if (a.fehler) { teile.push(el("p", { "class": "fehler-text", role: "alert", text: a.fehler })); }
+    if (a.stand === "plan" && a.nochmal) { teile.push(el("p", { "class": "leise klein-text", role: "status", text: "Pause. Ich mache gleich von selbst weiter." })); }
+    else if (a.stand === "plan") { teile.push(el("p", { "class": "leise klein-text ab-dauer" }, [c.zeichen("zeit", 18), " " + t.dauer])); if (a.fehler) { teile.push(el("p", { "class": "fehler-text", role: "alert", text: a.fehler })); }
       if (a.frage) { kn.push(knopf("Nein", function () { c.nein(a); }, "klein")); } if (!a.offen) { kn.push(knopf("Ändern", function () { a.offen = true; c.zeichneChat(); }, "klein")); } kn.push(knopf(a.fehler && !a.offen ? "Noch einmal" : "Starten", function () { var f = document.getElementById("ab-feld"); if (f && a.offen) { if (t.datum) { a.frist = f.value; } else { a.thema = f.value.trim(); } } O.starte(a); }, "haupt klein")); }
-    else if (a.stand === "laeuft") { teile.push(el("p", { "class": "leise klein-text", text: "Du kannst den Chat verlassen. Lass nur die App offen." })); kn.push(knopf("Anhalten", function () { if (a.stopp) { a.stopp.abort(); } if (a.art === "paket") { PK.halt(); } }, "klein")); }
+    else if (a.stand === "laeuft") { teile.push(el("p", { "class": "leise klein-text", text: "Der Bildschirm bleibt so lange von selbst an. Machst du ihn aus oder gehst kurz weg, mache ich weiter, sobald du wieder da bist." })); kn.push(knopf("Anhalten", function () { a.neuStart = false; halte(a); }, "klein")); }
     else { teile.push(el("p", { "class": "ab-fertig" }, [c.zeichen("haken", 18), " " + a.erg.text])); kn.push(knopf("Öffnen", function () { if (a.oeffnen) { a.oeffnen(); } if (a.text) { LR.oeffneText(a.text); } c.geh(a.erg.ziel); }, "haupt klein")); }
     teile.push(el("div", { "class": "ab-knoepfe" }, kn)); return el("div", { "class": "ablauf", "data-stand": a.stand }, teile);
   };

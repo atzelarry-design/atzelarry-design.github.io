@@ -3020,7 +3020,7 @@
     chips: function (f) { return UR.chips(f); }, gesichert: function () { if (!Z) { return; } geaendert = Date.now(); try { localStorage.setItem(KEY, JSON.stringify({ z: Z, geaendert: geaendert })); } catch (e) {} driveSpaeter(); }, plagiat: function (z) { SR.pruefeText(z); }, pruefe: function (t) { ZP.text = t; ZP.regeln = HWT.textCheck(t); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(t, HW.PROFILE[Z.profil.profil_id]); ZP.ki = ZP.kiVon = ZP.fehler = ""; location.hash = "#pruefer"; } });
 
   // ------------------------------------------------------------ Meine Uni, Werkstatt, eigene Knoepfe (uniraum.js)
-  var CK = { el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, pille: pille, nurFrei: nurFrei, setzNurFrei: function (an) { Z.quellenAlle = !an; sichern(); }, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
+  var CK = { laufKey: "tmtest.lauf" + (WM.variante ? "." + WM.variante : ""), el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, pille: pille, nurFrei: nurFrei, setzNurFrei: function (an) { Z.quellenAlle = !an; sichern(); }, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
   var QK = CK.quelle = HWZ_UI(CK, LR); HWQ.api.nurFrei = nurFrei;
   var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR), PK = CK.paket = HWF_UI(CK, LR);
   CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
@@ -3071,6 +3071,8 @@
   if (!verbindeClaude()) { [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(verbindeClaude, ms); }); }
   window.addEventListener("error", function (ev) { panneMerken("fehler", ev && (ev.error || ev.message)); });
   window.addEventListener("unhandledrejection", function (ev) { panneMerken("zusage", ev && ev.reason); });
+  /* Lief beim Schliessen noch eine Aufgabe? Dann hier weitermachen. */
+  setTimeout(function () { if (!Z) { return; } var o = AB.offen(); if (!o) { return; } var a = zeigeAblauf(o.art, o.thema, "Ich mache hier weiter:"); if (o.frist) { a.frist = o.frist; a.offen = false; } if (!a.offen) { AB.starte(a); } }, 500);
   window.APPTEST = { wege: WG, pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, paket: PK, ablauf: AB, zeigeAblauf: zeigeAblauf, laeuft: function () { return F.laeuft; }, verlauf: function () { return F.verlauf; }, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
     alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; } };
 })();
