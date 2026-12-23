@@ -28,10 +28,6 @@ var HWWEG = (function () {
     for (i in P) { if (P[i].t.toLowerCase() === x || P[i].t.toLowerCase().replace(/^(meine|eigene|großer) /, "") === x) { return { z: P[i].z, u: P[i].u || {} }; } } return null;
   }
   /* Gesprochenes zusammensetzen. Manche Android-Geräte melden „hallo“, „hallo du“, „hallo du da“ als drei fertige Stücke: Dann zählt nur das letzte. */
-  function gehoert(l) {
-    var fertig = [], i, t, a, b, n; for (i = 0; i < l.length; i++) { t = String(l[i][0] && l[i][0].transcript || "").replace(/\s+/g, " "); a = t.replace(/^ | $/g, "").toLowerCase(); n = fertig.length; b = n ? fertig[n - 1].replace(/^ | $/g, "").toLowerCase() : ""; if (!a) { continue; } if (b && (a === b || a.indexOf(b + " ") === 0)) { fertig[n - 1] = t; } else { fertig.push(t); } }
-    return fertig.map(function (x) { return x.replace(/^ | $/g, ""); }).join(" ");
-  }
   function kurz(t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 1).replace(/\s+$/, "") + "…" : t; }
   function neuerStapel() {
     var l = [], i = -1;
@@ -43,7 +39,7 @@ var HWWEG = (function () {
       hol: function (j) { return l[j] || null; }, setz: function (j) { if (l[j]) { i = j; } return l[i] || null; }, leere: function () { l = []; i = -1; }
     };
   }
-  return { PUNKTE: P, REST: REST, menue: menue, schluessel: schluessel, passt: passt, gruppe: gruppe, wohin: wohin, gehoert: gehoert, kurz: kurz, neuerStapel: neuerStapel };
+  return { PUNKTE: P, REST: REST, menue: menue, schluessel: schluessel, passt: passt, gruppe: gruppe, wohin: wohin, kurz: kurz, neuerStapel: neuerStapel };
 })();
 
 /* c: el, zeichen, seite, seitenTitel(s), da(), chatOffen(), chat(an), lies(s), setz(s,u), name(s,u), zeichne, zeichneChat, arbeiten(), haeufig() */
