@@ -307,7 +307,7 @@ var HWQ = (function () {
         if (i >= suchen.length) {
           /* OpenAlex wird immer gefragt. Hat Crossref gar nicht geantwortet (23.12.2026 erlebt: Crossref langsam, OpenAlex schnell),
              traegt OpenAlex die Suche allein, dann mit allen Suchworten. Frueher brach die ganze Suche ab. */
-          var worte = crGut ? [suchen[0]] : suchen.slice(0, 3), j = 0, oaGut = 0;
+          var worte = crGut ? suchen.slice(0, 2) : suchen.slice(0, 3), j = 0, oaGut = 0;
           (function naechstes() {
             if (j >= worte.length) { ende(); return; }
             openAlex(worte[j], crGut ? 6 : 8).then(function (l) { oaGut++; ausOpenAlex(l); }, function (e) { if (!fehlerText) { fehlerText = e.message; } if (!oaGut) { j = worte.length; } }).then(function () { j++; setTimeout(naechstes, 120); });

@@ -87,16 +87,23 @@ var HWG = (function () {
   G.wert = function (k, text, jetzt) { var da = {}, s = 0, n = 0; G.woerter(text).forEach(function (w) { if (da[w]) { return; } da[w] = 1; n++; s += wert(k.woerter[w], jetzt); }); return n ? s / Math.sqrt(n) : 0; };
   G.schluessel = function (q) { return String(q.doi || q.titel || "").toLowerCase().slice(0, 90); };
   G.quellText = function (q) { return (q.titel || "") + " " + (q.untertitel || "") + " " + (q.kurzfassung || "").slice(0, 500); };
+  /* Gehoert ein Treffer wirklich zum Thema? Ein Kernwort im Titel oder zwei verschiedene im Text. Datenbanken liefern sonst auch Unpassendes (23.12.2026 erlebt). */
+  var ALLG = " lern lernen learn verhalten behavior behaviour animal tier mensch kind kinder voneinander verhalt sozial social learning education einführ grundlag forsch research konzept theorie praxis faktor wirkung bedeut entwickl rolle beispiel region deutschland germany ";
+  G.passend = function (k, q) {
+    var kern = {}, m = {}, n = 0; G.woerter([(k.angaben || {}).frage || ""].concat(k.suche || []).join(" ")).forEach(function (w) { kern[w] = 1; }); if (!Object.keys(kern).length) { return true; }
+    if (G.woerter((q.titel || "") + " " + (q.untertitel || "")).some(function (w) { return kern[w] && ALLG.indexOf(" " + w + " ") < 0; })) { return true; }
+    G.woerter(G.quellText(q)).forEach(function (w) { if (kern[w] && !m[w]) { m[w] = 1; n += ALLG.indexOf(" " + w + " ") < 0 ? 1 : 0.4; } }); return n >= 2;
+  };
   /* Zwei, die am besten passen, plus eine Ueberraschung: passt noch zum Thema, bringt aber die meisten neuen Woerter mit */
   G.waehle = function (k, l, jetzt, n) {
-    n = n || 3; var jahr = new Date(jetzt).getFullYear(), kand = l.filter(function (q) { return q.titel && !k.gesehen[G.schluessel(q)]; }).map(function (q) { var t = G.quellText(q), w = {}, neu = 0, alle = 0; G.woerter(t).forEach(function (x) { if (!w[x]) { w[x] = 1; alle++; if (!k.woerter[x]) { neu++; } } }); return { q: q, w: G.wert(k, t, jetzt) + (q.kurzfassung ? 0.3 : 0) + (+q.jahr >= jahr - 3 ? 0.4 : 0) + (q.frei ? 0.2 : 0), neu: alle ? neu / alle : 0, passt: G.wert(k, t, jetzt) }; }).sort(function (a, b) { return b.w - a.w; });
+    n = n || 3; var jahr = new Date(jetzt).getFullYear(), kand = l.filter(function (q) { return q.titel && !k.gesehen[G.schluessel(q)] && G.passend(k, q); }).map(function (q) { var t = G.quellText(q), w = {}, neu = 0, alle = 0; G.woerter(t).forEach(function (x) { if (!w[x]) { w[x] = 1; alle++; if (!k.woerter[x]) { neu++; } } }); return { q: q, w: G.wert(k, t, jetzt) + (q.kurzfassung ? 0.3 : 0) + (+q.jahr >= jahr - 3 ? 0.4 : 0) + (q.frei ? 0.2 : 0), neu: alle ? neu / alle : 0, passt: G.wert(k, t, jetzt) }; }).sort(function (a, b) { return b.w - a.w; });
     var aus = kand.slice(0, Math.max(1, n - 1)), rest = kand.slice(aus.length).filter(function (x) { return x.passt > 0; }).sort(function (a, b) { return b.neu - a.neu; }); if (rest.length && aus.length < n) { rest[0].neuLand = true; aus.push(rest[0]); }
     return aus.map(function (x) { return { q: x.q, warum: x.neuLand ? "Mal etwas anderes" : grund(k, x.q, jetzt) }; });
   };
   function grund(k, q, j) { var best = "", bw = 0.4; String(q.titel || "").split(/[^A-Za-zÄÖÜäöüß]+/).forEach(function (w) { var x = G.woerter(w)[0], v = x ? wert(k.woerter[x], j) : 0; if (v > bw) { bw = v; best = w; } }); return best ? "Weil dich „" + best + "“ interessiert" : "Passt zu deinem Thema"; }
   G.tag = function (j) { var d = new Date(j); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
   /* Womit heute gesucht wird: eigene Suchworte und Unterfragen reihum, damit nicht jeden Tag dasselbe kommt */
-  G.suchworte = function (k, jetzt) { var l = (k.suche || []).filter(Boolean), o = Math.floor(jetzt / TAG), top = Object.keys(k.woerter).filter(function (w) { return wert(k.woerter[w], jetzt) > 1.5; }).sort(function (a, b) { return wert(k.woerter[b], jetzt) - wert(k.woerter[a], jetzt); }).slice(0, 3); if (top.length === 3) { l = l.concat([top.join(" ")]); } if (!l.length) { return []; } return [l[o % l.length]].concat(l.length > 1 ? [l[(o + 1) % l.length]] : []); };
+  G.suchworte = function (k, jetzt) { var l = (k.suche || []).filter(Boolean), o = Math.floor(jetzt / TAG), top = Object.keys(k.woerter).filter(function (w) { return wert(k.woerter[w], jetzt) > 1.5; }).sort(function (a, b) { return wert(k.woerter[b], jetzt) - wert(k.woerter[a], jetzt); }).slice(0, 3); if (top.length === 3) { l = l.concat([top.join(" ")]); } if (!l.length) { return []; } return [l[o % l.length]].concat(l.length > 1 ? [l[(o + (l.length > 3 ? 2 : 1)) % l.length]] : []); };
 
   /* ---------- Auftrag an die KI: Thema verstehen, nichts behaupten ---------- */
   G.themaAuftrag = function (a) {
