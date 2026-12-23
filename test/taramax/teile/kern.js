@@ -322,7 +322,7 @@ var HWN = (function () {
       "Das kann ich allein:\n• Begriffe und Regeln des Studiums erklären („Was ist ein Exposé?“)\n• einen Zeitplan rechnen („Abgabe am 15.02.“)\n• eine Gliederung mit Wortzahlen vorschlagen („Gliederung Hausarbeit 15 Seiten“)\n" +
       "• deinen Text nach festen Regeln prüfen (Text einfügen)\n• deine Fragestellung prüfen\n• dich Frage für Frage durch dein Projekt führen („Wie fange ich an?“)\n• zeigen, wie du ein Buch, einen Aufsatz oder eine Internetquelle in deiner Zitierweise angibst\n" +
       (ctx.datenbank ? "• mit Internet: Quellen per DOI oder ISBN prüfen und Literatur in der Datenbank suchen\n" : "") +
-      "\nMeine Steuerzentrale entscheidet bei jeder Frage, ob ich selbst antworte oder eine KI, Quellen oder mehrere KIs dazuhole – und lernt aus deinen 👍 und 👎.\n" +
+      "\nMeine Steuerzentrale entscheidet bei jeder Frage, ob ich selbst antworte oder eine KI, Quellen oder mehrere KIs dazuhole – und lernt aus deinen Daumen hoch und runter.\n" +
       "\nDas kann ich nicht allein: frei formulieren, ganze Texte schreiben, über Inhalte deines Fachs urteilen. " + grenzeText(),
       { knoepfe: [{ titel: "KI-Verbindungen", tun: "ki" }, { titel: "Großer Rat", tun: "rat", wert: "" }] });
   }

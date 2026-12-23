@@ -1,0 +1,11 @@
+/* TARAMAX – Offline-Gehirn, rechnet ganz im Handy: multilingual-e5-small (MIT) in klein, 118 MB, Transformers.js 4.3.2 (Apache-2.0).
+   Es verwandelt Saetze in Zahlen, die ihre Bedeutung tragen. Es schreibt selbst nichts und kann darum auch nichts erfinden. */
+const BIB = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js", ABDRUCK = "8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb";
+const MODELL = "Xenova/multilingual-e5-small", FASSUNG = "761b726dd34fb83930e26aab4e9ac3899aa1fa78";
+let kopf = null;
+const bib = async () => { const sp = await caches.open("tmtest-ohr"); let a = await sp.match(BIB); const neu = !a; if (neu) { a = await fetch(BIB); if (!a.ok) throw new Error("Bibliothek nicht erreichbar"); } const roh = await a.arrayBuffer(), h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", roh))).map((x) => x.toString(16).padStart(2, "0")).join(""); if (h !== ABDRUCK) { await sp.delete(BIB); throw new Error("Bibliothek ist verändert, wird nicht benutzt"); } if (neu) await sp.put(BIB, new Response(roh.slice(0), { headers: { "content-type": "text/javascript" } })); return import(URL.createObjectURL(new Blob([roh], { type: "text/javascript" }))); };
+const lade = (nr) => kopf = kopf || (async () => { const g = {}; let z = 0; const T = await bib();
+  try { T.env.remotePathTemplate = "{model}/resolve/" + FASSUNG + "/"; } catch (e) {}
+  return T.pipeline("feature-extraction", MODELL, { revision: FASSUNG, dtype: "q8", device: "wasm", progress_callback: (p) => { if (p.status !== "progress" || !p.total) return; g[p.file] = [p.loaded, p.total]; if (Date.now() - z < 400) return; z = Date.now(); let a = 0, b = 0; Object.values(g).forEach((x) => { a += x[0]; b += x[1]; }); postMessage({ nr, mb: Math.round(a / 1e6), von: Math.round(b / 1e6) }); } }); })().catch((e) => { kopf = null; throw e; });
+let reihe = Promise.resolve();
+onmessage = (e) => { const { nr, texte } = e.data; reihe = reihe.then(async () => { const m = await lade(nr), r = await m(texte, { pooling: "mean", normalize: true }); return new Float32Array(r.data); }).then((r) => postMessage({ nr, r }, [r.buffer]), (f) => postMessage({ nr, f: String(f && f.message || f).slice(0, 200) })); };

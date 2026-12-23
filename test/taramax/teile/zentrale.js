@@ -202,13 +202,16 @@ var HW = (function () {
     if (namen.length === 1) { return namen[0]; }
     return namen.slice(0, -1).join(sep) + last + namen[namen.length - 1];
   }
-  function satz(t) { t = (t || "").replace(/^\s+|\s+$/g, ""); return (!t || /[.?!]$/.test(t)) ? t : t + "."; }
+  function satz(t) { t = (t || "").replace(/^\s+|[\s:;,]+$/g, ""); return (!t || /[.?!]$/.test(t)) ? t : t + "."; }
   function strich(s, P) { return (P.strich && s) ? String(s).replace(/(\d)\s*[-–]\s*(\d)/g, "$1" + P.strich + "$2") : s; }
   function datum(q) { return de(q.zugriff) === "–" ? "o. D." : de(q.zugriff); }
 
   function vollbeleg(q, pid) {
     var P = PROFILE[pid], r = [], au = q.autoren || [];
     function add(t, i) { if (t) { r.push({ t: t, i: !!i }); } }
+    /* Fehlt eine Angabe, darf nichts Halbes stehen bleiben (23.12.2026: „o.J..“, „In: “ ohne Buch, „Titel. .“) */
+    function wer(l) { var n = namen(l) || q.institution || ""; return n ? n + ": " : ""; }
+    function fertig() { r.forEach(function (x) { x.t = x.t.replace(/(o\.\s?J\.)\./g, "$1"); }); return r; }
     function kur(k) { return P.kursiv.indexOf(k) !== -1; }
     var titel = satz(q.titel), unter = q.untertitel ? satz(q.untertitel) : "", jahr = q.jahr || (P.stil === "geistes" ? "o.J." : "o. J.");
     var i, hrsg;
@@ -218,32 +221,35 @@ var HW = (function () {
         return n.length >= 4 ? n.slice(0, 3).join(", ") + " u.a." : n.join(", ");
       };
       var voll = titel + (unter ? " " + unter : ""), ort = q.ort || "o.O.", aufl = q.auflage ? satz(q.auflage) + " " : "";
-      if (q.typ === "buch") { add(au.length ? namen(au) + ": " : ""); add(voll); add(" " + aufl + ort + " " + jahr + "."); }
+      if (q.typ === "buch") { add(wer(au)); add(voll); add(" " + aufl + ort + " " + jahr + "."); }
       else if (q.typ === "kapitel") {
-        add(namen(au) + ": " + voll + " In: "); hrsg = namen(q.herausgeber);
-        add(hrsg ? hrsg + " (Hrsg.): " : ""); add(satz(q.sammelband));
+        add(wer(au) + voll); hrsg = namen(q.herausgeber);
+        if (hrsg || q.sammelband) { add(" In: " + (hrsg ? hrsg + " (Hrsg.): " : "")); add(satz(q.sammelband)); }
         add(" " + aufl + ort + " " + jahr + (q.seiten ? ", S. " + q.seiten + "." : "."));
       } else if (q.typ === "zeitschrift") {
-        add(namen(au) + ": " + voll + " In: " + (q.zeitschrift || "") + ", " + jahr + (q.jahrgang ? ", " + q.jahrgang + ". Jg." : "") +
+        add(wer(au) + voll + (q.zeitschrift ? " In: " + q.zeitschrift + ", " : " ") + jahr + (q.jahrgang ? ", " + q.jahrgang + ". Jg." : "") +
           (q.heft ? ", H. " + q.heft : "") + (q.seiten ? ", S. " + q.seiten + "." : "."));
       } else {
         var kopf = namen(au) || q.institution || "";
-        add(kopf ? kopf + ": " : ""); add(titel ? voll + " " : ""); add((q.doi ? "https://doi.org/" + q.doi : (q.url || "")) + " (" + datum(q) + ").");
-        return r;
+        add(kopf ? kopf + ": " : ""); add(titel ? voll + " " : ""); add(q.doi || q.url ? (q.doi ? "https://doi.org/" + q.doi : q.url) + " (" + datum(q) + ")." : jahr + ".");
+        return fertig();
       }
       if (q.doi) { add(" https://doi.org/" + q.doi); }
-      return r;
+      return fertig();
     }
     var bibNamen = []; for (i = 0; i < au.length; i++) { bibNamen.push(mitInitialen(au[i])); }
     add((bibNamen.length ? verbinde(bibNamen, ", ", P.bibLast) : (q.institution || "o. V.")) + " (" + jahr + "). ");
     if (q.typ === "zeitschrift") {
-      add(titel + " "); add(unter ? unter + " " : ""); add(q.zeitschrift || "", kur("zeitschrift"));
-      if (q.jahrgang) { add(", "); add(String(q.jahrgang), kur("jahrgang")); add(q.heft ? "(" + q.heft + ")" : ""); }
-      add(q.seiten ? ", " + strich(q.seiten, P) : ""); add(".");
+      add(titel); add(unter ? " " + unter : ""); if (q.zeitschrift) { add(" "); add(q.zeitschrift, kur("zeitschrift")); }
+      if (q.jahrgang) { add(q.zeitschrift ? ", " : " "); add(String(q.jahrgang), kur("jahrgang")); add(q.heft ? "(" + q.heft + ")" : ""); }
+      add(q.seiten ? (q.zeitschrift || q.jahrgang ? ", " : " S. ") + strich(q.seiten, P) : ""); add(q.zeitschrift || q.jahrgang || q.seiten ? "." : "");
+    } else if (q.typ === "kapitel" && pid === "apa7-de") {      // APA 7: „In C. Kaya (Hrsg.), Buch (S. 1–9). Verlag.“, ohne Ort
+      add(titel); add(unter ? " " + unter : ""); hrsg = []; for (i = 0; i < (q.herausgeber || []).length; i++) { hrsg.push(vollerName(mitInitialen(q.herausgeber[i]))); }
+      if (hrsg.length || q.sammelband) { add(" In " + (hrsg.length ? verbinde(hrsg, ", ", P.bibLast) + " (Hrsg.)" + (q.sammelband ? ", " : "") : "")); add(String(q.sammelband || "").replace(/\.\s*$/, ""), kur("sammelband")); var kl = [q.auflage ? String(q.auflage).replace(/\.$/, "") : "", q.seiten ? "S. " + strich(q.seiten, P) : ""].filter(Boolean).join(", "); add((kl ? " (" + kl + ")" : "") + (/[?!]$/.test(q.sammelband || "") && !kl ? "" : ".")); } add(q.verlag ? " " + q.verlag + "." : "");
     } else if (q.typ === "kapitel") {
-      add(titel + " "); add(unter ? unter + " " : "");
+      add(titel); add(unter ? " " + unter : "");
       hrsg = []; for (i = 0; i < (q.herausgeber || []).length; i++) { hrsg.push(vollerName(mitInitialen(q.herausgeber[i]))); }
-      add(hrsg.length ? "In: " + verbinde(hrsg, ", ", P.bibLast) + " (Hrsg.), " : "In: ");
+      if (hrsg.length || q.sammelband) { add(hrsg.length ? " In: " + verbinde(hrsg, ", ", P.bibLast) + " (Hrsg.)" + (q.sammelband ? ", " : ".") : " In: "); }
       add(satz(q.sammelband), kur("sammelband")); add(q.seiten ? " (" + strich(q.seiten, P) + ")." : "");
       add(q.auflage ? " " + satz(q.auflage) : "");
       add(q.ort && q.verlag ? " " + q.ort + ": " + q.verlag + "." : (q.verlag ? " " + q.verlag + "." : ""));
@@ -261,7 +267,7 @@ var HW = (function () {
     for (i = 0; i < au.length; i++) { nn.push(nachname(au[i])); }
     if (P.modus === "fussnote") {
       var name = nn.length ? (nn.length >= P.etAlAb ? nn[0] + " " + P.etAl : nn.join("/")) : (q.institution || q.titel || "o.A.");
-      return (paraphrase ? "Vgl. " : "") + name + " " + jahr + (seite ? ", S. " + seite : "") + ".";
+      return ((paraphrase ? "Vgl. " : "") + name + " " + jahr + (seite ? ", S. " + seite : "") + ".").replace(/(o\.\s?J\.)\.$/, "$1");
     }
     var lab = nn.length ? (nn.length >= P.etAlAb ? nn[0] + " " + P.etAl : verbinde(nn, ", ", " & ")) : (q.institution || "o. V.");
     return "(" + (paraphrase ? P.vgl : "") + lab + P.jahrTrenner + jahr + (seite ? P.seiteTrenner + strich(seite, P) : "") + ")";
