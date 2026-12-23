@@ -436,3 +436,13 @@ body.in-arbeit #kopf{display:none}
 details.q-treffer>summary{list-style:none;cursor:pointer}details.q-treffer>summary::-webkit-details-marker{display:none}
 details.q-treffer:not([open]) .q-fuss a,.quelle .q-fuss:not(.auf) a{display:none}
 .quelle .q-fuss{cursor:pointer}
+/* ---- v27: Bedienung wie in einer Chat-App: drei Striche oben links, Schreibfeld unten, Projekte in der Seitenleiste ---- */
+.w-menue{width:46px;padding:0;justify-content:center}.w-menue svg{margin:0}
+.start-feld.pille{position:fixed;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);width:calc(100% - 24px);max-width:760px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;display:flex;align-items:flex-end;padding:7px 8px;border-radius:30px;z-index:6}
+.start-feld.pille textarea{flex:1;min-width:0;width:auto;min-height:44px;height:44px;padding:10px 4px;font-size:17px}
+.start-feld.pille .feld-rund{margin:0}.start-feld.pille .start-senden{width:44px;padding:0;border-radius:50%}.start-feld.pille .start-senden svg{margin:0}
+body.auf-start main{padding-bottom:110px}.start-bsp{text-align:center;margin-top:10px}
+.m-titel-klein{font-size:.85rem;opacity:.6;margin:14px 6px 4px}.m-leer{margin:4px 6px}
+#menue{display:flex;flex-direction:column}#menue>*{flex:none}.wachse-hoch{flex:1 1 auto!important;min-height:16px}
+.m-fuss{display:flex;align-items:center;padding:10px 2px 0;position:sticky;bottom:0;background:var(--blatt)}
+.m-chat{display:flex;align-items:center;height:48px;min-height:48px;border-radius:24px;padding:0 20px 0 16px;background:var(--marker);color:var(--auf-marker,#111);font-weight:700}.m-chat svg{margin-right:8px}

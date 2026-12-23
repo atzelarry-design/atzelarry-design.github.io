@@ -32,6 +32,12 @@ var HWSTU = (function () {
     return l;
   }
 
+  /* Die Seitenleiste: angefangene Projekte und Grundeinstellungen. Mehr nicht. */
+  function leiste(o) {
+    var a = o.arbeiten || [];
+    return [{ t: "Angefangene Projekte", b: "projekte", offen: true, k: a.slice(0, 12).map(function (x) { return { t: kurz(x.titel, 60), s: x.art || "", z: "werkstatt", u: { id: x.id } }; }).reverse().concat([{ t: "Neues Projekt", sag: "Ich möchte einen Text schreiben" }]) },
+      { t: "Grundeinstellungen", b: "person", offen: !a.length, k: [{ t: "Über dich", s: "Name, Fach, Semester, Farbe", z: "ich" }, { t: "Uni und Vorgaben", s: "Regeln für deine Arbeiten", z: "uni" }, { t: "Daten sichern", z: "mitnehmen" }, { t: "KI", z: "ki" }] }];
+  }
   /* Uni-Wörter: Erst wenn jemand so ein Wort schreibt, fragt TARAMAX einmal nach dem Studium. */
   function uniWort(t) { return /(^|[^a-zäöüß])(hausarbeit|seminararbeit|bachelor\w*|master\w*|abschlussarbeit|doktorarbeit|dissertation|expos[eé]|studium|studiere\w*|studier|semester|uni|universität|hochschule|fachhochschule|dozent\w*|professor\w*|modul|vorlesung)([^a-zäöüß]|$)/i.test(String(t || "")); }
   function schulWort(t) { return /(^|[^a-zäöüß])(schule|schüler\w*|klasse|klassenarbeit|lehrer\w*|gymnasium|realschule|gesamtschule|hauptschule|berufsschule|facharbeit|gfs|abi|abitur)([^a-zäöüß]|$)/i.test(String(t || "")); }
@@ -53,6 +59,6 @@ var HWSTU = (function () {
   /* Welche Art Arbeit steckt in einem Satz? Für die Schule gibt es keine Uni-Wörter zur Auswahl. */
   function typAus(t) { t = String(t || "").toLowerCase(); return /referat|vortrag|präsentation/.test(t) ? "referat" : /bachelor/.test(t) ? "bachelorarbeit" : /master/.test(t) ? "masterarbeit" : /doktor|dissertation/.test(t) ? "dissertation" : /expos[eé]/.test(t) ? "expose" : /hausarbeit|seminararbeit|facharbeit|aufsatz/.test(t) ? "hausarbeit" : ""; }
   function typen(alle, schule) { return schule ? [["referat", "Referat"], ["hausarbeit", "Facharbeit oder Aufsatz"], ["forschung", "Eigenes Projekt"]] : alle; }
-  return { GRENZE: GRENZE, start: start, mehr: mehr, uniWort: uniWort, schulWort: schulWort, schulSatz: schulSatz, studium: studium, typAus: typAus, typen: typen, kurz: kurz };
+  return { GRENZE: GRENZE, start: start, mehr: mehr, leiste: leiste, uniWort: uniWort, schulWort: schulWort, schulSatz: schulSatz, studium: studium, typAus: typAus, typen: typen, kurz: kurz };
 })();
 if (typeof module !== "undefined") { module.exports = HWSTU; }

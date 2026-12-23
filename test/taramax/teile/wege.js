@@ -80,10 +80,12 @@ function HWWEG_UI(c) {
   /* Oben steht nur, was man zum Zurückfinden braucht: ein Pfeil zurück und das Haus. Auf der Startseite gar nichts. */
   function leisteTeile(chat) {
     var o = c.da() ? hier() : null, j = ST.vorher(), v = ST.hol(j), l = [];
-    if (o && o.s === "start" && !o.chat) { return [el("span", { "class": "wachse w-mitte" }, [el("span", { "class": "marke", text: "TARAMAX" })])]; }
+    l.push(el("button", { type: "button", "class": "w-menue", "aria-label": "Menü öffnen", klick: menueAuf }, [zeichen("liste", 22)]));
+    var neuK = el("button", { type: "button", "class": "rund w-neu", "aria-label": "Neues Gespräch", title: "Neues Gespräch", klick: function () { c.neuChat(); } }, [zeichen("stift", 20)]);
+    if (o && o.s === "start" && !o.chat) { l.push(el("span", { "class": "wachse w-mitte" }, [el("span", { "class": "marke", text: "TARAMAX" })])); l.push(neuK); return l; }
     var ziel = v ? v.name : "Startseite", heim = !v || (v.s === "start" && !v.chat);
     l.push(el("button", { type: "button", "class": "w-zurueck", id: chat ? "chat-zu" : "zurueck", "aria-label": "Zurück zu " + ziel, klick: zurueck }, [zeichen("zurueck", 22), el("span", { "class": "w-ziel" }, [el("span", { "class": "w-klein", text: "Zurück zu" }), el("span", { "class": "w-name", text: ziel })])]));
-    l.push(el("span", { "class": "wachse" })); if (!heim) { l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); } return l;
+    l.push(el("span", { "class": "wachse" })); if (chat) { l.push(neuK); } if (!heim) { l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); } return l;
   }
   function fuelle(e, l) { while (e.firstChild) { e.removeChild(e.firstChild); } l.forEach(function (x) { if (x) { e.appendChild(x); } }); }
   function leiste() {
@@ -98,8 +100,8 @@ function HWWEG_UI(c) {
 
   /* ---------- Seitenleiste ---------- */
   function punkt(p, o) {
-    var an = W.passt(p, o);
-    return el("button", { type: "button", "class": "m-punkt" + (an ? " an" : ""), "aria-current": an ? "page" : null, klick: function () { if (an && !c.name(o.s, o.u)) { menueZu(); return; } if (p.chat) { menueZu(); c.chat(true); c.zeichneChat(); return; } if (p.nr && c.arbeitDa && c.arbeitDa(p.nr)) { menueZu(); return; } geh(p.z, p.u); } },
+    var an = p.u && p.u.id !== undefined ? !o.chat && o.s === p.z && (o.u || {}).id === p.u.id : W.passt(p, o);
+    return el("button", { type: "button", "class": "m-punkt" + (an ? " an" : ""), "aria-current": an ? "page" : null, klick: function () { if (an && !c.name(o.s, o.u)) { menueZu(); return; } if (p.sag) { menueZu(); c.sag(p.sag); return; } if (p.chat) { menueZu(); c.chat(true); c.zeichneChat(); return; } if (p.nr && c.arbeitDa && c.arbeitDa(p.nr)) { menueZu(); return; } geh(p.z, p.u); } },
       [p.b ? zeichen(p.b, 22) : null, el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: p.t }), p.s ? el("span", { "class": "block m-satz", text: p.s }) : null]), an ? el("span", { "class": "m-hier", text: "Hier" }) : null]);
   }
   /* Zurück-Taste (Android) und Esc (PC) schließen zuerst, was obendrauf liegt. Ohne CloseWatcher räumt popstate auf. */
@@ -111,13 +113,14 @@ function HWWEG_UI(c) {
   /* „Mehr“: nur Regale, in denen etwas steht, und die Einstellungen. */
   function menueAuf() {
     menueZu(); zuvor = document.activeElement; var o = hier(), M = c.mehr();
-    var innen = [el("div", { "class": "m-kopf" }, [el("span", { "class": "marke wachse", text: "Mehr" }), el("button", { type: "button", "class": "rund", id: "menue-zu", "aria-label": "Schließen", text: "✕", klick: menueZu })])];
-    M.forEach(function (m) {
-      if (!m.k) { innen.push(punkt(m, o)); return; }
-      if (m.auf) { m.k.forEach(function (p) { innen.push(punkt(p, o)); }); return; }
-      var auf = offen[m.t] || m.k.some(function (p) { return W.passt(p, o); }), d = el("details", { "class": "m-gruppe" }, [el("summary", {}, [zeichen(m.b, 22), el("span", { "class": "wachse", text: m.t }), el("span", { "class": "m-pfeil" }, [zeichen("weiter", 18)])]), el("div", { "class": "m-kinder" }, m.k.map(function (p) { return punkt(p, o); }))]);
-      if (auf) { d.setAttribute("open", "open"); } d.addEventListener("toggle", function () { offen[m.t] = d.open; }); innen.push(d);
-    });
+    var innen = [el("div", { "class": "m-kopf" }, [el("span", { "class": "marke wachse", text: "TARAMAX" }), el("button", { type: "button", "class": "rund", id: "menue-zu", "aria-label": "Schließen", text: "✕", klick: menueZu })])];
+    var pr = M[0], ein = M[1], d = el("details", { "class": "m-gruppe", id: "m-einst" }, [el("summary", {}, [zeichen("person", 22), el("span", { "class": "wachse", text: ein.t }), el("span", { "class": "m-pfeil" }, [zeichen("weiter", 18)])]), el("div", { "class": "m-kinder" }, ein.k.map(function (p) { return punkt(p, o); }))]);
+    if (offen[ein.t] || ein.k.some(function (p) { return W.passt(p, o); })) { d.setAttribute("open", "open"); } d.addEventListener("toggle", function () { offen[ein.t] = d.open; });
+    innen.push(el("p", { "class": "m-titel-klein", text: "Projekte" }));
+    pr.k.slice().reverse().forEach(function (p, i) { if (i === 0) { p.b = "plus"; } innen.push(punkt(p, o)); });
+    if (pr.k.length === 1) { innen.push(el("p", { "class": "leise klein-text m-leer", text: "Noch kein Projekt. Schreib einfach los, zum Beispiel: Hausarbeit über Bienen." })); }
+    innen.push(el("div", { "class": "wachse-hoch" }), d);
+    innen.push(el("div", { "class": "m-fuss" }, [el("button", { type: "button", "class": "rund", id: "m-rad", "aria-label": "Grundeinstellungen", title: "Grundeinstellungen", klick: function () { d.open = !d.open; if (d.open && d.scrollIntoView) { d.scrollIntoView(false); } } }, [zeichen("einstellungen", 22)]), el("span", { "class": "wachse" }), el("button", { type: "button", "class": "m-chat", id: "m-chat", klick: function () { menueZu(); c.neuChat(); } }, [zeichen("stift", 20), el("span", { text: "Chat" })])]));
     var blatt = el("nav", { id: "menue", "aria-label": "Menü" }, innen), h = el("div", { id: "menue-huelle", klick: function (e) { if (e.target === h) { menueZu(); } } }, [blatt]);
     var ins = c.installieren(); if (ins) { blatt.appendChild(el("button", { type: "button", "class": "m-punkt m-installieren", klick: function () { menueZu(); ins(); } }, [zeichen("mitnehmen", 22), el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: "Als App installieren" })])])); }
     document.body.appendChild(h); horche("menue", menueZu); ["app", "chat-blatt"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.setAttribute("inert", ""); } }); document.documentElement.style.overflow = "hidden";
