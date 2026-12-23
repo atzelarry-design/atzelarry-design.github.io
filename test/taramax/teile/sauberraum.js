@@ -71,7 +71,7 @@ function HWC_UI(c, LR, UR) {
   }
   function punkte(d, s) {
     V.laeuft = "Die KI liest das Stück …"; sag(""); c.zeichne(true); var a = D().arbeiten[0];
-    LR.kiText(HWC.leseAuftrag(s.t, a ? a.frage || a.idee : ""), { onStatus: function (t) { c.setzeLive("sa-live", t); } }).then(function (r) { V.laeuft = ""; var g = HWL.kartenPruefen(HWL.json(r.text) || [], s.t).gut.filter(function (x) { return !HWC.kartePruefen(x.a, s.t).zuNah; }); g.forEach(function (x) { karte(d, "gedanke", x.f + ": " + x.a, s.s, r.von); }); sag(g.length ? zahl(g.length, "Punkt", "Punkte") + " gemerkt, jeder mit Fundstelle geprüft. Mach eigene Sätze daraus." : "Es kam nichts Sicheres. Schreib es selbst auf."); c.zeichne(true); }, function (e) { V.laeuft = ""; sag(c.fehlerText(e), true); c.zeichne(true); });
+    LR.kiText(HWC.leseAuftrag(s.t, a ? a.frage || a.idee : ""), { gehirn: "G12", onStatus: function (t) { c.setzeLive("sa-live", t); } }).then(function (r) { V.laeuft = ""; var g = HWL.kartenPruefen(HWL.json(r.text) || [], s.t).gut.filter(function (x) { return !HWC.kartePruefen(x.a, s.t).zuNah; }); g.forEach(function (x) { karte(d, "gedanke", x.f + ": " + x.a, s.s, r.von); }); sag(g.length ? zahl(g.length, "Punkt", "Punkte") + " gemerkt, jeder mit Fundstelle geprüft. Mach eigene Sätze daraus." : "Es kam nichts Sicheres. Schreib es selbst auf."); c.zeichne(true); }, function (e) { V.laeuft = ""; sag(c.fehlerText(e), true); c.zeichne(true); });
   }
 
   /* ---------- Karten ---------- */

@@ -335,6 +335,10 @@
     return [el("div", { "class": "splash" }, [geschenkBild(), el("h1", { "class": "geschenk-titel", id: "a-h", tabindex: "-1", text: A.auf ? "Frohe Weihnachten!" : "Für dich" }), el("p", { "class": "splash-satz", text: A.auf ? "Das ist TARAMAX. Es lernt mit dir, kennt deine Uni und hilft dir vom ersten Gedanken bis zur Abgabe." : "Tippe auf das Geschenk." })]),
       el("div", { "class": "anf-unten" }, [A.auf ? el("button", { type: "button", "class": "haupt breit", id: "a-los", text: "Einrichten, dauert eine Minute", klick: function () { A.ausgepackt = true; A.schritt = driveMoeglich() ? -1 : 0; zeichne(); fokus("a-h"); } }) : el("button", { type: "button", "class": "haupt breit", id: "a-auf", text: "Auspacken", klick: function () { A.auf = true; zeichne(); } })])];
   }
+  /* Noten je Gehirn (Daumen hoch und runter), nur auf diesem Geraet */
+  var GEHIRN_KEY = "tmtest.gehirne";
+  function gehirnStand() { try { return JSON.parse(localStorage.getItem(GEHIRN_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function gehirnNote(nr, gut) { if (!nr || typeof HWX === "undefined") { return; } try { localStorage.setItem(GEHIRN_KEY, JSON.stringify(HWX.note(gehirnStand(), nr, gut))); } catch (e) {} }
   var ANF_KEY = "tmtest.anfang" + (WM.variante ? "." + WM.variante : "");
   function anfangHalten() { try { var fr = {}, k; for (k in (A.frei || {})) { if (A.frei[k] !== "laeuft") { fr[k] = A.frei[k]; } } localStorage.setItem(ANF_KEY, JSON.stringify({ t: Date.now(), schritt: A.schritt, ausgepackt: !!A.ausgepackt, browser: !!A.browser, d: A.d, frei: fr })); } catch (e) {} }
   function anfangHolen() {
@@ -911,6 +915,8 @@
         "Stelle immer genau EINE offene Frage, die an ihre letzte Antwort anknüpft. Bewerte nicht. Schreibe keine Texte für sie, schlage keine fertige Fragestellung vor und nenne keine Quellen. Antworte in höchstens drei kurzen Sätzen.";
     }
     if (F.thema !== "brainstorm") { sys += STEUER_KI; }
+    var gx = F.thema !== "brainstorm" && typeof HWX !== "undefined" ? HWX.waehle(text) : "";
+    if (gx && v.kontext - sys.length - text.length > 3200) { sys += "\n\n" + HWX.vorspann(gx, 650, "schritte") + HWX.nachhilfe(gx, gehirnStand()); }
     var frei = v.kontext - sys.length - text.length - 1200, i;
     if (opts.treffer) {
       var block = HWQ.trefferBlock(opts.treffer, Math.max(800, Math.floor(frei * 0.7)));
@@ -1650,7 +1656,7 @@
     // 3 „mit Belegen“, „frag mehrere KIs“, „gruendlich“: Antwortart fuer diese eine Frage
     var zs = HWS.zusatz(text); if (zs && !F.zwang && HWK.kandidaten().length) { F.zwang = zs; }
     F.verlauf.push({ role: "user", content: text });
-    var antwort = { role: "assistant", content: "", meta: {} }; F.verlauf.push(antwort);
+    var antwort = { role: "assistant", content: "", meta: { gehirn: typeof HWX !== "undefined" ? HWX.waehle(text) : "" } }; F.verlauf.push(antwort);
     F.laeuft = true; F.status = ""; F.stopp = typeof AbortController !== "undefined" ? new AbortController() : null;
     zeichne(true);
     function live(t) { antwort.content = t; setzeLive("f-live", t || "…"); }
@@ -1984,9 +1990,9 @@
       else {
         var wer = meta.weg === "kern" ? "kern" : (meta.kiId || "kern");
         reihe.push(el("button", { type: "button", "class": "klein daumen", "aria-label": "Hilfreich" }, [zeichen("daumen", 20)]));
-        reihe[reihe.length - 1].addEventListener("click", function () { HWS.bewerte(st.aufgabe, wer, true); if (meta.schwarm && SW.obj) { try { SW.obj.feedback(meta.schwarm.id, true); } catch (e) {} } if (meta.schmiede) { HWS.geschmackLernen(meta.sieger, true, m.content); } meta.bewertet = "gut"; zeichneChat(); });
+        reihe[reihe.length - 1].addEventListener("click", function () { gehirnNote(meta.gehirn, true); HWS.bewerte(st.aufgabe, wer, true); if (meta.schwarm && SW.obj) { try { SW.obj.feedback(meta.schwarm.id, true); } catch (e) {} } if (meta.schmiede) { HWS.geschmackLernen(meta.sieger, true, m.content); } meta.bewertet = "gut"; zeichneChat(); });
         reihe.push(el("button", { type: "button", "class": "klein daumen", "aria-label": "Nicht hilfreich" }, [zeichen("runter", 20)]));
-        reihe[reihe.length - 1].addEventListener("click", function () { HWS.bewerte(st.aufgabe, wer, false); if (meta.schwarm && SW.obj) { try { SW.obj.feedback(meta.schwarm.id, false); } catch (e) {} } if (meta.schmiede) { HWS.geschmackLernen(meta.sieger, false, m.content); } meta.bewertet = "schlecht"; zeichneChat(); });
+        reihe[reihe.length - 1].addEventListener("click", function () { gehirnNote(meta.gehirn, false); HWS.bewerte(st.aufgabe, wer, false); if (meta.schwarm && SW.obj) { try { SW.obj.feedback(meta.schwarm.id, false); } catch (e) {} } if (meta.schmiede) { HWS.geschmackLernen(meta.sieger, false, m.content); } meta.bewertet = "schlecht"; zeichneChat(); });
       }
       if (meta.weg === "kern" && (st.aufgabe === "wissen" || st.aufgabe === "frei") && meta.frage && HWK.kandidaten().length && !F.laeuft) {
         reihe.push(knopf("Genauer erklären", function () { HWS.mehrGewuenscht(st.aufgabe); F.zwang = "schnell"; sende(meta.frage); }, "klein"));
@@ -2859,6 +2865,7 @@
   CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
   CK.werkzeug = function (id) { WE.id = id; }; CK.wartetNicht = function (a) { if (F.warte && F.warte.tat && F.warte.tat.ablauf === a) { F.warte = null; } };
   CK.geh = function (z) { schliesseChat(); if (seite() === z) { zeichne(); } else { location.hash = "#" + z; } }; CK.zeitplan = function (frist) { WZ.reiter = "zeitplan"; WZ.frist = frist; WZ.plan = true; }; CK.nein = function (a) { if (a.tat) { tatUrteil(a.tat, false); } };
+  CK.gehirnStand = gehirnStand;
   var AB = HWO_UI(CK, LR, UR, SR, PK);
 
   // ------------------------------------------------------------ Start

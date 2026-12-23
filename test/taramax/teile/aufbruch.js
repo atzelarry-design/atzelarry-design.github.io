@@ -57,7 +57,7 @@ function HWG_UI(c, LR, UR) {
     kriterien: function () { sag("Sucht, worauf Prüfende dort achten …"); return HWB.kriterien(p().hochschule, p().studiengang, p().fakultaet).then(function (l) { p().kriterien = l; return l.length ? zahl(l.length, "Punkt", "Punkte") + " gefunden" : ""; }); },
     thema: function (k) {
       var a = k.angaben, ohne = function () { k.suche = [HWQ.suchbegriffe(a.frage) || a.frage]; }; function sagT(t) { if (R.jetzt === "thema") { sag(t); } } if (!LR.kiDa()) { ohne(); return "Suchwörter gebildet, ohne KI"; } sagT("Versteht dein Thema …");
-      return LR.kiText(HWG.themaAuftrag({ vorhaben: name(a.vorhaben), fach: p().studiengang, abschluss: p().abschluss, frage: a.frage, meinung: a.meinung }), { onStatus: sagT }).then(function (r) {
+      return LR.kiText(HWG.themaAuftrag({ vorhaben: name(a.vorhaben), fach: p().studiengang, abschluss: p().abschluss, frage: a.frage, meinung: a.meinung }), { onStatus: sagT, gehirn: "G5" }).then(function (r) {
         var t = HWG.themaLesen(r.text); if (!t) { ohne(); return "Suchwörter gebildet"; } k.suche = t.suche.length ? t.suche : [a.frage]; k.unterfragen = t.unterfragen;
         if (t.unterfragen.length) { fund({ art: "unterfragen", name: "Meinst du das so?", liste: t.unterfragen, von: r.von }); } if (t.rueckfrage) { fund({ art: "rueckfrage", name: t.rueckfrage, von: r.von }); } if (t.groesse !== "passt" && t.tipp) { fund({ art: "tipp", name: "Dein Thema ist vielleicht " + t.groesse, zeig: t.tipp, von: r.von }); } return "verstanden, " + zahl(t.unterfragen.length, "Teilfrage", "Teilfragen");
       }, function () { ohne(); return "Suchwörter gebildet, die KI hat gerade nicht geantwortet"; });
