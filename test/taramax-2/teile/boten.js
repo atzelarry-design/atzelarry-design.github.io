@@ -67,6 +67,14 @@ var HWB = (function () {
       return B.kopf(m[1]).then(function (k) { return k.titel && k.text.length > 200 ? fund(k.titel, m[1], k.text) : fund(x.t, x.u, x.x); }, function () { return fund(x.t, x.u, x.x); });
     });
   };
+  /* Darf ein gefundener Leitfaden OHNE Rueckfrage gelten? Nur wenn das Fach im Titel oder in der Adresse steht (nicht bloss im Namen der Hochschule,
+     „Hochschule fuer angewandte Wissenschaft und Kunst“ ist kein Kunst-Leitfaden) und der Abschluss nicht widerspricht. Sonst entscheidet die Person. */
+  B.sicherMeiner = function (x, fach, abschluss) {
+    var fw = fachWorte(fach), t = um(ohneSeite(x.name || x.t || "") + " " + String(x.url || x.u || "").replace(/^https?:\/\/[^\/]+/, "")).replace(/(hochschule|universitaet|akademie) (fuer|der) [a-z ,\-]*?(wissenschaft(en)?|kunst|kuenste|technik|wirtschaft|musik|gestaltung)( und (kunst|kuenste|technik|wirtschaft|gestaltung|design|medien|musik))?/g, " ");
+    if (!fw.length || !fw.some(function (w) { return t.indexOf(w) >= 0; })) { return false; }
+    var ab = um(ohneAbschluss(abschluss) || ""); if (/bachelor/.test(ab) && /master/.test(t) && !/bachelor/.test(t)) { return false; } if (/master/.test(ab) && /bachelor/.test(t) && !/master/.test(t)) { return false; }
+    return true;
+  };
   /* Die Stellen einer langen Seite, die zur Frage passen (damit auch kleine KIs sie lesen koennen) */
   B.stellen = function (text, frage, n) {
     var w = um(String(frage || "")).split(/[^a-z0-9]+/).filter(function (x) { return x.length > 4; }).map(function (x) { return x.slice(0, 7); }), z = String(text || "").split(/\n+/), p = z.map(function (s) { var t = um(s), k = 0; w.forEach(function (x) { if (t.indexOf(x) >= 0) { k++; } }); return k; }), nimm = {}, lang = 0, i, j, ord = z.map(function (s, i) { return i; }).sort(function (a, b) { return p[b] - p[a] || a - b; });

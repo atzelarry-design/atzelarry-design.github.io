@@ -79,9 +79,9 @@ function HWO_UI(c, LR, UR, SR, PK) {
       if (!hs) { a.sag(1, "Ohne Hochschule übersprungen"); return null; }
       if (p.leitfaden && p.regeln && p.regeln.length) { E.vorgaben = p.regeln.length; a.sag(1, "Deine Vorgaben habe ich schon"); return null; }
       return HWB.leitfaden(hs, fach, p.fakultaet, function (t) { a.sag(1, t); }).then(function (f) {
-        var gut = f.filter(function (x) { return x.fachPasst; })[0];
+        var gut = f.filter(function (x) { return x.fachPasst && HWB.sicherMeiner(x, fach, p.abschluss); })[0];          // nur was sicher zum eigenen Fach und Abschluss gehört, gilt ohne Rückfrage
         if (gut) { UR.uebernehmen(gut, "suche", true); E.vorgaben = gut.regeln.length; E.leitfaden = gut.name; a.sag(1, mehrzahl(gut.regeln.length, "Vorgabe", "Vorgaben") + " gefunden"); return null; }
-        if (f.length) { E.andere = true; UR.merkeFunde(f); a.sag(1, "Nur Vorgaben aus einem anderen Bereich gefunden"); } else { a.sag(1, "Keinen Leitfaden gefunden"); }
+        if (f.length) { E.andere = true; UR.merkeFunde(f); a.sag(1, "Vorgaben gefunden, aber nicht sicher für dein Fach"); } else { a.sag(1, "Keinen Leitfaden gefunden"); }
         return null;
       }, function (e) { halt(e); a.sag(1, "Die Suche war gerade nicht erreichbar"); });
     }).then(function () {
@@ -100,7 +100,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
       else if (hs) { z.push("Wie dort bewertet wird, steht nicht offen im Netz. Hast du ein Merkblatt oder die Aufgabe? Gib sie mir beim Vorab-Gutachten, dann lese ich deine Arbeit mit den Augen deiner Prüfenden."); }
       if (E.vorgaben && E.leitfaden) { z.push("Vorgaben: " + mehrzahl(E.vorgaben, "Vorgabe", "Vorgaben") + " aus „" + kurz(E.leitfaden, 70) + "“. Schau kurz drüber, ob das dein Leitfaden ist."); kn.push({ tun: "geh", titel: "Vorgaben ansehen", wert: { z: "uni" } }); }
       else if (E.vorgaben) { z.push("Deine Vorgaben (" + E.vorgaben + ") bleiben, wie sie sind."); }
-      else if (E.andere) { z.push("Für dein Fach habe ich keinen Leitfaden gefunden, nur einen aus einem anderen Bereich deiner Hochschule. Den nehme ich nicht von selbst. Bis dahin zitiere ich so, wie es in deinem Fach üblich ist."); kn.push({ tun: "geh", titel: "Fund ansehen", wert: { z: "uni" } }); }
+      else if (E.andere) { z.push("Ich habe bei deiner Hochschule Vorgaben gefunden, bin aber nicht sicher, ob sie für dein Fach und deinen Abschluss gelten. Darum nehme ich sie nicht von selbst. Schau sie dir an und entscheide. Bis dahin zitiere ich so, wie es in deinem Fach üblich ist."); kn.push({ tun: "geh", titel: "Fund ansehen", wert: { z: "uni" } }); }
       else if (hs) { z.push("Einen Leitfaden deiner Hochschule habe ich nicht gefunden. Oft liegt er hinter dem Uni-Login. Bis dahin zitiere ich so, wie es in deinem Fach üblich ist. Hast du ihn als Datei? Dann gib ihn mir."); kn.push({ tun: "geh", titel: "Leitfaden hochladen", wert: { z: "uni" } }); }
       if (fach && !da) { z.push("Das Grundwissen für " + fach + " lade ich jetzt noch herunter. Das dauert ein paar Minuten. Du kannst schon weitermachen."); }
       if (E.seite && ss && ss.ja === null) { z.push("Auf den Seiten deiner Hochschule habe ich das gefunden: „" + ss.titel + "“ (" + ss.host + "). Ist das dein Studiengang?"); kn.unshift({ tun: "frage", titel: "Nein, das ist er nicht", wert: "Nein, das ist nicht mein Studiengang" }); kn.unshift({ tun: "frage", titel: "Ja, das ist er", wert: "Ja, das ist mein Studiengang" }); }
