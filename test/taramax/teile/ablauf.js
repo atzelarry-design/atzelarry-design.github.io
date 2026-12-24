@@ -149,6 +149,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
   O.starte = function (a, wieder) {
     var t = T[a.art]; if (a.stand === "laeuft") { return; } if (laeuft && laeuft.stand === "laeuft") { c.hinweis("Eine Sache läuft gerade noch. Danach geht es weiter."); return; }
     if (t.datum ? !a.frist : a.thema.length < (t.lang ? 60 : 3)) { a.offen = true; a.fehler = t.datum ? "Such zuerst einen Tag aus." : t.lang ? "Füg zuerst einen Text ein, mindestens einen Absatz." : "Schreib zuerst, worum es geht."; c.zeichneChat(); return; }
+    if (a.art === "recherche" && c.orga && c.orga(a.thema)) { a.stand = "plan"; a.fehler = "Dazu suche ich nicht in Fach-Datenbanken. Lies die Antwort darunter."; vergiss(); c.zeichneChat(); return; }
     if (!wieder) { a.versuch = 0; } a.nochmal = a.neuStart = a.gefroren = a.spaeter = false; a.weg = !!(DOK && DOK.hidden); merke(a);
     c.wartetNicht(a); laeuft = a; wach(true); HWWACH.an("TARAMAX arbeitet", tonText(a)); a.stand = "laeuft"; a.offen = false; a.fehler = ""; a.i = 0; a.live = []; a.stopp = typeof AbortController !== "undefined" ? new AbortController() : null;
     a.sag = function (i, text) { if (a.stand !== "laeuft") { return; } var neu = i > a.i; a.i = Math.max(a.i, i); if (text) { a.live[i] = text; } if (neu) { HWWACH.sag("TARAMAX arbeitet", t.schritte()[i]); c.zeichneChat(); } else { c.setzeLive("ab-" + a.zeit + "-" + i, a.live[i] || t.schritte()[i]); } }; c.zeichneChat();

@@ -44,6 +44,11 @@ var HWLENK = (function () {
     for (i = 0; i < TEXT.length; i++) { if (TEXT[i][1].test(n)) { return { tun: "text", was: TEXT[i][0], bitte: BITTE[TEXT[i][0]] }; } }
     return null;
   }
-  return { lies: lies, norm: norm, auftrag: auftrag };
+  /* Fragen, die nur die eigene Hochschule beantwortet (Zulassung, Fristen, Ordnungen). Dazu steht in Fach-Datenbanken nichts.
+     Am echten Fall gemerkt (24.12.2026): „Studienvoraussetzungen“ ging in die Literatursuche und brachte Unsinn. */
+  var ORGA = /voraussetzung|zulassung|zugangs|bewerb|einschreib|immatrikul| nc |numerus|mappe|eignungspruf|aufnahmepruf|prufungsordnung|studienordnung|modulhandbuch|modulplan|pflichtmodul|wahlmodul|semesterbeitrag|studiengebuhr|ruckmeld|regelstudienzeit| ects |credit|leistungspunkt|stundenplan|vorlesungsverzeichnis|pflichtpraktik|anmeldefrist|bewerbungsfrist|abgabefrist|studienberatung|prufungsamt|bafog|studienverlauf|welche (kurse|module|facher|seminare)/;
+  var EIGEN = / (mein|meine|meinem|meinen|meiner|meines|ich|mich|mir|wir|unser\w*) | studi| hochschul| uni | universitat| semester | bachelor| master| fh | hawk /;
+  function orga(text) { var n = norm(text); return n.length < 400 && ORGA.test(n) && EIGEN.test(n); }
+  return { lies: lies, norm: norm, auftrag: auftrag, orga: orga };
 })();
 if (typeof module !== "undefined") { module.exports = HWLENK; }

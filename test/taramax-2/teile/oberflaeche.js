@@ -264,20 +264,21 @@
   /* Ohne Vorab-Befragung: eine leere Zentrale, die kostenlose KI ist an. Wer da schreibt, lernt TARAMAX beim Benutzen. */
   function zeigeAnmeldung() {
     function los() {
-      var n = wert("a2-name"), hs = wert("a2-uni"), fach = wert("a2-fach"), sem = wert("a2-semester"); if (!n) { A.fehler = "Schreib bitte deinen Namen."; zeichne(true); fokus("a2-name"); return; }
-      A.fehler = ""; stillStart({ name: n.slice(0, 80), hochschule: hs.slice(0, 120), studiengang: fach.slice(0, 120), semester: sem.slice(0, 20) }); zeichne();
+      var n = wert("a2-name"), hs = wert("a2-uni"), fach = wert("a2-fach"), sem = wert("a2-semester"), ab = wert("a2-abschluss"); if (!n) { A.fehler = "Schreib bitte deinen Namen."; zeichne(true); fokus("a2-name"); return; }
+      A.fehler = ""; stillStart({ name: n.slice(0, 80), hochschule: hs.slice(0, 120), studiengang: fach.slice(0, 120), semester: sem.slice(0, 20), abschluss: ab === "offen" ? "" : ab.slice(0, 40) }); zeichne();
     }
-    var k = el("div", { "class": "anf-inhalt", id: "anmeldung" }, [el("h1", { id: "a-h", tabindex: "-1", text: "Willkommen bei TARAMAX" }), el("p", { "class": "leise", text: "Vier kurze Angaben, dann geht es los. Ändern kannst du alles später." }), listen(),
+    var k = el("div", { "class": "anf-inhalt", id: "anmeldung" }, [el("h1", { id: "a-h", tabindex: "-1", text: "Willkommen bei TARAMAX" }), el("p", { "class": "leise", text: "Fünf kurze Angaben, dann geht es los. Ändern kannst du alles später." }), listen(),
       feld("a2-name", "Dein Name", "", { wert: A.d.name || "", autocomplete: "given-name", merke: function (t) { A.d.name = t; } }),
       feld("a2-uni", "Deine Uni oder Hochschule", "(leer lassen, wenn du nicht studierst)", { wert: A.d.hochschule || "", list: "liste-hs", merke: function (t) { A.d.hochschule = t; } }),
       feld("a2-fach", "Dein Studienfach", "", { wert: A.d.fach || "", list: "liste-fach", placeholder: "z. B. Biologie, Physik, Lehramt", merke: function (t) { A.d.fach = t; } }),
+      auswahl("a2-abschluss", "Welchen Abschluss machst du?", [["", "Bitte wählen"]].concat(HWG.ABSCHLUSS.map(function (x) { return [x[0], x[1] + " (" + x[2] + ")"]; })), A.d.abschluss || "", function (v) { A.d.abschluss = v; }),
       feld("a2-semester", "Dein Semester", "", { wert: A.d.semester || "", inputmode: "numeric", placeholder: "z. B. 3", merke: function (t) { A.d.semester = t; } }),
       A.fehler ? el("p", { "class": "fehler-text", role: "alert", text: A.fehler }) : null]);
     k.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && e.target.tagName === "INPUT") { e.preventDefault(); los(); } });
     return [k, el("div", { "class": "anf-unten" }, [knopf("Los", los, "haupt breit")])];
   }
   function stillStart(d) {
-    d = d || { name: "" }; Z = HW.neueZentrale(d, heute()); Z.farbe = WM.farbe || ""; HWV.bereit(Z);
+    d = d || { name: "" }; if (!d.abschluss && /lehramt/i.test(d.studiengang || "")) { d.abschluss = "Lehramt"; } Z = HW.neueZentrale(d, heute()); Z.farbe = WM.farbe || ""; HWV.bereit(Z);
     if (d.hochschule || d.studiengang) { try { uniStart(); } catch (eu) {} HWV.bereit(Z).funktionen["frage:wofuer"] = "studium"; HWV.bereit(Z).funktionen["frage:studium"] = "gefragt"; HWV.entscheide(Z, "uni", true); }
     HWK.setze("frei", true); HWV.entscheide(Z, "ki", true); try { HWK.auffrischen(true).then(null, function () {}); } catch (eA) {}          // die Liste der kostenlosen Modelle gleich holen, nicht erst bei der ersten Frage
     aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); anfangVergessen();
@@ -1011,6 +1012,8 @@
     return Promise.resolve();
   }
   function kernKnopf(kn) {
+    if (kn.tun === "netz") { return knopf(kn.titel, function () { try { window.open(kn.wert, "_blank", "noopener"); } catch (e) { location.href = kn.wert; } }, "haupt klein"); }
+    if (kn.tun === "sag") { return knopf(kn.titel, function () { sende(kn.wert, true); }, "klein"); }
     if (kn.tun === "arbeit") { return knopf(kn.titel, function () { if (F.warte && F.warte.art === "studium") { F.warte = null; } arbeitAuf(kn.wert, kn.schritt); }, "haupt klein"); }
     if (kn.tun === "geh") { return knopf(kn.titel, function () { F.offen = false; WG.geh(kn.wert.z, kn.wert.u); }, "klein"); }
     if (kn.tun === "sicherung") {
@@ -1184,6 +1187,7 @@
     }
     if (warte && warte.art === "themawahl") { n = parseInt(t, 10); var idee = n >= 1 && n <= warte.liste.length && /^\d\.?$/.test(t) ? warte.liste[n - 1] : ""; if (idee) { return fuehreAus({ tun: "projekt", titel: idee.replace(/[?.!]+$/, "").slice(0, 120), typ: "" }); } warte = null; }
     if (warte) { return null; }
+    if (!warte && HWLENK.orga(t)) { return orgaAntwort(t); }
     r = HWLENK.lies(t); if (!r) { return null; }
     switch (r.tun) {
     case "frage": return selbst(r.text);
@@ -1240,6 +1244,12 @@
       return befehlAntwort(r.bitte, [], { art: "lenk-text", was: r.was });
     }
     return null;
+  }
+  /* Fragen, die nur die eigene Hochschule beantwortet: ehrlich sagen, wo es steht, und den Weg dorthin anbieten. */
+  function orgaAntwort(t) {
+    var p = (Z && Z.profil) || {}, hs = trim(p.hochschule || ""), wer = [hs, trim(p.studiengang || ""), trim(p.abschluss || "")].filter(Boolean).join(" ");
+    return befehlAntwort("Das legt deine Hochschule selbst fest" + (hs ? " (" + hs + ")" : "") + ". Verlässlich steht es nur auf ihrer Seite. In Fach-Datenbanken steht dazu nichts, und ich kann die Seite der Hochschule nicht selbst öffnen." + (hs ? "" : " Trag deine Hochschule unter „Über dich“ ein, dann suche ich genauer."),
+      [{ tun: "netz", titel: "Im Internet nachsehen", wert: "https://duckduckgo.com/?q=" + encodeURIComponent(trim(wer + " " + t).slice(0, 160)) }, { tun: "sag", titel: "Allgemein erklären", wert: "Erkläre mir kurz und allgemein, wie das an deutschen Hochschulen meist geregelt ist: " + t.slice(0, 300) + " Sag deutlich dazu, dass die genauen Regeln nur bei meiner Hochschule stehen, und erfinde keine Zahlen oder Fristen." }]);
   }
   function befehlAntwort(text, knoepfe, warte) { return { text: text, knoepfe: knoepfe || [], warte: warte || null }; }
   /* Fuehrt einen Steuerbefehl aus (aus dem Chat, aus einer Ja-Antwort oder aus dem Vorschlag einer KI). Alles ist umkehrbar; nur das Einschalten freier Internet-KIs fragt vorher. */
@@ -1711,7 +1721,8 @@
     var sm = /\b(AIza[0-9A-Za-z_\-]{30,45})\b/.exec(text) || /\b(sk-or-v1-[0-9a-f]{40,80})\b/.exec(text);
     if (sm && Z) { verbindeSchluessel(sm[1]); return; }
     var gest = Z && !(F.warte && F.warte.art !== "ja") && HWD.lies(text, Z.ansicht); if (gest) { gestalte(text, gest); return; }
-    var best = Z && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best) { if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
+    var best = Z && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best && best.art === "recherche" && HWLENK.orga(text)) { best = null; }          // Fragen zur eigenen Hochschule gehören nicht in die Literatursuche
+    if (best) { if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
     if (Z && F.warte && F.warte.tat && F.warte.tat.ablauf && /^(start(en)?|los( geht.?s)?|recherche starten|mach das)[.!]?$/i.test(text)) { tatUrteil(F.warte.tat, true); return; }
     // 1 Hat TARAMAX eben etwas gefragt? Dann ist „ja“, „nein“ oder die Antwort darauf gemeint.
     var warte = F.warte, sofort = null, jn = HWS.jaNein(text), lageB = { heute: heute(), projekt: laufendesProjekt(), datumAus: HWN.datumAus }; F.warte = null;
@@ -1943,7 +1954,7 @@
 
   function suchbegriffeKI(text, meiden, signal) {
     var auftrag = "Erzeuge Suchbegriffe für eine internationale Literaturdatenbank. Antworte NUR mit JSON in genau dieser Form: {\"suchen\":[\"…\",\"…\"]}. " +
-      "Gib zwei kurze Suchanfragen: zuerst auf Englisch, dann auf Deutsch, je 2 bis 6 Fachwörter, ohne Füllwörter.\n\nFRAGE: " + text;
+      "Gib zwei kurze Suchanfragen: zuerst auf Englisch, dann auf Deutsch, je 2 bis 6 Fachwörter, ohne Füllwörter." + (Z && Z.profil && Z.profil.studiengang ? " Die Person studiert " + String(Z.profil.studiengang).slice(0, 80) + ". Bleib in diesem Fach, wenn die Frage dazu passt." : "") + "\n\nFRAGE: " + text;
     return HWK.frage([{ role: "user", content: auftrag }], { meiden: meiden, maxVersuche: 2, signal: signal }).then(function (r) {
       var m = /\{[\s\S]*\}/.exec(r.text), out = [];
       if (!m) { return null; }
@@ -3023,7 +3034,7 @@
   var CK = { laufKey: "tmzwei.lauf" + (WM.variante ? "." + WM.variante : ""), el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, pille: pille, nurFrei: nurFrei, setzNurFrei: function (an) { Z.quellenAlle = !an; sichern(); }, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
   var QK = CK.quelle = HWZ_UI(CK, LR); HWQ.api.nurFrei = nurFrei;
   var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR), PK = CK.paket = HWF_UI(CK, LR);
-  CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
+  CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.orga = function (t) { if (!HWLENK.orga(t)) { return false; } var r = orgaAntwort(t); F.verlauf.push({ role: "assistant", content: r.text, meta: { wissen: true, befehl: true, kern: { art: "befehl", knoepfe: r.knoepfe, sicher: true } } }); zeichneChat(); return true; }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
   CK.werkzeug = function (id) { WE.id = id; }; CK.wartetNicht = function (a) { if (F.warte && F.warte.tat && F.warte.tat.ablauf === a) { F.warte = null; } };
   CK.geh = function (z) { schliesseChat(); if (seite() === z) { zeichne(); } else { location.hash = "#" + z; } }; CK.zeitplan = function (frist) { WZ.reiter = "zeitplan"; WZ.frist = frist; WZ.plan = true; }; CK.nein = function (a) { if (a.tat) { tatUrteil(a.tat, false); } };
   CK.gehirnStand = gehirnStand;
