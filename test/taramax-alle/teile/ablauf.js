@@ -97,7 +97,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
       var wer = [fach, E.abschluss && !/offen/i.test(E.abschluss) ? "(" + E.abschluss + ")" : "", hs ? "an der Hochschule „" + hs + "“" : ""].filter(Boolean).join(" "), z = [], kn = [], ss = p.studienseite, da = fach ? PK.hat(fach) : null;
       z.push("Ich bin jetzt auf " + (wer || "dein Studium") + " eingestellt. Ab jetzt denke ich überall wie jemand, der dich dort betreut und bewertet: im Chat, bei Recherchen, Gliederungen, Lernkarten und beim Prüfen.");
       if (E.kriterien || E.ziele) { z.push("So wird dort hingeschaut: " + [E.kriterien ? mehrzahl(E.kriterien, "Satz", "Sätze") + " aus den Regeln fürs Prüfen und Bewerten" : "", E.ziele ? mehrzahl(E.ziele, "Satz", "Sätze") + " zu den Zielen deines Studiengangs" : ""].filter(Boolean).join(" und ") + ", wörtlich von den Seiten deiner Hochschule. Damit lese ich deine Texte ab jetzt."); kn.push({ tun: "geh", titel: "Ansehen", wert: { z: "kennen" } }); }
-      else if (hs) { z.push("Wie dort bewertet wird, steht nicht offen im Netz. Hast du ein Merkblatt oder die Aufgabe? Gib sie mir beim Vorab-Gutachten, dann lese ich deine Arbeit mit den Augen deiner Prüfenden."); }
+      else if (hs && !(p.blaetter && p.blaetter.length)) { z.push("Wie dort bewertet wird, steht nicht offen im Netz. Hast du ein Merkblatt oder die Aufgabe vom Prof? Lade sie hoch, dann gilt sie überall zuerst."); kn.push({ tun: "geh", titel: "Blatt hochladen", wert: { z: "uni" } }); }
       if (E.vorgaben && E.leitfaden) { z.push("Vorgaben: " + mehrzahl(E.vorgaben, "Vorgabe", "Vorgaben") + " aus „" + kurz(E.leitfaden, 70) + "“. Schau kurz drüber, ob das dein Leitfaden ist."); kn.push({ tun: "geh", titel: "Vorgaben ansehen", wert: { z: "uni" } }); }
       else if (E.vorgaben) { z.push("Deine Vorgaben (" + E.vorgaben + ") bleiben, wie sie sind."); }
       else if (E.andere) { z.push("Ich habe bei deiner Hochschule Vorgaben gefunden, bin aber nicht sicher, ob sie für dein Fach und deinen Abschluss gelten. Darum nehme ich sie nicht von selbst. Schau sie dir an und entscheide. Bis dahin zitiere ich so, wie es in deinem Fach üblich ist."); kn.push({ tun: "geh", titel: "Fund ansehen", wert: { z: "uni" } }); }
@@ -146,13 +146,13 @@ function HWO_UI(c, LR, UR, SR, PK) {
   }
   function glatt(x) { return String(x || "").toLowerCase().replace(/[„“”"'‚‘’«»]/g, "").replace(/\s+/g, " ").trim(); }
   function gutachten(a) {
-    var Z = c.Z(), p = Z.profil, P = HW.PROFILE[p.profil_id], text = a.thema, hs = String(p.hochschule || "").trim(), fach = String(p.studiengang || "").trim(), auf = String(a.aufgabe || "").trim();
+    var Z = c.Z(), p = Z.profil, P = HW.PROFILE[p.profil_id], text = a.thema, hs = String(p.hochschule || "").trim(), fach = String(p.studiengang || "").trim(), auf = String(a.aufgabe || "").trim(), blatt = HWBL.voll(p, 4500), eig = String(p.vorgaben || "").trim();
     if (!LR.kiDa()) { throw new Error("Für das Gutachten brauche ich eine KI. Schreib „KI einschalten“."); }
     a.sag(0);
     var holK = hs && !(p.kriterien && p.kriterien.length) && !offline() ? Promise.race([HWB.kriterien(hs, fach, p.fakultaet), warte(25000).then(function () { return []; })]).then(function (k) { if (k && k.length) { p.kriterien = k; c.sichern(); } }, function () {}) : Promise.resolve();
     return holK.then(function () {
-      var vorg = [auf ? "AUFGABE (von der Person eingefügt, sie geht allem vor):\n" + auf.slice(0, 1800) : "", p.regeln && p.regeln.length ? "VORGABEN AUS DEM LEITFADEN:\n" + p.regeln.slice(0, 14).map(function (r) { return "- " + r.name + ": " + String(r.zeig).slice(0, 140); }).join("\n") : "", "ZITIERWEISE: " + P.name, HW.haltung(p, false)].filter(Boolean).join("\n");
-      var hatMass = !!(auf || (p.regeln && p.regeln.length) || (p.kriterien && p.kriterien.length));
+      var vorg = [auf ? "AUFGABE (von der Person eingefügt, sie geht allem vor):\n" + auf.slice(0, 1800) : "", blatt ? "BLÄTTER DER LEHRPERSON (Wortlaut; gehen allem anderen vor; das neuere zählt):\n" + blatt.slice(0, 4000) : "", eig ? "MÜNDLICHE VORGABEN DER LEHRPERSON (von der Person notiert):\n" + eig.slice(-900) : "", p.regeln && p.regeln.length ? "VORGABEN AUS DEM LEITFADEN:\n" + p.regeln.slice(0, 14).map(function (r) { return "- " + r.name + ": " + String(r.zeig).slice(0, 140); }).join("\n") : "", "ZITIERWEISE: " + P.name, HW.haltung(p, false)].filter(Boolean).join("\n");
+      var hatMass = !!(auf || blatt || eig || (p.regeln && p.regeln.length) || (p.kriterien && p.kriterien.length));
       a.sag(0, hatMass ? "Maßstab liegt bereit" : "Kein Maßstab deiner Hochschule da. Ich nehme, was im Fach üblich ist"); a.sag(1);
       var pr = null; try { pr = c.projekt ? c.projekt() : null; } catch (e) {}
       return frage(function (v) {

@@ -32,11 +32,12 @@ var HWSTU = (function () {
     return l;
   }
 
-  /* Die Seitenleiste: angefangene Projekte und Grundeinstellungen. Mehr nicht. */
+  /* Die Seitenleiste: genau drei Hauptpunkte. 1 Meine Projekte · 2 Werkzeuge · 3 Mein Studium (das Gedächtnis). */
   function leiste(o) {
     var a = o.arbeiten || [];
-    return [{ t: "Angefangene Projekte", b: "projekte", offen: true, k: a.slice(0, 12).map(function (x) { return { t: kurz(x.titel, 60), s: x.art || "", z: "werkstatt", u: { id: x.id } }; }).reverse().concat([{ t: "Neues Projekt", sag: "Ich möchte einen Text schreiben" }]) },
-      { t: "Grundeinstellungen", b: "person", offen: !a.length, k: [{ t: "Über dich", s: "Name, Fach, Semester, Farbe", z: "ich" }, { t: "Uni und Vorgaben", s: "Regeln für deine Arbeiten", z: "uni" }, { t: "Daten sichern", z: "mitnehmen" }, { t: "KI", z: "ki" }] }];
+    return [{ t: "Meine Projekte", b: "projekte", id: "m-projekte", offen: true, k: [{ t: "Neues Projekt", b: "plus", sag: "Ich möchte einen Text schreiben" }].concat(a.slice(0, 12).map(function (x) { return { t: kurz(x.titel, 60), s: x.art || "", z: "werkstatt", u: { id: x.id } }; })) },
+      { t: "Werkzeuge", b: "bereiche", id: "m-werkzeuge", k: [{ t: "Lernen", s: "Unterlagen rein, abfragen lassen", z: "lernen" }, { t: "Quellen", s: "Suchen, prüfen, richtig zitieren", z: "quellen" }, { t: "Schreibtisch", s: "Deine Texte, als Word mitnehmen", z: "schreibtisch" }, { t: "Prüfen", s: "Text prüfen, Vorab-Gutachten", z: "pruefer" }, { t: "Sauber schreiben", s: "Schutz vor Plagiaten", z: "sauber" }, { t: "Grundwissen", s: "Nachschlagen, auch ohne Internet", z: "wissen" }, { t: "Alle Werkzeuge", z: "bereiche" }] },
+      { t: "Mein Studium", b: "person", id: "m-einst", offen: !a.length, k: [{ t: "Gedächtnis", s: "Was ich mir über dich gemerkt habe", z: "kennen" }, { t: "Blätter vom Prof", s: "Aufgaben, Merkblätter, Vorgaben", z: "uni" }, { t: "Profil", s: "Name, Fach, Semester, Farbe", z: "ich" }, { t: "Daten sichern", z: "mitnehmen" }, { t: "KI", z: "ki" }] }];
   }
   /* Uni-Wörter: Erst wenn jemand so ein Wort schreibt, fragt TARAMAX einmal nach dem Studium. */
   function uniWort(t) { return /(^|[^a-zäöüß])(hausarbeit|seminararbeit|bachelor\w*|master\w*|abschlussarbeit|doktorarbeit|dissertation|expos[eé]|studium|studiere\w*|studier|semester|uni|universität|hochschule|fachhochschule|dozent\w*|professor\w*|modul|vorlesung)([^a-zäöüß]|$)/i.test(String(t || "")); }

@@ -6,14 +6,14 @@ var HWWEG = (function () {
   var P = {
     start: { t: "Startseite", b: "start", z: "start" },
     werkstatt: { t: "Werkstatt", s: "Von der Idee zur fertigen Arbeit", b: "stift", z: "werkstatt" }, lernen: { t: "Lernen", s: "Unterlagen rein, abfragen lassen", b: "karten", z: "lernen" }, quellen: { t: "Quellen", s: "Suchen, prüfen, richtig zitieren", b: "quellen", z: "quellen" },
-    schreibtisch: { t: "Schreibtisch", s: "Texte schreiben, als Word mitnehmen", b: "stift", z: "schreibtisch" }, pruefer: { t: "Zwischenprüfer", s: "Einen Text prüfen lassen", b: "schild", z: "pruefer" }, uni: { t: "Meine Uni", s: "Vorgaben deiner Hochschule", b: "wissen", z: "uni" }, knoepfe: { t: "Eigene Knöpfe", b: "plus", z: "knoepfe" },
+    schreibtisch: { t: "Schreibtisch", s: "Texte schreiben, als Word mitnehmen", b: "stift", z: "schreibtisch" }, pruefer: { t: "Zwischenprüfer", s: "Einen Text prüfen lassen", b: "schild", z: "pruefer" }, uni: { t: "Meine Uni", s: "Blätter vom Prof und Vorgaben", b: "wissen", z: "uni" }, knoepfe: { t: "Eigene Knöpfe", b: "plus", z: "knoepfe" },
     gliederung: { t: "Gliederung", z: "werkzeuge", u: { reiter: "gliederung" } }, sauber: { t: "Sauber schreiben", s: "Schutz vor Plagiaten", z: "sauber" }, wissen: { t: "Grundwissen", s: "Nachschlagen, auch ohne Internet", z: "wissen" }, zeitplan: { t: "Zeitplan", z: "werkzeuge", u: { reiter: "zeitplan" } },
     gedanken: { t: "Gedanken", z: "gedanken" }, kompass: { t: "Kompass", s: "Was TARAMAX für dich gefunden hat", z: "kompass" }, werkzeug: { t: "Eigene Werkzeuge", z: "werkzeug" }, rat: { t: "Großer Rat", s: "Mehrere KIs vergleichen", z: "rat" }
   }, REST = ["werkstatt", "schreibtisch", "gliederung", "sauber", "pruefer", "lernen", "wissen", "quellen", "uni", "zeitplan", "gedanken", "kompass", "knoepfe", "werkzeug", "rat"];
   function menue(haeufig) {
     var l = haeufig.filter(function (x) { return P[x]; }).slice(0, 3);
     return [P.start, { t: "Meine Arbeiten", b: "projekte", arbeiten: true, k: [{ t: "Neue Arbeit", z: "neu" }, { t: "Alle Arbeiten", z: "projekte" }] }].concat(l.map(function (x) { return P[x]; }), [
-      { t: "Einstellungen", b: "person", k: [{ t: "Profil", s: "Name, Farbe, Zitierweise", z: "ich" }, { t: "Über dich", s: "Was TARAMAX gelernt hat", z: "kennen" }, { t: "KI-Verbindungen", z: "ki" }, { t: "Sichern und mitnehmen", z: "mitnehmen" }, { t: "Bausteine", z: "bereiche" }] },
+      { t: "Einstellungen", b: "person", k: [{ t: "Profil", s: "Name, Farbe, Zitierweise", z: "ich" }, { t: "Blätter vom Prof", s: "Aufgabe, Merkblatt, Vorgaben", z: "uni" }, { t: "Über dich", s: "Was TARAMAX gelernt hat", z: "kennen" }, { t: "KI-Verbindungen", z: "ki" }, { t: "Sichern und mitnehmen", z: "mitnehmen" }, { t: "Bausteine", z: "bereiche" }] },
       { t: "Alles andere", b: "bereiche", k: REST.filter(function (x) { return l.indexOf(x) < 0; }).map(function (x) { var p = P[x]; return { t: p.t, s: p.s, z: p.z, u: p.u }; }) }]);
   }
   function schluessel(o) { return o ? o.s + "|" + (o.chat ? 1 : 0) + "|" + JSON.stringify(o.u || {}) : ""; }
@@ -21,7 +21,7 @@ var HWWEG = (function () {
   function passt(p, o) { if (!o || o.chat) { return !!(o && p.chat); } if (p.z !== o.s) { return false; } return !p.u || !p.u.reiter || p.u.reiter === (o.u || {}).reiter; }
   function gruppe(m, o) { for (var i = 0; i < m.length; i++) { var g = m[i]; if (passt(g, o) || (g.arbeiten && !o.chat && o.s === "projekt") || (g.k && g.k.some(function (p) { return passt(p, o); }))) { return g; } } return null; }
   /* „Öffne den Schreibtisch“, „Wo ist mein Zeitplan?“: nur ganz klare Sätze, sonst null */
-  var NAMEN = [["start", "startseite|start|hauptseite|home"], ["projekte", "(?:alle |meine )?arbeiten|projekte"], ["ich", "profil"], ["ki", "ki-verbindungen|ki verbindungen"], ["mitnehmen", "sicherung|sichern und mitnehmen"], ["lernen", "lernen|lernraum|karteikarten"], ["pruefer", "zwischenprüfer|prüfer"], ["bereiche", "bausteine|alle werkzeuge"], ["kennen", "über dich"]];
+  var NAMEN = [["start", "startseite|start|hauptseite|home"], ["projekte", "(?:alle |meine )?arbeiten|projekte"], ["ich", "profil"], ["ki", "ki-verbindungen|ki verbindungen"], ["mitnehmen", "sicherung|sichern und mitnehmen"], ["lernen", "lernen|lernraum|karteikarten"], ["pruefer", "zwischenprüfer|prüfer"], ["bereiche", "bausteine|alle werkzeuge"], ["kennen", "über dich|gedächtnis|mein gedächtnis"], ["uni", "blätter|blätter vom prof|vorgaben"]];
   function wohin(text) {
     var m = /^(?:bitte )?(?:öffne|öffnen|zeig(?:e)?(?: mir)?|geh(?:e)?(?: bitte)?(?: zu[rm]?| in| auf| an)|wo (?:ist|sind|finde ich)|bring mich zu[rm]?)\s+(?:bitte\s+)?(?:(?:den|die|das|der|dem|meine[nmr]?|mein)\s+)?(.{3,30}?)(?:\s+bitte)?[.!?\s]*$/i.exec(String(text || "").trim()), i, x; if (!m) { return null; } x = m[1].toLowerCase();
     for (i = 0; i < NAMEN.length; i++) { if (new RegExp("^(?:" + NAMEN[i][1] + ")$").test(x)) { return { z: NAMEN[i][0], u: {} }; } }
@@ -110,15 +110,17 @@ function HWWEG_UI(c) {
   function menueAuf() {
     menueZu(); zuvor = document.activeElement; var o = hier(), M = c.mehr();
     var innen = [el("div", { "class": "m-kopf" }, [el("span", { "class": "marke wachse", text: "TARAMAX" }), el("button", { type: "button", "class": "rund", id: "menue-zu", "aria-label": "Schließen", text: "✕", klick: menueZu })])];
-    var pr = M[0], ein = M[1], d = el("details", { "class": "m-gruppe", id: "m-einst" }, [el("summary", {}, [zeichen("person", 22), el("span", { "class": "wachse", text: ein.t }), el("span", { "class": "m-pfeil" }, [zeichen("weiter", 18)])]), el("div", { "class": "m-kinder" }, ein.k.map(function (p) { return punkt(p, o); }))]);
-    if (offen[ein.t] || ein.k.some(function (p) { return W.passt(p, o); })) { d.setAttribute("open", "open"); } d.addEventListener("toggle", function () { offen[ein.t] = d.open; });
-    innen.push(el("p", { "class": "m-titel-klein", text: "Projekte" }));
-    pr.k.slice().reverse().forEach(function (p, i) { if (i === 0) { p.b = "plus"; } innen.push(punkt(p, o)); });
-    if (pr.k.length === 1) { innen.push(el("p", { "class": "leise klein-text m-leer", text: "Noch kein Projekt. Schreib einfach los, zum Beispiel: Hausarbeit über Bienen." })); }
+    var d = null, auf = M.some(function (g) { return g.k.some(function (p) { return W.passt(p, o); }); });
+    M.forEach(function (g, n) {
+      var hier_ = g.k.some(function (p) { return W.passt(p, o); }), x = el("details", { "class": "m-gruppe" + (hier_ ? " an" : ""), id: g.id }, [el("summary", {}, [zeichen(g.b, 22), el("span", { "class": "wachse", text: g.t }), el("span", { "class": "m-pfeil" }, [zeichen("weiter", 18)])]), el("div", { "class": "m-kinder" }, g.k.map(function (p) { return punkt(p, o); }))]);
+      if (offen[g.t] !== undefined ? offen[g.t] : (hier_ || (!auf && g.offen))) { x.setAttribute("open", "open"); } x.addEventListener("toggle", function () { offen[g.t] = x.open; });
+      if (n === 0 && g.k.length === 1) { x.lastChild.appendChild(el("p", { "class": "leise klein-text m-leer", text: "Noch kein Projekt. Schreib einfach los, zum Beispiel: Hausarbeit über Bienen." })); }
+      innen.push(x); d = x;
+    });
     var es = c.einstellen && c.einstellen(); if (es) { d.lastChild.appendChild(el("button", { type: "button", "class": "m-punkt m-einstellen", id: "m-einstellen", klick: function () { menueZu(); es.los(); } }, [zeichen("mitnehmen", 22), el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: es.titel })])])); }
     var ins = c.installieren(); if (ins) { d.lastChild.appendChild(el("button", { type: "button", "class": "m-punkt m-installieren", klick: function () { menueZu(); ins(); } }, [zeichen("mitnehmen", 22), el("span", { "class": "wachse" }, [el("span", { "class": "block m-titel", text: "Als App installieren" })])])); }
-    innen.push(el("div", { "class": "wachse-hoch" }), d);
-    innen.push(el("div", { "class": "m-fuss" }, [el("button", { type: "button", "class": "rund", id: "m-rad", "aria-label": "Grundeinstellungen", title: "Grundeinstellungen", klick: function () { d.open = !d.open; if (d.open && d.scrollIntoView) { d.scrollIntoView(false); } } }, [zeichen("einstellungen", 22)]), el("span", { "class": "wachse" }), el("button", { type: "button", "class": "m-chat", id: "m-chat", klick: function () { menueZu(); c.neuChat(); } }, [zeichen("stift", 20), el("span", { text: "Chat" })])]));
+    innen.push(el("div", { "class": "wachse-hoch" }));
+    innen.push(el("div", { "class": "m-fuss" }, [el("button", { type: "button", "class": "rund", id: "m-rad", "aria-label": "Mein Studium", title: "Mein Studium", klick: function () { d.open = !d.open; if (d.open && d.scrollIntoView) { d.scrollIntoView(false); } } }, [zeichen("einstellungen", 22)]), el("span", { "class": "wachse" }), el("button", { type: "button", "class": "m-chat", id: "m-chat", klick: function () { menueZu(); c.neuChat(); } }, [zeichen("stift", 20), el("span", { text: "Chat" })])]));
     var blatt = el("nav", { id: "menue", "aria-label": "Menü" }, innen), h = el("div", { id: "menue-huelle", klick: function (e) { if (e.target === h) { menueZu(); } } }, [blatt]);
     document.body.appendChild(h); horche("menue", menueZu); ["app", "chat-blatt"].forEach(function (id) { var e = document.getElementById(id); if (e) { e.setAttribute("inert", ""); } }); document.documentElement.style.overflow = "hidden";
     document.getElementById("menue-zu").focus(); var an = blatt.querySelector(".m-punkt.an"); if (an && an.offsetTop > blatt.clientHeight - 80) { blatt.scrollTop = an.offsetTop - blatt.clientHeight / 2; }

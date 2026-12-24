@@ -329,11 +329,12 @@ var HW = (function () {
     var p = z.profil, L = [], i, maxG = opts.maxGedanken === undefined ? 12 : opts.maxGedanken;
     L.push("PERSON: " + (opts.sparsam ? "" : p.name + (p.fiktiv ? " (fiktive Forschungsperson)" : "") + " · ") + (p.studiengang || "Fach unbekannt") + " " + (p.abschluss || "") +
       (p.semester ? " · Semester " + p.semester : "") + " · " + (p.hochschule || "ohne Hochschule"));
+    var bl = typeof HWBL !== "undefined" ? HWBL.rahmen(p, opts.knapp ? 700 : 2200) : ""; if (bl) { L.push(bl); }
     if (p.schwerpunkte && p.schwerpunkte.length) { L.push("SCHWERPUNKTE: " + p.schwerpunkte.join("; ")); }
     var ss = p.studienseite; if (ss && ss.ja === true && ss.titel) { L.push("STUDIENGANG LAUT SEITE DER HOCHSCHULE (" + (ss.host || "") + "): " + ss.titel + (ss.auszug ? " – " + String(ss.auszug).slice(0, opts.knapp ? 220 : 420) : "")); }
     L.push("ZITIERWEISE: " + PROFILE[p.profil_id].name + (PROFILE[p.profil_id].offiziell || (p.regeln && p.regeln.length) ? "" : " (im Fach üblich, noch nicht mit der Hochschule abgeglichen)") + (p.schreibweise ? " · SCHREIBWEISE: " + p.schreibweise : ""));
     if (opts.begriffe && opts.begriffe.length) { L.push("GRUNDBEGRIFFE IM FACH (aus dem geladenen Grundwissen): " + opts.begriffe.slice(0, opts.knapp ? 10 : 18).join(", ")); }
-    if (p.regeln && p.regeln.length) { L.push("VORGABEN AUS DEM LEITFADEN DER HOCHSCHULE (gehen immer vor):"); for (i = 0; i < p.regeln.length && i < (opts.knapp ? 6 : 14); i++) { L.push("- " + p.regeln[i].name + ": " + String(p.regeln[i].zeig).slice(0, opts.knapp ? 90 : 160)); } }
+    if (p.regeln && p.regeln.length) { L.push(p.regeln.some(function (r) { return r.blatt; }) ? "VORGABEN (von den Blättern der Lehrperson und aus dem Leitfaden; gehen immer vor):" : "VORGABEN AUS DEM LEITFADEN DER HOCHSCHULE (gehen immer vor):"); for (i = 0; i < p.regeln.length && i < (opts.knapp ? 6 : 14); i++) { L.push("- " + p.regeln[i].name + ": " + String(p.regeln[i].zeig).slice(0, opts.knapp ? 90 : 160)); } }
     var ha = haltung(p, opts.knapp); if (ha) { L.push(ha); }
     if (typeof HWP !== "undefined" && HWP.stilText(z)) { L.push(HWP.stilText(z)); }
     if (typeof HWG !== "undefined" && HWG.festText(z)) { L.push(HWG.festText(z)); }
