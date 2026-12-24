@@ -1393,7 +1393,7 @@
       return befehlAntwort(dt, [{ titel: "Alle meine Daten löschen", tun: "frage", wert: "Alle meine Daten löschen" }]);
     }
     if (bf.tun === "allesloeschen") {
-      return befehlAntwort("Das geht mit zwei Tipps: Öffne „Mitnehmen“ und tipp ganz unten auf „Alles löschen“. Mach vorher eine Sicherung, falls du etwas behalten willst – gelöscht ist gelöscht.", [{ titel: "„Mitnehmen“ öffnen", tun: "frage", wert: "Öffne Mitnehmen" }]);
+      return befehlAntwort("Das geht mit zwei Tipps: Öffne dein Profil und tipp ganz unten auf „Alles zurücksetzen“. Mach vorher eine Sicherung, falls du etwas behalten willst – gelöscht ist gelöscht.", [{ titel: "Profil öffnen", tun: "geh", wert: { z: "ich" } }]);
     }
     if (bf.tun === "alter") {
       return befehlAntwort("Ja! TARAMAX selbst kannst du in jedem Alter nutzen – ohne KI bleibt alles auf deinem Gerät.\n\nFür die Internet-KIs gilt: In Deutschland brauchst du unter 16 Jahren für solche Dienste meist die Erlaubnis deiner Eltern. Frag sie also kurz, bevor du „KI verbinden“ antippst. Und schreib nie Adresse, Telefonnummer oder Passwörter in den Chat.");
@@ -2570,7 +2570,7 @@
         HWV.bereit(Z).funktionen["frage:zitierweise"] = "gewaehlt"; Q.profil = null; sichern(); zeichne(true);
       })]));
     out.push(el("details", { "class": "karte", id: "p-bausteine" }, bs));
-    return out.slice(0, 2).concat([el("details", { "class": "fertig-liste", id: "ich-mehr" }, [el("summary", { text: "Mehr" }), el("p", {}, [el("a", { "class": "app-link", href: "#kennen", text: "Was ich über dich gelernt habe" })])].concat(out.slice(2)))]);
+    return (out.slice(0, 2).concat([el("details", { "class": "fertig-liste", id: "ich-mehr" }, [el("summary", { text: "Mehr" }), el("p", {}, [el("a", { "class": "app-link", href: "#kennen", text: "Was ich über dich gelernt habe" })])].concat(out.slice(2)))])).concat([resetKarte()]);
   }
 
   // ============================================================ Gedanken und Vorlieben
@@ -2635,18 +2635,22 @@
         downloads ? knopf("Als Datei sichern", function () { downloads.save({ filename: "TARAMAX-Zentrale.md", data: ex.value }).then(null, function () {}); }, "klein") : null])]));
     out.push(driveKarte());
     out.push(ladeKarte());
-    out.push(el("div", { "class": "karte" }, [el("h3", { text: "Alles löschen" }),
-      loeschFrage ? el("div", { "class": "zeile" }, [el("span", { text: "Wirklich alles löschen? Profil, Projekte, Gedanken, Unterlagen, Karten, Texte und Aufnahmen. Dein KI-Zugang bleibt, bis du im Chat „Konto trennen“ schreibst." }),
-        knopf("Ja, löschen", function () {
+    out.push(resetKarte());
+    return out;
+  }
+  function resetKarte() {
+    if (loeschFrage && loeschFrage !== seite()) { loeschFrage = false; }
+    return el("div", { "class": "karte", id: "reset-karte" }, [el("h3", { text: "Alles zurücksetzen" }), el("p", { "class": "leise klein-text", text: "Löscht alles auf diesem Gerät. Danach startest du ganz frisch und meldest dich neu an." }),
+      loeschFrage ? el("div", { "class": "zeile" }, [el("span", { text: "Wirklich alles löschen? Profil, Projekte, Blätter, Gedanken, Unterlagen, Karten und Texte sind dann weg. Das lässt sich nicht rückgängig machen. Dein KI-Zugang bleibt, bis du im Chat „Konto trennen“ schreibst." }),
+        knopf("Ja, alles löschen", function () {
           /* „Alles“ heisst alles: auch Lernraum, Aufnahmen, der aufgehobene alte Stand und die angefangene Einrichtung (23.12.2026: vorher blieben diese liegen) */
           try { GR.halt(); } catch (eG) {} try { LR.leeren().then(null, function () {}); } catch (eL) {} try { indexedDB.deleteDatabase("tmzwei-ton" + (WM.variante ? "-" + WM.variante : "")); } catch (eM) {} try { PK.leeren().then(null, function () {}); } catch (eP) {}
           /* auch die Sicherung bei Google, sonst waere nach der naechsten Anmeldung alles wieder da */
           if (driveTokenOk() && DR.dateiId) { driveFetch("/drive/v3/files/" + DR.dateiId, { method: "DELETE" }).then(null, function () {}); } DR.an = false; DR.dateiId = ""; DR.zuletzt = 0; driveMerken();
           try { localStorage.removeItem(RETT_KEY); localStorage.removeItem("tmzwei.ohr.frage"); localStorage.removeItem("tmzwei.steuer.v1"); } catch (eR) {} RETTUNG = ""; anfangVergessen(); try { HWS.zuruecksetzen(); } catch (eS) {}
-          Z = null; aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); loeschFrage = false; geaendert = Date.now(); try { localStorage.removeItem(KEY); if (SW.obj && SW.obj.forget) { try { SW.obj.forget({ keepKey: true }); } catch (e3) {} } for (var lk = localStorage.length - 1; lk >= 0; lk--) { var lkn = localStorage.key(lk); if (lkn && lkn.indexOf("tmzwei-airmy:") === 0) { localStorage.removeItem(lkn); } } } catch (e) {} if (dbDoc) { dbDoc["delete"]().then(null, function () {}); } zeichne(); }, "stop klein"),
-        knopf("Abbrechen", function () { loeschFrage = false; zeichne(); }, "klein")])
-        : knopf("Alles löschen …", function () { loeschFrage = true; zeichne(); }, "stop klein")]));
-    return out;
+          Z = null; aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); loeschFrage = false; geaendert = Date.now(); try { localStorage.removeItem(KEY); if (SW.obj && SW.obj.forget) { try { SW.obj.forget({ keepKey: true }); } catch (e3) {} } for (var lk = localStorage.length - 1; lk >= 0; lk--) { var lkn = localStorage.key(lk); if (lkn && lkn.indexOf("tmzwei-airmy:") === 0) { localStorage.removeItem(lkn); } } } catch (e) {} if (dbDoc) { dbDoc["delete"]().then(null, function () {}); } try { WG.menueZu(); } catch (eW) {} if (location.hash && location.hash !== "#start") { location.hash = "#start"; } zeichne(); try { window.scrollTo(0, 0); } catch (eY) {} }, "stop klein"),
+        knopf("Abbrechen", function () { loeschFrage = false; zeichne(true); }, "klein")])
+        : knopf("Alles zurücksetzen …", function () { loeschFrage = seite(); zeichne(true); }, "stop klein")]);
   }
   // ============================================================ Online-Sicherung (freiwillig): versteckter App-Ordner im EIGENEN Google Drive
   // Standard bleibt das Geraet. Erst nach zwei bewussten Tipps geht etwas zu Google. Den Ordner sieht nur TARAMAX in diesem Konto – kein Server von uns.
