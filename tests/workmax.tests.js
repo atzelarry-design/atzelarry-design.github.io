@@ -257,6 +257,10 @@ t("Gründlichkeit und ganze Arbeit: Stufen steigen, Sätze werden erkannt", () =
   const O = require(W + "/teile/ablauf.js"), B = O.befehl;
   A.deepStrictEqual(B("Schreib mir die komplette Hausarbeit über Schlaf und Gedächtnis"), { art: "arbeit", thema: "Schlaf und Gedächtnis" }); A.strictEqual(B("Schreib eine ganze Bachelorarbeit über Bienen").thema, "Bachelorarbeit: Bienen"); A.strictEqual(B("Schreib meine Hausarbeit fertig").art, "arbeit"); A.strictEqual((B("Schreib mir einen kurzen Text über Bienen") || {}).art === "arbeit", false); A.strictEqual(B("Mach eine Gliederung über Bienen").art, "gliederung");
 });
+t("Startseite: ein unterbrochener langer Lauf steht ganz oben", () => {
+  const S = require(W + "/teile/stufen.js"), l = S.start({ arbeiten: [{ id: "a1", titel: "Schlaf" }], lauf: { id: "a1", titel: "Schlaf und Gedächtnis", fertig: 12, alle: 80 } });
+  A.strictEqual(l[0].id, "lauf"); A.ok(/12 von 80 Abschnitten/.test(l[0].satz)); A.strictEqual(l.filter(x => x.id === "weiter").length, 0); A.strictEqual(S.start({ arbeiten: [{ id: "a1", titel: "Schlaf" }] })[0].id, "weiter");
+});
 t("Bauplan: Stufen, Rollen, Abschnitte, passende Quellen, Schreibauftrag", () => {
   const B = require(W + "/teile/bauplan.js");
   A.strictEqual(B.typAus("Doktorarbeit über Bienen"), "dissertation"); A.strictEqual(B.typAus("Schlaf und Gedächtnis"), ""); A.ok(B.stufe("masterarbeit").seiten > B.stufe("bachelorarbeit").seiten && B.stufe("dissertation").seiten > B.stufe("masterarbeit").seiten);

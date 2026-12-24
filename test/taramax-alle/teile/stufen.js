@@ -11,7 +11,8 @@ var HWSTU = (function () {
      o: { arbeiten: [{ id, titel, schritt, fertig }], karten, dran, unterlagen } */
   function start(o) {
     var a = o.arbeiten || [], offen = a.filter(function (x) { return !x.fertig; }), w = offen[0] || a[0], lern = (o.karten || 0) + (o.unterlagen || 0) > 0, l = [];
-    if (w) { l.push({ id: "weiter", haupt: true, titel: "Weiter mit „" + kurz(w.titel, 38) + "“", satz: w.schritt || "", nr: w.id }); }
+    if (o.lauf) { l.push({ id: "lauf", haupt: true, titel: "Weiter schreiben: „" + kurz(o.lauf.titel, 30) + "“", satz: o.lauf.fertig + " von " + o.lauf.alle + " Abschnitten sind fertig", nr: o.lauf.id }); }
+    else if (w) { l.push({ id: "weiter", haupt: true, titel: "Weiter mit „" + kurz(w.titel, 38) + "“", satz: w.schritt || "", nr: w.id }); }
     else if (o.dran) { l.push({ id: "lernen", haupt: true, titel: o.dran === 1 ? "1 Karte wiederholen" : o.dran + " Karten wiederholen" }); }
     l.push({ id: "t-schreiben", tipp: true, titel: "Text schreiben" });
     l.push({ id: "t-research", tipp: true, titel: "Deep Research", satz: "Gründlich nach Quellen suchen" });

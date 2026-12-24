@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 43, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 44, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -805,12 +805,13 @@
   function stufenLage() {
     alteArbeiten();
     var D = LR.daten(), a = D.arbeiten.map(function (x) { var st = HWA.schritt(x); return { id: x.id, art: HWA.typName(x), titel: x.titel || x.frage || x.idee, schritt: st[0] === "fertig" ? "" : "Als Nächstes: " + st[1], fertig: st[0] === "fertig" }; });
-    return { arbeiten: a, eigen: ((Z.ansicht || {}).start || []).filter(function (n) { return !!toolNamens(n); }), gespraech: F.verlauf.length > 1, karten: D.karten.length, dran: LR.faellig(), unterlagen: D.docs.length, studium: !!(Z.profil.hochschule || Z.profil.studiengang), schule: istSchule(),
+    return { arbeiten: a, eigen: ((Z.ansicht || {}).start || []).filter(function (n) { return !!toolNamens(n); }), gespraech: F.verlauf.length > 1, lauf: (function () { var xl = D.arbeiten.filter(function (y) { return y.lauf && y.lauf.offen && y.kapitel && y.kapitel.length; })[0], st = xl && HWBAU.standVon(xl); return xl && st.fertig < st.alle && !(AB && AB.laeuft && AB.laeuft()) ? { id: xl.id, titel: xl.titel || xl.idee, fertig: st.fertig, alle: st.alle } : null; })(), karten: D.karten.length, dran: LR.faellig(), unterlagen: D.docs.length, studium: !!(Z.profil.hochschule || Z.profil.studiengang), schule: istSchule(),
       regale: { schreibtisch: D.texte.length, gedanken: (Z.gedanken || []).length, werkzeug: D.werkzeuge.length, knoepfe: D.knoepfe.length, uni: 1, sauber: D.belege.length, zeitplan: D.arbeiten.some(function (x) { return x.frist; }) ? 1 : 0 } };
   }
   function arbeitAuf(id, schritt) { F.offen = false; WG.geh("werkstatt", schritt ? { id: id, s: schritt } : { id: id }); }
   function startTipp(k) {
     if (k.id === "weiter") { arbeitAuf(k.nr); return; }
+    if (k.id === "lauf") { var xl = LR.daten().arbeiten.filter(function (y) { return y.id === k.nr; })[0]; if (xl) { var al = zeigeAblauf("arbeit", xl.idee, "Ich schreibe dort weiter, wo ich aufgehört habe. Was fertig ist, bleibt."); al.arbeitId = xl.id; al.typ = xl.typ; if (xl.lauf && xl.lauf.tiefe) { al.tiefe = xl.lauf.tiefe; } zeichneChat(); } return; }
     if (k.id === "arbeiten") { WG.geh("werkstatt", { id: "" }); return; }
     if (k.id === "lernen") { WG.geh("lernen"); return; }
     if (k.id === "t-schreiben") { oeffneChat("Ich möchte einen Text schreiben"); return; }
