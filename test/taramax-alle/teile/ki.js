@@ -519,6 +519,21 @@ var HWK = (function () {
       throw e;
     });
   }
+  /* Der Rahmen: Jede Frage an eine KI bekommt dasselbe kurze Wissen mit (Fach, Abschluss, Hochschule, Vorgaben, laufende Arbeit).
+     Die Oberflaeche liefert ihn ueber RAHMEN.fn(verbindung, opts) und laesst dabei den Namen weg. So weiss jeder Teil von TARAMAX, fuer wen er arbeitet.
+     Der Chat bringt sein eigenes, ausfuehrlicheres Wissen mit (Marke unten); wer keinen Rahmen will, setzt opts.rahmen = false. */
+  var RAHMEN = { fn: null, MARKE: "WAS DU ÜBER DIE PERSON WEISST", KOPF: "FÜR WEN DU ARBEITEST" };
+  function mitRahmen(n, v, opts) {
+    if (!n || !n.length || (opts && opts.rahmen === false) || typeof RAHMEN.fn !== "function") { return n; }
+    var i, t = "";
+    for (i = 0; i < n.length; i++) { if (n[i].role === "system" && (String(n[i].content).indexOf(RAHMEN.MARKE) >= 0 || String(n[i].content).indexOf(RAHMEN.KOPF) >= 0)) { return n; } }
+    try { t = String(RAHMEN.fn(v, opts || {}) || ""); } catch (e) { t = ""; }
+    if (!t) { return n; }
+    t = RAHMEN.KOPF + " (nur zur Einordnung. Die Aufgabe unten geht vor. Erfinde nichts über die Person dazu):\n" + t;
+    var k = n.slice();
+    if (k[0].role === "system") { k[0] = { role: "system", content: k[0].content + "\n\n" + t }; } else { k.unshift({ role: "system", content: t }); }
+    return k;
+  }
   /* Stellt eine Frage an die beste verfuegbare KI und weicht bei Fehlern auf die naechste aus.
      bauer: Nachrichten-Liste oder Funktion(verbindung) -> Liste (damit Umfang und Persoenliches zur Verbindung passen). */
   function frageEine(bauer, opts) {
@@ -542,7 +557,7 @@ var HWK = (function () {
       }
       var v = liste[i++]; gezaehlt++;
       if (opts.onStatus) { opts.onStatus("Frage geht an: " + v.name); }
-      var n = typeof bauer === "function" ? bauer(v) : bauer;
+      var n = mitRahmen(typeof bauer === "function" ? bauer(v) : bauer, v, opts);
       // Haengt ein Dienst, nicht 90 s warten, solange noch ein anderer bereitsteht (gemessen bis zur ersten Antwort, Streams laufen danach weiter).
       var frist = opts.timeout || (i < liste.length ? 25000 : 0);
       return rufe(v, n, { onText: opts.onText, onStatus: opts.onStatus, signal: opts.signal, timeout: frist }).then(function (t) {
@@ -890,7 +905,7 @@ var HWK = (function () {
   }
 
   return { U: U, laden: laden, einstellungen: function () { return E; }, setze: setze, schalte: schalte, bevorzuge: bevorzuge, eigeneSpeichern: eigeneSpeichern, eigeneLoeschen: eigeneLoeschen,
-    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, frageEine: frageEine, nachTempo: nachTempo, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
+    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, frageEine: frageEine, RAHMEN: RAHMEN, mitRahmen: mitRahmen, nachTempo: nachTempo, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
     erkenneLokal: erkenneLokal, pruefeGeraet: pruefeGeraet, lokalHinweis: function () { return hinweisLokal; }, setzeClaude: function (s) { claudeSample = s; },
     webModelle: webModelle, webStarten: webStarten, webEntfernen: webEntfernen, webAuswahl: webAuswahl, webZustand: function () { return web; },
     staerke: staerke, ohneDenken: ohneDenken, VORLAGEN: VORLAGEN, PRIVAT: PRIVAT,

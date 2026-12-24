@@ -132,9 +132,11 @@
     var roh = null;
     try { roh = localStorage.getItem(KEY); RETTUNG = localStorage.getItem(RETT_KEY) || ""; } catch (e) {}
     if (!roh) { return; }
-    try { var r = JSON.parse(roh); if (r && r.z) { Z = HWV.bereit(r.z); geaendert = r.geaendert || 0; warSchonDa = true; return; } } catch (e) { Z = null; panneMerken("laden", e); }
+    try { var r = JSON.parse(roh); if (r && r.z) { Z = HWV.bereit(r.z); geaendert = r.geaendert || 0; warSchonDa = true; profilNachziehen(); return; } } catch (e) { Z = null; panneMerken("laden", e); }
     if (roh.length > 20) { RETTUNG = roh; try { localStorage.setItem(RETT_KEY, roh); } catch (e2) {} }
   }
+  /* Fruehere Fassungen gaben bei gleicher Hochschule den Leitfaden eines anderen Fachs als „offizielle Vorgabe“ aus. Das wird beim Laden richtiggestellt. */
+  function profilNachziehen() { try { var p = Z && Z.profil; if (p && /anderes Fach/.test(p.profil_status || "") && trim(p.studiengang || "") && !(p.regeln && p.regeln.length)) { var f = HW.profilFinden(p.hochschule, p.studiengang, p.fakultaet); p.profil_id = f[0]; p.profil_status = f[1]; uniStart(); } } catch (e) {} }
   function rettungKarte() {
     if (!RETTUNG) { return null; }
     return el("div", { "class": "hinweis", id: "rettung" }, [el("strong", { text: "Ein früherer Stand ließ sich nicht öffnen." }), el("p", { text: "Er ist nicht verloren. Er liegt noch auf diesem Gerät. Sichere ihn als Datei und heb sie auf." }),
@@ -343,7 +345,7 @@
   /* Welche Fragen kommen, haengt von den Antworten ab: so wenige wie moeglich. */
   /* Hochschule steht fest: Zitierweise, wie sie im Fach verbreitet ist. Der echte Leitfaden ueberschreibt das. */
   function uniStart() { var P = HW.PROFILE[Z.profil.profil_id]; if (!P.offiziell) { Z.profil.profil_id = HWU.fachStart(Z.profil.studiengang).id; Z.profil.profil_status = "im Fach verbreitet, noch nicht mit deiner Hochschule abgeglichen"; } }
-  function uniSetzen(hs, fach, inst) { var p = Z.profil, f = HW.profilFinden(hs, fach, inst); p.hochschule = hs; p.studiengang = fach; p.fakultaet = inst; p.profil_id = f[0]; p.profil_status = f[1]; p.regeln = []; p.leitfaden = null; p.kriterien = null; uniStart(); Q.profil = null; sichern(); }
+  function uniSetzen(hs, fach, inst) { var p = Z.profil, f = HW.profilFinden(hs, fach, inst); p.hochschule = hs; p.studiengang = fach; p.fakultaet = inst; p.profil_id = f[0]; p.profil_status = f[1]; p.regeln = []; p.leitfaden = null; p.kriterien = null; p.studienseite = null; p.blick = null; uniStart(); Q.profil = null; sichern(); }
   function listen() { return el("div", {}, [["liste-hs", HWU.LISTE], ["liste-fach", HWU.FAECHER]].map(function (x) { return el("datalist", { id: x[0] }, x[1].map(function (n) { return el("option", { value: n }); })); })); }
   /* Eigene Farbe */
   var FARBEN = [["#ffd92e", "Gelb"], ["#ff9d85", "Koralle"], ["#7fe0b5", "Mint"], ["#8cc8ff", "Himmel"], ["#c9b1ff", "Flieder"], ["#ffb3d1", "Rosé"]];
@@ -816,7 +818,8 @@
     ein.addEventListener("input", function () { START_ENTWURF = ein.value; los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); ein.style.height = "auto"; ein.style.height = Math.min(150, ein.scrollHeight) + "px"; });
     ein.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); los.click(); } });
     var pille = el("div", { "class": "start-feld pille", id: "s-neu" }, [el("button", { type: "button", "class": "feld-rund ohne-rand", id: "s-plus", "aria-label": "Funktionen und Dateien", klick: faehigkeiten }, [zeichen("plus", 24)]), ein, los]);
-    if (!L.arbeiten.length) { out.push(el("p", { "class": "leise start-bsp", text: "Zum Beispiel: Ich muss ein Referat über Haie halten." })); }
+    var ek = einstellKarte(); if (ek) { out.push(ek); }
+    if (!L.arbeiten.length) { out.push(el("p", { "class": "leise start-bsp", text: "Zum Beispiel: " + fachBeispiel() })); }
     out.push(el("div", { "class": "start-drei", id: "s-drei" }, HWSTU.start(L).map(function (k) {
       return el("button", { type: "button", "class": "start-wahl" + (k.haupt ? " haupt" : ""), id: "s-" + k.id, klick: function () { startTipp(k); } }, [el("strong", { "class": "block", text: k.titel }), k.satz ? el("span", { "class": "block klein-text", text: k.satz }) : null]); })));
     out.push(pille);
@@ -825,6 +828,71 @@
     if (ST && ST.ok < ST.gesamt) { out.push(el("div", { "class": "hinweis" }, [el("strong", { text: "Der Selbsttest hat einen Fehler gefunden." }), el("p", { text: "Lade eine frische Kopie von TARAMAX. Betroffen: " + ST.liste.filter(function (t) { return !t.ok; }).map(function (t) { return t.name; }).join(", ") + "." })])); }
     return out;
   }
+
+  /* ---------- Einmal einstellen: Nach der Anmeldung richtet sich TARAMAX auf Fach und Hochschule aus (ablauf.js: einstellen). ---------- */
+  var FACH_BSP = [[/kunst|gestalt|design|malerei|bildhau/i, "Ich muss eine Hausarbeit über Goethes Farbenlehre schreiben."], [/sozial|kindheit|erzieh|pädagog|paedagog|heilp/i, "Ich muss ein Referat über Kinderarmut halten."], [/psycholog/i, "Ich muss eine Hausarbeit über Stress im Studium schreiben."], [/jura|recht/i, "Ich muss eine Hausarbeit zum Widerrufsrecht schreiben."], [/informatik|software|daten/i, "Ich muss ein Referat über Künstliche Intelligenz halten."], [/betriebswirt|bwl|vwl|wirtschaft|management/i, "Ich muss eine Hausarbeit über den Mindestlohn schreiben."], [/medizin|pflege|gesundheit|hebamm|pharma/i, "Ich muss ein Referat über Schlaf und Gesundheit halten."], [/lehramt/i, "Ich muss eine Hausarbeit über Lernen mit digitalen Medien schreiben."], [/geschicht/i, "Ich muss ein Referat über die Weimarer Republik halten."], [/german|literatur|anglist|romanist|sprach/i, "Ich muss eine Hausarbeit über Kafkas „Verwandlung“ schreiben."], [/politik|soziolog/i, "Ich muss ein Referat über Wahlbeteiligung halten."], [/musik/i, "Ich muss ein Referat über Filmmusik halten."], [/sport/i, "Ich muss eine Hausarbeit über Krafttraining schreiben."], [/biolog|chemie|physik|umwelt|geograph/i, "Ich muss ein Referat über den Klimawandel halten."], [/philosoph|theolog|ethik/i, "Ich muss eine Hausarbeit über Willensfreiheit schreiben."], [/architekt|bau|maschinen|elektro|ingenieur|technik/i, "Ich muss ein Referat über nachhaltiges Bauen halten."], [/mathe|statistik/i, "Ich muss ein Referat über Wahrscheinlichkeit halten."], [/medien|kommunikation|journalis/i, "Ich muss eine Hausarbeit über Social Media schreiben."], [/kultur/i, "Ich muss ein Referat über Erinnerungskultur halten."]];
+  function fachBeispiel() { var f = (Z && Z.profil && Z.profil.studiengang) || ""; for (var i = 0; i < FACH_BSP.length; i++) { if (FACH_BSP[i][0].test(f)) { return FACH_BSP[i][1]; } } return "Ich muss ein Referat über Haie halten."; }
+  function einstellLage() { var p = Z && Z.profil; if (!p || istSchule()) { return null; } var f = trim(p.studiengang || ""), h = trim(p.hochschule || ""), e = p.ausgerichtet; if (!f && !h) { return null; } return { fach: f, hs: h, neu: !e, anders: !!e && (e.fach !== f || e.hochschule !== h), key: f + "|" + h }; }
+  function einstellStart() { var L = einstellLage(); if (!L) { hinweis("Trag zuerst dein Fach ein. Das geht unter Grundeinstellungen."); return; } if (AB.laeuft()) { hinweis("Eine Sache läuft gerade noch. Danach geht es weiter."); return; } oeffneChat(); var a = zeigeAblauf("start", L.fach, L.anders ? "Du hast dein Studium geändert. So stelle ich mich neu ein:" : "So stelle ich mich auf dein Studium ein:"); F.warte = null; if (L.fach.length >= 3) { AB.starte(a); } }
+  function einstellKarte() {
+    var L = einstellLage(); if (!L || !(L.neu || L.anders) || Z.profil.einstellenSpaeter === L.key || AB.laeuft()) { return null; }
+    var was = [L.hs ? "Ich suche deinen Studiengang und die Vorgaben bei deiner Hochschule (" + L.hs + ")" : "", L.fach ? (L.hs ? "und lade" : "Ich lade") + " Grundwissen für " + L.fach : ""].filter(Boolean).join(" ") + ".";
+    var b1 = knopf("Grundwissen herunterladen", einstellStart, "haupt"), b2 = knopf("Später", function () { Z.profil.einstellenSpaeter = L.key; sichern(); zeichne(true); hinweis("Okay. Du findest es später unter Grundeinstellungen."); }, "klein leicht"); b1.id = "s-einstellen"; b2.id = "s-einstellen-spaeter";
+    return el("div", { "class": "karte start-einstellen", id: "s-einstellen-karte" }, [el("strong", { "class": "block", text: L.anders ? "Dein Studium hat sich geändert. Soll ich mich neu einstellen?" : "Soll ich mich einmal auf dein Studium einstellen?" }), el("p", { "class": "klein-text", text: was + " Danach kennt jeder Teil von mir dein Fach, und vieles geht ohne Internet." }),
+      el("div", { "class": "zeile start-einstellen-knoepfe" }, [b1, b2]),
+      PK.gehirnDa() ? null : el("p", { "class": "leise klein-text", text: "Beim ersten Mal lade ich etwa 120 MB. Am besten im WLAN." })]);
+  }
+  /* Der Rahmen für jede KI-Frage (ki.js): Fach, Abschluss, Hochschule, Vorgaben, laufende Arbeit, Grundbegriffe. Nie der Name. */
+  function rahmenText(v) {
+    if (!Z || !Z.profil) { return ""; } var p = Z.profil, pr = laufendesProjekt(), a = null; try { a = letzteArbeit(); } catch (e0) {}
+    if (!(trim(p.studiengang || "") || trim(p.hochschule || "") || (p.regeln && p.regeln.length) || pr || a)) { return ""; }
+    var knapp = !v || !v.kontext || v.kontext < 9000, beg = []; try { beg = PK.begriffe(p.studiengang, knapp ? 10 : 18); } catch (e1) {}
+    var t = HW.kontext(Z, pr, { sparsam: true, maxGedanken: 0, knapp: knapp, begriffe: beg }), fr = a && trim(a.frage || a.idee || "");
+    if (fr && t.indexOf(fr.slice(0, 40)) < 0) { t += "\n" + (pr ? "FRAGESTELLUNG DER ARBEIT: " : "AKTUELLE ARBEIT: ") + fr.slice(0, 200) + (a.frist && !pr ? " · Abgabe: " + HW.de(a.frist) : ""); }
+    var name = trim(p.name || ""); if (name.length > 3) { t = t.split(name).join("die Person"); }
+    var max = knapp ? 900 : 2200, zl = t.split("\n"), weg = ["GRUNDBEGRIFFE", "WAS DER STUDIENGANG", "ÜBLICHER ANSPRUCH", "GELERNTE VORLIEBEN", "- ", "STUDIENGANG LAUT", "WORAUF PRÜFENDE", "VORGABEN AUS", "NOCH OFFEN", "SCHWERPUNKTE"], w = 0, i;
+    while (zl.join("\n").length > max && w < weg.length) { for (i = zl.length - 1; i >= 0; i--) { if (zl[i].indexOf(weg[w]) === 0) { zl.splice(i, 1); if (zl.join("\n").length <= max) { break; } } } w++; }
+    t = zl.join("\n"); return t.length > max ? t.slice(0, max).replace(/\n[^\n]*$/, "") : t;
+  }
+  /* „Was weißt du über mich?“: alles auf einen Blick, mit dem Weg zum Ändern */
+  function wasIchWeiss() {
+    var p = Z.profil, P = HW.PROFILE[p.profil_id], z = [], pr = laufendesProjekt(), a = letzteArbeit(), ss = p.studienseite, e = p.ausgerichtet, pk = null, kn = []; try { pk = PK.hat(p.studiengang); } catch (e2) {}
+    var ab = p.abschluss && !/offen/i.test(p.abschluss) ? " (" + p.abschluss + ")" : "";
+    z.push(trim(p.studiengang || "") ? "Du studierst " + p.studiengang + ab + (p.semester ? ", " + p.semester + ". Semester" : "") + (p.hochschule ? ", an der Hochschule „" + p.hochschule + "“" : "") + "." : p.hochschule ? "Du bist an der Hochschule „" + p.hochschule + "“. Dein Fach kenne ich noch nicht." : "Über dein Studium weiß ich noch nichts.");
+    if (ss && ss.ja === true) { z.push("Dein Studiengang laut deiner Hochschule: „" + ss.titel + "“ (" + ss.host + ")."); }
+    z.push(p.regeln && p.regeln.length ? "Vorgaben: " + p.regeln.length + " aus " + (p.leitfaden && p.leitfaden.name ? "„" + String(p.leitfaden.name).slice(0, 70) + "“" : "deinem Leitfaden") + ". Zitierweise: " + P.name + "." : "Zitierweise: " + P.name + (P.offiziell ? " (offizielle Vorgabe)." : ". Das ist in deinem Fach üblich. Den Leitfaden deiner Hochschule habe ich noch nicht."));
+    z.push(pk ? "Grundwissen: " + pk.artikel + " Einträge, " + pk.werke + " Bücher und " + pk.studien + " Studien zu deinem Fach, auch ohne Internet." : "Grundwissen zu deinem Fach habe ich noch nicht geladen.");
+    var nk = HW.kernKriterien(p, 12).length, nz = ((p.blick && p.blick.ziele) || []).length; if (nk || nz) { z.push("So wird bei dir hingeschaut: " + [nk ? nk + (nk === 1 ? " Satz" : " Sätze") + " aus den Regeln fürs Prüfen und Bewerten" : "", nz ? nz + (nz === 1 ? " Satz" : " Sätze") + " zu den Zielen deines Studiengangs" : ""].filter(Boolean).join(" und ") + ", wörtlich von den Seiten deiner Hochschule."); }
+    if (pr) { z.push("Deine Arbeit: „" + pr.titel + "“ (" + HW.typName(pr.typ) + ")" + (pr.frist ? ", Abgabe am " + HW.de(pr.frist) : "") + "."); } else if (a) { z.push("Deine Arbeit: „" + String(a.titel || a.frage || a.idee).slice(0, 90) + "“."); }
+    if (Z.vorlieben && Z.vorlieben.length) { z.push("So willst du es haben: " + Z.vorlieben.slice(-4).map(function (v2) { return v2.regel; }).join("; ") + "."); }
+    if (!e || !pk) { kn.push({ titel: "Grundwissen herunterladen", tun: "frage", wert: "Grundwissen herunterladen" }); }
+    kn.push({ titel: "Alles ansehen", tun: "geh", wert: { z: "kennen" } }); kn.push({ titel: "Ändern", tun: "geh", wert: { z: "ich" } });
+    return befehlAntwort("Das weiß ich über dich:\n\n" + z.map(function (x) { return "- " + x; }).join("\n") + "\n\nDas bleibt auf deinem Gerät. An eine KI gehen davon nur Fach, Abschluss, Hochschule, Vorgaben und dein Thema, nie dein Name.\n\nStimmt etwas nicht? Schreib es mir einfach, zum Beispiel: „Ich bin im 3. Semester.“", kn);
+  }
+  /* Wachsen: Sagt die Person nebenbei etwas über ihr Studium, merkt TARAMAX es sich und sagt das auch. */
+  function lerneAusSatz(t) {
+    if (!Z || t.length > 170 || /\?\s*$/.test(t)) { return null; }
+    var p = Z.profil, m, neu = [], hs = "", fa = "", worte = t.split(/\s+/).length;
+    if ((m = /(?:^|[\s,])(?:ich bin|ich komme|bin) (?:jetzt |nun |inzwischen |gerade |schon |erst |ab jetzt )*(?:im|ins|in das) (\d{1,2})\.? ?(?:fach)?semester(?=$|[\s.,!])/i.exec(t)) && +m[1] >= 1 && +m[1] <= 30 && String(p.semester || "") !== String(+m[1])) { p.semester = String(+m[1]); neu.push("Du bist im " + p.semester + ". Semester"); }
+    if ((m = /(?:^|[\s,])ich (?:mache|mach|studiere|bin) (?:jetzt |nun |inzwischen |gerade |ab jetzt )*(?:meinen |den |einen |nen |im |auf )?(bachelor|master|staatsexamen|diplom|promotion)(?=$|[\s.,!])/i.exec(t))) { var abn = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(); if (p.abschluss !== abn) { p.abschluss = abn; neu.push("Du machst den Abschluss " + abn); } }
+    if (worte <= 14 && (m = /^(?:hallo[,!]? |hi[,!]? |übrigens[,:]? |also[,]? )?ich studiere (?:jetzt |nun |inzwischen |eigentlich |gerade |ab jetzt )*(?!nicht|noch|seit|gern|bald|im |in |an |bei |hier|schon|ja |auch|kein|was|wie|ob |den |einen |nen |meinen )(.{2,60}?)(?: (?:an|bei) (?:der |dem |einer )?(.{3,80}?))?[.! ]*$/i.exec(t))) { fa = trim(m[1]).replace(/ (im|auf) (bachelor|master)$/i, ""); hs = trim(m[2] || ""); }
+    else if (worte <= 12 && (m = /^(?:mein (?:fach|studiengang) ist|ich habe (?:das fach |zu )?gewechselt (?:zu|auf)) (.{2,60}?)[.! ]*$/i.exec(t))) { fa = trim(m[1]); }
+    else if (worte <= 14 && (m = /^(?:ich (?:studiere|bin) (?:jetzt |nun |inzwischen )*(?:an|bei) (?:der |dem |einer )?|meine (?:hochschule|uni|universität) ist (?:die |der )?)((?:.{0,40})(?:uni|universität|hochschule|fachhochschule|akademie|hawk|hbk|\bfh\b|\bth\b|\btu\b).{0,60}?)[.! ]*$/i.exec(t))) { hs = trim(m[1]); }
+    if (fa) { fa = fa.charAt(0).toUpperCase() + fa.slice(1); }
+    if ((fa && fa !== trim(p.studiengang || "")) || (hs && hs !== trim(p.hochschule || ""))) { uniSetzen((hs || p.hochschule || "").slice(0, 120), (fa || p.studiengang || "").slice(0, 120), p.fakultaet || ""); var f2 = HWV.bereit(Z).funktionen; f2["frage:wofuer"] = "studium"; f2["frage:studium"] = "gefragt"; HWV.entscheide(Z, "uni", true); if (fa) { neu.push("Du studierst " + fa); } if (hs) { neu.push("Deine Hochschule ist „" + hs + "“"); } }
+    if (!neu.length) { return null; } sichern();
+    if (worte > 14) { return null; }          // der Satz geht noch weiter: still merken, normal weiter antworten
+    var L = einstellLage(), kn = L && (L.neu || L.anders) ? [{ titel: "Grundwissen herunterladen", tun: "frage", wert: "Grundwissen herunterladen" }] : [];
+    return befehlAntwort("Gemerkt: " + neu.join(". ") + ". Das gilt ab jetzt überall." + (kn.length ? " Soll ich mich darauf neu einstellen?" : "") + " Stimmt etwas nicht, schreib es mir einfach noch einmal.", kn);
+  }
+  /* „mein Thema“, „meine Arbeit“, „mein Fach“: TARAMAX weiß, was gemeint ist */
+  function meinThema(th) {
+    var m = /^(?:zu |über |ueber |für |fuer |in |aus )?(?:mein\w*|unser\w*|dem|der|das|die|dieser|diesem) (thema|projekt|arbeit|hausarbeit|seminararbeit|referat|bachelorarbeit|masterarbeit|abschlussarbeit|fach|studium|studiengang)$/i.exec(trim(th || "")); if (!m || !Z) { return th; }
+    if (/^(fach|studium|studiengang)$/i.test(m[1])) { return trim(Z.profil.studiengang || ""); } var pr = laufendesProjekt(), a = letzteArbeit();
+    return trim((pr && (pr.thema || pr.titel)) || (a && (a.frage || a.idee || a.titel)) || "");
+  }
+  /* Fragen, die nur die eigene Hochschule beantwortet: auf ihren Seiten nachsehen (ablauf.js: hochschule) */
+  function hochschulFrage(t, vonIhm) { var p = (Z && Z.profil) || {}; if (!trim(p.hochschule || "") || navigator.onLine === false || AB.laeuft()) { return null; } var a = zeigeAblauf("hochschule", t, "Das legt deine Hochschule selbst fest. Ich sehe auf ihren Seiten nach:", vonIhm || ""); F.warte = null; AB.starte(a); return a; }
 
   // ============================================================ Bereiche: was eingebaut ist – und was es noch gibt
   function zeigeBereiche() {
@@ -1119,7 +1187,7 @@
     if (!o.unklar) { setz(o); zeichne(true); return; }
     if (!HWK.kandidaten().length) { sag("Sag mir genauer, was anders sein soll. Zum Beispiel: „Mach die Knöpfe grün“, „heller Hintergrund“, „größere Schrift“ oder „mehr Abstand“."); zeichne(true); return; }
     F.laeuft = true; F.status = "Ich überlege, wie das aussehen könnte …"; F.verlauf.push({ role: "assistant", content: "", meta: {} }); zeichneChat(); var platz = F.verlauf.length - 1;
-    HWK.frage([{ role: "user", content: HWD.auftrag(text, { farbe: Z.farbe, ansicht: Z.ansicht }) }], { maxVersuche: 3 }).then(function (r) { var m = /\{[\s\S]*\}/.exec(r.text), j = null; try { j = JSON.parse(m[0]); } catch (e) {} return HWD.pruefe(j); }, function () { return null; }).then(function (x) { F.verlauf.splice(platz, 1); F.laeuft = false; F.status = ""; if (x) { setz(x); } else { sag("Das konnte ich nicht umsetzen. Sag es bitte genauer, zum Beispiel: „Mach die Knöpfe grün“ oder „heller Hintergrund“."); } zeichne(true); });
+    HWK.frage([{ role: "user", content: HWD.auftrag(text, { farbe: Z.farbe, ansicht: Z.ansicht }) }], { maxVersuche: 3, rahmen: false }).then(function (r) { var m = /\{[\s\S]*\}/.exec(r.text), j = null; try { j = JSON.parse(m[0]); } catch (e) {} return HWD.pruefe(j); }, function () { return null; }).then(function (x) { F.verlauf.splice(platz, 1); F.laeuft = false; F.status = ""; if (x) { setz(x); } else { sag("Das konnte ich nicht umsetzen. Sag es bitte genauer, zum Beispiel: „Mach die Knöpfe grün“ oder „heller Hintergrund“."); } zeichne(true); });
   }
   /* Selbst gebaute Werkzeuge: abgeschotteter Rahmen ohne Zugriff auf TARAMAX und ohne Netz */
   var WE = { id: "", weg: "" };
@@ -1173,6 +1241,15 @@
   function lenke(text, warte) {
     var D = LR.daten(), a = letzteArbeit(), t = trim(text), r, n, kiDa = HWK.kandidaten().length > 0 && !(F.kiPauseBis > Date.now());
     function selbst(neu) { setTimeout(function () { sende(neu, true); }, 0); return true; }
+    if (warte && warte.art === "studienseite") {
+      var jn0 = HWS.jaNein(t) || (/^nein\b|nicht mein/i.test(t) ? "nein" : /^ja\b/i.test(t) ? "ja" : ""), ss0 = Z.profil.studienseite;
+      if (jn0 && ss0) { if (jn0 === "ja") { ss0.ja = true; sichern(); return befehlAntwort("Gut. Dann weiß ich jetzt, wo dein Studiengang steht: „" + ss0.titel + "“. Fragen zu Zulassung, Fristen oder Modulen sehe ich dort für dich nach."); } Z.profil.studienseite = null; sichern(); return befehlAntwort("Okay, die Seite nehme ich nicht. Schreib mir, wie dein Studiengang genau heißt, zum Beispiel: „Ich studiere Gestaltung.“ Dann suche ich neu."); }
+      warte = null;
+    }
+    var frei = !warte || warte.art === "ja";          // ein offenes „Soll ich …?“ hält nichts auf
+    if (frei && /^(bitte )?(das )?grundwissen (herunterladen|runterladen|laden|holen)[.!]?$|^(bitte )?(richte|stell|stelle) dich (bitte )?(neu )?(auf mein (studium|fach) )?(aus|ein)[.!]?$|^(bitte )?stell(e)? dich (neu )?auf mein (studium|fach) ein[.!]?$|^neu (ausrichten|einstellen)[.!]?$/i.test(t)) { setTimeout(einstellStart, 0); return true; }
+    if (frei && /\bwas wei(ß|ss)t du (alles |schon |denn |eigentlich |so )*((über|ueber|von) (mich|mir|mein\w* (studium|fach|hochschule|uni|arbeit))|noch von mir)|\bwas hast du (dir )?(alles |schon )?((über|ueber) mich |von mir )?gemerkt\b|\bkennst du (mich|mein (fach|studium))\b|^(was|wo) studiere ich\b|^wer bin ich\b/i.test(t)) { return wasIchWeiss(); }
+    if (frei && !HWS.jaNein(t)) { var gl = lerneAusSatz(t); if (gl) { return gl; } }
     if (warte && warte.art === "studium") { if (/\?\s*$/.test(t) || t.split(/\s+/).length > 14 || HWLENK.lies(t)) { warte = null; } else { return studiumMerken(t); } }
     if (warte && warte.art === "lenk-text") {
       if (HWS.jaNein(t) === "nein" || /^(abbrechen|doch nicht|egal|nichts)$/i.test(t)) { return befehlAntwort("Okay."); }
@@ -1187,7 +1264,7 @@
     }
     if (warte && warte.art === "themawahl") { n = parseInt(t, 10); var idee = n >= 1 && n <= warte.liste.length && /^\d\.?$/.test(t) ? warte.liste[n - 1] : ""; if (idee) { return fuehreAus({ tun: "projekt", titel: idee.replace(/[?.!]+$/, "").slice(0, 120), typ: "" }); } warte = null; }
     if (warte) { return null; }
-    if (!warte && HWLENK.orga(t)) { return orgaAntwort(t); }
+    if (!warte && HWLENK.orga(t)) { if (hochschulFrage(t, t)) { F.entwurf = ""; return true; } return orgaAntwort(t); }
     r = HWLENK.lies(t); if (!r) { return null; }
     switch (r.tun) {
     case "frage": return selbst(r.text);
@@ -1248,7 +1325,7 @@
   /* Fragen, die nur die eigene Hochschule beantwortet: ehrlich sagen, wo es steht, und den Weg dorthin anbieten. */
   function orgaAntwort(t) {
     var p = (Z && Z.profil) || {}, hs = trim(p.hochschule || ""), wer = [hs, trim(p.studiengang || ""), trim(p.abschluss || "")].filter(Boolean).join(" ");
-    return befehlAntwort("Das legt deine Hochschule selbst fest" + (hs ? " (" + hs + ")" : "") + ". Verlässlich steht es nur auf ihrer Seite. In Fach-Datenbanken steht dazu nichts, und ich kann die Seite der Hochschule nicht selbst öffnen." + (hs ? "" : " Trag deine Hochschule unter „Über dich“ ein, dann suche ich genauer."),
+    return befehlAntwort("Das legt deine Hochschule selbst fest" + (hs ? " (" + hs + ")" : "") + ". Verlässlich steht es nur auf ihrer Seite. " + (!hs ? "Trag deine Hochschule unter Grundeinstellungen ein, dann sehe ich auf ihren Seiten für dich nach." : navigator.onLine === false ? "Ohne Internet kann ich dort gerade nicht nachsehen." : "Gerade läuft noch etwas anderes. Frag mich gleich noch einmal, dann sehe ich auf ihren Seiten nach."),
       [{ tun: "netz", titel: "Im Internet nachsehen", wert: "https://duckduckgo.com/?q=" + encodeURIComponent(trim(wer + " " + t).slice(0, 160)) }, { tun: "sag", titel: "Allgemein erklären", wert: "Erkläre mir kurz und allgemein, wie das an deutschen Hochschulen meist geregelt ist: " + t.slice(0, 300) + " Sag deutlich dazu, dass die genauen Regeln nur bei meiner Hochschule stehen, und erfinde keine Zahlen oder Fristen." }]);
   }
   function befehlAntwort(text, knoepfe, warte) { return { text: text, knoepfe: knoepfe || [], warte: warte || null }; }
@@ -1721,7 +1798,7 @@
     var sm = /\b(AIza[0-9A-Za-z_\-]{30,45})\b/.exec(text) || /\b(sk-or-v1-[0-9a-f]{40,80})\b/.exec(text);
     if (sm && Z) { verbindeSchluessel(sm[1]); return; }
     var gest = Z && !(F.warte && F.warte.art !== "ja") && HWD.lies(text, Z.ansicht); if (gest) { gestalte(text, gest); return; }
-    var best = Z && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best && best.art === "recherche" && HWLENK.orga(text)) { best = null; }          // Fragen zur eigenen Hochschule gehören nicht in die Literatursuche
+    var best = Z && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best && best.art === "recherche" && HWLENK.orga(text)) { best = null; } if (best && /^(recherche|gliederung|paket)$/.test(best.art)) { best.thema = meinThema(best.thema); }          // Fragen zur eigenen Hochschule gehören nicht in die Literatursuche
     if (best) { if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
     if (Z && F.warte && F.warte.tat && F.warte.tat.ablauf && /^(start(en)?|los( geht.?s)?|recherche starten|mach das)[.!]?$/i.test(text)) { tatUrteil(F.warte.tat, true); return; }
     // 1 Hat TARAMAX eben etwas gefragt? Dann ist „ja“, „nein“ oder die Antwort darauf gemeint.
@@ -2334,7 +2411,8 @@
   function prueferKI() {
     var text = trim(ZP.text), kand = HWK.kandidaten(), meiden = kand.length > 1 ? [kand[0].id] : [], P = HW.PROFILE[Z.profil.profil_id], vorg = trim([trim(Z.profil.vorgaben), HWU.alsText(Z.profil.regeln), (Z.profil.kriterien || []).length ? "Bewertungskriterien der Hochschule: " + Z.profil.kriterien.map(function (k) { return k.t; }).join(" | ").slice(0, 1500) : ""].filter(Boolean).join("\n"));
     if (!text || ZP.laeuft || !kand.length) { return; }
-    var sys = "Du bist eine unabhängige Gutachterin an einer Hochschule und prüfst einen Ausschnitt aus einer studentischen Arbeit. Du kennst die Person nicht. Du bist streng, aber sachlich.\n" +
+    var woP = [trim(Z.profil.studiengang || "") ? "im Studiengang " + trim(Z.profil.studiengang) : "", trim(Z.profil.hochschule || "") ? "an der Hochschule „" + trim(Z.profil.hochschule) + "“" : "an einer Hochschule"].filter(Boolean).join(" ");
+    var sys = "Du bist eine unabhängige Gutachterin " + woP + " und prüfst einen Ausschnitt aus einer studentischen Arbeit. Du kennst die Person nicht. Du bist streng, aber sachlich.\n" +
       "Prüfe NUR, was im Text steht: 1. roter Faden und Aufbau, 2. Behauptungen ohne Beleg, 3. Widersprüche und Gedankensprünge, 4. unklare oder umgangssprachliche Stellen" + (vorg ? ", 5. Verstöße gegen die VORGABEN" : "") + ".\n" +
       "Regeln: Erfinde keine Quellen und keine Fakten. Schreibe den Text nicht um. Nenne höchstens sechs Punkte, die wichtigsten zuerst. Jeder Punkt: die Stelle (wenige Wörter wörtlich) – das Problem – ein Vorschlag in einem Satz. " +
       "Schließe mit einem Satz dazu, was am Text gelungen ist. Antworte auf Deutsch, ohne Einleitung.\nZITIERWEISE LAUT PROFIL: " + P.name + (vorg ? "\nVORGABEN (von der Person eingetragen):\n" + vorg : "");
@@ -2367,6 +2445,7 @@
       out.push(el("div", { "class": "karte", id: "zp-vorgaben" }, vt));
     }
     var kt = [el("h3", { text: "Unabhängige KI-Prüfung" })];
+    out.push(el("div", { "class": "karte", id: "zp-gutachten" }, [el("h3", { text: "Vorab-Gutachten" }), el("p", { "class": "klein-text", text: "Ich lese deine Arbeit so, wie deine Prüfenden sie lesen: mit den Vorgaben und Kriterien deiner Hochschule. Du bekommst die größten Angriffspunkte, mögliche Fragen und was du zuerst ändern solltest." }), knopf("Vorab-Gutachten starten", function () { var tx = trim(wert("zp-text") || ZP.text || ""); oeffneChat(); zeigeAblauf("gutachten", tx, "So gehe ich vor:"); }, "klein")]));
     if (!gut) {
       kt.push(el("p", { "class": "leise", text: "Dafür muss eine KI verbunden sein. Die Prüfung nach festen Regeln läuft immer." }));
       kt.push(el("a", { "class": "app-link", href: "#ki", text: "KI-Verbindungen" }));
@@ -3034,7 +3113,29 @@
   var CK = { laufKey: "tmzwei.lauf" + (WM.variante ? "." + WM.variante : ""), el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, pille: pille, nurFrei: nurFrei, setzNurFrei: function (an) { Z.quellenAlle = !an; sichern(); }, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
   var QK = CK.quelle = HWZ_UI(CK, LR); HWQ.api.nurFrei = nurFrei;
   var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR), PK = CK.paket = HWF_UI(CK, LR);
-  CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.orga = function (t) { if (!HWLENK.orga(t)) { return false; } var r = orgaAntwort(t); F.verlauf.push({ role: "assistant", content: r.text, meta: { wissen: true, befehl: true, kern: { art: "befehl", knoepfe: r.knoepfe, sicher: true } } }); zeichneChat(); return true; }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
+  CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.orga = function (t) { if (!HWLENK.orga(t)) { return false; } setTimeout(function () { if (hochschulFrage(t, "")) { return; } var r = orgaAntwort(t); F.verlauf.push({ role: "assistant", content: r.text, meta: { wissen: true, befehl: true, kern: { art: "befehl", knoepfe: r.knoepfe, sicher: true } } }); zeichneChat(); }, 0); return true; };
+  CK.sag = function (text, o) { o = o || {}; F.verlauf.push({ role: "assistant", content: text, meta: { wissen: true, befehl: true, ausWissen: true, von: o.von || "", links: o.links || [], kern: { art: "befehl", knoepfe: o.knoepfe || [], sicher: true } } }); if (o.warte) { F.warte = o.warte; } zeichneChat(); zeichne(true); };
+  CK.mobil = function () { return HWWACH.mobil(); }; HWK.RAHMEN.fn = rahmenText; CK.projekt = function () { return laufendesProjekt(); };
+  /* „Was TARAMAX kennt“: das Studium auf einen Blick, mit dem Weg zum Bestätigen, Ändern und Neu-Einstellen */
+  CK.studiumKarte = function () {
+    var p = Z.profil, P = HW.PROFILE[p.profil_id], ss = p.studienseite, L = einstellLage(), pk = null, z = []; try { pk = PK.hat(p.studiengang); } catch (e) {}
+    z.push(el("h3", { text: "Dein Studium" }));
+    z.push(el("p", { text: [trim(p.studiengang || "") || "Fach fehlt noch", p.abschluss && !/offen/i.test(p.abschluss) ? p.abschluss : "", p.semester ? p.semester + ". Semester" : "", trim(p.hochschule || "") || "Hochschule fehlt noch"].filter(Boolean).join(" · ") }));
+    if (ss && ss.titel) {
+      z.push(el("p", { "class": "klein-text" }, [ss.ja === true ? "Dein Studiengang laut deiner Hochschule: " : "Auf den Seiten deiner Hochschule gefunden: ", el("a", { href: ss.url, target: "_blank", rel: "noopener noreferrer", text: ss.titel + " (" + ss.host + ")" })]));
+      if (ss.ja !== true) { z.push(el("div", { "class": "zeile" }, [knopf("Ja, das ist mein Studiengang", function () { ss.ja = true; sichern(); zeichne(true); }, "klein"), knopf("Nein", function () { p.studienseite = null; sichern(); zeichne(true); }, "klein leicht")])); }
+    }
+    z.push(el("p", { "class": "klein-text", text: p.regeln && p.regeln.length ? "Vorgaben: " + p.regeln.length + (p.leitfaden && p.leitfaden.name ? " aus „" + String(p.leitfaden.name).slice(0, 70) + "“" : "") + ". Zitierweise: " + P.name + "." : "Zitierweise: " + P.name + (P.offiziell ? " (offizielle Vorgabe)." : ". Das ist in deinem Fach üblich. Den Leitfaden deiner Hochschule habe ich noch nicht.") }));
+    z.push(el("p", { "class": "klein-text", text: pk ? "Grundwissen: " + pk.artikel + " Einträge, " + pk.werke + " Bücher, " + pk.studien + " Studien. Auch ohne Internet." : "Grundwissen zu deinem Fach ist noch nicht geladen." }));
+    var bk = HW.kernKriterien(p, 6), bz = ((p.blick && p.blick.ziele) || []).slice(0, 4);
+    function fundListe(titel, l) { return el("details", { "class": "klein-text" }, [el("summary", { text: titel + " (" + l.length + ")" }), el("ul", {}, l.map(function (x) { return el("li", {}, [String(x.t).slice(0, 240) + " ", x.u ? el("a", { href: x.u, target: "_blank", rel: "noopener noreferrer", text: "Fundstelle" }) : null]); }))]); }
+    if (bk.length || bz.length) { z.push(el("p", { "class": "klein-text", text: "So denke ich ab jetzt: wie jemand, der dich in deinem Studiengang betreut und bewertet. Das habe ich dazu wörtlich auf den Seiten deiner Hochschule gefunden:" })); if (bk.length) { z.push(fundListe("Worauf beim Bewerten geachtet wird", bk)); } if (bz.length) { z.push(fundListe("Was dein Studiengang will", bz)); } }
+    else if (trim(p.hochschule || "")) { z.push(el("p", { "class": "klein-text", text: "Wie an deiner Hochschule bewertet wird, weiß ich noch nicht. Tipp auf „Grundwissen herunterladen“, oder gib mir Aufgabe und Merkblatt beim Vorab-Gutachten." })); }
+    z.push(el("p", { "class": "leise klein-text", text: "Das nutzt jeder Teil von mir: Chat, Recherche, Gliederung, Lernkarten und Prüfer. An eine KI geht davon nie dein Name." }));
+    var kn = []; if (L) { kn.push(knopf(L.neu || L.anders || !pk ? "Grundwissen herunterladen" : "Neu einstellen", function () { Z.profil.einstellenSpaeter = ""; einstellStart(); }, L.neu || L.anders || !pk ? "haupt klein" : "klein")); }
+    kn.push(knopf("Angaben ändern", function () { location.hash = "#ich"; }, "klein")); kn.push(knopf("Vorgaben", function () { location.hash = "#uni"; }, "klein"));
+    z.push(el("div", { "class": "zeile" }, kn)); return el("div", { "class": "karte", id: "kennen-studium" }, z);
+  }; CK.hinweis = function (t) { hinweis(t); }; CK.zeichneChat = function () { zeichneChat(); }; CK.chatOffen = function () { return F.offen; };
   CK.werkzeug = function (id) { WE.id = id; }; CK.wartetNicht = function (a) { if (F.warte && F.warte.tat && F.warte.tat.ablauf === a) { F.warte = null; } };
   CK.geh = function (z) { schliesseChat(); if (seite() === z) { zeichne(); } else { location.hash = "#" + z; } }; CK.zeitplan = function (frist) { WZ.reiter = "zeitplan"; WZ.frist = frist; WZ.plan = true; }; CK.nein = function (a) { if (a.tat) { tatUrteil(a.tat, false); } };
   CK.gehirnStand = gehirnStand;
@@ -3044,7 +3145,7 @@
     fach: function () { if (!Z) { anfangMerken(); return A.d.fach; } return Z.profil.studiengang; },
     person: function () { if (!Z) { anfangMerken(); } var p = Z ? Z.profil : { studiengang: A.d.fach, schwerpunkte: [A.d.genau], abschluss: A.d.abschluss }, l = [p.studiengang ? "Fach: " + p.studiengang : "", (p.schwerpunkte || []).filter(Boolean).length ? "genauer: " + p.schwerpunkte.filter(Boolean).join("; ").slice(0, 300) : "", p.abschluss && p.abschluss !== "offen" ? p.abschluss : ""]; if (!Z && A.d.vorhaben && A.d.vorhaben !== "nichts") { l.push("schreibt oder lernt für: " + A.d.vorhaben); } return l.filter(Boolean).join(" · "); },
     material: function (id) { return LR.ideenText(id); }, frage: function (t) { var st = typeof AbortController !== "undefined" ? new AbortController() : null, uhr, zuLang = new Promise(function (x, nein) { uhr = setTimeout(function () { if (st) { st.abort(); } nein(new Error("zeit")); }, 40000); }); return Promise.race([zuLang, HWK.frage(function () { return [{ role: "user", content: FBSchleuse.schwaerzen(t, Z && Z.profil.name && Z.profil.name.length > 3 ? [Z.profil.name] : [], {}).text }]; }, { maxVersuche: 3, timeout: 22000, signal: st ? st.signal : undefined }).then(function (r) { clearTimeout(uhr); return r.text; })]); } });
-  var WG = HWWEG_UI({ el: el, zeichen: zeichen, seite: seite, seitenTitel: seitenTitel, haeufig: function () { var l = HWV.ist(Z, "frage:bedarf") === "lernen" ? ["lernen", "werkstatt", "quellen"] : ["werkstatt", "lernen", "quellen"]; return HWP.ordne(Z, l.concat(["schreibtisch", "pruefer", "uni", "knoepfe"]), function (x) { return x; }, Date.now()).slice(0, 3); }, da: function () { return !!Z && !torZu(); }, arbeitDa: function (nr) { var x = HW.projekt(Z, nr), w = x && UR.passend(x); if (!w) { return false; } schliesseChat(); UR.oeffne(w.id); if (seite() === "werkstatt") { zeichne(); } else { location.hash = "#werkstatt"; } return true; }, blattZu: schliesseBlatt, installieren: function () { return kannInstalliert() ? installiere : null; }, chatOffen: function () { return !!F.offen; }, chat: function (an) { F.offen = an; if (!an) { F.schwarmAufgabe = ""; } },
+  var WG = HWWEG_UI({ einstellen: function () { var L = einstellLage(); return L ? { titel: L.neu || L.anders ? "Grundwissen herunterladen" : "Neu auf mein Studium einstellen", los: function () { if (Z.profil.einstellenSpaeter) { Z.profil.einstellenSpaeter = ""; } einstellStart(); } } : null; }, el: el, zeichen: zeichen, seite: seite, seitenTitel: seitenTitel, haeufig: function () { var l = HWV.ist(Z, "frage:bedarf") === "lernen" ? ["lernen", "werkstatt", "quellen"] : ["werkstatt", "lernen", "quellen"]; return HWP.ordne(Z, l.concat(["schreibtisch", "pruefer", "uni", "knoepfe"]), function (x) { return x; }, Date.now()).slice(0, 3); }, da: function () { return !!Z && !torZu(); }, arbeitDa: function (nr) { var x = HW.projekt(Z, nr), w = x && UR.passend(x); if (!w) { return false; } schliesseChat(); UR.oeffne(w.id); if (seite() === "werkstatt") { zeichne(); } else { location.hash = "#werkstatt"; } return true; }, blattZu: schliesseBlatt, installieren: function () { return kannInstalliert() ? installiere : null; }, chatOffen: function () { return !!F.offen; }, chat: function (an) { F.offen = an; if (!an) { F.schwarmAufgabe = ""; } },
     lies: ortLies, setz: ortSetz, name: ortName, zeichne: zeichne, zeichneChat: zeichneChat, mehr: function () { return HWSTU.leiste(stufenLage()); }, neuChat: function () { F.verlauf = []; F.kern = null; F.thema = ""; F.warte = null; oeffneChat(); }, sag: function (t) { oeffneChat(t); }, arbeiten: function () { return Z.projekte.filter(function (x) { return x.status !== "fertig"; }).map(function (x) { return { nr: x.nr, titel: x.titel, unter: HW.typName(x.typ).split(" / ")[0] }; }); } });
 
   // ------------------------------------------------------------ Start
@@ -3085,6 +3186,6 @@
   window.addEventListener("error", function (ev) { panneMerken("fehler", ev && (ev.error || ev.message)); });
   window.addEventListener("unhandledrejection", function (ev) { panneMerken("zusage", ev && ev.reason); });
   window.APPTEST = { wege: WG, pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, paket: PK, ablauf: AB, zeigeAblauf: zeigeAblauf, laeuft: function () { return F.laeuft; }, verlauf: function () { return F.verlauf; }, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
-    alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; } };
+    alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; }, texte: function () { return LR.daten().texte; }, rahmen: rahmenText };
 })();
 

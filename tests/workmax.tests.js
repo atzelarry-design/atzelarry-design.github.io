@@ -200,4 +200,50 @@ t("Lenken: einfache Sätze steuern ohne KI, normale Fragen bleiben Fragen", () =
   const H = require(W + "/teile/werkstatt.js"), w = H.waechter("Bienen finden dort viele Blüten. Das ist gut [1]. Bienen finden dort viele Blüten. Studien zeigen das [8]. Seite stimmt [2, S. 14].", [1, 2]);
   A.strictEqual(w, "Bienen finden dort viele Blüten. Das ist gut [1]. Studien zeigen das. Seite stimmt [2, S. 14]."); A.strictEqual(H.waechter("Ja. Ja. Kurz ist gut.", []), "Ja. Ja. Kurz ist gut.");
 });
+t("Zusammenhang: jede KI-Frage kennt Fach und Hochschule, kein fremder Leitfaden, Hochschul-Fragen nur mit belegten Zahlen", async () => {
+  const HW = require(W + "/teile/zentrale.js"), K = require(W + "/teile/ki.js"), B = require(W + "/teile/boten.js"), D = require(W + "/teile/gestalten.js"), O = require(W + "/teile/ablauf.js"), fs = require("fs");
+  /* gleiche Hochschule, anderes Fach: der Leitfaden der anderen Fakultät ist keine „offizielle Vorgabe“ */
+  A.strictEqual(HW.profilFinden("HAWK Hildesheim", "Kunst", "")[0], "fussnote-de"); A(!/offiziell/.test(HW.profilFinden("HAWK Hildesheim", "Kunst", "")[1])); A.strictEqual(HW.profilFinden("HAWK Hildesheim", "Soziale Arbeit", "")[0], "hawk-sag");
+  /* der Rahmen: ohne Namen, mit Fach, Abschluss, Hochschule, bestätigtem Studiengang und Grundbegriffen */
+  const z = HW.neueZentrale({ name: "Florentine", hochschule: "HAWK Hildesheim", studiengang: "Kunst", abschluss: "Bachelor", semester: "1" }, "2026-12-24"); z.profil.studienseite = { titel: "B.A. Gestaltung", host: "hawk.de", url: "https://www.hawk.de/x", auszug: "Dauer 6 Semester", ja: null };
+  let k = HW.kontext(z, null, { sparsam: true, maxGedanken: 0, knapp: true, begriffe: ["Farbenlehre", "Ikonografie"] });
+  A(/Kunst Bachelor/.test(k) && /Semester 1/.test(k) && /HAWK Hildesheim/.test(k) && /Farbenlehre/.test(k) && !/Florentine/.test(k) && !/Gestaltung/.test(k), k); A(/im Fach üblich/.test(k), "nicht als offizielle Vorgabe ausgeben");
+  z.profil.studienseite.ja = true; A(/STUDIENGANG LAUT SEITE DER HOCHSCHULE \(hawk\.de\): B\.A\. Gestaltung/.test(HW.kontext(z, null, { sparsam: true })), "erst nach dem Ja der Person");
+  K.RAHMEN.fn = () => "PERSON: Kunst Bachelor"; const n1 = K.mitRahmen([{ role: "user", content: "Mach Lernkarten" }], { kontext: 8000 }, {});
+  A.strictEqual(n1.length, 2); A(n1[0].role === "system" && /FÜR WEN DU ARBEITEST/.test(n1[0].content) && /Kunst Bachelor/.test(n1[0].content) && n1[1].content === "Mach Lernkarten");
+  A.strictEqual(K.mitRahmen([{ role: "system", content: "x WAS DU ÜBER DIE PERSON WEISST y" }, { role: "user", content: "a" }], {}, {}).length, 2, "der Chat bringt sein Wissen selbst mit");
+  A.strictEqual(K.mitRahmen([{ role: "user", content: "a" }], {}, { rahmen: false }).length, 1); K.RAHMEN.fn = () => { throw new Error("x"); }; A.strictEqual(K.mitRahmen([{ role: "user", content: "a" }], {}, {}).length, 1, "ein Fehler im Rahmen hält keine Frage auf"); K.RAHMEN.fn = null;
+  const o = fs.readFileSync(W + "/teile/oberflaeche.js", "utf8"); A(/HWK\.RAHMEN\.fn = rahmenText/.test(o) && /sparsam: true, maxGedanken: 0/.test(o) && /split\(name\)\.join\("die Person"\)/.test(o), "die Oberfläche liefert den Rahmen ohne Namen");
+  /* „Thema“ ist das Thema der Arbeit, kein Design */
+  A.strictEqual(D.lies("Mach eine Recherche zu meinem Thema", {}), null); A.strictEqual(D.lies("Erklär mir bitte Farben bei Monet", {}), null); A(D.lies("Mach die Knöpfe grün", {}).farbe); A.strictEqual(D.lies("Ich will ein dunkles Thema", {}).grund, "dunkel"); A(D.lies("Mach das Design schöner", {}).unklar);
+  /* Seiten der Hochschule: aufräumen, passende Stellen, Zahlen prüfen */
+  const seite = "[Direkt zum Inhalt](#m)\n\nB.A. Gestaltung\n\nDauer (Anzahl der Semester)\n\n6\n\nECTS\n\n180\n\nVoraussetzung\n\nKünstlerische Befähigungsprüfung\n\n|Online bewerben |01.06. bis 15.07. |";
+  A.strictEqual(B.kern(seite, 300), "B.A. Gestaltung · Dauer (Anzahl der Semester) · 6 · ECTS · 180 · Voraussetzung · Künstlerische Befähigungsprüfung · Online bewerben 01.06. bis 15.07.");
+  const b = B.belegt("Die Bewerbung läuft vom 01.06. bis 15.07. [1]. Das Studium dauert 6 Semester [1]. Du brauchst 240 ECTS. Die Frist endet am 31.08.2027.", B.sauber(seite));
+  A.strictEqual(b.raus, 2); A(/15\.07\./.test(b.text) && /6 Semester/.test(b.text) && !/240/.test(b.text) && !/31\.08/.test(b.text), b.text);
+  A(/Mappe/.test(B.stellen("Anfang\n" + "Füllzeile\n".repeat(40) + "Für die Zulassung brauchst du eine Mappe.\nEnde", "Welche Zulassung brauche ich?", 300)));
+  A(B.vonHochschule("www.hawk.de", "HAWK Hildesheim") && !B.vonHochschule("www.studycheck.de", "HAWK Hildesheim") && !B.vonHochschule("www.uni-hildesheim.de", "HAWK Hannover"));
+  /* Suche und Lesen nachgestellt: fremde Seiten zählen nie, der Studiengang kommt von der Hochschule selbst */
+  const antwort = l => ({ ok: true, status: 200, text: async () => "data: " + JSON.stringify({ result: { content: [{ type: "text", text: l.map(x => "Title: " + x[0] + "\nURL: " + x[1] + "\n" + x[2]).join("\n") }] } }) });
+  B.fetch = async (u) => /r\.jina\.ai/.test(u) ? { ok: true, status: 200, text: async () => "Title: x\n\nDie Bewerbung ist vom 01.06. bis 15.07. möglich. Voraussetzung ist die künstlerische Befähigungsprüfung mit einer Mappe und vielen eigenen Arbeiten." } : antwort([["Kunst studieren – Tipps | Studycheck", "https://www.studycheck.de/kunst", "Werbung und Tipps zum Kunststudium an vielen Hochschulen in Deutschland, lange genug."], ["B.A. Gestaltung | HAWK", "https://www.hawk.de/de/studium/studiengaenge/ba-gestaltung", "Standort Hildesheim. Dauer 6 Semester. Voraussetzung: Künstlerische Befähigungsprüfung."]]);
+  const sg = await B.studiengang("HAWK Hildesheim", "Kunst", "Bachelor"); A.strictEqual(sg.length, 1); A.strictEqual(sg[0].titel, "B.A. Gestaltung"); A.strictEqual(sg[0].host, "hawk.de");
+  const hf = await B.beiHochschule("HAWK Hildesheim", "Kunst", "Bachelor", "Was sind meine Studienvoraussetzungen?"); A.strictEqual(hf.length, 1); A(/Befähigungsprüfung/.test(hf[0].text) && hf[0].host === "hawk.de"); B.fetch = null;
+  /* die zwei neuen Abläufe stehen im Programm und starten aus Anmeldung, Chat und Einstellungen */
+  const ab = fs.readFileSync(W + "/teile/ablauf.js", "utf8"); A(/T\.start = \{ name: "Grundwissen herunterladen"/.test(ab) && /T\.hochschule = \{/.test(ab) && /HWB\.belegt\(/.test(ab) && /p\.ausgerichtet = E/.test(ab));
+  A(/id = "s-einstellen"/.test(o) && /function einstellKarte\(\)/.test(o) && /function wasIchWeiss\(\)/.test(o) && /function lerneAusSatz\(/.test(o) && /hochschulFrage\(t, t\)/.test(o) && /einstellen: function \(\)/.test(o));
+  /* Die Haltung: Lehrperson genau dieses Studiengangs; nur Sätze der Hochschule, die vom Bewerten handeln; nichts erfunden */
+  z.profil.kriterien = [{ t: " Hausarbeit (H)", u: "u" }, { t: "(3) Formen für Studien- und Prüfungsleistungen:", u: "u" }, { t: "Bewertet werden die Qualität der inhaltlichen Aussagen, das rhetorische Verhalten und der Vortragsstil.", u: "u" }, { t: "Die einzelne Prüfung soll innerhalb von sechs Wochen bewertet werden.", u: "u" }];
+  z.profil.blick = { ziele: [{ t: "Das Studium verbindet künstlerische Praxis mit Theorie.", u: "v" }] };
+  A.deepStrictEqual(HW.kernKriterien(z.profil, 7).map(x => x.t.slice(0, 20)), ["Bewertet werden die "]); const ha = HW.haltung(z.profil, false);
+  A(/HALTUNG: Denke wie eine Lehrperson im Studiengang B\.A\. Gestaltung an der Hochschule „HAWK Hildesheim“/.test(ha) && /WORAUF PRÜFENDE DORT ACHTEN[^\n]*Qualität der inhaltlichen Aussagen/.test(ha) && /WAS DER STUDIENGANG WILL[^\n]*künstlerische Praxis/.test(ha) && /Studienanfang/.test(ha) && !/Hausarbeit \(H\)/.test(ha) && !/sechs Wochen/.test(ha), ha);
+  A(/eigene Forschungsfrage/.test(HW.haltung({ studiengang: "Psychologie", abschluss: "Master" }, true)) && HW.haltung({}, false) === "" && !/WORAUF/.test(HW.haltung({ studiengang: "Biologie" }, false)), "ohne Funde wird nichts über die Hochschule behauptet");
+  A(/HALTUNG: Denke wie eine Lehrperson/.test(HW.kontext(z, null, { sparsam: true })) && /HALTUNG/.test(HW.systemText(z, null, {})), "die Haltung steckt im Rahmen und im Chat");
+  A.strictEqual(B.zielSaetze("Menü\nDas Studium verbindet künstlerische Praxis mit Theorie und bereitet auf gestalterische Berufe vor. Bewerben Sie sich bis zum 15.07. über das Portal der Hochschule mit allen Unterlagen.\nKurz.", "u").length, 1);
+  /* Vorab-Gutachten: Rolle der Prüfenden, Stellen werden nachgeprüft, nichts wird versprochen, abgeschnittene KI-Antworten gehen nicht verloren */
+  A.deepStrictEqual(O.befehl("Bewerte meine Hausarbeit wie mein Prof"), { art: "gutachten", thema: "" }); A.strictEqual(O.befehl("Mach ein Vorab-Gutachten").art, "gutachten"); A.strictEqual(O.befehl("Prüf meinen Text"), null); A.strictEqual(O.befehl("Bewerte meine Arbeit wie meine Dozentin:\n" + "Das ist mein Text. ".repeat(20)).thema.length > 200, true);
+  A(/T\.gutachten = \{ name: "Vorab-Gutachten"/.test(ab) && /Du hast die Aufgabe gestellt und kennst die Vorgaben/.test(ab) && /tn\.indexOf\(st\) < 0\) \{ weg\+\+/.test(ab) && /keine Note/.test(ab) && /Was ich nicht wissen kann/.test(ab) && /HWT\.textCheck\(text\)/.test(ab));
+  const objekt = new Function(/  function objekt\(t\) \{[\s\S]*?\n  \}\n/.exec(ab)[0] + "; return objekt;")(), ganz = '{"prognose":"gut","angriff":[{"stelle":"a b c","problem":"x } y"},{"stelle":"d","problem":"z"}],"fragen":["eins"]}';
+  A.deepStrictEqual(objekt("Hier: " + ganz + " Ende"), JSON.parse(ganz)); A.strictEqual(objekt(ganz.slice(0, 70)).angriff.length, 1, "bis zum letzten vollständigen Eintrag"); A.strictEqual(objekt("kein json"), null);
+  A(/Einstellen auf dein Studium/.test(fs.readFileSync(W + "/datenschutz.html", "utf8")) && /rahmen: false/.test(o), "Datenschutzseite nennt, was mitgeht; Design-Aufträge bleiben ohne Rahmen");
+});
 (async () => { let f = 0; for (const [n, g] of T) { try { await g(); console.log("ok   " + n); } catch (e) { f++; console.log("FAIL " + n + " - " + String(e.stack).slice(0, 400)); } } console.log("\n" + (T.length - f) + " von " + T.length + " Tests bestanden"); process.exit(f ? 1 : 0); })();

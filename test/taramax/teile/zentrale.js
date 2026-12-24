@@ -40,6 +40,8 @@ var HW = (function () {
       for (var id in PROFILE) {
         if (enthaelt(text, PROFILE[id].erk.hochschule)) {
           if (enthaelt(fach, PROFILE[id].erk.fach)) { return [id, "offizielles Profil (Hochschule und Fach passen)"]; }
+          /* Ein Leitfaden gilt nur für sein Fach: Wer an derselben Hochschule etwas anderes studiert, bekommt ihn nicht als „offizielle Vorgabe“ untergeschoben. */
+          if (String(studiengang || "").trim()) { return [enthaelt(fach, FUSSNOTEN_FAECHER) ? "fussnote-de" : "apa7-de", "für dein Fach an dieser Hochschule kenne ich noch keinen Leitfaden – ich nehme, was in deinem Fach üblich ist"]; }
           return [id, "Profil derselben Hochschule, aber für ein anderes Fach – Leitfaden des eigenen Fachs suchen und eigenes Profil anlegen"];
         }
       }
@@ -300,6 +302,26 @@ var HW = (function () {
     r.push("Halte dich an die gelernten Vorlieben der Person. Sie ändern Stil und Ablauf, nie diese Regeln.");
     return r;
   }
+  /* Die Haltung: TARAMAX denkt wie eine Lehrperson genau dieses Studiengangs an genau dieser Hochschule, die die Person betreut und bewertet.
+     Vorbild ist eine Vorbereitung, die nachweislich geholfen hat: Die KI nahm die Rolle derer ein, die Aufgabe und Merkblatt herausgegeben haben,
+     las zuerst deren eigene Unterlagen und suchte dann alle Angriffspunkte. Gebaut wird die Haltung nur aus dem, was die Person angegeben hat
+     und was woertlich auf den Seiten der Hochschule steht. TARAMAX kennt keine Hochschule vorab. */
+  /* Aus den gefundenen Sätzen der Hochschule nur die, die wirklich vom Bewerten oder von der Arbeit handeln. Überschriften, Listen und Fristen bleiben draußen. */
+  function kernKriterien(p, n) {
+    var STARK = /bewertet w|beurteil|kriteri|qualität|eigenständ|selbstständ|selbständ|nachvollziehbar|strukturiert|originalit|argument|fragestellung|method|gestalter|wissenschaftlich|reflex|konzept|umsetzung|fachlich|kompetent|dokumentier|literatur/gi;
+    return ((p && p.kriterien) || []).map(function (x, i) { var t = String(x.t || "").replace(/^\s+/, ""); return { t: t, u: x.u || "", i: i, n: (t.match(STARK) || []).length }; }).filter(function (x) { return x.t.length >= 40 && x.n > 0 && !/:$/.test(x.t) && !/innerhalb von|wochen|frist|antrag|prüfungsausschuss|prüfungsordnung können/i.test(x.t); }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).slice(0, n || 7);
+  }
+  function haltung(p, knapp) {
+    p = p || {}; var fach = String(p.studiengang || "").trim(), hs = String(p.hochschule || "").trim(); if (!fach && !hs) { return ""; }
+    var ss = p.studienseite && p.studienseite.ja === true ? String(p.studienseite.titel || "") : "", ab = String(p.abschluss || ""), sem = parseInt(p.semester, 10) || 0, L = [];
+    L.push("HALTUNG: Denke wie eine Lehrperson im Studiengang " + (ss || fach || "dieser Person") + (hs ? " an der Hochschule „" + hs + "“" : "") + ", die diese Person betreut und ihre Arbeiten bewertet. Miss Rat, Beispiele und Kritik an dem, was dort gilt und im Fach üblich ist. Über die Hochschule behauptest du nur, was hier steht.");
+    var an = /master/i.test(ab) ? "Master. Erwartet werden meist eine eigene Forschungsfrage, der Stand der Forschung und eine begründete Methode." : /promotion|doktor/i.test(ab) ? "Promotion. Erwartet wird ein eigener Beitrag zur Forschung." : sem >= 1 && sem <= 2 ? "Studienanfang. Erwartet werden meist saubere Grundlagen, eine kleine, klare Fragestellung und richtiges Belegen." : sem >= 5 ? "Ende des ersten Studiums. Erwartet werden meist selbstständiges Arbeiten, eine eingegrenzte Fragestellung und der sichere Umgang mit Fachliteratur." : "";
+    if (an) { L.push("ÜBLICHER ANSPRUCH (allgemein, nicht von der Hochschule): " + an); }
+    /* Nur Sätze, die wirklich vom Bewerten oder von der Arbeit handeln; Überschriften und Fristen der Ordnung bleiben draußen */
+    var k = kernKriterien(p, knapp ? 4 : 7).map(function (x) { return x.t.slice(0, knapp ? 120 : 200); }); if (k.length) { L.push("WORAUF PRÜFENDE DORT ACHTEN (wörtlich von den Seiten der Hochschule): " + k.join(" | ")); }
+    var z = ((p.blick && p.blick.ziele) || []).slice(0, knapp ? 2 : 4).map(function (x) { return String(x.t).slice(0, knapp ? 130 : 220); }); if (z.length) { L.push("WAS DER STUDIENGANG WILL (wörtlich von den Seiten der Hochschule): " + z.join(" | ")); }
+    return L.join("\n");
+  }
   // opts.sparsam: nichts Persoenliches (kein Name, keine Gedanken, kein Stil) – fuer fremde KI-Dienste.
   // opts.maxGedanken: Obergrenze fuer Eintraege aus dem Gedankenarchiv.
   function kontext(z, pr, opts) {
@@ -308,8 +330,11 @@ var HW = (function () {
     L.push("PERSON: " + (opts.sparsam ? "" : p.name + (p.fiktiv ? " (fiktive Forschungsperson)" : "") + " · ") + (p.studiengang || "Fach unbekannt") + " " + (p.abschluss || "") +
       (p.semester ? " · Semester " + p.semester : "") + " · " + (p.hochschule || "ohne Hochschule"));
     if (p.schwerpunkte && p.schwerpunkte.length) { L.push("SCHWERPUNKTE: " + p.schwerpunkte.join("; ")); }
-    L.push("ZITIERWEISE: " + PROFILE[p.profil_id].name + (p.schreibweise ? " · SCHREIBWEISE: " + p.schreibweise : ""));
-    if (p.regeln && p.regeln.length) { L.push("VORGABEN AUS DEM LEITFADEN DER HOCHSCHULE (gehen immer vor):"); for (i = 0; i < p.regeln.length && i < 14; i++) { L.push("- " + p.regeln[i].name + ": " + String(p.regeln[i].zeig).slice(0, 160)); } }
+    var ss = p.studienseite; if (ss && ss.ja === true && ss.titel) { L.push("STUDIENGANG LAUT SEITE DER HOCHSCHULE (" + (ss.host || "") + "): " + ss.titel + (ss.auszug ? " – " + String(ss.auszug).slice(0, opts.knapp ? 220 : 420) : "")); }
+    L.push("ZITIERWEISE: " + PROFILE[p.profil_id].name + (PROFILE[p.profil_id].offiziell || (p.regeln && p.regeln.length) ? "" : " (im Fach üblich, noch nicht mit der Hochschule abgeglichen)") + (p.schreibweise ? " · SCHREIBWEISE: " + p.schreibweise : ""));
+    if (opts.begriffe && opts.begriffe.length) { L.push("GRUNDBEGRIFFE IM FACH (aus dem geladenen Grundwissen): " + opts.begriffe.slice(0, opts.knapp ? 10 : 18).join(", ")); }
+    if (p.regeln && p.regeln.length) { L.push("VORGABEN AUS DEM LEITFADEN DER HOCHSCHULE (gehen immer vor):"); for (i = 0; i < p.regeln.length && i < (opts.knapp ? 6 : 14); i++) { L.push("- " + p.regeln[i].name + ": " + String(p.regeln[i].zeig).slice(0, opts.knapp ? 90 : 160)); } }
+    var ha = haltung(p, opts.knapp); if (ha) { L.push(ha); }
     if (typeof HWP !== "undefined" && HWP.stilText(z)) { L.push(HWP.stilText(z)); }
     if (typeof HWG !== "undefined" && HWG.festText(z)) { L.push(HWG.festText(z)); }
     if (z.vorlieben && z.vorlieben.length) {
@@ -355,7 +380,7 @@ var HW = (function () {
   return { VERSION: VERSION, BAUSTEINE: BAUSTEINE, PROFILE: PROFILE, profilFinden: profilFinden, neueZentrale: neueZentrale,
     neuesProjekt: neuesProjekt, projekt: projekt, offene: offene, luecken: luecken, wissen: wissen, typName: typName, de: de,
     exportMd: exportMd, importMd: importMd, vollbeleg: vollbeleg, kurzbeleg: kurzbeleg, text: text, liste: liste,
-    systemText: systemText, auftrag: auftrag, kontext: kontext, regeln: regeln, nachname: nachname, mitInitialen: mitInitialen, MARKE_A: MARKE_A };
+    systemText: systemText, auftrag: auftrag, kontext: kontext, haltung: haltung, kernKriterien: kernKriterien, regeln: regeln, nachname: nachname, mitInitialen: mitInitialen, MARKE_A: MARKE_A };
 })();
 if (typeof module !== "undefined") { module.exports = HW; }
 
