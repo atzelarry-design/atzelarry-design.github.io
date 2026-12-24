@@ -194,7 +194,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
 
   /* ---------- Die Faehigkeiten. los(a) liefert {text, ziel, knopf}; a.sag(i, text) meldet Schritt i ---------- */
   var T = {
-    recherche: { name: "Recherche", bild: "quellen", was: "Worum geht es?", dauer: "Dauert etwa eine Minute", frage: "Soll ich dazu gründlich recherchieren?", schritte: function () { return ["Passende Suchwörter finden", "In Crossref und OpenAlex suchen", "Ergebnisse auswerten", "Belege prüfen und Bericht schreiben"]; }, los: recherche },
+    recherche: { name: "Deep Research", bild: "quellen", was: "Worum geht es?", dauer: "Dauert etwa eine Minute", frage: "Soll ich dazu gründlich recherchieren?", schritte: function () { return ["Passende Suchwörter finden", "In Crossref und OpenAlex suchen", "Ergebnisse auswerten", "Belege prüfen und Bericht schreiben"]; }, los: recherche },
     karten: { name: "Lernkarten", bild: "wissen", lang: true, was: "Füg den Text ein", dauer: "Dauert unter einer Minute", frage: "Soll ich daraus Lernkarten machen?", schritte: function () { return ["Text lesen", "Fragen bilden", "Jede Antwort im Text nachprüfen"]; }, los: karten },
     kurz: { name: "Zusammenfassung", bild: "liste", lang: true, was: "Füg den Text ein", dauer: "Dauert unter einer Minute", frage: "Soll ich dir das kurz zusammenfassen?", schritte: function () { return ["Text lesen", "Das Wichtigste herausholen", "Als Dokument ablegen"]; }, los: zusammen },
     gliederung: { name: "Gliederung", bild: "projekte", was: "Worum geht es in der Arbeit?", dauer: "Dauert unter einer Minute", frage: "Soll ich dir eine Gliederung bauen?", schritte: function () { return ["Arbeit anlegen", "Umfang nach deinen Vorgaben planen", "Roten Faden bauen"]; }, los: gliederung },

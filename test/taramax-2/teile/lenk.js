@@ -9,11 +9,13 @@ var HWLENK = (function () {
   var TEXT = [
     /* „kürze den Text“ und „mach den Absatz kürzer“ ja, „schreib mir einen kurzen Text“ nein (23.12.2026 am echten Satz gemerkt) */
     ["kuerzen", /^ (bitte |kannst du |konntest du )?(mir )?(kurze?|kurzt) (mir |bitte |mal )*(den|diesen|meinen|das|dies|folgend|einen)\w* .*(text|absatz|abschnitt)| (text|absatz|abschnitt) (bitte |mal |etwas |deutlich |viel )*(kurzer|kurzen)( machen)? +$| (text|absatz|abschnitt) .* zu lang /, "Kürze diesen Text deutlich. Der Inhalt bleibt gleich, nichts wird dazuerfunden."],
+    ["korrigieren", / (korrigier\w*|rechtschreib\w*) .*(text|absatz|abschnitt|satz|satze) /, "Korrigiere Rechtschreibung, Grammatik und Zeichensetzung in diesem Text. Gib zuerst den verbesserten Text, dann eine kurze Liste der wichtigsten Fehler. Stil und Inhalt bleiben, wie sie sind."],
+    ["tipps", / (tipps|verbesserungsvorschlage) .*(text|absatz|abschnitt) /, "Gib mir 5 konkrete Tipps, wie ich diesen Text besser machen kann, den wichtigsten zuerst. Zeig jeweils kurz die Stelle. Schreib den Text nicht um."],
     ["uebersetzen", / ubersetz\w* /, "Übersetze diesen Text ins Deutsche. Ist er schon deutsch, dann ins Englische. Nichts weglassen, nichts dazuerfinden."],
     ["testfragen", / (testfragen|quizfragen|prufungsfragen|ubungsfragen) /, "Mach aus diesem Text 5 Testfragen mit Lösung. Nimm nur, was im Text steht."],
     ["umformulieren", / formulier\w* .* um | umformulier\w* | in eigenen worten | umschreib\w* | schreib\w* (mir |bitte |mal )*(den|diesen|meinen|das|dies|folgend)\w* .* um /, "Formuliere diesen Text in anderen Worten. Der Inhalt bleibt genau gleich."],
     ["punkte", / (fass\w*|zusammenfass\w*) .*(text|abschnitt|absatz)/, "Fasse diesen Text in 5 kurzen Punkten zusammen. Nimm nur, was im Text steht."]];
-  var BITTE = { kuerzen: "Gern. Füg den Text hier ein, dann kürze ich ihn.", uebersetzen: "Gern. Füg den Text hier ein, dann übersetze ich ihn.", testfragen: "Gern. Füg den Text hier ein, aus dem ich Fragen machen soll.", umformulieren: "Gern. Füg den Absatz hier ein.", punkte: "Gern. Füg den Text hier ein, dann fasse ich ihn zusammen." };
+  var BITTE = { korrigieren: "Gern. Füg den Text hier ein, dann korrigiere ich ihn.", tipps: "Gern. Füg den Text hier ein, dann sage ich dir, was du besser machen kannst.", kuerzen: "Gern. Füg den Text hier ein, dann kürze ich ihn.", uebersetzen: "Gern. Füg den Text hier ein, dann übersetze ich ihn.", testfragen: "Gern. Füg den Text hier ein, aus dem ich Fragen machen soll.", umformulieren: "Gern. Füg den Absatz hier ein.", punkte: "Gern. Füg den Text hier ein, dann fasse ich ihn zusammen." };
   function auftrag(was, text) { for (var i = 0; i < TEXT.length; i++) { if (TEXT[i][0] === was) { return TEXT[i][2] + "\n\n" + text; } } return text; }
 
   function lies(text, lage) {
@@ -41,7 +43,7 @@ var HWLENK = (function () {
     if ((m = roh.match(/(?:forschungsfrage|leitfrage|fragestellung)\s+(?:zu|zum|zur|über|ueber|für|fuer)\s+(?:dem thema\s+|das thema\s+)?(.{3,120}?)[.?!]*$/i))) { return { tun: "arbeitFrage", thema: trim(m[1]) }; }
     if ((m = roh.match(/(?:gutes |passendes |spannendes |ein )?thema\s+(?:für|fuer|in|zu|zum|im fach)\s+(?:das fach\s+|mein\w* \S+ (?:in|über)\s+)?([A-Za-zÄÖÜäöüß][^.?!]{2,60})[.?!]*$/i)) && / (find\w*|such\w*|brauch\w*|hast du|gib\w*|schlag\w*|welches) /.test(n)) { return { tun: "thema", fach: trim(m[1]) }; }
     if (new RegExp(" (wo (ist|sind|finde ich|liegt|liegen)|zeig\\w*( mir)?|welche) .*" + ARBEIT + " ").test(n) && !/ (beispiel|quelle|quellen|bucher|studien) /.test(n)) { return { tun: "arbeiten" }; }
-    for (i = 0; i < TEXT.length; i++) { if (TEXT[i][1].test(n)) { return { tun: "text", was: TEXT[i][0], bitte: BITTE[TEXT[i][0]] }; } }
+    for (i = 0; i < TEXT.length && !direkt(roh); i++) { if (TEXT[i][1].test(n)) { return { tun: "text", was: TEXT[i][0], bitte: BITTE[TEXT[i][0]] }; } }
     return null;
   }
   /* Fragen, die nur die eigene Hochschule beantwortet (Zulassung, Fristen, Ordnungen). Dazu steht in Fach-Datenbanken nichts.

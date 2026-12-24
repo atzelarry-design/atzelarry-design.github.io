@@ -21,7 +21,7 @@ var HWWEG = (function () {
   function passt(p, o) { if (!o || o.chat) { return !!(o && p.chat); } if (p.z !== o.s) { return false; } return !p.u || !p.u.reiter || p.u.reiter === (o.u || {}).reiter; }
   function gruppe(m, o) { for (var i = 0; i < m.length; i++) { var g = m[i]; if (passt(g, o) || (g.arbeiten && !o.chat && o.s === "projekt") || (g.k && g.k.some(function (p) { return passt(p, o); }))) { return g; } } return null; }
   /* „Öffne den Schreibtisch“, „Wo ist mein Zeitplan?“: nur ganz klare Sätze, sonst null */
-  var NAMEN = [["start", "startseite|start|hauptseite|home"], ["projekte", "(?:alle |meine )?arbeiten|projekte"], ["ich", "profil"], ["ki", "ki-verbindungen|ki verbindungen"], ["mitnehmen", "sicherung|sichern und mitnehmen"], ["lernen", "lernen|lernraum|karteikarten"], ["pruefer", "zwischenprüfer|prüfer"], ["bereiche", "bausteine|alle werkzeuge"], ["kennen", "über dich|gedächtnis|mein gedächtnis"], ["uni", "blätter|blätter vom prof|vorgaben"]];
+  var NAMEN = [["tools", "tools|sonstige tools|alle tools|alle funktionen|funktionen"], ["start", "startseite|start|hauptseite|home"], ["projekte", "(?:alle |meine )?arbeiten|projekte"], ["ich", "profil"], ["ki", "ki-verbindungen|ki verbindungen"], ["mitnehmen", "sicherung|sichern und mitnehmen"], ["lernen", "lernen|lernraum|karteikarten"], ["pruefer", "zwischenprüfer|prüfer"], ["bereiche", "bausteine|alle werkzeuge"], ["kennen", "über dich|gedächtnis|mein gedächtnis"], ["uni", "blätter|blätter vom prof|vorgaben"]];
   function wohin(text) {
     var m = /^(?:bitte )?(?:öffne|öffnen|zeig(?:e)?(?: mir)?|geh(?:e)?(?: bitte)?(?: zu[rm]?| in| auf| an)|wo (?:ist|sind|finde ich)|bring mich zu[rm]?)\s+(?:bitte\s+)?(?:(?:den|die|das|der|dem|meine[nmr]?|mein)\s+)?(.{3,30}?)(?:\s+bitte)?[.!?\s]*$/i.exec(String(text || "").trim()), i, x; if (!m) { return null; } x = m[1].toLowerCase();
     for (i = 0; i < NAMEN.length; i++) { if (new RegExp("^(?:" + NAMEN[i][1] + ")$").test(x)) { return { z: NAMEN[i][0], u: {} }; } }
@@ -78,16 +78,18 @@ function HWWEG_UI(c) {
     var o = c.da() ? hier() : null, j = ST.vorher(), v = ST.hol(j), l = [];
     l.push(el("button", { type: "button", "class": "w-menue", "aria-label": "Menü öffnen", klick: menueAuf }, [zeichen("liste", 22)]));
     var neuK = el("button", { type: "button", "class": "rund w-neu", "aria-label": "Neues Gespräch", title: "Neues Gespräch", klick: function () { c.neuChat(); } }, [zeichen("stift", 20)]);
-    if (o && o.s === "start" && !o.chat) { l.push(el("span", { "class": "wachse w-mitte" }, [el("span", { "class": "marke", text: "TARAMAX" })])); l.push(neuK); return l; }
+    var hk = el("button", { type: "button", "class": "rund w-hilfe", "aria-label": "Hilfe zu dieser Seite", title: "Hilfe", klick: function () { c.hilfe(); } }, [el("span", { "aria-hidden": "true", text: "?" })]);
+    if (!o) { return [el("span", { "class": "wachse" }), hk]; }
+    if (o && o.s === "start" && !o.chat) { l.push(el("span", { "class": "wachse w-mitte" }, [el("span", { "class": "marke", text: "TARAMAX" })])); l.push(neuK); l.push(hk); return l; }
     var ziel = v ? v.name : "Startseite", heim = !v || (v.s === "start" && !v.chat);
     l.push(el("button", { type: "button", "class": "w-zurueck", id: chat ? "chat-zu" : "zurueck", "aria-label": "Zurück zu " + ziel, klick: zurueck }, [zeichen("zurueck", 22), el("span", { "class": "w-ziel" }, [el("span", { "class": "w-klein", text: "Zurück zu" }), el("span", { "class": "w-name", text: ziel })])]));
-    l.push(el("span", { "class": "wachse" })); if (chat) { l.push(neuK); } if (!heim) { l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); } return l;
+    l.push(el("span", { "class": "wachse" })); if (chat) { l.push(neuK); } if (!heim) { l.push(el("button", { type: "button", "class": "rund w-haus", "aria-label": "Zur Startseite", title: "Startseite", klick: nachHause }, [zeichen("start")])); } l.push(hk); return l;
   }
   function fuelle(e, l) { while (e.firstChild) { e.removeChild(e.firstChild); } l.forEach(function (x) { if (x) { e.appendChild(x); } }); }
   function leiste() {
     var app = document.getElementById("app"), b = document.getElementById("leiste-oben"), p = document.getElementById("wo"), kopf = document.getElementById("kopf"), chat = document.getElementById("chat-leiste"), hatte = document.activeElement && document.activeElement.id;
     if (!b) { b = el("div", { id: "leiste-oben" }); app.insertBefore(b, kopf); }
-    if (!c.da()) { fuelle(b, []); return; }
+    if (!c.da()) { fuelle(b, leisteTeile(false)); return; }
     if (c.seite() !== malSeite) { return; }
     var o = hier(); fuelle(b, leisteTeile(false)); if (chat) { fuelle(chat, leisteTeile(true)); }
     if (p) { var n = c.name(o.s, o.u), titel = kopf.querySelector(".titel"); fuelle(p, n ? [el("span", { text: c.seitenTitel(o.s, o.u) + " › " }), el("strong", { text: n })] : []); if (titel) { titel.className = "titel" + (n ? " nur-vorlesen" : ""); } }          // tiefer drin: „Werkstatt › Meine Arbeit“

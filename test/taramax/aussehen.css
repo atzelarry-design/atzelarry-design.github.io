@@ -369,7 +369,8 @@ label #sa-notiz,label #sa-eigen,label #sa-frei,label #sa-neu{font-weight:400}
 .w-klein{font-size:12px;font-weight:400;color:var(--leise)}.w-name{font-size:15px}
 .w-mitte{text-align:center}
 #leiste-oben .rund,.cb-leiste .rund{width:46px;height:46px;border:1px solid var(--linie);padding:0}
-#leiste-oben:empty,body.anfang #leiste-oben{display:none}
+#leiste-oben:empty{display:none}
+body.anfang #leiste-oben{background:none;border:0;box-shadow:none}
 .wo{color:var(--leise);font-size:15px;margin-top:12px;overflow-wrap:anywhere}.wo strong{color:var(--marker)}
 #kopf>.wo+.titel{margin-top:6px}
 #chat-blatt[data-eng] .cb-kopf{display:none}
@@ -448,3 +449,14 @@ body.auf-start main{padding-bottom:110px}.start-bsp{text-align:center;margin-top
 .m-chat{display:flex;align-items:center;height:48px;min-height:48px;border-radius:24px;padding:0 20px 0 16px;background:var(--marker);color:var(--auf-marker,#111);font-weight:700}.m-chat svg{margin-right:8px}
 /* v34: einmal auf das Studium einstellen */
 .start-einstellen{margin:14px 0 6px;text-align:left}.start-einstellen p{margin:6px 0 10px}.start-einstellen-knoepfe{gap:10px;flex-wrap:wrap;align-items:center}.start-einstellen-knoepfe .haupt{flex:1 1 auto}
+
+/* Fragezeichen und Liste aller Funktionen */
+.w-hilfe span{font:800 21px/1 var(--display)}
+body.auf-start #leiste-oben .w-menue{margin-right:46px}
+.tools-titel{margin:22px 4px 8px}
+.tools-liste{display:grid;gap:8px}
+.tool{display:block;width:100%;height:auto;min-height:56px;padding:13px 16px;text-align:left;white-space:normal;background:var(--blatt);border:1px solid var(--linie);border-radius:18px;color:var(--tinte);font-weight:400;line-height:1.4}
+.tool strong{font-size:17px;margin-bottom:3px}
+.hilfe-text{margin:8px 6px;line-height:1.5}
+@media (min-width:760px){.tools-liste{grid-template-columns:1fr 1fr}}
+@media (max-width:350px){body.auf-start #leiste-oben .w-menue{margin-right:0}}

@@ -212,7 +212,7 @@
 
   // ------------------------------------------------------------ Ansichten
   var SEITEN = {
-    start: { haupt: true, nav: "start" }, bereiche: { haupt: true, nav: "bereiche", titel: "Bereiche" },
+    start: { haupt: true, nav: "start" }, bereiche: { haupt: true, nav: "bereiche", titel: "Bereiche" }, tools: { titel: "Sonstige Tools", nav: "bereiche", zurueck: "start" },
     fragen: { titel: "Fragen", nav: "fragen", zurueck: "start" }, quellen: { titel: "Quellen", nav: "quellen", zurueck: "start" },
     projekte: { titel: "Projekte", nav: "start", zurueck: "start", fab: true }, projekt: { titel: "Projekt", nav: "start", zurueck: "projekte" }, neu: { titel: "Neues Projekt", nav: "start", zurueck: "projekte" },
     wissen: { titel: "Grundwissen", nav: "bereiche", zurueck: "bereiche" }, gedanken: { titel: "Gedanken", nav: "bereiche", zurueck: "bereiche" },
@@ -314,7 +314,7 @@
       if (bid && HWV.ist(Z, bid) !== "an") { HWV.entscheide(Z, bid, true); sichern(); }
       zeichneRahmen(s);
       while (main.firstChild) { main.removeChild(main.firstChild); }
-      teile = { start: zeigeStart, bereiche: zeigeBereiche, projekte: zeigeProjekte, neu: zeigeNeu, projekt: zeigeProjekt, fragen: zeigeFragen, quellen: zeigeQuellen,
+      teile = { start: zeigeStart, bereiche: zeigeBereiche, tools: zeigeTools, projekte: zeigeProjekte, neu: zeigeNeu, projekt: zeigeProjekt, fragen: zeigeFragen, quellen: zeigeQuellen,
         wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen, kompass: GR.zeige, sauber: SR.zeige, werkzeug: zeigeWerkzeug }[s]();
     }
     for (i = 0; i < teile.length; i++) { if (teile[i]) { main.appendChild(teile[i]); } }
@@ -805,8 +805,34 @@
     if (k.id === "arbeiten") { WG.geh("werkstatt", { id: "" }); return; }
     if (k.id === "lernen") { WG.geh("lernen"); return; }
     if (k.id === "t-schreiben") { oeffneChat("Ich möchte einen Text schreiben"); return; }
-    if (k.id === "t-lernen") { oeffneChat("Ich möchte etwas lernen"); return; }
+    if (k.id === "t-research") { zeigeAblauf("recherche", trim(F.entwurf || ""), "Worüber soll ich gründlich suchen? Schreib dein Thema in das Feld."); return; }
+    if (k.id === "t-tools") { WG.geh("tools"); return; }
     oeffneChat();
+  }
+  // ============================================================ Alle Funktionen mit Erklärung, und das Fragezeichen oben auf jeder Seite
+  function toolLos(x) {
+    if (x[2] === "geh") { WG.geh(x[3]); } else if (x[2] === "sag") {
+      var r = HWLENK.lies(x[3]);          // braucht erst einen Text: gleich danach fragen, ohne Umweg
+      if (r && r.tun === "text") { F.verlauf.push({ role: "assistant", content: r.bitte, meta: { wissen: true } }); F.warte = { art: "lenk-text", was: r.was }; oeffneChat(); return; }
+      oeffneChat(x[3]); }
+    else if (x[2] === "blatt") { waehler("blatt").click(); } else if (x[2] === "stoff") { waehler("stoff").click(); }
+    else { zeigeAblauf(x[3], "", x[0] + ": " + x[1]); }
+  }
+  function zeigeTools() {
+    var out = [el("p", { "class": "leise", text: "Tipp auf das, was du brauchst." })];
+    HWHILFE.TOOLS.forEach(function (g) {
+      out.push(el("h3", { "class": "tools-titel", text: g[0] }));
+      out.push(el("div", { "class": "tools-liste" }, g[1].map(function (x) { return el("button", { type: "button", "class": "tool", klick: function () { toolLos(x); } }, [el("strong", { "class": "block", text: x[0] }), el("span", { "class": "leise klein-text block", text: x[1] })]); })));
+    });
+    return out;
+  }
+  function zeigeHilfe() {
+    var s = !Z ? "anmeldung" : F.offen ? "chat" : seite(), h = HWHILFE.zu(s), kn = [];
+    if (Z && s !== "tools") { kn.push({ titel: "Alle Funktionen erklärt", haupt: true, tun: function () { WG.geh("tools"); } }); }
+    if (Z && s !== "chat") { kn.push({ titel: "TARAMAX fragen", tun: function () { oeffneChat(); } }); }
+    blatt("Hilfe: " + h[0], kn);
+    var b = document.querySelector("#blatt .blatt"), t = b.querySelector(".blatt-titel"), vor = t.nextSibling, zu = b.querySelector(".leise-knopf");
+    h.slice(1).forEach(function (x) { b.insertBefore(el("p", { "class": "hilfe-text", text: x }), vor); }); if (zu) { zu.textContent = "Schließen"; }
   }
   // ============================================================ Startseite: ein Satz, ein Feld, höchstens drei Sachen zum Antippen
   function zeigeStart() {
@@ -1790,13 +1816,17 @@
   /* Aus einem Vorschlag wird, wo es geht, gleich die fertige Karte mit Plan und „Starten“ */
   var TAT_ART = { suche: "recherche", kurz: "kurz", karten: "karten", plagiat: "plagiat", paket: "paket", "a-zeitplan": "plan", "a-werkstatt": "gliederung" };
   function zeigeAblauf(art, thema, satz, vonIhm) { var a = AB.neu(art, { thema: thema }); F.offen = true; if (vonIhm) { F.verlauf.push({ role: "user", content: vonIhm }); } F.verlauf.push({ role: "assistant", content: satz, meta: { wissen: true, nurAblauf: true, ablauf: a } }); F.warte = { art: "ja", tat: { id: "ablauf", ablauf: a } }; F.entwurf = ""; zeichneChat(); return a; }
-  function faehigkeiten() {
-    var ta = document.getElementById("f-frage") || document.getElementById("s-eingabe"), t = trim(ta ? ta.value : F.entwurf || ""), wahl = document.getElementById("plus-datei");
+  /* Die beiden versteckten Datei-Felder: Stoff zum Lernen und Blätter vom Prof */
+  function waehler(art) {
+    var wahl = document.getElementById("plus-datei"), vom = document.getElementById("plus-blatt");
     if (!wahl) { wahl = el("input", { type: "file", id: "plus-datei", multiple: "multiple", hidden: "hidden", accept: ".pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.html,application/pdf,text/plain,image/*" }); wahl.addEventListener("change", function () { var l = [].slice.call(wahl.files); if (!l.length) { return; } F.offen = false; WG.geh("lernen"); LR.dateien(l); wahl.value = ""; }); document.body.appendChild(wahl); }
-    var vom = document.getElementById("plus-blatt");
     if (!vom) { vom = el("input", { type: "file", id: "plus-blatt", multiple: "multiple", hidden: "hidden", accept: ".pdf,.docx,.pptx,.xlsx,.txt,.md,application/pdf,text/plain,image/*" }); vom.addEventListener("change", function () { var l = [].slice.call(vom.files); vom.value = ""; if (!l.length) { return; } F.offen = false; WG.geh("uni"); UR.blaetterDazu(l); }); document.body.appendChild(vom); }
+    return art === "blatt" ? vom : wahl;
+  }
+  function faehigkeiten() {
+    var ta = document.getElementById("f-frage") || document.getElementById("s-eingabe"), t = trim(ta ? ta.value : F.entwurf || ""), wahl = waehler("stoff"), vom = waehler("blatt");
     blatt("Was soll ich machen?", [{ titel: "Blatt vom Prof hochladen", haupt: true, tun: function () { vom.click(); } }, { titel: "Stoff zum Lernen hochladen", tun: function () { wahl.click(); } }, { titel: "Neues Projekt anfangen", tun: function () { oeffneChat("Ich möchte einen Text schreiben"); } }]
-      .concat(AB.ARTEN.map(function (x) { return { titel: x[1], tun: function () { F.offen = true; zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }), [{ titel: "Mich abfragen", tun: function () { oeffneChat("Frag mich ab"); } }, { titel: "Alle Werkzeuge zeigen", tun: function () { HWV.alleAn(Z); sichern(); F.offen = false; WG.geh("bereiche"); } }]));
+      .concat(AB.ARTEN.map(function (x) { return { titel: x[1], tun: function () { F.offen = true; zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }), [{ titel: "Mich abfragen", tun: function () { oeffneChat("Frag mich ab"); } }, { titel: "Alle Tools mit Erklärung", tun: function () { F.offen = false; WG.geh("tools"); } }]));
   }
   /* Ein „Soll ich …?“ wurde beantwortet, getippt oder geschrieben */
   function tatUrteil(t, ja) {
@@ -1818,7 +1848,7 @@
     var sm = /\b(AIza[0-9A-Za-z_\-]{30,45})\b/.exec(text) || /\b(sk-or-v1-[0-9a-f]{40,80})\b/.exec(text);
     if (sm && Z) { verbindeSchluessel(sm[1]); return; }
     var gest = Z && !(F.warte && F.warte.art !== "ja") && HWD.lies(text, Z.ansicht); if (gest) { gestalte(text, gest); return; }
-    var best = Z && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best && best.art === "recherche" && HWLENK.orga(text)) { best = null; } if (best && /^(recherche|gliederung|paket)$/.test(best.art)) { best.thema = meinThema(best.thema); }          // Fragen zur eigenen Hochschule gehören nicht in die Literatursuche
+    var best = Z && !(roh && /\n\n/.test(text)) && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best && best.art === "recherche" && HWLENK.orga(text)) { best = null; } if (best && /^(recherche|gliederung|paket)$/.test(best.art)) { best.thema = meinThema(best.thema); }          // Fragen zur eigenen Hochschule gehören nicht in die Literatursuche
     if (best) { if (!best.thema && best.art === "gliederung") { F.verlauf.forEach(function (m) { var mu = m.role === "user" && /\b(?:arbeit|\w+arbeit|referat|vortrag|essay|text|paper)\b.{0,20}?\b(?:über|zum thema|zu|zum|zur) (.{4,100})$/i.exec(String(m.content)); if (mu) { best.thema = trim(mu[1]).replace(/[.!?]+$/, "").replace(/ schreiben$/i, ""); } }); }
       if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
     if (Z && F.warte && F.warte.tat && F.warte.tat.ablauf && /^(start(en)?|los( geht.?s)?|recherche starten|mach das)[.!]?$/i.test(text)) { tatUrteil(F.warte.tat, true); return; }
@@ -3176,7 +3206,7 @@
     person: function () { if (!Z) { anfangMerken(); } var p = Z ? Z.profil : { studiengang: A.d.fach, schwerpunkte: [A.d.genau], abschluss: A.d.abschluss }, l = [p.studiengang ? "Fach: " + p.studiengang : "", (p.schwerpunkte || []).filter(Boolean).length ? "genauer: " + p.schwerpunkte.filter(Boolean).join("; ").slice(0, 300) : "", p.abschluss && p.abschluss !== "offen" ? p.abschluss : ""]; if (!Z && A.d.vorhaben && A.d.vorhaben !== "nichts") { l.push("schreibt oder lernt für: " + A.d.vorhaben); } return l.filter(Boolean).join(" · "); },
     material: function (id) { return LR.ideenText(id); }, frage: function (t) { var st = typeof AbortController !== "undefined" ? new AbortController() : null, uhr, zuLang = new Promise(function (x, nein) { uhr = setTimeout(function () { if (st) { st.abort(); } nein(new Error("zeit")); }, 40000); }); return Promise.race([zuLang, HWK.frage(function () { return [{ role: "user", content: FBSchleuse.schwaerzen(t, Z && Z.profil.name && Z.profil.name.length > 3 ? [Z.profil.name] : [], {}).text }]; }, { maxVersuche: 3, timeout: 22000, signal: st ? st.signal : undefined }).then(function (r) { clearTimeout(uhr); return r.text; })]); } });
   var WG = HWWEG_UI({ einstellen: function () { var L = einstellLage(); return L ? { titel: L.neu || L.anders ? "Grundwissen herunterladen" : "Neu auf mein Studium einstellen", los: function () { if (Z.profil.einstellenSpaeter) { Z.profil.einstellenSpaeter = ""; } einstellStart(); } } : null; }, el: el, zeichen: zeichen, seite: seite, seitenTitel: seitenTitel, haeufig: function () { var l = HWV.ist(Z, "frage:bedarf") === "lernen" ? ["lernen", "werkstatt", "quellen"] : ["werkstatt", "lernen", "quellen"]; return HWP.ordne(Z, l.concat(["schreibtisch", "pruefer", "uni", "knoepfe"]), function (x) { return x; }, Date.now()).slice(0, 3); }, da: function () { return !!Z && !torZu(); }, arbeitDa: function (nr) { var x = HW.projekt(Z, nr), w = x && UR.passend(x); if (!w) { return false; } schliesseChat(); UR.oeffne(w.id); if (seite() === "werkstatt") { zeichne(); } else { location.hash = "#werkstatt"; } return true; }, blattZu: schliesseBlatt, installieren: function () { return kannInstalliert() ? installiere : null; }, chatOffen: function () { return !!F.offen; }, chat: function (an) { F.offen = an; if (!an) { F.schwarmAufgabe = ""; } },
-    lies: ortLies, setz: ortSetz, name: ortName, zeichne: zeichne, zeichneChat: zeichneChat, mehr: function () { return HWSTU.leiste(stufenLage()); }, neuChat: function () { F.verlauf = []; F.kern = null; F.thema = ""; F.warte = null; oeffneChat(); }, sag: function (t) { oeffneChat(t); }, arbeiten: function () { return Z.projekte.filter(function (x) { return x.status !== "fertig"; }).map(function (x) { return { nr: x.nr, titel: x.titel, unter: HW.typName(x.typ).split(" / ")[0] }; }); } });
+    lies: ortLies, setz: ortSetz, name: ortName, zeichne: zeichne, zeichneChat: zeichneChat, mehr: function () { return HWSTU.leiste(stufenLage()); }, hilfe: zeigeHilfe, neuChat: function () { F.verlauf = []; F.kern = null; F.thema = ""; F.warte = null; oeffneChat(); }, sag: function (t) { oeffneChat(t); }, arbeiten: function () { return Z.projekte.filter(function (x) { return x.status !== "fertig"; }).map(function (x) { return { nr: x.nr, titel: x.titel, unter: HW.typName(x.typ).split(" / ")[0] }; }); } });
 
   // ------------------------------------------------------------ Start
   HWK.laden();

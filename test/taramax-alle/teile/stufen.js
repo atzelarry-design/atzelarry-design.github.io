@@ -7,17 +7,16 @@ var HWSTU = (function () {
   function trim(s) { return String(s === undefined || s === null ? "" : s).replace(/^\s+|\s+$/g, ""); }
   function kurz(t, n) { t = trim(t); return t.length > n ? trim(t.slice(0, n - 1)) + "…" : t; }
 
-  /* Was auf der Startseite zu tippen ist: nie mehr als drei Sachen.
+  /* Was auf der Startseite zu tippen ist: drei feste Knöpfe, davor höchstens „Weiter“.
      o: { arbeiten: [{ id, titel, schritt, fertig }], karten, dran, unterlagen } */
   function start(o) {
     var a = o.arbeiten || [], offen = a.filter(function (x) { return !x.fertig; }), w = offen[0] || a[0], lern = (o.karten || 0) + (o.unterlagen || 0) > 0, l = [];
     if (w) { l.push({ id: "weiter", haupt: true, titel: "Weiter mit „" + kurz(w.titel, 38) + "“", satz: w.schritt || "", nr: w.id }); }
-    if (a.length > 1) { l.push({ id: "arbeiten", titel: "Meine Arbeiten (" + a.length + ")" }); }
-    if (lern) { l.push({ id: "lernen", titel: o.dran ? (o.dran === 1 ? "1 Karte wiederholen" : o.dran + " Karten wiederholen") : "Lernen" }); }
-    if (!w) { l.push({ id: "t-schreiben", tipp: true, titel: "Text schreiben" }); }
-    if (!lern) { l.push({ id: "t-lernen", tipp: true, titel: "Etwas lernen" }); }
-    l.push({ id: "t-fragen", tipp: true, titel: "Einfach fragen" });
-    return l.slice(0, GRENZE);
+    else if (o.dran) { l.push({ id: "lernen", haupt: true, titel: o.dran === 1 ? "1 Karte wiederholen" : o.dran + " Karten wiederholen" }); }
+    l.push({ id: "t-schreiben", tipp: true, titel: "Text schreiben" });
+    l.push({ id: "t-research", tipp: true, titel: "Deep Research", satz: "Gründlich nach Quellen suchen" });
+    l.push({ id: "t-tools", tipp: true, titel: "Sonstige Tools", satz: w && o.dran ? (o.dran === 1 ? "1 Lernkarte wartet" : o.dran + " Lernkarten warten") : "Alles, was TARAMAX kann" });
+    return l;
   }
 
   /* Was hinter „Mehr“ liegt: nur Regale, in denen etwas steht, und die Einstellungen.
@@ -36,7 +35,7 @@ var HWSTU = (function () {
   function leiste(o) {
     var a = o.arbeiten || [];
     return [{ t: "Meine Projekte", b: "projekte", id: "m-projekte", offen: true, k: [{ t: "Neues Projekt", b: "plus", sag: "Ich möchte einen Text schreiben" }].concat(a.slice(0, 12).map(function (x) { return { t: kurz(x.titel, 60), s: x.art || "", z: "werkstatt", u: { id: x.id } }; })) },
-      { t: "Werkzeuge", b: "bereiche", id: "m-werkzeuge", k: [{ t: "Lernen", s: "Unterlagen rein, abfragen lassen", z: "lernen" }, { t: "Quellen", s: "Suchen, prüfen, richtig zitieren", z: "quellen" }, { t: "Schreibtisch", s: "Deine Texte, als Word mitnehmen", z: "schreibtisch" }, { t: "Prüfen", s: "Text prüfen, Vorab-Gutachten", z: "pruefer" }, { t: "Sauber schreiben", s: "Schutz vor Plagiaten", z: "sauber" }, { t: "Grundwissen", s: "Nachschlagen, auch ohne Internet", z: "wissen" }, { t: "Alle Werkzeuge", z: "bereiche" }] },
+      { t: "Werkzeuge", b: "bereiche", id: "m-werkzeuge", k: [{ t: "Lernen", s: "Unterlagen rein, abfragen lassen", z: "lernen" }, { t: "Quellen", s: "Suchen, prüfen, richtig zitieren", z: "quellen" }, { t: "Schreibtisch", s: "Deine Texte, als Word mitnehmen", z: "schreibtisch" }, { t: "Prüfen", s: "Text prüfen, Vorab-Gutachten", z: "pruefer" }, { t: "Sauber schreiben", s: "Schutz vor Plagiaten", z: "sauber" }, { t: "Grundwissen", s: "Nachschlagen, auch ohne Internet", z: "wissen" }, { t: "Alle Tools", s: "Mit Erklärung", z: "tools" }] },
       { t: "Mein Studium", b: "person", id: "m-einst", offen: !a.length, k: [{ t: "Gedächtnis", s: "Was ich mir über dich gemerkt habe", z: "kennen" }, { t: "Blätter vom Prof", s: "Aufgaben, Merkblätter, Vorgaben", z: "uni" }, { t: "Profil", s: "Name, Fach, Semester, Farbe", z: "ich" }, { t: "Daten sichern", z: "mitnehmen" }, { t: "KI", z: "ki" }] }];
   }
   /* Uni-Wörter: Erst wenn jemand so ein Wort schreibt, fragt TARAMAX einmal nach dem Studium. */

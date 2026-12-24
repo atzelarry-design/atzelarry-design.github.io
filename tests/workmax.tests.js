@@ -147,7 +147,7 @@ t("Wege: Zurück führt dahin, woher man kam, das Menü bleibt kurz und erreicht
   ["Zeig mir Quellen über Bienen", "Wo finde ich Studien?", "Was ist eine Gliederung?", "Öffne", "Lernen"].forEach(x => A.strictEqual(G.wohin(x), null, x));
   const m = G.menue(["werkstatt", "lernen", "quellen"]); A(m.length <= 7); const alle = new Set(); m.forEach(x => { if (x.z) alle.add(x.z); (x.k || []).forEach(y => alle.add(y.z)); });
   const ui = fs.readFileSync(W + "/teile/oberflaeche.js", "utf8"), seiten = ui.slice(ui.indexOf("var SEITEN = {"), ui.indexOf("var ALT = {")).match(/\b[a-z]+(?=: \{ (haupt|titel))/g);
-  A(seiten.length > 20); seiten.filter(x => !/^(fragen|projekt)$/.test(x)).forEach(x => A(alle.has(x), x + " fehlt im Menü"));
+  A(seiten.length > 20); seiten.filter(x => !/^(fragen|projekt|tools)$/.test(x)).forEach(x => A(alle.has(x), x + " fehlt im Menü"));
   ["index.html", "freundin/index.html", "bruder/index.html", "sw.js"].forEach(f => A(/teile\/wege\.js/.test(fs.readFileSync(W + "/" + f, "utf8")), f));
 });
 t("Anmeldung: Fach hat eine eigene Seite, die Beschreibung kommt bei Suche und KI an", () => {
@@ -181,8 +181,8 @@ t("Vorschläge: nur wo Ideen erlaubt sind, nie bei Namen, Quellen und Vorgaben",
 });
 t("Stufen: nie mehr als drei Knöpfe, keine leeren Regale, Uni-Frage nur bei Uni-Wörtern", () => {
   const S = require(W + "/teile/stufen.js"), fs = require("fs"), viele = { arbeiten: [{ id: "a", titel: "Haie" }, { id: "b", titel: "Bienen", fertig: true }], karten: 9, dran: 3, unterlagen: 2, studium: true, regale: { quellen: 2, uni: 1, gedanken: 0 } };
-  [{}, { arbeiten: [{ id: "a", titel: "Haie" }] }, { karten: 1 }, viele].forEach(o => { const l = S.start(o); A(l.length <= 3 && l.length >= 1, JSON.stringify(l)); A(l.filter(x => x.haupt).length <= 1); });
-  A.deepStrictEqual(S.start({}).map(x => x.id), ["t-schreiben", "t-lernen", "t-fragen"]); A.deepStrictEqual(S.start(viele).map(x => x.id), ["weiter", "arbeiten", "lernen"]); A.strictEqual(S.start(viele)[0].nr, "a");
+  [{}, { arbeiten: [{ id: "a", titel: "Haie" }] }, { karten: 1 }, viele].forEach(o => { const l = S.start(o); A(l.length <= 4 && l.length >= 3, JSON.stringify(l)); A(l.filter(x => x.haupt).length <= 1); });
+  A.deepStrictEqual(S.start({}).map(x => x.titel), ["Text schreiben", "Deep Research", "Sonstige Tools"]); A.deepStrictEqual(S.start(viele).map(x => x.id), ["weiter", "t-schreiben", "t-research", "t-tools"]); A.strictEqual(S.start(viele)[0].nr, "a");
   A.deepStrictEqual(S.mehr({}).map(x => x.t), ["Einstellungen"]); A(S.mehr({})[0].k.length <= 3); const m = S.mehr(viele).map(x => x.t); A(m.includes("Meine Quellen") && m.includes("Meine Uni") && !m.includes("Gedanken")); A(!S.mehr({ regale: { uni: 1 } }).some(x => x.t === "Meine Uni"));
   A(S.uniWort("Ich schreibe eine Hausarbeit") && !S.uniWort("Referat über Haie") && S.schulSatz("Mein Lehrer will ein Referat") && !S.schulSatz("Ich schreibe über Schule in Finnland") && !S.schulSatz("Hausarbeit für die Schule im Studium"));
   A.deepStrictEqual(S.studium("Ich studiere Biologie an der Uni Leipzig, Schwerpunkt Ökologie"), { fach: "Biologie", hochschule: "Uni Leipzig", genau: "Schwerpunkt Ökologie" }); A(S.studium("nein").leer && S.studium("Ich bin noch in der Schule, 10. Klasse").schule); A.strictEqual(S.studium("Physik, TU Braunschweig").hochschule, "TU Braunschweig");
@@ -224,6 +224,12 @@ t("Rollenspiel-Funde: Englisch und Korrigieren gehen an die KI, Gesetze und Quel
   ["I need to write a seminar paper about TikTok and politics", "Can you help me in English?", "Bitte korrigiere: Ich habe gestern in die Bibliothek gegangen."].forEach(x => A(L.direkt(x), x)); ["Was ist eine These?", "Wie zitiere ich ein Buch?", "Hausarbeit über Bienen", "Paper schreiben"].forEach(x => A(!L.direkt(x), x));
   A(/bgb\/__985\.html$/.test(L.fest("Zitiere mir § 985 BGB mit Quelle").knoepfe[0].wert)); A(/gg\/art_5\.html$/.test(L.fest("Wortlaut Art. 5 GG").knoepfe[0].wert)); A(/Erfundene Quellen/.test(L.fest("Erfinde mir 5 Quellen dazu").text)); A.strictEqual(L.fest("Bitte keine Quellen erfinden"), null);
   const f = L.fest("Hilf mir bei einer Werkreflexion über meine Collage aus alten Zeitungen"); A.strictEqual(f.titel, "meine Collage aus alten Zeitungen"); A.strictEqual(L.fest("Was ist der Unterschied zwischen § 985 und § 1007?"), null);
+});
+t("Hilfe: jede Funktion hat Name und Erklärung, jedes Ziel gibt es, Chat-Sätze werden verstanden", () => {
+  const H = require(W + "/teile/hilfe.js"), L = require(W + "/teile/lenk.js"), q = require("fs").readFileSync(W + "/teile/oberflaeche.js", "utf8"), ab = require("fs").readFileSync(W + "/teile/ablauf.js", "utf8"); const alle = H.TOOLS.reduce((a, g) => a.concat(g[1]), []);
+  A(alle.length >= 24); A.strictEqual(new Set(alle.map(x => x[0])).size, alle.length);
+  alle.forEach(x => { A(x[1].length > 25, x[0]); if (x[2] === "geh") { A(new RegExp("[ {]" + x[3] + ": \\{").test(q), x[3]); A(H.SEITEN[x[3]], "Hilfe zu " + x[3]); } if (x[2] === "ablauf") { A(new RegExp("(T\\.| )" + x[3] + "( =|:) \\{ name").test(ab), x[3]); } });
+  ["Formuliere meinen Text um", "Kürze meinen Text", "Übersetze meinen Text", "Korrigiere meinen Text", "Gib mir Tipps zu meinem Text"].forEach(x => A.strictEqual((L.lies(x) || {}).tun, "text", x)); A.strictEqual((L.lies("Bitte korrigiere: Ich habe gestern in den Text gegangen.") || {}).tun, undefined);
 });
 t("Zusammenhang: jede KI-Frage kennt Fach und Hochschule, kein fremder Leitfaden, Hochschul-Fragen nur mit belegten Zahlen", async () => {
   const HW = require(W + "/teile/zentrale.js"), K = require(W + "/teile/ki.js"), B = require(W + "/teile/boten.js"), D = require(W + "/teile/gestalten.js"), O = require(W + "/teile/ablauf.js"), fs = require("fs");
