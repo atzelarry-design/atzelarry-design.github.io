@@ -45,6 +45,16 @@ var HWBAU = (function () {
   var STOPP = {}; "eine einer eines einen einem dieser diese dieses nicht oder aber auch sich wird werden wurde sind sein kann können über unter zwischen durch with from that this which have been were their there about into than then also more most such these those what when where between und der die das dass für von bei mit als wie zum zur aus nach noch nur".split(" ").forEach(function (w) { STOPP[w] = 1; });
   B.worte = worte;
   B.naehe = function (a, b) { var s = 0, n = Math.min(a.length, b.length); for (var i = 0; i < n; i++) { s += a[i] * b[i]; } return s; };
+  /* Umfang auf die Kapitel verteilen. Einleitung, Methode und Schluss wachsen nicht mit: In einer Literaturarbeit wären 20 Seiten Methode nur Füllstoff.
+     Was dort übrig bleibt, bekommen die Kapitel, in denen der Stoff steckt. */
+  B.DECKEL = { einleitung: 2400, methode: 1800, fazit: 2400 };
+  B.verteile = function (kap, ziel) {
+    var s = kap.reduce(function (n, k) { return n + (k.woerter || 400); }, 0) || 1, frei = 0, rest = 0, w = kap.map(function (k) { return (k.woerter || 400) * ziel / s; });
+    w = w.map(function (x, i) { var d = B.DECKEL[B.rolle(kap[i].t)]; if (d && x > d) { frei += x - d; return d; } return x; });
+    kap.forEach(function (k, i) { if (!B.DECKEL[B.rolle(k.t)]) { rest += w[i]; } });
+    if (frei && rest) { w = w.map(function (x, i) { return B.DECKEL[B.rolle(kap[i].t)] ? x : x + frei * x / rest; }); }
+    return w.map(function (x) { return Math.max(150, Math.round(x / 10) * 10); });
+  };
   /* Erst die Frage schärfen: Eine Arbeit steht und fällt mit einer genauen Frage. */
   B.frageAuftrag = function (thema, typ, fach) {
     return "Jemand möchte eine " + B.stufe(typ).name + " über dieses Thema: „" + String(thema).slice(0, 400) + "“" + (fach ? " (Fach: " + fach + ")" : "") + ".\nMach daraus eine genaue Forschungsfrage, die sich mit veröffentlichter Literatur beantworten lässt. Steht im Thema schon eine Frage, behalte sie und schärfe sie nur." +

@@ -268,8 +268,8 @@ function HWO_UI(c, LR, UR, SR, PK) {
     }).then(function () {
       if (!x.kapitel.length) { throw new Error("Die Gliederung hat nicht geklappt. Starte noch einmal."); }
       /* Der Umfang richtet sich nach der Stufe (oder der Vorgabe der Hochschule), nicht nach dem, was die KI beim Planen geschätzt hat. */
-      var zielW = seitenFuer(x.typ) * 330, leer = x.kapitel.filter(function (k) { return !(k.text && k.text.length > 200) && !(k.teile && k.teile.length); }), summe = x.kapitel.reduce(function (n, k) { return n + (k.woerter || 400); }, 0);
-      if (leer.length && (summe < zielW * 0.8 || summe > zielW * 1.3)) { leer.forEach(function (k) { k.woerter = Math.max(150, Math.round((k.woerter || 400) * zielW / summe / 10) * 10); }); LR.sichern(); }
+      var leer = x.kapitel.filter(function (k) { return !(k.text && k.text.length > 200) && !(k.teile && k.teile.length); }), plan = HWBAU.verteile(x.kapitel, seitenFuer(x.typ) * 330);
+      if (leer.length) { x.kapitel.forEach(function (k, n) { if (leer.indexOf(k) >= 0) { k.woerter = plan[n]; } }); LR.sichern(); }
       a.sag(1, x.kapitel.length + " Kapitel, etwa " + Math.round(x.kapitel.reduce(function (n, k) { return n + (k.woerter || 400); }, 0) / 330) + " Seiten geplant"); a.sag(2);
       /* Ist das Offline-Gehirn geladen (Grundwissen), sucht es die Quellen nach Bedeutung aus, nicht nur nach gleichen Wörtern. Sonst zählen die Wörter. */
       var hirn = PK && PK.gehirnDa && PK.gehirnDa() && PK.vek ? PK : null, qv = {};

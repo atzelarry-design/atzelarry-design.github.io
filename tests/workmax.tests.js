@@ -276,6 +276,9 @@ t("Bauplan: Stufen, Rollen, Abschnitte, passende Quellen, Schreibauftrag", () =>
   A.ok(/SO WURDE GESUCHT \(nur das beschreiben/.test(B.schreibAuftrag(a, 1, 0, { protokoll: "Gesucht am 1.1." })));
   A.ok(/Crossref, OpenAlex und Europe PMC/.test(B.protokoll({ begriffe: ["a b"], gefunden: 40, genommen: 12, datum: "24.12.2026" }))); A.strictEqual(B.protokoll({ begriffe: [] }), "");
   p.teile[0].text = "Eins."; p.teile[1].text = "Zwei."; A.strictEqual(B.zusammenSetzen({ teile: p.teile }), "## Tiefschlaf\n\nEins.\n\n## REM-Schlaf\n\nZwei."); A.deepStrictEqual(B.standVon({ kapitel: [{ woerter: 1800, teile: p.teile }] }), { alle: 3, fertig: 2, woerter: 2 });
+  const vt = B.verteile([{ t: "Einleitung", woerter: 400 }, { t: "Theoretischer Rahmen", woerter: 1000 }, { t: "Forschungsstand", woerter: 900 }, { t: "Methode", woerter: 500 }, { t: "Ergebnisse", woerter: 1100 }, { t: "Diskussion", woerter: 700 }, { t: "Fazit und Ausblick", woerter: 400 }], 66000);
+  A.strictEqual(vt[0], 2400); A.strictEqual(vt[3], 1800); A.strictEqual(vt[6], 2400); A.ok(Math.abs(vt.reduce((a, b) => a + b, 0) - 66000) < 100); A.ok(vt[4] > vt[1] && vt[1] > vt[2]);
+  A.deepStrictEqual(B.verteile([{ t: "Einleitung", woerter: 500 }, { t: "Hauptteil", woerter: 3500 }, { t: "Schluss", woerter: 500 }], 4500), [500, 3500, 500]);
   A.ok(/Minuten/.test(B.dauer("hausarbeit", 15, 0)) && /Stunden/.test(B.dauer("dissertation", 200, 2)));
 });
 t("Zusammenhang: jede KI-Frage kennt Fach und Hochschule, kein fremder Leitfaden, Hochschul-Fragen nur mit belegten Zahlen", async () => {
