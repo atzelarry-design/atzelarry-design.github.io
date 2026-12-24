@@ -212,6 +212,13 @@ t("Blätter vom Prof: wichtige Sätze wörtlich, gehen vor, neueres zählt, Entf
   B.regelWeg(p, "schrift", b.id); A(p.regeln.some(r => r.zeig === "Arial 11"), "falsch gelesene Vorgabe verworfen: die darunter gilt wieder");
   B.weg(p, b.id); B.weg(p, a.id); A.deepStrictEqual([JSON.stringify(p.regeln), p.profil_id, p.profil_status], vorher); A.strictEqual(B.rahmen(p, 900), "");
 });
+t("Fernstudium: Fernhochschulen stehen in der Liste, ihre Seiten werden erkannt, Vergleichsportale nicht", () => {
+  const HW = require(W + "/teile/zentrale.js"); global.HW = HW; const U = require(W + "/teile/hochschule.js"); global.HWU = U; const B = require(W + "/teile/boten.js");
+  ["FernUniversität in Hagen", "IU Fernstudium", "AKAD University", "Wilhelm Büchner Hochschule", "SRH Fernhochschule", "Hamburger Fern-Hochschule (HFH)", "Europäische Fernhochschule Hamburg (Euro-FH)", "APOLLON Hochschule der Gesundheitswirtschaft"].forEach(h => { A(U.LISTE.includes(h), h); A(U.istFern({ hochschule: h }), h); });
+  A.strictEqual(new Set(U.LISTE).size, U.LISTE.length); ["HAWK Hildesheim", "Universität Hamburg", "TU Berlin", "Universität Siegen"].forEach(h => A(!U.istFern({ hochschule: h }), h)); A(U.istFern({ hochschule: "Hochschule Fresenius", fern: true }));
+  [["fernstudium-direkt.de", "IU Fernstudium", false], ["iu.de", "IU Fernstudium", true], ["wb-fernstudium.de", "Wilhelm Büchner Hochschule", true], ["studycheck.de", "AKAD University", false], ["akad.de", "AKAD University", true], ["uni-hamburg.de", "Hochschule für angewandtes Management (HAM)", false], ["statistik.de", "IST-Hochschule für Management", false], ["mobile-university.de", "SRH Fernhochschule", true], ["hawk.de", "HAWK Hildesheim", true]].forEach(x => A.strictEqual(B.vonHochschule(x[0], x[1]), x[2], x.join(" ")));
+  A(/STUDIENFORM: Fernstudium/.test(HW.haltung({ hochschule: "AKAD University", studiengang: "BWL" }))); A(!/STUDIENFORM/.test(HW.haltung({ hochschule: "HAWK Hildesheim", studiengang: "Kunst" })));
+});
 t("Zusammenhang: jede KI-Frage kennt Fach und Hochschule, kein fremder Leitfaden, Hochschul-Fragen nur mit belegten Zahlen", async () => {
   const HW = require(W + "/teile/zentrale.js"), K = require(W + "/teile/ki.js"), B = require(W + "/teile/boten.js"), D = require(W + "/teile/gestalten.js"), O = require(W + "/teile/ablauf.js"), fs = require("fs");
   /* gleiche Hochschule, anderes Fach: der Leitfaden der anderen Fakultät ist keine „offizielle Vorgabe“ */
