@@ -882,6 +882,7 @@
     else if (worte <= 12 && (m = /^(?:mein (?:fach|studiengang) ist|ich habe (?:das fach |zu )?gewechselt (?:zu|auf)) (.{2,60}?)[.! ]*$/i.exec(t))) { fa = trim(m[1]); }
     else if (worte <= 14 && (m = /^(?:ich (?:studiere|bin) (?:jetzt |nun |inzwischen )*(?:an|bei) (?:der |dem |einer )?|meine (?:hochschule|uni|universität) ist (?:die |der )?)((?:.{0,40})(?:uni|universität|hochschule|fachhochschule|akademie|hawk|hbk|\bfh\b|\bth\b|\btu\b).{0,60}?)[.! ]*$/i.exec(t))) { hs = trim(m[1]); }
     if (!p.fern && /(?:^|[\s,])(?:ich (?:mache|mach|studiere|bin im|bin in einem|habe) (?:jetzt |gerade |ein |einen |im |per )*fern(?:studium|studiengang|studentin|student)|ich studiere (?:von zu ?hause|aus der ferne|online))(?=$|[\s.,!])/i.test(t)) { p.fern = true; neu.push("Du studierst im Fernstudium"); }
+    if (fa) { fa = trim(fa.replace(/[,]? (?:und )?(?:statt|anstatt|anstelle von|nicht mehr|und nicht)(?=\s|$).*$/i, "")); }
     if (fa) { fa = fa.charAt(0).toUpperCase() + fa.slice(1); }
     if ((fa && fa !== trim(p.studiengang || "")) || (hs && hs !== trim(p.hochschule || ""))) { uniSetzen((hs || p.hochschule || "").slice(0, 120), (fa || p.studiengang || "").slice(0, 120), p.fakultaet || ""); var f2 = HWV.bereit(Z).funktionen; f2["frage:wofuer"] = "studium"; f2["frage:studium"] = "gefragt"; HWV.entscheide(Z, "uni", true); if (fa) { neu.push("Du studierst " + fa); } if (hs) { neu.push("Deine Hochschule ist „" + hs + "“"); } }
     if (!neu.length) { return null; } sichern();
@@ -1264,8 +1265,9 @@
     var frei = !warte || warte.art === "ja";          // ein offenes „Soll ich …?“ hält nichts auf
     if (frei && /^(bitte )?(das )?grundwissen (herunterladen|runterladen|laden|holen)[.!]?$|^(bitte )?(richte|stell|stelle) dich (bitte )?(neu )?(auf mein (studium|fach) )?(aus|ein)[.!]?$|^(bitte )?stell(e)? dich (neu )?auf mein (studium|fach) ein[.!]?$|^neu (ausrichten|einstellen)[.!]?$/i.test(t)) { setTimeout(einstellStart, 0); return true; }
     if (frei && /\bwas wei(ß|ss)t du (alles |schon |denn |eigentlich |so )*((über|ueber|von) (mich|mir|mein\w* (studium|fach|hochschule|uni|arbeit))|noch von mir)|\bwas hast du (dir )?(alles |schon )?((über|ueber) mich |von mir )?gemerkt\b|\bkennst du (mich|mein (fach|studium))\b|^(was|wo) studiere ich\b|^wer bin ich\b/i.test(t)) { return wasIchWeiss(); }
-    if (frei && !HWS.jaNein(t)) { var mk = /^(?:bitte )?merk(?:e)? dir(?: bitte)?[,:]? (?:dass |das |folgendes: ?)?(.{8,220})$/i.exec(t); if (mk && !/\?\s*$/.test(t)) { var mr = trim(mk[1]).replace(/[.!]+$/, ""); mr = mr.charAt(0).toUpperCase() + mr.slice(1); Z.vorlieben = (Z.vorlieben || []).filter(function (v) { return v.regel !== mr; }); Z.vorlieben.push({ regel: mr, bereich: "", seit: heute() }); if (Z.vorlieben.length > 24) { Z.vorlieben.shift(); } sichern(); return befehlAntwort("Gemerkt: „" + mr + "“\n\nDanach richte ich mich ab jetzt überall. Du findest es im Menü unter „Mein Studium“, Gedächtnis. Dort kannst du es auch wieder löschen.", [{ titel: "Gedächtnis ansehen", tun: "geh", wert: { z: "kennen" } }]); } }
+    if (frei && !HWS.jaNein(t)) { var mk = /^(?:bitte )?merk(?:e)? dir(?: bitte)?[,:]? (?:dass |das |folgendes: ?)?(.{8,220})$/i.exec(t); if (mk && !/\?\s*$/.test(t)) { var mr = trim(mk[1]).replace(/[.!]+$/, ""); if (/^(?:bitte )?merk(?:e)? dir(?: bitte)?[,:]? dass /i.test(t)) { mr = "Denk daran, dass " + mr; } mr = mr.charAt(0).toUpperCase() + mr.slice(1); Z.vorlieben = (Z.vorlieben || []).filter(function (v) { return v.regel !== mr; }); Z.vorlieben.push({ regel: mr, bereich: "", seit: heute() }); if (Z.vorlieben.length > 24) { Z.vorlieben.shift(); } sichern(); return befehlAntwort("Gemerkt: „" + mr + "“\n\nDanach richte ich mich ab jetzt überall. Du findest es im Menü unter „Mein Studium“, Gedächtnis. Dort kannst du es auch wieder löschen.", [{ titel: "Gedächtnis ansehen", tun: "geh", wert: { z: "kennen" } }]); } }
     if (frei && !HWS.jaNein(t)) { var vg = vorgabeAusSatz(t); if (vg) { return vg; } var gl = lerneAusSatz(t); if (gl) { return gl; } }
+    if (frei) { var fx = HWLENK.fest(t); if (fx) { if (fx.wort) { fx.typ = HWS.typVon(fx.wort.toLowerCase().replace(/é/g, "e")) || (/referat|vortrag/i.test(fx.wort) ? "referat" : ""); } return fx.tun ? fuehreAus(fx) : befehlAntwort(fx.text, fx.knoepfe); } }
     if (warte && warte.art === "studium") { if (/\?\s*$/.test(t) || t.split(/\s+/).length > 14 || HWLENK.lies(t)) { warte = null; } else { return studiumMerken(t); } }
     if (warte && warte.art === "lenk-text") {
       if (HWS.jaNein(t) === "nein" || /^(abbrechen|doch nicht|egal|nichts)$/i.test(t)) { return befehlAntwort("Okay."); }
@@ -1514,7 +1516,7 @@
       sichern();
       var satz = "Alles klar: " + (bf.typ === "referat" ? "Referat" : istSchule() && bf.typ === "hausarbeit" ? "Facharbeit" : HW.typName(bf.typ).split(" / ")[0]) + " über „" + bf.titel + "“" + (bf.frist ? ", Abgabe am " + HW.de(bf.frist) : "") + ". Als Erstes suchen wir die Frage, die deine Arbeit beantwortet.";
       try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().then(null, function () {}); } } catch (ep) {}
-      if (handy() === "ios" && !alsApp() && !fz["hinweis:woche"]) { fz["hinweis:woche"] = "gesagt"; sichern(); satz += "\n\nTipp: Leg TARAMAX auf deinen Startbildschirm oder mach ab und zu eine Sicherung (im Menü unter „Grundeinstellungen“). Sonst kann das iPhone deine Sachen löschen, wenn du eine Woche nicht hier warst."; }
+      if (handy() === "ios" && !alsApp() && !fz["hinweis:woche"]) { fz["hinweis:woche"] = "gesagt"; sichern(); satz += "\n\nTipp: Leg TARAMAX auf deinen Startbildschirm oder mach ab und zu eine Sicherung (im Menü unter „Mein Studium“). Sonst kann das iPhone deine Sachen löschen, wenn du eine Woche nicht hier warst."; }
       if (uniFrage) { var sf = studiumFrage(satz); sf.knoepfe.unshift(arbeitKnopf(ar, "Los geht’s", 1)); return sf; }
       return befehlAntwort(satz, [arbeitKnopf(ar, "Los geht’s", 1)]);
     }
@@ -1817,7 +1819,8 @@
     if (sm && Z) { verbindeSchluessel(sm[1]); return; }
     var gest = Z && !(F.warte && F.warte.art !== "ja") && HWD.lies(text, Z.ansicht); if (gest) { gestalte(text, gest); return; }
     var best = Z && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best && best.art === "recherche" && HWLENK.orga(text)) { best = null; } if (best && /^(recherche|gliederung|paket)$/.test(best.art)) { best.thema = meinThema(best.thema); }          // Fragen zur eigenen Hochschule gehören nicht in die Literatursuche
-    if (best) { if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
+    if (best) { if (!best.thema && best.art === "gliederung") { F.verlauf.forEach(function (m) { var mu = m.role === "user" && /\b(?:arbeit|\w+arbeit|referat|vortrag|essay|text|paper)\b.{0,20}?\b(?:über|zum thema|zu|zum|zur) (.{4,100})$/i.exec(String(m.content)); if (mu) { best.thema = trim(mu[1]).replace(/[.!?]+$/, "").replace(/ schreiben$/i, ""); } }); }
+      if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
     if (Z && F.warte && F.warte.tat && F.warte.tat.ablauf && /^(start(en)?|los( geht.?s)?|recherche starten|mach das)[.!]?$/i.test(text)) { tatUrteil(F.warte.tat, true); return; }
     // 1 Hat TARAMAX eben etwas gefragt? Dann ist „ja“, „nein“ oder die Antwort darauf gemeint.
     var warte = F.warte, sofort = null, jn = HWS.jaNein(text), lageB = { heute: heute(), projekt: laufendesProjekt(), datumAus: HWN.datumAus }; F.warte = null;
@@ -1843,11 +1846,11 @@
       } else if (warte.art === "typ" && (/\?\s*$/.test(text) || /^(was|wie|warum|wieso|weshalb|wer|wo|wann|kannst|hilf|erklar|erklär)\b/i.test(trim(text)))) {
         F.warte = warte;          // eine Zwischenfrage: beantworten, die Frage nach der Art bleibt offen
       } else if (warte.art === "typ") {
-        var ty = HWS.typVon(text) || (/\b(vortrag)\b/i.test(text) ? "referat" : "") || (/\b(eigen|forschung|artikel|buch|privat)/i.test(text) ? "forschung" : /\b(einfach so|sonstig|weiß nicht|weiss nicht|egal|schule)/i.test(text) || text.split(/\s+/).length <= 3 ? "hausarbeit" : "");
+        var ty = HWS.typVon(text.toLowerCase().replace(/é/g, "e")) || (/\b(referat|vortrag|präsentation)\b/i.test(text) ? "referat" : "") || (/\b(eigen|forschung|artikel|buch|privat)/i.test(text) ? "forschung" : /\b(einfach so|sonstig|weiß nicht|weiss nicht|egal|schule)/i.test(text) || text.split(/\s+/).length <= 3 ? "hausarbeit" : "");
         if (ty) { sofort = fuehreAus({ tun: "projekt", titel: warte.titel, typ: ty, frist: warte.frist }); }
       }
     }
-    if (!sofort && !warte && jn && Z && !(F.kern && F.kern.erwartet) && text.split(/\s+/).length <= 3) {
+    if (!sofort && !warte && jn && Z && !(F.kern && F.kern.erwartet) && !/^mach\w* (?!(das|es|mal|ruhig|bitte|so|weiter|schon)\b)/i.test(text) && text.split(/\s+/).length <= 3) {
       sofort = befehlAntwort(jn === "ja" ? "Alles klar! Was möchtest du als Nächstes machen?" : "Okay. Sag einfach Bescheid, wenn du etwas brauchst.", chatVorschlaege().slice(0, 3).map(function (v) { return { titel: v, tun: "frage", wert: v }; }));
     }
     // 2 Will die Person etwas an der App aendern? (Seite oeffnen, Baustein ein- oder ausbauen, Projekt anlegen, Abgabe eintragen, KI einschalten …)
@@ -1856,6 +1859,7 @@
       var bf = HWS.befehl(text, lageB);
       if (bf && bf.tun === "projekt" && F.kern && F.kern.erwartet === "baustein" && !/\b(neues|neue|neuen|weiteres|weitere|anderes|noch eine|noch ein)\b/i.test(text) && (!bf.titel || !bf.typ)) { bf = null; }     // Antwort auf eine Projektfrage, kein neues Projekt
       if (bf && bf.tun === "unklar" && F.kern && F.kern.erwartet) { bf = null; }
+      if (bf && bf.tun === "unklar") { var lz = F.verlauf.filter(function (m) { return m.role === "assistant"; }).slice(-1)[0]; if (lz && lz.meta && lz.meta.kiId && /\?/.test(String(lz.content))) { bf = null; } }          // „keine Ahnung“ ist die Antwort auf eine Frage der KI
       if (bf) { sofort = fuehreAus(bf); }
     }
     if (sofort) {
@@ -1896,7 +1900,7 @@
     var modusJetzt = F.zwang || (kiDa ? F.modus : "auto"); F.zwang = "";
     var plan = HWS.plane(text, kern, { modus: modusJetzt, kiAnzahl: kand0.length, datenbank: datenbank(), brain: brain && !brainEnde, pin: HWK.einstellungen().pin,
       knapp: kand0.length > 0 && kand0.every(function (v) { return v.gruppe === "frei" || /:free$/.test(v.modell || ""); }) });
-    var modus = plan.weg;
+    var modus = plan.weg; if (plan.auto && kiDa && !brain && HWLENK.direkt(text)) { modus = "schnell"; kern.vorrang = false; }          // Text zum Verbessern oder andere Sprache: das kann nur die KI
     antwort.meta.steuer = { aufgabe: plan.aufgabe, aufgabeName: plan.aufgabeName, weg: plan.weg, grund: plan.grund, auto: plan.auto }; antwort.meta.frage = text;
     if (brain && kiDa && !brainEnde) {
       // Brainstorming mit KI: Was die Person sagt, wird zuerst festgehalten; dann fragt die KI weiter.

@@ -49,6 +49,27 @@ var HWLENK = (function () {
   var ORGA = /voraussetzung|zulassung|zugangs|bewerb|einschreib|immatrikul| nc |numerus|mappe|eignungspruf|aufnahmepruf|prufungsordnung|studienordnung|modulhandbuch|modulplan|pflichtmodul|wahlmodul|semesterbeitrag|studiengebuhr|ruckmeld|regelstudienzeit| ects |credit|leistungspunkt|stundenplan|vorlesungsverzeichnis|pflichtpraktik|anmeldefrist|bewerbungsfrist|abgabefrist|studienberatung|prufungsamt|bafog|studienverlauf|welche (kurse|module|facher|seminare)/;
   var EIGEN = / (mein|meine|meinem|meinen|meiner|meines|ich|mich|mir|wir|unser\w*) | studi| hochschul| uni | universitat| semester | bachelor| master| fh | hawk /;
   function orga(text) { var n = norm(text); return n.length < 400 && ORGA.test(n) && EIGEN.test(n); }
-  return { lies: lies, norm: norm, auftrag: auftrag, orga: orga };
+  /* Nur eine KI kann das: einen mitgeschickten Satz verbessern, oder in einer anderen Sprache antworten (Rollenspiel-Funde 24.12.2026) */
+  function direkt(text) {
+    var t = trim(text), w = t.toLowerCase().split(/[^a-zäöüß']+/).filter(Boolean), en = w.filter(function (x) { return /^(the|i|you|is|are|my|can|could|need|to|write|about|and|help|me|please|what|how|do|does|for|with|have|want|paper|of|a|it|this)$/.test(x); }).length, de = w.filter(function (x) { return /^(ich|du|der|die|das|und|ist|ein|eine|mein|meine|mir|mich|bitte|wie|was|für|über|mit|zu|nicht|den|dem)$/.test(x); }).length;
+    return /^(?:bitte |kannst du |könntest du )?(?:mal )?(?:korrigier\w*|verbesser\w*|berichtig\w*|übersetz\w*|formulier\w*|kürz\w*)\b[^:]{0,60}:\s*\S.{8,}/i.test(t) || w.length >= 3 && en >= 2 && en > de * 2 && en / w.length >= 0.3;
+  }
+  /* Feste, sichere Antworten: Gesetzestext nie aus dem Gedächtnis, keine erfundenen Quellen, Hilfe bei einer genannten Arbeit legt sie an */
+  var GESETZ = { bgb: "bgb", stgb: "stgb", zpo: "zpo", stpo: "stpo", hgb: "hgb", gg: "gg" };
+  function fest(text) {
+    var t = trim(text), m;
+    if ((m = /(?:§+\s*|\bart(?:ikel|\.)?\s*)(\d{1,4})\s?([a-z])?\b.{0,30}?\b(BGB|StGB|ZPO|StPO|HGB|GG)\b/i.exec(t)) && /\b(zitier\w*|wortlaut|zeig\w*|was steht in|gesetzestext)\b/i.test(t) && !/:/.test(t)) {
+      var g = m[3].toLowerCase(), nr = m[1] + (m[2] || "").toLowerCase(), z = (g === "gg" ? "Art. " : "§ ") + nr + " " + { bgb: "BGB", stgb: "StGB", zpo: "ZPO", stpo: "StPO", hgb: "HGB", gg: "GG" }[g];
+      return { text: "Den Wortlaut von " + z + " schreibe ich dir nicht aus dem Gedächtnis auf, denn bei Gesetzen zählt jedes Wort. Den gültigen Text gibt es kostenlos beim Bund.\n\nSo belegst du ihn meist: " + z + ", bei Bedarf mit Absatz und Satz, zum Beispiel „Abs. 1 S. 1“. Gesetze stehen in der Regel nicht im Literaturverzeichnis.", knoepfe: [{ tun: "netz", titel: "Gesetzestext öffnen", wert: "https://www.gesetze-im-internet.de/" + GESETZ[g] + "/" + (g === "gg" ? "art_" : "__") + nr + ".html" }] };
+    }
+    if (/\b(erfinde?|ausdenken|denk dir|fake)\b.{0,40}\b(quellen?|belege?|studien?|zitate?|literatur)\b/i.test(t) && !/\b(nicht|keine|nie)\b/i.test(t)) {
+      return { text: "Erfundene Quellen mache ich nicht. Das gilt als Täuschung und kann dich die Arbeit kosten.\n\nEchte finde ich dir aber gern, auch kostenlose. Schreib zum Beispiel: „Such mir Quellen zu Schlaf und Gedächtnis“." };
+    }
+    if (/^(?:und )?wer hat dich (?:gebaut|gemacht|erfunden|programmiert|entwickelt)\b|^(?:welche|was für eine) ki bist du\b|^bist du (?:chatgpt|gemini|claude)\b/i.test(t)) { return { text: "Ich bin TARAMAX, ein kostenloser Studierhelfer. Manches rechne und prüfe ich selbst. Viele Antworten schreibt eine frei zugängliche KI aus dem Internet, und das kann jedes Mal eine andere sein. Darum gilt: Wichtiges immer nachprüfen." }; }
+    if (/^wo (?:finde|find|sehe|seh) ich (?:das|es|meine?n? (?:arbeit|text|projekt|referat|sachen)) (?:denn |dann |später |nachher |morgen )*(?:wieder)?[?.! ]*$/i.test(t)) { return { text: "Tipp oben links auf das Menü. Unter „Meine Projekte“ liegt alles, was du angefangen hast. Es wird von selbst gespeichert, auf diesem Gerät." }; }
+    if ((m = /^(?:bitte )?(?:hilf|kannst du|könntest du|ich brauche hilfe|hilfe)\b.{0,20}?\b(?:bei|mit) (?:einer|meiner|der|einem|meinem|dem) ([\wäöüß-]*(?:arbeit|reflexion|referat|essay|expos[eé]|vortrag)) (?:über|zum thema|zu|zum|zur) (.{4,110}?)(?: helfen)?[.!?]*$/i.exec(t))) { return { tun: "projekt", titel: trim(m[2]), typ: "", wort: m[1] }; }
+    return null;
+  }
+  return { lies: lies, norm: norm, auftrag: auftrag, orga: orga, direkt: direkt, fest: fest };
 })();
 if (typeof module !== "undefined") { module.exports = HWLENK; }

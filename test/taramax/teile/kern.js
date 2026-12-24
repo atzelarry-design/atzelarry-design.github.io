@@ -627,7 +627,7 @@ var HWN = (function () {
     var mZ = (/\b(zitier\w*|beleg\w*|angeb\w*|angabe|literaturangabe|quellenangabe|literaturverzeichnis)\b/.test(n) || /\b(gebe|geben|gibt)\b.*\ban\b/.test(n)) && /\b(wie|muster|beispiel|aussehen|aussieht|format)\b/.test(n) ? zitierArt(n) : "";
     if (mZ && D.HW) { return zitierMuster(mZ, ctx); }
     // 11 Ausserhalb des Zwecks
-    if (hatAnfang(n, ["gedicht", "songtext", "liedtext", "rap", "instagram", "tiktok", "werbetext", "witz", "rezept", "liebesbrief", "caption", "horoskop"])) {
+    if (!/\b(\w*arbeit|\w*paper|essay|referat|seminar\w*|thesis|thema|studie\w*|analys\w*|forsch\w*|politi\w*|wirkung|einfluss|vortrag|uni|studium)\b/.test(n) && hatAnfang(n, ["gedicht", "songtext", "liedtext", "rap", "instagram", "tiktok", "werbetext", "witz", "rezept", "liebesbrief", "caption", "horoskop"])) {
       return antwort("zweck", "Dafür bin ich nicht gedacht: Ich helfe bei Studium, Forschung und wissenschaftlichem Arbeiten.");
     }
     // 12 Nachfrage zum selben Eintrag

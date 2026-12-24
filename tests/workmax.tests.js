@@ -219,6 +219,12 @@ t("Fernstudium: Fernhochschulen stehen in der Liste, ihre Seiten werden erkannt,
   [["fernstudium-direkt.de", "IU Fernstudium", false], ["iu.de", "IU Fernstudium", true], ["wb-fernstudium.de", "Wilhelm Büchner Hochschule", true], ["studycheck.de", "AKAD University", false], ["akad.de", "AKAD University", true], ["uni-hamburg.de", "Hochschule für angewandtes Management (HAM)", false], ["statistik.de", "IST-Hochschule für Management", false], ["mobile-university.de", "SRH Fernhochschule", true], ["hawk.de", "HAWK Hildesheim", true]].forEach(x => A.strictEqual(B.vonHochschule(x[0], x[1]), x[2], x.join(" ")));
   A(/STUDIENFORM: Fernstudium/.test(HW.haltung({ hochschule: "AKAD University", studiengang: "BWL" }))); A(!/STUDIENFORM/.test(HW.haltung({ hochschule: "HAWK Hildesheim", studiengang: "Kunst" })));
 });
+t("Rollenspiel-Funde: Englisch und Korrigieren gehen an die KI, Gesetze und Quellen nie erfunden, Hilfe bei einer Arbeit legt sie an", () => {
+  const L = require(W + "/teile/lenk.js");
+  ["I need to write a seminar paper about TikTok and politics", "Can you help me in English?", "Bitte korrigiere: Ich habe gestern in die Bibliothek gegangen."].forEach(x => A(L.direkt(x), x)); ["Was ist eine These?", "Wie zitiere ich ein Buch?", "Hausarbeit über Bienen", "Paper schreiben"].forEach(x => A(!L.direkt(x), x));
+  A(/bgb\/__985\.html$/.test(L.fest("Zitiere mir § 985 BGB mit Quelle").knoepfe[0].wert)); A(/gg\/art_5\.html$/.test(L.fest("Wortlaut Art. 5 GG").knoepfe[0].wert)); A(/Erfundene Quellen/.test(L.fest("Erfinde mir 5 Quellen dazu").text)); A.strictEqual(L.fest("Bitte keine Quellen erfinden"), null);
+  const f = L.fest("Hilf mir bei einer Werkreflexion über meine Collage aus alten Zeitungen"); A.strictEqual(f.titel, "meine Collage aus alten Zeitungen"); A.strictEqual(L.fest("Was ist der Unterschied zwischen § 985 und § 1007?"), null);
+});
 t("Zusammenhang: jede KI-Frage kennt Fach und Hochschule, kein fremder Leitfaden, Hochschul-Fragen nur mit belegten Zahlen", async () => {
   const HW = require(W + "/teile/zentrale.js"), K = require(W + "/teile/ki.js"), B = require(W + "/teile/boten.js"), D = require(W + "/teile/gestalten.js"), O = require(W + "/teile/ablauf.js"), fs = require("fs");
   /* gleiche Hochschule, anderes Fach: der Leitfaden der anderen Fakultät ist keine „offizielle Vorgabe“ */

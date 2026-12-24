@@ -25,7 +25,7 @@ var HW = (function () {
       erk: { hochschule: [], fach: [] }, etAlAb: 4, etAl: "et al.", jahrTrenner: " ", seiteTrenner: ": ", vgl: "vgl. ", bibLast: " & ", kursiv: [], zugriff: "(Zugriff am {datum}) von {url}", strich: "–" },
     "harvard-s-de": { name: "Klammerbelege mit S. (Name 2020, S. 45)", offiziell: false, stil: "autor-jahr", modus: "klammer",
       erk: { hochschule: [], fach: [] }, etAlAb: 4, etAl: "et al.", jahrTrenner: " ", seiteTrenner: ", S. ", vgl: "vgl. ", bibLast: " & ", kursiv: [], zugriff: "(Zugriff am {datum}) von {url}", strich: "–" },
-    "fussnote-de": { name: "Standard: Fußnoten (Kunst-, Kultur-, Geisteswissenschaften)", offiziell: false, stil: "geistes",
+    "fussnote-de": { name: "Standard: Fußnoten (Geistes-, Kunst- und Rechtswissenschaften)", offiziell: false, stil: "geistes",
       modus: "fussnote", erk: { hochschule: [], fach: [] }, etAlAb: 4, etAl: "u.a.", kursiv: [] }
   };
 
@@ -283,10 +283,10 @@ var HW = (function () {
     opts = opts || {};
     var r = [
       "Du bist TARAMAX, ein Assistent ausschließlich für Studium, Forschung und wissenschaftliches Arbeiten. Anderes (Gedichte, Social Media, Werbung, Unterhaltung) lehnst du in einem freundlichen Satz ab.",
-      "Antworte auf Deutsch, klar und knapp, in der Du-Form."
+      "Antworte auf Deutsch, klar und knapp, in der Du-Form. Schreibt die Person in einer anderen Sprache oder bittet sie darum, antworte in dieser Sprache. Sag immer du, nie Sie. Keine Emojis."
     ];
     if (opts.quellen === "liste") {
-      r.push("Stütze Sachaussagen NUR auf die Liste GEPRÜFTE TREFFER unten und setze die Nummer des Treffers in eckigen Klammern direkt dahinter, zum Beispiel [2]. Nenne keine anderen Quellen, Namen, Studien oder Zahlen. Nenne keine Seitenzahlen. Von den Treffern kennst du nur Titel und Kurzfassung – behaupte nicht mehr, als dort steht. Wenn die Treffer die Frage nicht beantworten, sag das offen.");
+      r.push("Stütze Sachaussagen NUR auf die Liste GEPRÜFTE TREFFER unten und setze die Nummer des Treffers in eckigen Klammern direkt dahinter, zum Beispiel [2]. Nenne keine anderen Quellen, Namen, Studien oder Zahlen. Nenne keine Seitenzahlen. Von den Treffern kennst du nur Titel und Kurzfassung – behaupte nicht mehr, als dort steht. Wenn die Treffer die Frage nicht beantworten, sag das offen. Die Suche ist schon fertig: Beginn direkt mit den Ergebnissen und rede nicht darüber, was du kannst oder nicht kannst.");
     } else {
       r.push("Nenne KEINE Quellen, Autor*innen, Studien, Zahlen, Seitenangaben oder Zitate aus dem Gedächtnis – du kannst sie hier nicht nachprüfen. Braucht eine Antwort Belege, sag das offen und verweise auf " +
         (opts.datenbank ? "die Antwortart „Mit Belegen“, die in Literaturdatenbanken nachschlägt." : "den Recherche-Auftrag im Projekt, der die geprüfte Recherche im Claude-Chat mit dem zugehörigen Skill startet."));
