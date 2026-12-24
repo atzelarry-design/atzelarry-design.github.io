@@ -460,3 +460,13 @@ body.auf-start #leiste-oben .w-menue{margin-right:46px}
 .hilfe-text{margin:8px 6px;line-height:1.5}
 @media (min-width:760px){.tools-liste{grid-template-columns:1fr 1fr}}
 @media (max-width:350px){body.auf-start #leiste-oben .w-menue{margin-right:0}}
+
+/* Rückmeldung: Bild zum Einkreisen */
+.up-bild{display:block;width:100%;max-width:420px;height:auto;border-radius:14px;border:1px solid var(--linie);touch-action:none;margin:8px auto;cursor:crosshair}
+.up-reihe{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.up-klein{flex:none;padding:0;height:auto;min-height:0;border-radius:10px;overflow:hidden;border:2px solid var(--linie);background:none}
+.up-klein canvas{display:block;width:96px;height:auto}
+
+.ab-tiefe button[aria-pressed="true"]{background:var(--marker,#f6d84c);color:#1a1a1a;border-color:transparent}
+.ab-typ{display:block;margin:10px 0 4px;font-size:.92rem}
+#ab-typ{width:100%;min-height:48px;font-size:16px;margin-bottom:10px}

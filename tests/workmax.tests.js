@@ -147,7 +147,7 @@ t("Wege: Zurück führt dahin, woher man kam, das Menü bleibt kurz und erreicht
   ["Zeig mir Quellen über Bienen", "Wo finde ich Studien?", "Was ist eine Gliederung?", "Öffne", "Lernen"].forEach(x => A.strictEqual(G.wohin(x), null, x));
   const m = G.menue(["werkstatt", "lernen", "quellen"]); A(m.length <= 7); const alle = new Set(); m.forEach(x => { if (x.z) alle.add(x.z); (x.k || []).forEach(y => alle.add(y.z)); });
   const ui = fs.readFileSync(W + "/teile/oberflaeche.js", "utf8"), seiten = ui.slice(ui.indexOf("var SEITEN = {"), ui.indexOf("var ALT = {")).match(/\b[a-z]+(?=: \{ (haupt|titel))/g);
-  A(seiten.length > 20); seiten.filter(x => !/^(fragen|projekt|tools)$/.test(x)).forEach(x => A(alle.has(x), x + " fehlt im Menü"));
+  A(seiten.length > 20); seiten.filter(x => !/^(fragen|projekt|tools|update)$/.test(x)).forEach(x => A(alle.has(x), x + " fehlt im Menü"));
   ["index.html", "freundin/index.html", "bruder/index.html", "sw.js"].forEach(f => A(/teile\/wege\.js/.test(fs.readFileSync(W + "/" + f, "utf8")), f));
 });
 t("Anmeldung: Fach hat eine eigene Seite, die Beschreibung kommt bei Suche und KI an", () => {
@@ -181,7 +181,7 @@ t("Vorschläge: nur wo Ideen erlaubt sind, nie bei Namen, Quellen und Vorgaben",
 });
 t("Stufen: nie mehr als drei Knöpfe, keine leeren Regale, Uni-Frage nur bei Uni-Wörtern", () => {
   const S = require(W + "/teile/stufen.js"), fs = require("fs"), viele = { arbeiten: [{ id: "a", titel: "Haie" }, { id: "b", titel: "Bienen", fertig: true }], karten: 9, dran: 3, unterlagen: 2, studium: true, regale: { quellen: 2, uni: 1, gedanken: 0 } };
-  [{}, { arbeiten: [{ id: "a", titel: "Haie" }] }, { karten: 1 }, viele].forEach(o => { const l = S.start(o); A(l.length <= 4 && l.length >= 3, JSON.stringify(l)); A(l.filter(x => x.haupt).length <= 1); });
+  [{}, { arbeiten: [{ id: "a", titel: "Haie" }] }, { karten: 1 }, viele].forEach(o => { const l = S.start(o); A(l.length <= 6 && l.length >= 3, JSON.stringify(l)); A(l.filter(x => x.haupt).length <= 1); });
   A.deepStrictEqual(S.start({}).map(x => x.titel), ["Text schreiben", "Deep Research", "Sonstige Tools"]); A.deepStrictEqual(S.start(viele).map(x => x.id), ["weiter", "t-schreiben", "t-research", "t-tools"]); A.strictEqual(S.start(viele)[0].nr, "a");
   A.deepStrictEqual(S.mehr({}).map(x => x.t), ["Einstellungen"]); A(S.mehr({})[0].k.length <= 3); const m = S.mehr(viele).map(x => x.t); A(m.includes("Meine Quellen") && m.includes("Meine Uni") && !m.includes("Gedanken")); A(!S.mehr({ regale: { uni: 1 } }).some(x => x.t === "Meine Uni"));
   A(S.uniWort("Ich schreibe eine Hausarbeit") && !S.uniWort("Referat über Haie") && S.schulSatz("Mein Lehrer will ein Referat") && !S.schulSatz("Ich schreibe über Schule in Finnland") && !S.schulSatz("Hausarbeit für die Schule im Studium"));
@@ -230,6 +230,53 @@ t("Hilfe: jede Funktion hat Name und Erklärung, jedes Ziel gibt es, Chat-Sätze
   A(alle.length >= 24); A.strictEqual(new Set(alle.map(x => x[0])).size, alle.length);
   alle.forEach(x => { A(x[1].length > 25, x[0]); if (x[2] === "geh") { A(new RegExp("[ {]" + x[3] + ": \\{").test(q), x[3]); A(H.SEITEN[x[3]], "Hilfe zu " + x[3]); } if (x[2] === "ablauf") { A(new RegExp("(T\\.| )" + x[3] + "( =|:) \\{ name").test(ab), x[3]); } });
   ["Formuliere meinen Text um", "Kürze meinen Text", "Übersetze meinen Text", "Korrigiere meinen Text", "Gib mir Tipps zu meinem Text"].forEach(x => A.strictEqual((L.lies(x) || {}).tun, "text", x)); A.strictEqual((L.lies("Bitte korrigiere: Ich habe gestern in den Text gegangen.") || {}).tun, undefined);
+});
+t("Deep Research: Ranglisten, Lücke, Fundstelle, Volltext, glatte Belege; Zahlen in jeder Schreibweise", () => {
+  const F = require(W + "/teile/forscher.js"), A2 = require(W + "/teile/werkstatt.js"), q = (t, x) => Object.assign({ titel: t, autoren: ["A, B."], jahr: 2020, doi: "10.1/" + t, kurzfassung: "Sleep and memory in adults." }, x);
+  const l = F.fusion([[q("Rat maze sleep memory"), q("Sleep and memory: a systematic review", { zitiert: 400 })], [q("Sleep and memory: a systematic review"), q("Traffic in Berlin", { kurzfassung: "Cars and roads." })]], "sleep memory", ["sleep memory systematic review"], 10); A.strictEqual(l[0].titel, "Sleep and memory: a systematic review"); A.strictEqual(l.length, 3); A.strictEqual(l[2].titel, "Traffic in Berlin");
+  A.deepStrictEqual(F.plan('Hier: {"ueberblick":"sleep memory systematic review","kern":"sleep consolidation","gegen":"","deutsch":"Schlaf Gedächtnis"}', "x"), ["sleep memory systematic review", "sleep consolidation", "Schlaf Gedächtnis"]); A.deepStrictEqual(F.plan("kaputt", "Schlaf Lernen"), ["Schlaf Lernen"]);
+  const s = F.sieb('{"passt":[1,2,3],"luecke":"sleep children"}', [1, 2, 3, 4]); A.deepStrictEqual(s.l, [1, 2, 3]); A.strictEqual(s.luecke, "sleep children"); A.strictEqual(F.sieb("nix", [1, 2]).l.length, 2);
+  const lang = "Anfang der Arbeit. " + "mitte ".repeat(200) + "Das Ergebnis ist klar."; A(/^Anfang/.test(F.kern(lang, 200)) && /Ergebnis ist klar\.$/.test(F.kern(lang, 200)) && F.kern(lang, 200).length <= 205);
+  const b = ["Schlaf hilft [1].", "Es waren 50 Studien [1].", "Alles falsch [1]."], p = F.probe('{"p":[{"nr":1,"z":"sleep improves memory consolidation"},{"nr":2,"z":"diese Stelle ist frei erfunden"},{"nr":3,"f":"Steht dort nicht"},{"nr":4,"z":"abgeschn', b, "We found that sleep improves memory consolidation in adults."); A.strictEqual(p.belegt, 1); A.strictEqual(p.von, 3); A.strictEqual(p.fehler[0].satz, b[2]); A.strictEqual(F.probe("nichts", b, ""), null);
+  A.strictEqual(F.belegeGlatt("Text (Joy, 2026, S. ??) (Mak, o. J., S. ??)."), "Text (Joy, 2026; Mak, o. J.)."); A.strictEqual(F.ausXml("<p>Sleep <xref>1</xref>&lt; 5</p><ref-list><ref>weg</ref></ref-list>"), "Sleep < 5\n");
+  const Q = [{ nr: 1, an: true, titel: "T", jahr: 2020, kurzfassung: "Fifty studies with 3,228 people, OR = 0.18." }]; A.deepStrictEqual(A2.pruefKapitel({ quellen: Q }, "Es waren 50 Studien mit 3.228 Personen und 0,18 [1]."), []); A.strictEqual(A2.pruefKapitel({ quellen: Q }, "Es waren 77 Studien [1].").length, 1); A(A2.zahlenDa("50 Studien [1]", Q)); A(!A2.zahlenDa("Schlaf hilft [1]", Q));
+});
+t("Update und Rückmeldung: Versionsnummer, Kasten ums Eingekreiste, Antwort der KI wird streng gelesen, Bericht ohne Privates", () => {
+  const M = require(W + "/teile/melden.js"), sw = fs.readFileSync(W + "/sw.js", "utf8"), ui = fs.readFileSync(W + "/teile/oberflaeche.js", "utf8");
+  A(M.version(sw) > 40); A.strictEqual(+/FASSUNG = (\d+)/.exec(ui)[1], M.version(sw), "Nummer im Programm und in sw.js müssen gleich sein"); A.strictEqual(M.version('const NAME = "tmtest-v77", X'), 77); A.strictEqual(M.version("kaputt"), 0);
+  A.strictEqual(M.rahmen([], 100, 100), null); A.deepStrictEqual(M.rahmen([[{ x: 100, y: 200 }, { x: 300, y: 260 }]], 1000, 2000), { x: 76, y: 176, w: 248, h: 108 }); A.deepStrictEqual(M.rahmen([[{ x: 5, y: 5 }, { x: 995, y: 1990 }]], 1000, 2000), { x: 0, y: 0, w: 1000, h: 2000 });
+  A.deepStrictEqual(M.zeiten(12, 6), [1, 3, 5, 7, 9, 11]); A.deepStrictEqual(M.zeiten(1.5, 6), [0.8]);
+  let e = M.lies('Klar: {"verstanden":"Der Knopf ist dir zu klein.","art":"bedienung","tun":"nichts","wert":"","tipp":""}', "Knopf zu klein"); A.strictEqual(e.verstanden, "Der Knopf ist dir zu klein."); A(e.ki); A.strictEqual(e.tun, "nichts");
+  e = M.lies('{"verstanden":"Kürzer.","art":"quatsch","tun":"loeschen","wert":"rm -rf"}', "x"); A.strictEqual(e.art, "wunsch"); A.strictEqual(e.tun, "nichts"); e = M.lies("gar kein JSON", "Mein eigener Text"); A.strictEqual(e.verstanden, "Mein eigener Text"); A(!e.ki);
+  e = M.lies('{"verstanden":"Du willst kürzere Antworten.","art":"wunsch","tun":"merken","wert":"Antworte immer in höchstens drei Sätzen."}', "x"); A.strictEqual(e.tun, "merken"); A.strictEqual(M.lies('{"verstanden":"x","tun":"knopf","name":"Einfach","wert":"Schreib den Text in einfacher Sprache."}', "x").name, "Einfach");
+  const S2 = require(W + "/teile/stufen.js"); A.deepStrictEqual(S2.start({ eigen: ["Mich abfragen"] }).map(x => x.titel), ["Text schreiben", "Deep Research", "Mich abfragen", "Sonstige Tools"]);
+  const b = M.bericht({ version: 42, datum: "24.12.2026", seite: "Lernen", geraet: M.geraet("Mozilla/5.0 (iPhone; CPU iPhone OS 27_3) Safari/604.1", 393), text: "Knopf zu klein", markiert: "Prüfen", verstanden: "Der Knopf ist zu klein.", ki: true, bild: true }); A(/Version 42/.test(b) && /iPhone, Safari, 393 breit/.test(b) && /Eingekreist war/.test(b) && /hängt an/.test(b));
+  A(/DAS GIBT ES SCHON/.test(M.auftrag("x", "y", "Lernen", "- Lernen")));
+});
+t("Gründlichkeit und ganze Arbeit: Stufen steigen, Sätze werden erkannt", () => {
+  const O = require(W + "/teile/ablauf.js"), B = O.befehl;
+  A.deepStrictEqual(B("Schreib mir die komplette Hausarbeit über Schlaf und Gedächtnis"), { art: "arbeit", thema: "Schlaf und Gedächtnis" }); A.strictEqual(B("Schreib eine ganze Bachelorarbeit über Bienen").thema, "Bachelorarbeit: Bienen"); A.strictEqual(B("Schreib meine Hausarbeit fertig").art, "arbeit"); A.strictEqual((B("Schreib mir einen kurzen Text über Bienen") || {}).art === "arbeit", false); A.strictEqual(B("Mach eine Gliederung über Bienen").art, "gliederung");
+});
+t("Bauplan: Stufen, Rollen, Abschnitte, passende Quellen, Schreibauftrag", () => {
+  const B = require(W + "/teile/bauplan.js");
+  A.strictEqual(B.typAus("Doktorarbeit über Bienen"), "dissertation"); A.strictEqual(B.typAus("Schlaf und Gedächtnis"), ""); A.ok(B.stufe("masterarbeit").seiten > B.stufe("bachelorarbeit").seiten && B.stufe("dissertation").seiten > B.stufe("masterarbeit").seiten);
+  A.deepStrictEqual(["Einleitung", "Theoretischer Rahmen", "Forschungsstand", "Methode", "Ergebnisse", "Diskussion", "Fazit und Ausblick", "Analyse und Diskussion", "Schlaf bei Kindern"].map(B.rolle), ["einleitung", "theorie", "stand", "methode", "ergebnisse", "diskussion", "fazit", "ergebnisse", "haupt"]);
+  A.strictEqual(B.teileZahl(400), 1); A.strictEqual(B.teileZahl(3000), 5); A.strictEqual(B.teileZahl(99999), 24);
+  const f = B.frage('Gern! {"titel":"Schlaf und Lernen","frage":"Wie wirkt Schlaf auf das Lernen","teilfragen":["a?","b?"]}'); A.strictEqual(f.frage, "Wie wirkt Schlaf auf das Lernen?"); A.strictEqual(f.teilfragen.length, 2); A.strictEqual(B.frage("Unsinn").frage, "");
+  const k = { t: "Forschungsstand", ziel: "Was man weiß", woerter: 1800 }, p = B.abschnitte('{"abschnitte":[{"titel":"1. Tiefschlaf","ziel":"x"},{"titel":"REM-Schlaf","ziel":"y"},{"titel":"Offene Fragen","ziel":"z"}],"suche":["Schlaf Gedächtnis Konsolidierung","sleep memory consolidation review"]}', k, 3);
+  A.deepStrictEqual(p.teile.map(x => x.t), ["Tiefschlaf", "REM-Schlaf", "Offene Fragen"]); A.strictEqual(p.teile[0].woerter, 600); A.strictEqual(p.suche.length, 2);
+  const leer = B.abschnitte("kaputt", k, 3); A.strictEqual(leer.teile.length, 3); A.ok(/Teil 2 von 3/.test(leer.teile[1].ziel)); A.strictEqual(B.abschnitte("", { t: "Fazit", ziel: "Antwort", woerter: 300 }, 1).teile[0].t, "");
+  const q = [{ nr: 1, titel: "Bienen und Blüten", kurzfassung: "Bestäubung im Garten" }, { nr: 2, titel: "Sleep and memory consolidation", kurzfassung: "Slow wave sleep supports memory" }, { nr: 3, titel: "Gedächtnis im Schlaf", kurzfassung: "Tiefschlaf festigt Gelerntes" }];
+  A.deepStrictEqual(B.passend(q, "Gedächtnis Schlaf memory sleep", 2).map(x => x.nr), [2, 3]);
+  A.deepStrictEqual(B.passend(q, "Gedächtnis Schlaf", 1, { 1: 0.1, 2: 0.9, 3: 0.2 }).map(x => x.nr), [2]); A.strictEqual(B.naehe([1, 0, 2], [3, 5, 1]), 5);
+  A.ok(/Aus dem ganzen Text: Lange Stelle/.test(B.quellenText(q.slice(1), 2000, { 2: "Lange Stelle" })));
+  const a = { typ: "masterarbeit", idee: "Schlaf", frage: "Wie wirkt Schlaf?", kapitel: [{ t: "Einleitung" }, { t: "Methode", ziel: "Vorgehen", teile: p.teile }, Object.assign({}, k, { teile: p.teile })] };
+  const auftrag = B.schreibAuftrag(a, 2, 1, { quellen: "[2] X", vor: "davor", protokoll: "Gesucht am 1.1." });
+  A.ok(/Abschnitt „REM-Schlaf“ im Kapitel „Forschungsstand“ einer Masterarbeit/.test(auftrag) && /nicht Quelle für Quelle/.test(auftrag) && /Positionen vergleichen/.test(auftrag) && /Erfinde keine eigene Erhebung/.test(auftrag) && /2\. REM-Schlaf \(HIER\)/.test(auftrag) && !/SO WURDE GESUCHT \(nur/.test(auftrag));
+  A.ok(/SO WURDE GESUCHT \(nur das beschreiben/.test(B.schreibAuftrag(a, 1, 0, { protokoll: "Gesucht am 1.1." })));
+  A.ok(/Crossref, OpenAlex und Europe PMC/.test(B.protokoll({ begriffe: ["a b"], gefunden: 40, genommen: 12, datum: "24.12.2026" }))); A.strictEqual(B.protokoll({ begriffe: [] }), "");
+  p.teile[0].text = "Eins."; p.teile[1].text = "Zwei."; A.strictEqual(B.zusammenSetzen({ teile: p.teile }), "## Tiefschlaf\n\nEins.\n\n## REM-Schlaf\n\nZwei."); A.deepStrictEqual(B.standVon({ kapitel: [{ woerter: 1800, teile: p.teile }] }), { alle: 3, fertig: 2, woerter: 2 });
+  A.ok(/Minuten/.test(B.dauer("hausarbeit", 15, 0)) && /Stunden/.test(B.dauer("dissertation", 200, 2)));
 });
 t("Zusammenhang: jede KI-Frage kennt Fach und Hochschule, kein fremder Leitfaden, Hochschul-Fragen nur mit belegten Zahlen", async () => {
   const HW = require(W + "/teile/zentrale.js"), K = require(W + "/teile/ki.js"), B = require(W + "/teile/boten.js"), D = require(W + "/teile/gestalten.js"), O = require(W + "/teile/ablauf.js"), fs = require("fs");

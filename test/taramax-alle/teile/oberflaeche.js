@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 42, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -132,7 +132,7 @@
     var roh = null;
     try { roh = localStorage.getItem(KEY); RETTUNG = localStorage.getItem(RETT_KEY) || ""; } catch (e) {}
     if (!roh) { return; }
-    try { var r = JSON.parse(roh); if (r && r.z) { Z = HWV.bereit(r.z); geaendert = r.geaendert || 0; warSchonDa = true; profilNachziehen(); return; } } catch (e) { Z = null; panneMerken("laden", e); }
+    try { var r = JSON.parse(roh); if (r && r.z) { Z = HWV.bereit(r.z); geaendert = r.geaendert || 0; warSchonDa = true; profilNachziehen(); chatHolen(); return; } } catch (e) { Z = null; panneMerken("laden", e); }
     if (roh.length > 20) { RETTUNG = roh; try { localStorage.setItem(RETT_KEY, roh); } catch (e2) {} }
   }
   /* Fruehere Fassungen gaben bei gleicher Hochschule den Leitfaden eines anderen Fachs als „offizielle Vorgabe“ aus. Das wird beim Laden richtiggestellt. */
@@ -147,14 +147,22 @@
   var PANNE = { zahl: 0, liste: [] };
   function panneMerken(wo, e) { try { PANNE.liste.push({ wo: String(wo).slice(0, 60), was: String((e && e.message) || e).slice(0, 200), wann: Date.now() }); PANNE.liste = PANNE.liste.slice(-20); } catch (x) {} }
   var speicherGewarnt = false;
-  var OHNE_SPEICHER = "In dieser Ansicht kann nichts gespeichert werden. Sichere deinen Stand im Bereich „Mitnehmen“, bevor du sie schließt.";
+  var OHNE_SPEICHER = "In dieser Ansicht kann nichts gespeichert werden. Sichere deinen Stand im Bereich „Daten sichern“, bevor du sie schließt.";
+  /* Das Gespräch bleibt auf dem Gerät, auch wenn das Handy die Seite neu lädt. Nur Text, höchstens 30 Nachrichten, 14 Tage. */
+  var CHATKEY = KEY + ".gespraech", chatAlt = "";
+  function chatMerken() {
+    if (!Z) { try { localStorage.removeItem(CHATKEY); } catch (e0) {} chatAlt = ""; return; } if (F.laeuft) { return; }
+    var l = F.verlauf.filter(function (m) { return m.content && !(m.meta && (m.meta.fehler || m.meta.nurAblauf)); }).slice(-30).map(function (m) { var x = m.meta || {}; return { role: m.role, content: String(m.content).slice(0, 6000), meta: m.role === "assistant" ? { von: x.von || "", wissen: !!x.wissen, befehl: !!x.befehl } : undefined }; });
+    try { if (!l.length) { if (chatAlt) { localStorage.removeItem(CHATKEY); chatAlt = ""; } return; } var t = JSON.stringify(l); if (t !== chatAlt) { localStorage.setItem(CHATKEY, JSON.stringify({ zeit: Date.now(), l: l })); chatAlt = t; } } catch (e) {}
+  }
+  function chatHolen() { try { var d = JSON.parse(localStorage.getItem(CHATKEY) || "null"); if (d && Array.isArray(d.l) && Date.now() - d.zeit < 14 * 864e5 && !F.verlauf.length) { F.verlauf = d.l.filter(function (m) { return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string"; }); chatAlt = JSON.stringify(d.l); } } catch (e) {} }
   function sichern() {
     if (!Z) { return; }
     Z.stand = heute(); geaendert = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify({ z: Z, geaendert: geaendert })); if (SPEICHER === OHNE_SPEICHER) { SPEICHER = "Gespeichert auf diesem Gerät"; } }
     catch (e) {      // ehrlich und sichtbar sagen, wenn der Browser das Speichern verweigert (voller Speicher, privater Modus)
       panneMerken("speichern", e);
-      if (!dbGelesen) { SPEICHER = OHNE_SPEICHER; setzeLive("speicher", SPEICHER); if (!speicherGewarnt) { speicherGewarnt = true; try { hinweis("Achtung: Das Gerät speichert gerade nichts. Mach unter „Mitnehmen“ eine Sicherung."); } catch (x) {} } }
+      if (!dbGelesen) { SPEICHER = OHNE_SPEICHER; setzeLive("speicher", SPEICHER); if (!speicherGewarnt) { speicherGewarnt = true; try { hinweis("Achtung: Das Gerät speichert gerade nichts. Mach unter „Daten sichern“ eine Sicherung."); } catch (x) {} } }
     }
     kontoSchreiben(); dauerhaftBitten(); driveSpaeter();
   }
@@ -212,13 +220,13 @@
 
   // ------------------------------------------------------------ Ansichten
   var SEITEN = {
-    start: { haupt: true, nav: "start" }, bereiche: { haupt: true, nav: "bereiche", titel: "Bereiche" }, tools: { titel: "Sonstige Tools", nav: "bereiche", zurueck: "start" },
+    start: { haupt: true, nav: "start" }, bereiche: { haupt: true, nav: "bereiche", titel: "Bereiche" }, update: { titel: "Update und Rückmeldung", nav: "bereiche", zurueck: "start" }, tools: { titel: "Sonstige Tools", nav: "bereiche", zurueck: "start" },
     fragen: { titel: "Fragen", nav: "fragen", zurueck: "start" }, quellen: { titel: "Quellen", nav: "quellen", zurueck: "start" },
     projekte: { titel: "Projekte", nav: "start", zurueck: "start", fab: true }, projekt: { titel: "Projekt", nav: "start", zurueck: "projekte" }, neu: { titel: "Neues Projekt", nav: "start", zurueck: "projekte" },
     wissen: { titel: "Grundwissen", nav: "bereiche", zurueck: "bereiche" }, gedanken: { titel: "Gedanken", nav: "bereiche", zurueck: "bereiche" },
-    werkzeuge: { titel: "Planen", nav: "bereiche", zurueck: "bereiche" }, pruefer: { titel: "Zwischenprüfer", nav: "bereiche", zurueck: "bereiche" },
-    ich: { titel: "Profil", nav: "bereiche", zurueck: "bereiche" }, mitnehmen: { titel: "Mitnehmen", nav: "bereiche", zurueck: "bereiche" }, ki: { titel: "KI-Verbindungen", nav: "bereiche", zurueck: "bereiche" },
-    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Meine Arbeiten", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, werkzeug: { titel: "Eigene Werkzeuge", nav: "bereiche", zurueck: "bereiche" }, sauber: { titel: "Sauber schreiben", nav: "bereiche", zurueck: "bereiche" }, uni: { titel: "Blätter und Vorgaben", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Gedächtnis", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
+    werkzeuge: { titel: "Planen", nav: "bereiche", zurueck: "bereiche" }, pruefer: { titel: "Text prüfen", nav: "bereiche", zurueck: "bereiche" },
+    ich: { titel: "Profil", nav: "bereiche", zurueck: "bereiche" }, mitnehmen: { titel: "Daten sichern", nav: "bereiche", zurueck: "bereiche" }, ki: { titel: "KI", nav: "bereiche", zurueck: "bereiche" },
+    rat: { titel: "Großer Rat", nav: "bereiche", zurueck: "bereiche" }, werkstatt: { titel: "Meine Arbeiten", nav: "bereiche", zurueck: "start" }, kompass: { titel: "Kompass", nav: "start", zurueck: "start" }, werkzeug: { titel: "Eigene Werkzeuge", nav: "bereiche", zurueck: "bereiche" }, sauber: { titel: "Sauber schreiben", nav: "bereiche", zurueck: "bereiche" }, uni: { titel: "Blätter vom Prof", nav: "bereiche", zurueck: "start" }, knoepfe: { titel: "Eigene Knöpfe", nav: "bereiche", zurueck: "start" }, kennen: { titel: "Gedächtnis", nav: "bereiche", zurueck: "ich" }, lernen: { titel: "Lernen", nav: "bereiche", zurueck: "start" }, schreibtisch: { titel: "Schreibtisch", nav: "bereiche", zurueck: "start" }
   };
   var ALT = { zentrale: "start", zitieren: "quellen", profil: "ich", fragen: "start" };
   function seite() { var h = (location.hash || "#start").slice(1); if (ALT[h]) { h = ALT[h]; } return Object.prototype.hasOwnProperty.call(SEITEN, h) ? h : "start"; }
@@ -273,17 +281,18 @@
       feld("a2-name", "Dein Name", "", { wert: A.d.name || "", autocomplete: "given-name", merke: function (t) { A.d.name = t; } }),
       feld("a2-uni", "Deine Uni oder Hochschule", "(leer lassen, wenn du nicht studierst)", { wert: A.d.hochschule || "", list: "liste-hs", merke: function (t) { A.d.hochschule = t; } }),
       feld("a2-fach", "Dein Studienfach", "", { wert: A.d.fach || "", list: "liste-fach", placeholder: "z. B. Biologie, Physik, Lehramt", merke: function (t) { A.d.fach = t; } }),
-      auswahl("a2-abschluss", "Welchen Abschluss machst du?", [["", "Bitte wählen"]].concat(HWG.ABSCHLUSS.map(function (x) { return [x[0], x[1] + " (" + x[2] + ")"]; })), A.d.abschluss || "", function (v) { A.d.abschluss = v; }),
+      auswahl("a2-abschluss", "Welchen Abschluss machst du?", [["", "Bitte wählen"]].concat(HWG.ABSCHLUSS.map(function (x) { return [x[0], x[1] + " (" + x[2] + ")"]; })).concat([["Schule", "Ich gehe noch zur Schule"]]), A.d.abschluss || "", function (v) { A.d.abschluss = v; }),
       feld("a2-semester", "Dein Semester", "", { wert: A.d.semester || "", inputmode: "numeric", placeholder: "z. B. 3", merke: function (t) { A.d.semester = t; } }),
       A.fehler ? el("p", { "class": "fehler-text", role: "alert", text: A.fehler }) : null]);
     k.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && e.target.tagName === "INPUT") { e.preventDefault(); los(); } });
     return [k, el("div", { "class": "anf-unten" }, [knopf("Los", los, "haupt breit")])];
   }
   function stillStart(d) {
-    d = d || { name: "" }; if (!d.abschluss && /lehramt/i.test(d.studiengang || "")) { d.abschluss = "Lehramt"; } Z = HW.neueZentrale(d, heute()); Z.farbe = WM.farbe || ""; HWV.bereit(Z);
+    d = d || { name: "" }; var schul = d.abschluss === "Schule"; if (schul) { d.abschluss = ""; } if (!d.abschluss && /lehramt/i.test(d.studiengang || "")) { d.abschluss = "Lehramt"; } Z = HW.neueZentrale(d, heute()); Z.farbe = WM.farbe || ""; HWV.bereit(Z);
     if (d.hochschule || d.studiengang) { try { uniStart(); } catch (eu) {} HWV.bereit(Z).funktionen["frage:wofuer"] = "studium"; HWV.bereit(Z).funktionen["frage:studium"] = "gefragt"; HWV.entscheide(Z, "uni", true); }
     HWK.setze("frei", true); HWV.entscheide(Z, "ki", true); try { HWK.auffrischen(true).then(null, function () {}); } catch (eA) {}          // die Liste der kostenlosen Modelle gleich holen, nicht erst bei der ersten Frage
     aktiv = null; F.verlauf = []; F.kern = null; F.thema = ""; F.angeboten = []; A = neuerAnfang(); KA = neueKarten(); anfangVergessen();
+    if (schul) { schuleMerken(); }
     sichern(); try { farbeSetzen(); } catch (e) {} setTimeout(function () { try { PK.einbauen(); } catch (e2) {} }, 20000);
     if (seite() !== "start") { try { history.replaceState(null, "", "#start"); } catch (e3) {} }
   }
@@ -314,7 +323,7 @@
       if (bid && HWV.ist(Z, bid) !== "an") { HWV.entscheide(Z, bid, true); sichern(); }
       zeichneRahmen(s);
       while (main.firstChild) { main.removeChild(main.firstChild); }
-      teile = { start: zeigeStart, bereiche: zeigeBereiche, tools: zeigeTools, projekte: zeigeProjekte, neu: zeigeNeu, projekt: zeigeProjekt, fragen: zeigeFragen, quellen: zeigeQuellen,
+      teile = { start: zeigeStart, bereiche: zeigeBereiche, tools: zeigeTools, update: zeigeUpdate, projekte: zeigeProjekte, neu: zeigeNeu, projekt: zeigeProjekt, fragen: zeigeFragen, quellen: zeigeQuellen,
         wissen: zeigeWissen, werkzeuge: zeigeWerkzeuge, gedanken: zeigeGedanken, ich: zeigeIch, mitnehmen: zeigeMitnehmen, ki: zeigeKI, rat: zeigeRat, pruefer: zeigePruefer, lernen: LR.lernen, schreibtisch: LR.schreibtisch, uni: UR.uni, werkstatt: UR.werkstatt, knoepfe: UR.knoepfe, kennen: UR.kennen, kompass: GR.zeige, sauber: SR.zeige, werkzeug: zeigeWerkzeug }[s]();
     }
     for (i = 0; i < teile.length; i++) { if (teile[i]) { main.appendChild(teile[i]); } }
@@ -796,7 +805,7 @@
   function stufenLage() {
     alteArbeiten();
     var D = LR.daten(), a = D.arbeiten.map(function (x) { var st = HWA.schritt(x); return { id: x.id, art: HWA.typName(x), titel: x.titel || x.frage || x.idee, schritt: st[0] === "fertig" ? "" : "Als Nächstes: " + st[1], fertig: st[0] === "fertig" }; });
-    return { arbeiten: a, karten: D.karten.length, dran: LR.faellig(), unterlagen: D.docs.length, studium: !!(Z.profil.hochschule || Z.profil.studiengang), schule: istSchule(),
+    return { arbeiten: a, eigen: ((Z.ansicht || {}).start || []).filter(function (n) { return !!toolNamens(n); }), gespraech: F.verlauf.length > 1, karten: D.karten.length, dran: LR.faellig(), unterlagen: D.docs.length, studium: !!(Z.profil.hochschule || Z.profil.studiengang), schule: istSchule(),
       regale: { schreibtisch: D.texte.length, gedanken: (Z.gedanken || []).length, werkzeug: D.werkzeuge.length, knoepfe: D.knoepfe.length, uni: 1, sauber: D.belege.length, zeitplan: D.arbeiten.some(function (x) { return x.frist; }) ? 1 : 0 } };
   }
   function arbeitAuf(id, schritt) { F.offen = false; WG.geh("werkstatt", schritt ? { id: id, s: schritt } : { id: id }); }
@@ -807,9 +816,11 @@
     if (k.id === "t-schreiben") { oeffneChat("Ich möchte einen Text schreiben"); return; }
     if (k.id === "t-research") { zeigeAblauf("recherche", trim(F.entwurf || ""), "Worüber soll ich gründlich suchen? Schreib dein Thema in das Feld."); return; }
     if (k.id === "t-tools") { WG.geh("tools"); return; }
+    if (/^e-/.test(k.id)) { var tn = toolNamens(k.titel); if (tn) { toolLos(tn); } return; }
     oeffneChat();
   }
   // ============================================================ Alle Funktionen mit Erklärung, und das Fragezeichen oben auf jeder Seite
+  function toolNamens(n) { var f = null, k = trim(n).toLowerCase(); HWHILFE.TOOLS.forEach(function (g) { g[1].forEach(function (x) { if (x[0].toLowerCase() === k) { f = x; } }); }); return f; }
   function toolLos(x) {
     if (x[2] === "geh") { WG.geh(x[3]); } else if (x[2] === "sag") {
       var r = HWLENK.lies(x[3]);          // braucht erst einen Text: gleich danach fragen, ohne Umweg
@@ -826,10 +837,119 @@
     });
     return out;
   }
+  // ============================================================ Update holen und sagen, was stört (Logik: melden.js)
+  var UP = { von: "", stand: "", neu: 0, sucht: false, text: "", bild: null, striche: [], bilder: [], laeuft: "", erg: null, fehler: "" };
+  function kuerze(t, n) { t = trim(String(t || "").replace(/\s+/g, " ")); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + " …" : t; }
+  function updateSuchen() {
+    if (navigator.onLine === false) { UP.stand = "Dafür brauche ich Internet."; zeichne(true); return; }
+    UP.sucht = true; UP.stand = "Ich sehe nach …"; zeichne(true);
+    fetch((WM.basis || "") + "sw.js?zeit=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) { throw new Error("x"); } return r.text(); }).then(function (t) {
+      var v = HWMELD.version(t); UP.neu = v > FASSUNG ? v : 0; UP.stand = !v ? "Das hat gerade nicht geklappt. Versuch es später noch einmal." : UP.neu ? "Es gibt eine neue Version: " + v + ". Du hast " + FASSUNG + "." : "Du hast die neueste Version (" + FASSUNG + ").";
+    }, function () { UP.stand = "Das hat gerade nicht geklappt. Bist du online?"; }).then(function () { UP.sucht = false; if (seite() === "update") { zeichne(true); } });
+  }
+  /* Neue Fassung holen: jede Datei frisch laden, dann neu starten. Was die Person gespeichert hat, bleibt. */
+  function updateHolen() {
+    UP.sucht = true; UP.stand = "Lädt die neue Version …"; zeichne(true); sichern();
+    var b = WM.basis || "", l = ["index.html", "aussehen.css", "sw.js"].concat([].slice.call(document.querySelectorAll("script[src]")).map(function (s) { return s.getAttribute("src"); }).filter(function (s) { return /^teile\//.test(s); })), i = 0;
+    function weiter() { if (i >= l.length) { return Promise.resolve(); } var u = b + l[i++]; setzeLive("up-stand", "Lädt die neue Version: " + i + " von " + l.length); return fetch(u, { cache: "reload" }).then(null, function () {}).then(weiter); }
+    weiter().then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).then(null, function () {}) : null; }).then(function () { try { sessionStorage.setItem("tmalle.neu", String(UP.neu)); } catch (e) {} location.reload(); });
+  }
+  function upBild(cv) { UP.bild = cv; UP.striche = []; UP.erg = null; zeichne(true); }
+  function upDatei(f) {
+    if (!f) { return; } UP.fehler = ""; UP.bilder = [];
+    if (/^video\//.test(f.type) || /\.(mp4|mov|webm|m4v)$/i.test(f.name)) {
+      UP.laeuft = "Ich hole Bilder aus dem Video …"; zeichne(true);
+      var v = document.createElement("video"), u = URL.createObjectURL(f), zt = [], k = 0, ende = false, uhr = setTimeout(function () { fertig("Das Video konnte ich nicht öffnen. Mach lieber ein Bildschirmfoto von der Stelle."); }, 25000);
+      v.muted = true; v.playsInline = true; v.preload = "auto"; v.setAttribute("playsinline", "");
+      function fertig(fehler) { if (ende) { return; } ende = true; clearTimeout(uhr); try { URL.revokeObjectURL(u); } catch (e) {} UP.laeuft = ""; if (fehler && !UP.bilder.length) { UP.fehler = fehler; } zeichne(true); }
+      function bild() { var m = Math.max(v.videoWidth, v.videoHeight), fk = Math.min(1, 1600 / (m || 1)), c2 = document.createElement("canvas"); c2.width = Math.round(v.videoWidth * fk); c2.height = Math.round(v.videoHeight * fk); if (c2.width > 8) { c2.getContext("2d").drawImage(v, 0, 0, c2.width, c2.height); UP.bilder.push(c2); } k++; if (k >= zt.length) { fertig(); } else { v.currentTime = zt[k]; } }
+      v.addEventListener("loadedmetadata", function () { if (!isFinite(v.duration) || v.duration <= 0) { fertig("Das Video konnte ich nicht lesen. Mach lieber ein Bildschirmfoto von der Stelle."); return; } zt = HWMELD.zeiten(v.duration, 6); v.currentTime = zt[0]; });
+      v.addEventListener("seeked", bild); v.addEventListener("error", function () { fertig("Dieses Video kann dein Gerät hier nicht öffnen. Mach lieber ein Bildschirmfoto von der Stelle."); });
+      v.src = u; try { v.load(); } catch (e) {} return;
+    }
+    UP.laeuft = "Öffnet das Bild …"; zeichne(true);
+    FBDateien.fotoLeinwand(f).then(function (cv) { UP.laeuft = ""; upBild(cv); }, function () { UP.laeuft = ""; UP.fehler = "Das Bild konnte ich nicht öffnen."; zeichne(true); });
+  }
+  function upGemalt() { var b = UP.bild, c2 = document.createElement("canvas"), x; c2.width = b.width; c2.height = b.height; x = c2.getContext("2d"); x.drawImage(b, 0, 0); upStriche(x, b.width); return c2; }
+  function upStriche(x, breite) { x.strokeStyle = "#e5342b"; x.lineWidth = Math.max(4, breite / 110); x.lineCap = "round"; x.lineJoin = "round"; UP.striche.forEach(function (s) { x.beginPath(); s.forEach(function (p, i) { if (i) { x.lineTo(p.x, p.y); } else { x.moveTo(p.x, p.y); } }); if (s.length === 1) { x.lineTo(s[0].x + 0.1, s[0].y); } x.stroke(); }); }
+  function upFlaeche() {
+    var b = UP.bild, cv = el("canvas", { id: "up-bild", "class": "up-bild", "aria-label": "Dein Bild. Kreise mit dem Finger ein, was du meinst." }), x, akt = null; cv.width = b.width; cv.height = b.height; x = cv.getContext("2d");
+    function mal() { x.drawImage(b, 0, 0); upStriche(x, b.width); } mal();
+    function ort(e) { var r = cv.getBoundingClientRect(); return { x: Math.round((e.clientX - r.left) * cv.width / r.width), y: Math.round((e.clientY - r.top) * cv.height / r.height) }; }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); akt = [ort(e)]; UP.striche.push(akt); try { cv.setPointerCapture(e.pointerId); } catch (e2) {} mal(); });
+    cv.addEventListener("pointermove", function (e) { if (!akt) { return; } e.preventDefault(); akt.push(ort(e)); mal(); });
+    function los() { if (akt) { akt = null; setzeLive("up-mal", UP.striche.length ? "Markiert. Du kannst noch mehr einkreisen." : ""); } } cv.addEventListener("pointerup", los); cv.addEventListener("pointercancel", los);
+    UP.mal = mal; return cv;
+  }
+  function upKoennen() { return HWHILFE.TOOLS.map(function (g) { return g[1].map(function (y) { return "- " + y[0] + ": " + y[1]; }).join("\n"); }).join("\n") + "\n- Menü oben links: Meine Projekte, Werkzeuge, Mein Studium\n- Fragezeichen oben rechts: erklärt jede Seite\n- Profil: Name, Fach, Hochschule, Farbe ändern, alles zurücksetzen"; }
+  function upSenden() {
+    var text = trim(wert("up-text") || UP.text); UP.text = text; UP.fehler = "";
+    if (text.length < 8 && !UP.bild) { UP.fehler = "Schreib kurz, was dich stört oder was fehlt."; zeichne(true); fokus("up-text"); return; }
+    if (text.length < 8) { text = UP.text = "(nur ein Bild, ohne Text)"; }
+    var r = UP.bild ? HWMELD.rahmen(UP.striche, UP.bild.width, UP.bild.height) : null, markiert = "";
+    function lesen() {
+      if (!UP.bild) { return Promise.resolve(); } UP.laeuft = r ? "Ich lese, was du eingekreist hast …" : "Ich lese dein Bild …"; zeichne(true);
+      var c2 = document.createElement("canvas"), q = r || { x: 0, y: 0, w: UP.bild.width, h: UP.bild.height }, f = Math.max(1, Math.min(2.5, 900 / q.w)); c2.width = Math.round(q.w * f); c2.height = Math.round(q.h * f); c2.getContext("2d").drawImage(UP.bild, q.x, q.y, q.w, q.h, 0, 0, c2.width, c2.height);
+      return Promise.race([FBDateien.bildText(c2), new Promise(function (ok) { setTimeout(function () { ok(null); }, 45000); })]).then(function (o) { markiert = o && o.text ? o.text.replace(/\s+/g, " ").slice(0, r ? 500 : 300) : ""; }, function () {});
+    }
+    lesen().then(function () {
+      if (!LR.kiDa() || navigator.onLine === false) { return null; } UP.laeuft = "Ich überlege, was du meinst …"; zeichne(true);
+      return Promise.race([LR.kiText(HWMELD.auftrag(text, markiert, UP.von, upKoennen()), { rahmen: false }), new Promise(function (ok) { setTimeout(function () { ok(null); }, 60000); })]).then(null, function () { return null; });
+    }).then(function (a) {
+      var e = HWMELD.lies(a && a.text, text); e.markiert = markiert; e.text = text; e.datum = HW.de(heute()); e.seite = UP.von; e.version = FASSUNG; e.geraet = HWMELD.geraet(navigator.userAgent, window.innerWidth); e.bild = !!UP.bild;
+      Z.meldungen = (Z.meldungen || []).concat([{ datum: heute(), text: text.slice(0, 1500), markiert: markiert, verstanden: e.verstanden, art: e.art, seite: UP.von, version: FASSUNG }]).slice(-30); sichern();
+      UP.erg = e; UP.laeuft = ""; zeichne(true);
+    });
+  }
+  function upSchicken() {
+    var e = UP.erg, t = HWMELD.bericht(e);
+    function nurText() { try { navigator.clipboard.writeText(t).then(function () { hinweis("Der Text ist kopiert. Füg ihn in eine Nachricht ein."); }, function () { hinweis("Tipp auf „Text kopieren“."); }); } catch (x) { hinweis("Tipp auf „Text kopieren“."); } }
+    if (!UP.bild) { if (navigator.share) { navigator.share({ title: "TARAMAX-Meldung", text: t }).then(null, function () {}); } else { nurText(); } return; }
+    upGemalt().toBlob(function (b) {
+      var f = null; try { f = new File([b], "TARAMAX-Meldung.jpg", { type: "image/jpeg" }); } catch (x) {}
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: "TARAMAX-Meldung", text: t }).then(null, function () {}); return; }
+      var a = el("a", { href: URL.createObjectURL(b), download: "TARAMAX-Meldung.jpg" }); document.body.appendChild(a); a.click(); a.parentNode.removeChild(a); nurText(); hinweis("Das Bild ist gespeichert und der Text kopiert. Schick beides in einer Nachricht.");
+    }, "image/jpeg", 0.85);
+  }
+  function zeigeUpdate() {
+    var out = [], k1 = [el("h3", { text: "Neue Version holen" }), el("p", { "class": "leise klein-text", text: "Du hast Version " + FASSUNG + ". Deine Sachen bleiben bei einem Update erhalten." }), UP.stand ? el("p", { id: "up-stand", role: "status", text: UP.stand }) : null];
+    k1.push(el("div", { "class": "zeile" }, [UP.neu ? knopf("Jetzt aktualisieren", updateHolen, "haupt klein", UP.sucht) : knopf("Nach Updates suchen", updateSuchen, "haupt klein", UP.sucht)]));
+    out.push(el("div", { "class": "karte", id: "up-version" }, k1));
+    var e = UP.erg, k2 = [el("h3", { text: "Was stört dich oder fehlt dir?" })];
+    if (e) {
+      k2.push(el("p", { "class": "leise klein-text", text: e.ki ? "So habe ich dich verstanden:" : "Deine Meldung:" })); k2.push(el("p", { id: "up-verstanden", text: e.verstanden }));
+      if (e.markiert && UP.striche.length) { k2.push(el("p", { "class": "leise klein-text", text: "Eingekreist hast du: „" + kuerze(e.markiert, 160) + "“" })); }
+      if (e.tipp) { k2.push(el("p", { "class": "klein-text", id: "up-tipp", text: "Das geht schon: " + e.tipp })); }
+      if (e.tun === "merken") { k2.push(el("p", { "class": "klein-text", text: e.gemerkt ? "Gemerkt. Daran halte ich mich ab jetzt." : "Das kann ich sofort ändern: „" + e.wert + "“" })); if (!e.gemerkt) { k2.push(knopf("Ab jetzt so machen", function () { Z.vorlieben = (Z.vorlieben || []).filter(function (v) { return v.regel !== e.wert; }).concat([{ regel: e.wert, bereich: "", seit: heute() }]).slice(-24); e.gemerkt = true; sichern(); zeichne(true); }, "haupt klein")); } }
+      if (e.tun === "aussehen") { k2.push(knopf("Aussehen jetzt ändern", function () { oeffneChat(e.wert); }, "haupt klein")); }
+      if (e.tun === "startknopf" && !toolNamens(e.wert)) { e.tun = "nichts"; }
+      if (e.tun === "startknopf") { var tn = toolNamens(e.wert)[0], hat = ((Z.ansicht || {}).start || []).indexOf(tn) >= 0; k2.push(el("p", { "class": "klein-text", text: hat ? "„" + tn + "“ steht jetzt auf deiner Startseite." : "Das kann ich sofort umbauen: „" + tn + "“ kommt als Knopf auf deine Startseite." })); if (!hat) { k2.push(knopf("Startseite umbauen", function () { Z.ansicht = Z.ansicht || {}; Z.ansicht.start = [tn].concat((Z.ansicht.start || []).filter(function (x) { return x !== tn; })).slice(0, 2); sichern(); zeichne(true); }, "haupt klein")); } else { k2.push(knopf("Wieder wegnehmen", function () { Z.ansicht.start = Z.ansicht.start.filter(function (x) { return x !== tn; }); sichern(); zeichne(true); }, "leicht")); } }
+      if (e.tun === "knopf") { var kn0 = e.name || "Mein Knopf"; k2.push(el("p", { "class": "klein-text", text: e.gebaut ? "Der Knopf „" + kn0 + "“ ist da. Du findest ihn bei „Eigene Knöpfe“." : "Das kann ich sofort bauen: einen eigenen Knopf „" + kn0 + "“. Er macht: " + e.wert })); k2.push(e.gebaut ? knopf("Eigene Knöpfe öffnen", function () { WG.geh("knoepfe"); }, "klein") : knopf("Knopf jetzt bauen", function () { var D = LR.daten(); D.knoepfe.push({ id: "k" + Date.now(), name: kn0, auftrag: e.wert }); LR.sichern(); e.gebaut = true; zeichne(true); }, "haupt klein")); }
+      if (e.tun === "werkzeug") { k2.push(el("p", { "class": "klein-text", text: "Das kann ich dir selbst bauen, als eigenes kleines Programm: " + e.wert })); k2.push(knopf("Jetzt bauen", function () { oeffneChat(); zeigeAblauf("werkzeug", e.wert, "Ich baue dir das als eigenes Werkzeug. Ich probiere es selbst aus, bevor du es bekommst."); }, "haupt klein")); }
+      k2.push(el("p", { "class": "klein-text", text: (e.tun === "nichts" && !e.tipp ? "Das kann ich nicht selbst ändern. " : "") + "Am Programm selbst kann nur der Mensch etwas ändern, der TARAMAX baut. Schick ihm deine Meldung. Ist es behoben, holst du es dir oben mit „Nach Updates suchen“." }));
+      k2.push(el("div", { "class": "zeile" }, [knopf("Meldung schicken", upSchicken, e.tun === "nichts" ? "haupt klein" : "klein"), kopierKnopf("Text kopieren", function () { return HWMELD.bericht(e); }, "klein"), knopf("Stimmt nicht, neu schreiben", function () { UP.erg = null; zeichne(true); fokus("up-text"); }, "leicht"), knopf("Fertig", function () { UP.erg = null; UP.text = ""; UP.bild = null; UP.striche = []; UP.bilder = []; zeichne(true); }, "leicht")]));
+      k2.push(el("p", { "class": "leise klein-text", text: "Gesendet wird nur, was du selbst abschickst. Dein Bild bleibt auf diesem Gerät." }));
+    } else {
+      var wahl = el("input", { type: "file", id: "up-datei", hidden: "hidden", accept: "image/*,video/*" }); wahl.addEventListener("change", function () { var f = wahl.files[0]; wahl.value = ""; UP.text = wert("up-text") || UP.text; upDatei(f); });
+      k2.push(el("p", { "class": "leise klein-text", text: "Schreib es so, wie du es einem Freund sagen würdest." + (UP.von ? " Du warst gerade hier: " + UP.von + "." : "") }));
+      k2.push(feld("up-text", "Deine Meldung", "", { type: "textarea", rows: "4", wert: UP.text, placeholder: "z. B. Der Knopf unten ist zu klein, ich treffe ihn nie.", merke: function (t) { UP.text = t; } })); k2.push(wahl);
+      if (UP.bilder.length && !UP.bild) { k2.push(el("p", { "class": "klein-text", text: "Tipp auf das Bild, auf dem man das Problem sieht:" })); k2.push(el("div", { "class": "up-reihe" }, UP.bilder.map(function (c2, i) { var b = el("button", { type: "button", "class": "up-klein", "aria-label": "Bild " + (i + 1) + " aus dem Video", klick: function () { upBild(c2); } }); var kl = document.createElement("canvas"), fk = 150 / c2.width; kl.width = 150; kl.height = Math.round(c2.height * fk); kl.getContext("2d").drawImage(c2, 0, 0, kl.width, kl.height); b.appendChild(kl); return b; }))); }
+      if (UP.bild) { k2.push(el("p", { "class": "klein-text", text: "Kreise mit dem Finger ein, was du meinst." })); k2.push(upFlaeche()); k2.push(el("p", { "class": "leise klein-text", id: "up-mal", role: "status", text: UP.striche.length ? "Markiert. Du kannst noch mehr einkreisen." : "" }));
+        k2.push(el("div", { "class": "zeile" }, [knopf("Strich zurück", function () { UP.striche.pop(); if (UP.mal) { UP.mal(); } }, "klein"), knopf(UP.bilder.length ? "Anderes Bild" : "Bild entfernen", function () { UP.bild = null; UP.striche = []; zeichne(true); }, "klein")])); }
+      else if (!UP.bilder.length) { k2.push(el("div", { "class": "zeile" }, [knopf("Bildschirmfoto oder Video dazu", function () { wahl.click(); }, "klein", !!UP.laeuft)])); }
+      if (UP.laeuft) { k2.push(el("p", { "class": "leise", id: "up-laeuft", role: "status", text: UP.laeuft })); }
+      if (UP.fehler) { k2.push(el("p", { "class": "fehler-text", role: "alert", text: UP.fehler })); }
+      k2.push(el("div", { "class": "zeile" }, [knopf("Abschicken", upSenden, "haupt", !!UP.laeuft)]));
+    }
+    out.push(el("div", { "class": "karte", id: "up-melden" }, k2));
+    var alt = (Z.meldungen || []).slice(-5).reverse(); if (alt.length && !e) { out.push(el("details", { "class": "fertig-liste" }, [el("summary", { text: "Deine letzten Meldungen (" + alt.length + ")" })].concat(alt.map(function (m) { return el("p", { "class": "klein-text", text: HW.de(m.datum) + ": " + kuerze(m.verstanden || m.text, 200) }); })))); }
+    return out;
+  }
   function zeigeHilfe() {
     var s = !Z ? "anmeldung" : F.offen ? "chat" : seite(), h = HWHILFE.zu(s), kn = [];
     if (Z && s !== "tools") { kn.push({ titel: "Alle Funktionen erklärt", haupt: true, tun: function () { WG.geh("tools"); } }); }
     if (Z && s !== "chat") { kn.push({ titel: "TARAMAX fragen", tun: function () { oeffneChat(); } }); }
+    if (Z && s !== "update") { kn.push({ titel: "Etwas stört oder fehlt? Melden", tun: function () { UP.von = h[0]; F.offen = false; WG.geh("update"); } }); }
     blatt("Hilfe: " + h[0], kn);
     var b = document.querySelector("#blatt .blatt"), t = b.querySelector(".blatt-titel"), vor = t.nextSibling, zu = b.querySelector(".leise-knopf");
     h.slice(1).forEach(function (x) { b.insertBefore(el("p", { "class": "hilfe-text", text: x }), vor); }); if (zu) { zu.textContent = "Schließen"; }
@@ -1055,14 +1175,14 @@
         if (stueck.length < frei * 0.5) { sys += stueck; frei -= stueck.length; }
       }
     }
-    var paare = [], vorher = F.verlauf.slice(0, Math.max(0, F.verlauf.length - 2));
-    for (i = vorher.length - 2; i >= 0 && paare.length < 8; i -= 2) {
-      var a = vorher[i], b = vorher[i + 1];
-      if (!a || !b || !b.content || (b.meta && (b.meta.fehler || b.meta.wissen))) { continue; }
-      if (a.content.length + b.content.length > frei) { break; }
-      frei -= a.content.length + b.content.length;
-      paare.unshift({ role: "assistant", content: b.content }); paare.unshift({ role: "user", content: a.content });
+    var paare = [], vorher = F.verlauf.slice(0, Math.max(0, F.verlauf.length - 2)), blk = [], ab = 0;
+    vorher.forEach(function (m) { if (m.role === "user") { blk.push({ f: String(m.content || ""), a: "" }); } else if (blk.length && m.content && !(m.meta && (m.meta.fehler || m.meta.nurAblauf))) { blk[blk.length - 1].a += (blk[blk.length - 1].a ? "\n" : "") + m.content; } });
+    for (i = blk.length - 1; i >= 0 && blk.length - i <= 8; i--) {
+      var ant = blk[i].a || "(erledigt)", fr = blk[i].f; if (blk.length - i > 2 && ant.length > 900) { ant = HWDR.kern(ant, 900); }          // ältere Antworten gekürzt, damit mehr Gespräch hineinpasst
+      if (fr.length + ant.length > frei - 300) { break; }
+      frei -= fr.length + ant.length; ab = blk.length - i; paare.unshift({ role: "assistant", content: ant }); paare.unshift({ role: "user", content: fr });
     }
+    if (F.thema !== "brainstorm" && blk.length > ab && frei > 260) { var frueh = blk.slice(0, blk.length - ab).map(function (x) { return x.f.replace(/\s+/g, " ").slice(0, 110); }).filter(function (x) { return x.length > 8; }).slice(-10).join(" | "); if (frueh) { sys += "\n\nFRÜHER IM GESPRÄCH hat die Person geschrieben: " + frueh.slice(-Math.min(900, frei - 60)); } }
     return [{ role: "system", content: sys }].concat(paare).concat([{ role: "user", content: text }]);
   }
   function fehlerText(e) {
@@ -1760,12 +1880,13 @@
     for (i = 0; i < alle.length; i++) {
       e = alle[i]; zu = false; d = e.parentNode; while (d && d !== w) { if (d.tagName === "DETAILS" && !d.open && !(e.tagName === "SUMMARY" && e.parentNode === d)) { zu = true; } d = d.parentNode; }
       if (zu || e.offsetParent === null) { continue; }
+      if (e.closest && e.closest(".ab-tiefe")) { continue; } /* ein Schalter mit drei Stellungen zählt nicht als drei Knöpfe */
       l.push({ e: e, n: i, w: /\bhaupt\b/.test(e.className) ? 4 : e.closest && e.closest(".angebot") ? 3 : e.closest && e.closest(".kern-knoepfe") ? 2 : /kopier/i.test(e.className + " " + e.textContent) ? 0 : 1 });
     }
     if (l.length <= HWSTU.GRENZE) { return; }
     l.sort(function (a, b) { return b.w - a.w || a.n - b.n; }).slice(HWSTU.GRENZE).forEach(function (x) { x.e.style.display = "none"; });
   }
-  function zeichneChat() { zeichneChatKern(); WG.pruefe(); IDEE.anbringen(); if (F.offen && !F.laeuft) { var aw = document.querySelectorAll("#chat .antwort"); dreiKnoepfe(aw[aw.length - 1]); } }
+  function zeichneChat() { zeichneChatKern(); chatMerken(); WG.pruefe(); IDEE.anbringen(); if (F.offen && !F.laeuft) { var aw = document.querySelectorAll("#chat .antwort"); dreiKnoepfe(aw[aw.length - 1]); } }
   function zeichneChatKern() {
     var kn = document.getElementById("chat-knopf"), bl = document.getElementById("chat-blatt");
     if (!kn || !bl) { return; }
@@ -1850,6 +1971,7 @@
     var gest = Z && !(F.warte && F.warte.art !== "ja") && HWD.lies(text, Z.ansicht); if (gest) { gestalte(text, gest); return; }
     var best = Z && !(roh && /\n\n/.test(text)) && !(F.warte && F.warte.art !== "ja") && HWO_UI.befehl(text); if (best && best.art === "recherche" && HWLENK.orga(text)) { best = null; } if (best && /^(recherche|gliederung|paket)$/.test(best.art)) { best.thema = meinThema(best.thema); }          // Fragen zur eigenen Hochschule gehören nicht in die Literatursuche
     if (best) { if (!best.thema && best.art === "gliederung") { F.verlauf.forEach(function (m) { var mu = m.role === "user" && /\b(?:arbeit|\w+arbeit|referat|vortrag|essay|text|paper)\b.{0,20}?\b(?:über|zum thema|zu|zum|zur) (.{4,100})$/i.exec(String(m.content)); if (mu) { best.thema = trim(mu[1]).replace(/[.!?]+$/, "").replace(/ schreiben$/i, ""); } }); }
+      if (!best.thema && best.art === "arbeit" && LR.daten().arbeiten.length) { best.thema = LR.daten().arbeiten[0].idee; } /* „Schreib meine Arbeit fertig“: die zuletzt angelegte Arbeit */
       if (!best.thema && /\b(daraus|hieraus|davon|das|dies|diese antwort)\b/i.test(text)) { F.verlauf.forEach(function (m) { if (m.role === "assistant" && String(m.content).length > 200) { best.thema = m.content; } }); } zeigeAblauf(best.art, best.thema, "So gehe ich vor:", text); return; }
     if (Z && F.warte && F.warte.tat && F.warte.tat.ablauf && /^(start(en)?|los( geht.?s)?|recherche starten|mach das)[.!]?$/i.test(text)) { tatUrteil(F.warte.tat, true); return; }
     // 1 Hat TARAMAX eben etwas gefragt? Dann ist „ja“, „nein“ oder die Antwort darauf gemeint.
@@ -2461,7 +2583,7 @@
   function anzahlHinweise(n) { return n ? n + (n === 1 ? " Hinweis" : " Hinweise") : "nichts Auffälliges"; }
   /* Eine KI liest den Text als fremde Gutachterin – wenn moeglich eine andere als die, die sonst antwortet. */
   function prueferKI() {
-    var text = trim(ZP.text), kand = HWK.kandidaten(), meiden = kand.length > 1 ? [kand[0].id] : [], P = HW.PROFILE[Z.profil.profil_id], vorg = trim([HWBL.voll(Z.profil, 3000), trim(Z.profil.vorgaben), HWU.alsText(Z.profil.regeln), (Z.profil.kriterien || []).length ? "Bewertungskriterien der Hochschule: " + Z.profil.kriterien.map(function (k) { return k.t; }).join(" | ").slice(0, 1500) : ""].filter(Boolean).join("\n"));
+    var text = trim(ZP.text), kandA = HWK.kandidaten(), oeff = kandA.filter(function (x) { return x.privat === "oeffentlich"; }), kand = oeff.length < kandA.length ? kandA.filter(function (x) { return x.privat !== "oeffentlich"; }) : kandA, meiden = (kand.length > 1 ? [kand[0].id] : []).concat(oeff.length < kandA.length ? oeff.map(function (x) { return x.id; }) : []), P = HW.PROFILE[Z.profil.profil_id], vorg = trim([HWBL.voll(Z.profil, 3000), trim(Z.profil.vorgaben), HWU.alsText(Z.profil.regeln), (Z.profil.kriterien || []).length ? "Bewertungskriterien der Hochschule: " + Z.profil.kriterien.map(function (k) { return k.t; }).join(" | ").slice(0, 1500) : ""].filter(Boolean).join("\n"));
     if (!text || ZP.laeuft || !kand.length) { return; }
     var woP = [trim(Z.profil.studiengang || "") ? "im Studiengang " + trim(Z.profil.studiengang) : "", trim(Z.profil.hochschule || "") ? "an der Hochschule „" + trim(Z.profil.hochschule) + "“" : "an einer Hochschule"].filter(Boolean).join(" ");
     var sys = "Du bist eine unabhängige Gutachterin " + woP + " und prüfst einen Ausschnitt aus einer studentischen Arbeit. Du kennst die Person nicht. Du bist streng, aber sachlich.\n" +
@@ -2477,7 +2599,7 @@
       .then(function () { ZP.laeuft = false; ZP.stopp = null; if (seite() === "pruefer") { zeichne(true); } });
   }
   function zeigePruefer() {
-    var out = [], P = HW.PROFILE[Z.profil.profil_id], kand = HWK.kandidaten(), gut = kand.length > 1 ? kand[1] : kand[0], e = ZP.regeln, v = ZP.vorgaben;
+    var out = [], P = HW.PROFILE[Z.profil.profil_id], kandAlle = HWK.kandidaten(), kand = kandAlle.some(function (x) { return x.privat !== "oeffentlich"; }) ? kandAlle.filter(function (x) { return x.privat !== "oeffentlich"; }) : kandAlle, gut = kand.length > 1 ? kand[1] : kand[0], e = ZP.regeln, v = ZP.vorgaben;
     out.push(el("p", { "class": "leise", text: "Prüft deinen Text jederzeit unabhängig: nach festen Regeln und nach den Vorgaben in deinem Profil. Das geht ohne KI und ohne Internet." }));
     out.push(el("div", { "class": "karte" }, [feld("zp-text", "Dein Text", "(bleibt auf diesem Gerät)", { type: "textarea", wert: ZP.text, merke: function (t) { ZP.text = t; } }),
       knopf("Prüfen", function () {
@@ -3169,7 +3291,8 @@
   var CK = { laufKey: "tmalle.lauf" + (WM.variante ? "." + WM.variante : ""), el: el, knopf: knopf, feld: feld, wert: wert, auswahl: auswahl, zeichen: zeichen, kopierKnopf: kopierKnopf, setzeLive: setzeLive, seite: seite, zeichne: function (p) { if (Z) { zeichne(p); } }, fehlerText: fehlerText, sichern: sichern, pille: pille, nurFrei: nurFrei, setzNurFrei: function (an) { Z.quellenAlle = !an; sichern(); }, listen: listen, uniSetzen: uniSetzen, wischbar: wischbar, Z: function () { return Z; } };
   var QK = CK.quelle = HWZ_UI(CK, LR); HWQ.api.nurFrei = nurFrei;
   var UR = HWU_UI(CK, LR), GR = HWG_UI(CK, LR, UR), SR = CK.sauber = HWC_UI(CK, LR, UR), PK = CK.paket = HWF_UI(CK, LR);
-  CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.orga = function (t) { if (!HWLENK.orga(t)) { return false; } setTimeout(function () { if (hochschulFrage(t, "")) { return; } var r = orgaAntwort(t); F.verlauf.push({ role: "assistant", content: r.text, meta: { wissen: true, befehl: true, kern: { art: "befehl", knoepfe: r.knoepfe, sicher: true } } }); zeichneChat(); }, 0); return true; };
+  CK.starte = function (art, thema) { zeigeAblauf(art, thema, "So gehe ich vor:"); };
+  CK.letzteFrage = function () { for (var i = F.verlauf.length - 1; i >= 0; i--) { if (F.verlauf[i].role === "user") { return String(F.verlauf[i].content); } } return ""; }; CK.suchworte = function (t) { return suchbegriffeKI(t, [], null); }; CK.orga = function (t) { if (!HWLENK.orga(t)) { return false; } setTimeout(function () { if (hochschulFrage(t, "")) { return; } var r = orgaAntwort(t); F.verlauf.push({ role: "assistant", content: r.text, meta: { wissen: true, befehl: true, kern: { art: "befehl", knoepfe: r.knoepfe, sicher: true } } }); zeichneChat(); }, 0); return true; };
   CK.sag = function (text, o) { o = o || {}; F.verlauf.push({ role: "assistant", content: text, meta: { wissen: true, befehl: true, ausWissen: true, von: o.von || "", links: o.links || [], kern: { art: "befehl", knoepfe: o.knoepfe || [], sicher: true } } }); if (o.warte) { F.warte = o.warte; } zeichneChat(); zeichne(true); };
   CK.mobil = function () { return HWWACH.mobil(); }; HWK.RAHMEN.fn = rahmenText; CK.projekt = function () { return laufendesProjekt(); };
   /* „Was TARAMAX kennt“: das Studium auf einen Blick, mit dem Weg zum Bestätigen, Ändern und Neu-Einstellen */
@@ -3245,7 +3368,7 @@
   if (!verbindeClaude()) { [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(verbindeClaude, ms); }); }
   window.addEventListener("error", function (ev) { panneMerken("fehler", ev && (ev.error || ev.message)); });
   window.addEventListener("unhandledrejection", function (ev) { panneMerken("zusage", ev && ev.reason); });
-  window.APPTEST = { wege: WG, pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, paket: PK, ablauf: AB, zeigeAblauf: zeigeAblauf, laeuft: function () { return F.laeuft; }, verlauf: function () { return F.verlauf; }, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
+  window.APPTEST = { daten: function () { return LR.daten(); }, wege: WG, pannen: function () { return PANNE.liste; }, lernraum: LR.test, uniraum: UR.test, kompass: GR.test, sauber: SR, paket: PK, ablauf: AB, zeigeAblauf: zeigeAblauf, laeuft: function () { return F.laeuft; }, verlauf: function () { return F.verlauf; }, anfang: function () { return A; }, sende: sende, zeichne: zeichne, selbsttest: function () { return ST; },         // fuer Tests
     alleBausteine: function () { HWV.alleAn(Z); sichern(); zeichne(); }, F: F, karten: function () { return Z ? kartenJetzt() : []; }, zentrale: function () { return Z; }, texte: function () { return LR.daten().texte; }, rahmen: rahmenText };
 })();
 

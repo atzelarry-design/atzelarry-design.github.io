@@ -616,7 +616,7 @@ var HWN = (function () {
       return projektSchritt(ctx, "", []);
     }
     // 9 Wer bist du, was kannst du
-    if (/\b(wer bist du|was bist du|was kannst du|was kann ich dich fragen|was kann ich hier|bist du (eine )?ki|wie funktionierst du|wie arbeitest du|was machst du)\b/.test(n) || /^(hilfe|help|anleitung)$/.test(n)) { return selbstAntwort(ctx); }
+    if (/\b(wer bist du|was bist du|was kann?st du|was kanst du|was kann ich dich fragen|was kann ich hier|bist du (eine )?ki|wie funktionierst du|wie arbeitest du|was machst du)\b/.test(n) || /^(hilfe|help|anleitung)$/.test(n)) { return selbstAntwort(ctx); }
     // 10 Gruss und Dank
     if (anz <= 4 && /^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend)|gruss dich|na)\b/.test(n)) {
       var vor = ctx.z && ctx.z.profil && !ctx.beispiel ? trim(ctx.z.profil.name).split(" ").slice(0, /^(prof\.?|dr\.?|herr|frau)$/i.test(trim(ctx.z.profil.name).split(" ")[0]) ? (/^(dr\.?)$/i.test(trim(ctx.z.profil.name).split(" ")[1] || "") ? 3 : 2) : 1).join(" ") : "";

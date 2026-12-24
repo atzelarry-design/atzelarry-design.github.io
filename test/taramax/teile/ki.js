@@ -39,7 +39,7 @@ var HWK = (function () {
     eigen: { rang: 3, text: "dein eigener Zugang – es gelten die Bedingungen des Anbieters" },
     extern: { rang: 2, text: "fremder Dienst im Internet; ohne Konto etwa eine Anfrage alle 15 Sekunden" },
     protokoll: { rang: 1, text: "leitet an Anbieter weiter, die Eingaben protokollieren und zum Training nutzen können" },
-    oeffentlich: { rang: 0, text: "Rechner von Freiwilligen – behandle alles, was du sendest, als öffentlich; oft langsam" }
+    oeffentlich: { rang: 0, text: "behandle alles, was du sendest, als öffentlich; oft langsam" }
   };
   var VORLAGEN = [
     { id: "openrouter", name: "OpenRouter (viele Modelle, auch kostenlose)", art: "openai", basis: "https://openrouter.ai/api/v1", modell: "" },
