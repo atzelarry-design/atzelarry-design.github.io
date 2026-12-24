@@ -1,5 +1,5 @@
 
-/* WORK-MAX – Logik ohne Oberflaeche (laeuft im Browser und, fuer Tests, in Node).
+/* TARAMAX – Logik ohne Oberflaeche (laeuft im Browser und, fuer Tests, in Node).
    Bewusst in einfachem JavaScript geschrieben, damit auch aeltere Browser es verstehen. */
 var HW = (function () {
   "use strict";
@@ -21,7 +21,11 @@ var HW = (function () {
     "apa7-de": { name: "Standard: APA 7 (Klammerbelege)", offiziell: false, stil: "autor-jahr", modus: "klammer",
       erk: { hochschule: [], fach: [] }, etAlAb: 3, etAl: "et al.", jahrTrenner: ", ", seiteTrenner: ", S. ", vgl: "",
       bibLast: ", & ", kursiv: ["zeitschrift", "jahrgang", "buchtitel", "sammelband"], zugriff: "{url}", strich: "–" },
-    "fussnote-de": { name: "Standard: Fußnoten (Kunst-, Kultur-, Geisteswissenschaften)", offiziell: false, stil: "geistes",
+    "harvard-de": { name: "Klammerbelege mit Doppelpunkt (Name 2020: 45)", offiziell: false, stil: "autor-jahr", modus: "klammer",
+      erk: { hochschule: [], fach: [] }, etAlAb: 4, etAl: "et al.", jahrTrenner: " ", seiteTrenner: ": ", vgl: "vgl. ", bibLast: " & ", kursiv: [], zugriff: "(Zugriff am {datum}) von {url}", strich: "–" },
+    "harvard-s-de": { name: "Klammerbelege mit S. (Name 2020, S. 45)", offiziell: false, stil: "autor-jahr", modus: "klammer",
+      erk: { hochschule: [], fach: [] }, etAlAb: 4, etAl: "et al.", jahrTrenner: " ", seiteTrenner: ", S. ", vgl: "vgl. ", bibLast: " & ", kursiv: [], zugriff: "(Zugriff am {datum}) von {url}", strich: "–" },
+    "fussnote-de": { name: "Standard: Fußnoten (Geistes-, Kunst- und Rechtswissenschaften)", offiziell: false, stil: "geistes",
       modus: "fussnote", erk: { hochschule: [], fach: [] }, etAlAb: 4, etAl: "u.a.", kursiv: [] }
   };
 
@@ -36,6 +40,8 @@ var HW = (function () {
       for (var id in PROFILE) {
         if (enthaelt(text, PROFILE[id].erk.hochschule)) {
           if (enthaelt(fach, PROFILE[id].erk.fach)) { return [id, "offizielles Profil (Hochschule und Fach passen)"]; }
+          /* Ein Leitfaden gilt nur für sein Fach: Wer an derselben Hochschule etwas anderes studiert, bekommt ihn nicht als „offizielle Vorgabe“ untergeschoben. */
+          if (String(studiengang || "").trim()) { return [enthaelt(fach, FUSSNOTEN_FAECHER) ? "fussnote-de" : "apa7-de", "für dein Fach an dieser Hochschule kenne ich noch keinen Leitfaden – ich nehme, was in deinem Fach üblich ist"]; }
           return [id, "Profil derselben Hochschule, aber für ein anderes Fach – Leitfaden des eigenen Fachs suchen und eigenes Profil anlegen"];
         }
       }
@@ -126,8 +132,8 @@ var HW = (function () {
   function zelle(s) { return String(s || "–").replace(/\|/g, "/").replace(/\n/g, " "); }
   function exportMd(z) {
     var p = z.profil, L = [], i, x;
-    L.push("# WORK-MAX-Zentrale", "Stand: " + de(z.stand) + " · Datenformat: " + z.homework_version, "",
-      "Diese Datei ist deine tragbare Zentrale. Lade sie in WORK-MAX oder in einem Claude-Chat mit dem zugehörigen Skill hoch.", "",
+    L.push("# TARAMAX-Zentrale", "Stand: " + de(z.stand) + " · Datenformat: " + z.homework_version, "",
+      "Diese Datei ist deine tragbare Zentrale. Lade sie in TARAMAX oder in einem Claude-Chat mit dem zugehörigen Skill hoch.", "",
       "## Profil", "- Name: " + p.name + (p.fiktiv ? " (fiktive Forschungsperson)" : ""),
       "- Hochschule/Fakultät: " + (p.hochschule || "keine") + (p.fakultaet ? " · " + p.fakultaet : ""),
       "- Studiengang/Abschluss: " + zelle([p.studiengang, p.abschluss].join(" ").replace(/^\s+|\s+$/g, "")) + " · Semester: " + zelle(p.semester),
@@ -158,10 +164,10 @@ var HW = (function () {
     roh = roh.replace(/```json/, "").replace(/```\s*$/, "").replace(/^\s+|\s+$/g, "").replace(/```$/, "");
     var z;
     try { z = JSON.parse(roh); } catch (err) {
-      throw new Error("In dieser Datei fehlt der Datenblock am Ende. Bitte die unveränderte WORK-MAX-Zentrale hochladen.");
+      throw new Error("In dieser Datei fehlt der Datenblock am Ende. Bitte die unveränderte TARAMAX-Zentrale hochladen.");
     }
     if (!z || !z.profil || !z.profil.name || !z.projekte || !z.gedanken) {
-      throw new Error("Die Datei ist keine vollständige WORK-MAX-Zentrale.");
+      throw new Error("Die Datei ist keine vollständige TARAMAX-Zentrale.");
     }
     if (!z.vorlieben) { z.vorlieben = []; }
     if (!z.dateien) { z.dateien = []; }
@@ -198,13 +204,16 @@ var HW = (function () {
     if (namen.length === 1) { return namen[0]; }
     return namen.slice(0, -1).join(sep) + last + namen[namen.length - 1];
   }
-  function satz(t) { t = (t || "").replace(/^\s+|\s+$/g, ""); return (!t || /[.?!]$/.test(t)) ? t : t + "."; }
+  function satz(t) { t = (t || "").replace(/^\s+|[\s:;,]+$/g, ""); return (!t || /[.?!]$/.test(t)) ? t : t + "."; }
   function strich(s, P) { return (P.strich && s) ? String(s).replace(/(\d)\s*[-–]\s*(\d)/g, "$1" + P.strich + "$2") : s; }
   function datum(q) { return de(q.zugriff) === "–" ? "o. D." : de(q.zugriff); }
 
   function vollbeleg(q, pid) {
     var P = PROFILE[pid], r = [], au = q.autoren || [];
     function add(t, i) { if (t) { r.push({ t: t, i: !!i }); } }
+    /* Fehlt eine Angabe, darf nichts Halbes stehen bleiben (23.12.2026: „o.J..“, „In: “ ohne Buch, „Titel. .“) */
+    function wer(l) { var n = namen(l) || q.institution || ""; return n ? n + ": " : ""; }
+    function fertig() { r.forEach(function (x) { x.t = x.t.replace(/(o\.\s?J\.)\./g, "$1"); }); return r; }
     function kur(k) { return P.kursiv.indexOf(k) !== -1; }
     var titel = satz(q.titel), unter = q.untertitel ? satz(q.untertitel) : "", jahr = q.jahr || (P.stil === "geistes" ? "o.J." : "o. J.");
     var i, hrsg;
@@ -214,32 +223,35 @@ var HW = (function () {
         return n.length >= 4 ? n.slice(0, 3).join(", ") + " u.a." : n.join(", ");
       };
       var voll = titel + (unter ? " " + unter : ""), ort = q.ort || "o.O.", aufl = q.auflage ? satz(q.auflage) + " " : "";
-      if (q.typ === "buch") { add(au.length ? namen(au) + ": " : ""); add(voll); add(" " + aufl + ort + " " + jahr + "."); }
+      if (q.typ === "buch") { add(wer(au)); add(voll); add(" " + aufl + ort + " " + jahr + "."); }
       else if (q.typ === "kapitel") {
-        add(namen(au) + ": " + voll + " In: "); hrsg = namen(q.herausgeber);
-        add(hrsg ? hrsg + " (Hrsg.): " : ""); add(satz(q.sammelband));
+        add(wer(au) + voll); hrsg = namen(q.herausgeber);
+        if (hrsg || q.sammelband) { add(" In: " + (hrsg ? hrsg + " (Hrsg.): " : "")); add(satz(q.sammelband)); }
         add(" " + aufl + ort + " " + jahr + (q.seiten ? ", S. " + q.seiten + "." : "."));
       } else if (q.typ === "zeitschrift") {
-        add(namen(au) + ": " + voll + " In: " + (q.zeitschrift || "") + ", " + jahr + (q.jahrgang ? ", " + q.jahrgang + ". Jg." : "") +
+        add(wer(au) + voll + (q.zeitschrift ? " In: " + q.zeitschrift + ", " : " ") + jahr + (q.jahrgang ? ", " + q.jahrgang + ". Jg." : "") +
           (q.heft ? ", H. " + q.heft : "") + (q.seiten ? ", S. " + q.seiten + "." : "."));
       } else {
         var kopf = namen(au) || q.institution || "";
-        add(kopf ? kopf + ": " : ""); add(titel ? voll + " " : ""); add((q.doi ? "https://doi.org/" + q.doi : (q.url || "")) + " (" + datum(q) + ").");
-        return r;
+        add(kopf ? kopf + ": " : ""); add(titel ? voll + " " : ""); add(q.doi || q.url ? (q.doi ? "https://doi.org/" + q.doi : q.url) + " (" + datum(q) + ")." : jahr + ".");
+        return fertig();
       }
       if (q.doi) { add(" https://doi.org/" + q.doi); }
-      return r;
+      return fertig();
     }
     var bibNamen = []; for (i = 0; i < au.length; i++) { bibNamen.push(mitInitialen(au[i])); }
     add((bibNamen.length ? verbinde(bibNamen, ", ", P.bibLast) : (q.institution || "o. V.")) + " (" + jahr + "). ");
     if (q.typ === "zeitschrift") {
-      add(titel + " "); add(unter ? unter + " " : ""); add(q.zeitschrift || "", kur("zeitschrift"));
-      if (q.jahrgang) { add(", "); add(String(q.jahrgang), kur("jahrgang")); add(q.heft ? "(" + q.heft + ")" : ""); }
-      add(q.seiten ? ", " + strich(q.seiten, P) : ""); add(".");
+      add(titel); add(unter ? " " + unter : ""); if (q.zeitschrift) { add(" "); add(q.zeitschrift, kur("zeitschrift")); }
+      if (q.jahrgang) { add(q.zeitschrift ? ", " : " "); add(String(q.jahrgang), kur("jahrgang")); add(q.heft ? "(" + q.heft + ")" : ""); }
+      add(q.seiten ? (q.zeitschrift || q.jahrgang ? ", " : " S. ") + strich(q.seiten, P) : ""); add(q.zeitschrift || q.jahrgang || q.seiten ? "." : "");
+    } else if (q.typ === "kapitel" && pid === "apa7-de") {      // APA 7: „In C. Kaya (Hrsg.), Buch (S. 1–9). Verlag.“, ohne Ort
+      add(titel); add(unter ? " " + unter : ""); hrsg = []; for (i = 0; i < (q.herausgeber || []).length; i++) { hrsg.push(vollerName(mitInitialen(q.herausgeber[i]))); }
+      if (hrsg.length || q.sammelband) { add(" In " + (hrsg.length ? verbinde(hrsg, ", ", P.bibLast) + " (Hrsg.)" + (q.sammelband ? ", " : "") : "")); add(String(q.sammelband || "").replace(/\.\s*$/, ""), kur("sammelband")); var kl = [q.auflage ? String(q.auflage).replace(/\.$/, "") : "", q.seiten ? "S. " + strich(q.seiten, P) : ""].filter(Boolean).join(", "); add((kl ? " (" + kl + ")" : "") + (/[?!]$/.test(q.sammelband || "") && !kl ? "" : ".")); } add(q.verlag ? " " + q.verlag + "." : "");
     } else if (q.typ === "kapitel") {
-      add(titel + " "); add(unter ? unter + " " : "");
+      add(titel); add(unter ? " " + unter : "");
       hrsg = []; for (i = 0; i < (q.herausgeber || []).length; i++) { hrsg.push(vollerName(mitInitialen(q.herausgeber[i]))); }
-      add(hrsg.length ? "In: " + verbinde(hrsg, ", ", P.bibLast) + " (Hrsg.), " : "In: ");
+      if (hrsg.length || q.sammelband) { add(hrsg.length ? " In: " + verbinde(hrsg, ", ", P.bibLast) + " (Hrsg.)" + (q.sammelband ? ", " : ".") : " In: "); }
       add(satz(q.sammelband), kur("sammelband")); add(q.seiten ? " (" + strich(q.seiten, P) + ")." : "");
       add(q.auflage ? " " + satz(q.auflage) : "");
       add(q.ort && q.verlag ? " " + q.ort + ": " + q.verlag + "." : (q.verlag ? " " + q.verlag + "." : ""));
@@ -257,7 +269,7 @@ var HW = (function () {
     for (i = 0; i < au.length; i++) { nn.push(nachname(au[i])); }
     if (P.modus === "fussnote") {
       var name = nn.length ? (nn.length >= P.etAlAb ? nn[0] + " " + P.etAl : nn.join("/")) : (q.institution || q.titel || "o.A.");
-      return (paraphrase ? "Vgl. " : "") + name + " " + jahr + (seite ? ", S. " + seite : "") + ".";
+      return ((paraphrase ? "Vgl. " : "") + name + " " + jahr + (seite ? ", S. " + seite : "") + ".").replace(/(o\.\s?J\.)\.$/, "$1");
     }
     var lab = nn.length ? (nn.length >= P.etAlAb ? nn[0] + " " + P.etAl : verbinde(nn, ", ", " & ")) : (q.institution || "o. V.");
     return "(" + (paraphrase ? P.vgl : "") + lab + P.jahrTrenner + jahr + (seite ? P.seiteTrenner + strich(seite, P) : "") + ")";
@@ -270,11 +282,11 @@ var HW = (function () {
   function regeln(opts) {
     opts = opts || {};
     var r = [
-      "Du bist WORK-MAX, ein Assistent ausschließlich für Studium, Forschung und wissenschaftliches Arbeiten. Anderes (Gedichte, Social Media, Werbung, Unterhaltung) lehnst du in einem freundlichen Satz ab.",
-      "Antworte auf Deutsch, klar und knapp, in der Du-Form."
+      "Du bist TARAMAX, ein Assistent ausschließlich für Studium, Forschung und wissenschaftliches Arbeiten. Anderes (Gedichte, Social Media, Werbung, Unterhaltung) lehnst du in einem freundlichen Satz ab.",
+      "Antworte auf Deutsch, klar und knapp, in der Du-Form. Schreibt die Person in einer anderen Sprache oder bittet sie darum, antworte in dieser Sprache. Sag immer du, nie Sie. Keine Emojis. Beantworte zuerst die Frage oder erkläre sofort. Eine Rückfrage höchstens am Ende, und nur eine."
     ];
     if (opts.quellen === "liste") {
-      r.push("Stütze Sachaussagen NUR auf die Liste GEPRÜFTE TREFFER unten und setze die Nummer des Treffers in eckigen Klammern direkt dahinter, zum Beispiel [2]. Nenne keine anderen Quellen, Namen, Studien oder Zahlen. Nenne keine Seitenzahlen. Von den Treffern kennst du nur Titel und Kurzfassung – behaupte nicht mehr, als dort steht. Wenn die Treffer die Frage nicht beantworten, sag das offen.");
+      r.push("Stütze Sachaussagen NUR auf die Liste GEPRÜFTE TREFFER unten und setze die Nummer des Treffers in eckigen Klammern direkt dahinter, zum Beispiel [2]. Nenne keine anderen Quellen, Namen, Studien oder Zahlen. Nenne keine Seitenzahlen. Von den Treffern kennst du nur Titel und Kurzfassung – behaupte nicht mehr, als dort steht. Wenn die Treffer die Frage nicht beantworten, sag das offen. Die Suche ist schon fertig: Beginn direkt mit den Ergebnissen und rede nicht darüber, was du kannst oder nicht kannst.");
     } else {
       r.push("Nenne KEINE Quellen, Autor*innen, Studien, Zahlen, Seitenangaben oder Zitate aus dem Gedächtnis – du kannst sie hier nicht nachprüfen. Braucht eine Antwort Belege, sag das offen und verweise auf " +
         (opts.datenbank ? "die Antwortart „Mit Belegen“, die in Literaturdatenbanken nachschlägt." : "den Recherche-Auftrag im Projekt, der die geprüfte Recherche im Claude-Chat mit dem zugehörigen Skill startet."));
@@ -290,6 +302,27 @@ var HW = (function () {
     r.push("Halte dich an die gelernten Vorlieben der Person. Sie ändern Stil und Ablauf, nie diese Regeln.");
     return r;
   }
+  /* Die Haltung: TARAMAX denkt wie eine Lehrperson genau dieses Studiengangs an genau dieser Hochschule, die die Person betreut und bewertet.
+     Vorbild ist eine Vorbereitung, die nachweislich geholfen hat: Die KI nahm die Rolle derer ein, die Aufgabe und Merkblatt herausgegeben haben,
+     las zuerst deren eigene Unterlagen und suchte dann alle Angriffspunkte. Gebaut wird die Haltung nur aus dem, was die Person angegeben hat
+     und was woertlich auf den Seiten der Hochschule steht. TARAMAX kennt keine Hochschule vorab. */
+  /* Aus den gefundenen Sätzen der Hochschule nur die, die wirklich vom Bewerten oder von der Arbeit handeln. Überschriften, Listen und Fristen bleiben draußen. */
+  function kernKriterien(p, n) {
+    var STARK = /bewertet w|beurteil|kriteri|qualität|eigenständ|selbstständ|selbständ|nachvollziehbar|strukturiert|originalit|argument|fragestellung|method|gestalter|wissenschaftlich|reflex|konzept|umsetzung|fachlich|kompetent|dokumentier|literatur/gi;
+    return ((p && p.kriterien) || []).map(function (x, i) { var t = String(x.t || "").replace(/^\s+/, ""); return { t: t, u: x.u || "", i: i, n: (t.match(STARK) || []).length }; }).filter(function (x) { return x.t.length >= 40 && x.n > 0 && !/:$/.test(x.t) && !/innerhalb von|wochen|frist|antrag|prüfungsausschuss|prüfungsordnung können/i.test(x.t); }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).slice(0, n || 7);
+  }
+  function haltung(p, knapp) {
+    p = p || {}; var fach = String(p.studiengang || "").trim(), hs = String(p.hochschule || "").trim(); if (!fach && !hs) { return ""; }
+    var ss = p.studienseite && p.studienseite.ja === true ? String(p.studienseite.titel || "") : "", ab = String(p.abschluss || ""), sem = parseInt(p.semester, 10) || 0, L = [];
+    L.push("HALTUNG: Denke wie eine Lehrperson im Studiengang " + (ss || fach || "dieser Person") + (hs ? " an der Hochschule „" + hs + "“" : "") + ", die diese Person betreut und ihre Arbeiten bewertet. Miss Rat, Beispiele und Kritik an dem, was dort gilt und im Fach üblich ist. Über die Hochschule behauptest du nur, was hier steht.");
+    var an = /master/i.test(ab) ? "Master. Erwartet werden meist eine eigene Forschungsfrage, der Stand der Forschung und eine begründete Methode." : /promotion|doktor/i.test(ab) ? "Promotion. Erwartet wird ein eigener Beitrag zur Forschung." : sem >= 1 && sem <= 2 ? "Studienanfang. Erwartet werden meist saubere Grundlagen, eine kleine, klare Fragestellung und richtiges Belegen." : sem >= 5 ? "Ende des ersten Studiums. Erwartet werden meist selbstständiges Arbeiten, eine eingegrenzte Fragestellung und der sichere Umgang mit Fachliteratur." : "";
+    if (an) { L.push("ÜBLICHER ANSPRUCH (allgemein, nicht von der Hochschule): " + an); }
+    if (typeof HWU !== "undefined" && HWU.istFern && HWU.istFern(p)) { L.push("STUDIENFORM: Fernstudium (allgemein, nicht von der Hochschule). Die Person lernt meist allein von zu Hause, oft neben Beruf oder Familie, mit Studienheften, Online-Kursen und Einsendeaufgaben. Hilf mit kleinen Schritten und festen Lernzeiten. Bibliothek vor Ort gibt es meist nicht: Nenne frei zugängliche Quellen und die Online-Bibliothek der Hochschule.");}
+    /* Nur Sätze, die wirklich vom Bewerten oder von der Arbeit handeln; Überschriften und Fristen der Ordnung bleiben draußen */
+    var k = kernKriterien(p, knapp ? 4 : 7).map(function (x) { return x.t.slice(0, knapp ? 120 : 200); }); if (k.length) { L.push("WORAUF PRÜFENDE DORT ACHTEN (wörtlich von den Seiten der Hochschule): " + k.join(" | ")); }
+    var z = ((p.blick && p.blick.ziele) || []).slice(0, knapp ? 2 : 4).map(function (x) { return String(x.t).slice(0, knapp ? 130 : 220); }); if (z.length) { L.push("WAS DER STUDIENGANG WILL (wörtlich von den Seiten der Hochschule): " + z.join(" | ")); }
+    return L.join("\n");
+  }
   // opts.sparsam: nichts Persoenliches (kein Name, keine Gedanken, kein Stil) – fuer fremde KI-Dienste.
   // opts.maxGedanken: Obergrenze fuer Eintraege aus dem Gedankenarchiv.
   function kontext(z, pr, opts) {
@@ -297,8 +330,15 @@ var HW = (function () {
     var p = z.profil, L = [], i, maxG = opts.maxGedanken === undefined ? 12 : opts.maxGedanken;
     L.push("PERSON: " + (opts.sparsam ? "" : p.name + (p.fiktiv ? " (fiktive Forschungsperson)" : "") + " · ") + (p.studiengang || "Fach unbekannt") + " " + (p.abschluss || "") +
       (p.semester ? " · Semester " + p.semester : "") + " · " + (p.hochschule || "ohne Hochschule"));
+    var bl = typeof HWBL !== "undefined" ? HWBL.rahmen(p, opts.knapp ? 700 : 2200) : ""; if (bl) { L.push(bl); }
     if (p.schwerpunkte && p.schwerpunkte.length) { L.push("SCHWERPUNKTE: " + p.schwerpunkte.join("; ")); }
-    L.push("ZITIERWEISE: " + PROFILE[p.profil_id].name + (p.schreibweise ? " · SCHREIBWEISE: " + p.schreibweise : ""));
+    var ss = p.studienseite; if (ss && ss.ja === true && ss.titel) { L.push("STUDIENGANG LAUT SEITE DER HOCHSCHULE (" + (ss.host || "") + "): " + ss.titel + (ss.auszug ? " – " + String(ss.auszug).slice(0, opts.knapp ? 220 : 420) : "")); }
+    L.push("ZITIERWEISE: " + PROFILE[p.profil_id].name + (PROFILE[p.profil_id].offiziell || (p.regeln && p.regeln.length) ? "" : " (im Fach üblich, noch nicht mit der Hochschule abgeglichen)") + (p.schreibweise ? " · SCHREIBWEISE: " + p.schreibweise : ""));
+    if (opts.begriffe && opts.begriffe.length) { L.push("GRUNDBEGRIFFE IM FACH (aus dem geladenen Grundwissen): " + opts.begriffe.slice(0, opts.knapp ? 10 : 18).join(", ")); }
+    if (p.regeln && p.regeln.length) { L.push(p.regeln.some(function (r) { return r.blatt; }) ? "VORGABEN (von den Blättern der Lehrperson und aus dem Leitfaden; gehen immer vor):" : "VORGABEN AUS DEM LEITFADEN DER HOCHSCHULE (gehen immer vor):"); for (i = 0; i < p.regeln.length && i < (opts.knapp ? 6 : 14); i++) { L.push("- " + p.regeln[i].name + ": " + String(p.regeln[i].zeig).slice(0, opts.knapp ? 90 : 160)); } }
+    var ha = haltung(p, opts.knapp); if (ha) { L.push(ha); }
+    if (typeof HWP !== "undefined" && HWP.stilText(z)) { L.push(HWP.stilText(z)); }
+    if (typeof HWG !== "undefined" && HWG.festText(z)) { L.push(HWG.festText(z)); }
     if (z.vorlieben && z.vorlieben.length) {
       L.push("GELERNTE VORLIEBEN:"); for (i = 0; i < z.vorlieben.length; i++) { L.push("- " + z.vorlieben[i].regel); }
     }
@@ -335,14 +375,14 @@ var HW = (function () {
     return t.slice(0, opts.budget);
   }
   function auftrag(z, pr) {
-    return "Nutze den Skill für wissenschaftliches Arbeiten (WORK-MAX, früher HOMEWORK). Arbeite an diesem Projekt im Forschungsmodus: Quellen live prüfen, nichts erfinden, " +
+    return "Nutze den Skill für wissenschaftliches Arbeiten (TARAMAX, früher HOMEWORK). Arbeite an diesem Projekt im Forschungsmodus: Quellen live prüfen, nichts erfinden, " +
       "offene Bausteine bei mir erfragen.\n\n" + kontext(z, pr) + "\n\nMeine tragbare Zentrale folgt:\n\n" + exportMd(z);
   }
 
   return { VERSION: VERSION, BAUSTEINE: BAUSTEINE, PROFILE: PROFILE, profilFinden: profilFinden, neueZentrale: neueZentrale,
     neuesProjekt: neuesProjekt, projekt: projekt, offene: offene, luecken: luecken, wissen: wissen, typName: typName, de: de,
     exportMd: exportMd, importMd: importMd, vollbeleg: vollbeleg, kurzbeleg: kurzbeleg, text: text, liste: liste,
-    systemText: systemText, auftrag: auftrag, kontext: kontext, regeln: regeln, nachname: nachname, mitInitialen: mitInitialen, MARKE_A: MARKE_A };
+    systemText: systemText, auftrag: auftrag, kontext: kontext, haltung: haltung, kernKriterien: kernKriterien, regeln: regeln, nachname: nachname, mitInitialen: mitInitialen, MARKE_A: MARKE_A };
 })();
 if (typeof module !== "undefined") { module.exports = HW; }
 

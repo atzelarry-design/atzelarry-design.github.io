@@ -18,7 +18,7 @@ var HWHILFE = (function () {
       ["Vorab-Gutachten", "Ich lese deine Arbeit wie deine Lehrperson: Schwachstellen, mögliche Fragen und was du zuerst ändern solltest.", "ablauf", "gutachten"],
       ["Sauber schreiben", "Hilft dir, fremde Gedanken richtig zu kennzeichnen, damit nichts als Plagiat gilt.", "geh", "sauber"]]],
     ["Quellen", [
-      ["Deep Research", "Ich suche aus mehreren Blickwinkeln nach Büchern und Studien, lese frei zugängliche ganz und schreibe dir einen Bericht mit echten Quellen. Wie gründlich, stellst du ein.", "ablauf", "recherche"],
+      ["Deep Research", "Ich suche aus mehreren Blickwinkeln nach Büchern und Studien, lese frei zugängliche ganz und schreibe dir einen Bericht mit echten Quellen. Wie gründlich, stellst du ein. Auf Wunsch wird daraus eine ganze Arbeit.", "ablauf", "recherche"],
       ["Quellen suchen und zitieren", "Einzelne Bücher und Studien finden, auch nur kostenlose, und den Beleg fertig zum Kopieren.", "geh", "quellen"],
       ["Bei der Hochschule nachsehen", "Fristen, Zulassung, Module: Ich suche die Antwort auf den Seiten deiner Hochschule.", "ablauf", "hochschule"]]],
     ["Lernen", [
@@ -65,7 +65,13 @@ var HWHILFE = (function () {
     rat: ["Mehrere KIs vergleichen", "Ich stelle deine Frage mehreren KIs und zeige dir, wo sie sich einig sind. Das dauert etwas länger."],
     kompass: ["Kompass", "Hier steht, was ich für dich gefunden und mir als hilfreich gemerkt habe."]
   };
+  /* Ein Symbol für jede Sache, überall dasselbe: im Menü, in der Liste, auf der Karte. Die Namen stehen bei ZEICHEN in oberflaeche.js. */
+  var BILD = { "Text schreiben": "stift", "Ganze Arbeit schreiben": "buch", "Gliederung bauen": "liste", "Umformulieren": "wechsel", "Kürzen": "schere", "Übersetzen": "welt",
+    "Korrigieren": "haken", "Tipps geben": "funke", "Text prüfen": "pruef", "Plagiat prüfen": "lupe", "Vorab-Gutachten": "hut", "Sauber schreiben": "schild",
+    "Deep Research": "tiefe", "Quellen suchen und zitieren": "zitieren", "Bei der Hochschule nachsehen": "bau",
+    "Stoff hochladen": "hochladen", "Lernkarten machen": "karten", "Mich abfragen": "fragen", "Zusammenfassen": "kurz", "Grundwissen": "wissen",
+    "Plan bis zur Abgabe": "kalender", "Blatt vom Prof hochladen": "blatt", "Gedächtnis": "merk", "Schreibtisch": "ablage", "Gedanken": "gedanken", "Kompass": "kompass", "Mehrere KIs vergleichen": "rat", "Eigene Knöpfe": "knopf", "Eigenes Werkzeug bauen": "kasten", "Update und Rückmeldung": "neu", "Daten sichern": "mitnehmen" };
   var ALLG = ["Diese Seite", "Tipp an, was du brauchst. Kaputt machen kannst du nichts.", "Der Pfeil oben bringt dich zurück."];
-  return { TOOLS: TOOLS, SEITEN: SEITEN, zu: function (s) { return Object.prototype.hasOwnProperty.call(SEITEN, s) ? SEITEN[s] : ALLG; } };
+  return { TOOLS: TOOLS, SEITEN: SEITEN, BILD: BILD, bild: function (name) { return BILD[name] || "funke"; }, zu: function (s) { return Object.prototype.hasOwnProperty.call(SEITEN, s) ? SEITEN[s] : ALLG; } };
 })();
 if (typeof module !== "undefined") { module.exports = HWHILFE; }

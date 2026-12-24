@@ -56,7 +56,7 @@
   };
   D.folien = function (d) { return Object.keys(d).sort(function (a, b) { return a.match(/\d+/)[0] - b.match(/\d+/)[0]; }).map(function (k, i) { return "## Folie " + (i + 1) + "\n" + (d[k].match(/<a:p>[\s\S]*?<\/a:p>/g) || []).map(D.klar).filter(Boolean).join("\n"); }).join("\n\n"); };
   /* pdf.js 3.11 (Apache-2.0), Fassung fuer aeltere iPhones; Code aus PDFs wird nie ausgefuehrt (isEvalSupported: false) */
-  D.pdfLader = function () { return new Promise(function (ok, nein) { if (w.pdfjsLib) return ok(w.pdfjsLib); var s = w.document.createElement("script"); s.src = "pdf/pdf.min.js"; s.onload = function () { w.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf/pdf.worker.min.js"; ok(w.pdfjsLib); }; s.onerror = function () { s.remove(); nein(new Error("Der PDF-Leser ließ sich nicht laden. Bist du online?")); }; w.document.head.appendChild(s); }); };
+  D.pdfLader = function () { return new Promise(function (ok, nein) { if (w.pdfjsLib) return ok(w.pdfjsLib); var s = w.document.createElement("script"); var bs = (w.WM && w.WM.basis) || ""; s.src = bs + "pdf/pdf.min.js"; s.onload = function () { w.pdfjsLib.GlobalWorkerOptions.workerSrc = bs + "pdf/pdf.worker.min.js"; ok(w.pdfjsLib); }; s.onerror = function () { s.remove(); nein(new Error("Der PDF-Leser ließ sich nicht laden. Bist du online?")); }; w.document.head.appendChild(s); }); };
   D.pdf = async function (buf) {
     var L = await D.pdfLader();
     var auf = L.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }), doc;
@@ -70,6 +70,13 @@
       await s1.render({ canvasContext: c.getContext("2d"), canvas: c, viewport: vp }).promise; return { bild: c.toDataURL("image/jpeg", 0.85).split(",")[1], seiten: n };
     } finally { auf.destroy(); }
   };
+  /* Gescannte Seiten als Bilder holen, eine nach der anderen */
+  D.pdfSeiten = async function (buf, max, je) { var L = await D.pdfLader(), auf = L.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }), doc = await auf.promise, n = Math.min(doc.numPages, max); try { for (var i = 1; i <= n; i++) { var s = await doc.getPage(i), g = s.getViewport({ scale: 1 }), vp = s.getViewport({ scale: 1900 / Math.max(g.width, g.height) }), c = w.document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await s.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; await je(c, i, n, doc.numPages); c.width = c.height = 0; } } finally { auf.destroy(); } };
+  /* Text aus Fotos: Tesseract (Apache-2.0) rechnet im Handy, das Bild verlaesst es nie. Wird erst beim ersten Foto geladen (etwa 5 MB, einmal). */
+  var OCR = null;
+  D.ocr = function (melde) { if (OCR) return OCR; var b = new URL(((w.WM && w.WM.basis) || "") + "ocr/", w.document.baseURI).href; OCR = new Promise(function (ok, nein) { if (w.Tesseract) return ok(); var s = w.document.createElement("script"); s.src = b + "tesseract.min.js"; s.onload = ok; s.onerror = function () { s.remove(); nein(new Error("Die Texterkennung ließ sich nicht laden. Bist du online?")); }; w.document.head.appendChild(s); }).then(function () { return w.Tesseract.createWorker("deu", 1, { workerPath: b + "worker.min.js", corePath: b.replace(/\/$/, ""), langPath: b.replace(/\/$/, ""), gzip: true, workerBlobURL: false, logger: function (m) { if (D.ocrMelde) D.ocrMelde(m); } }); }); OCR.catch(function () { OCR = null; }); return OCR; };
+  D.bildText = async function (bild) { var o = await D.ocr(), r = await o.recognize(bild); return { text: String(r.data.text || "").replace(/[ \t]+\n/g, "\n").trim(), sicher: Math.round(r.data.confidence || 0) }; };
+  D.fotoLeinwand = function (datei) { return new Promise(function (ok, nein) { var i = new Image(), u = URL.createObjectURL(datei); i.onload = function () { var m = Math.max(i.naturalWidth, i.naturalHeight), f = Math.min(1, 2200 / m), c = w.document.createElement("canvas"); c.width = Math.round(i.naturalWidth * f); c.height = Math.round(i.naturalHeight * f); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c); }; i.onerror = function () { URL.revokeObjectURL(u); nein(new Error("Das Bild lässt sich nicht öffnen.")); }; i.src = u; }); };
   D.art = function (name) { var m = String(name).toLowerCase().match(/\.(pdf|docx|xlsx|xlsm|pptx|doc|xls|ppt)$/); return m ? m[1] : ""; };
   /* ergibt {text, hinweis} oder {daten, typ, hinweis} */
   D.lesen = async function (name, buf) {

@@ -29,6 +29,8 @@ var HWMELD = (function () {
     return ["TARAMAX-Meldung", "Version " + o.version + " · " + o.datum + (o.seite ? " · Seite: " + o.seite : ""), o.geraet ? "Gerät: " + o.geraet : "", "", "Was stört:", eins(o.text, 1500), o.markiert ? "\nEingekreist war (vom Programm gelesen): " + eins(o.markiert, 500) : "", o.verstanden && o.ki ? "\nSo hat TARAMAX es verstanden: " + o.verstanden : "", o.bild ? "\nDas Bild mit der Markierung hängt an." : ""].filter(function (x) { return x !== ""; }).join("\n");
   };
   M.geraet = function (ua, breite) { ua = String(ua || ""); return (/iPhone/.test(ua) ? "iPhone" : /iPad|Macintosh.*Mobile/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows-PC" : /Mac/.test(ua) ? "Mac" : "anderes Gerät") + (/Firefox\//.test(ua) ? ", Firefox" : /Edg\//.test(ua) ? ", Edge" : /CriOS|Chrome\//.test(ua) ? ", Chrome" : /Safari\//.test(ua) ? ", Safari" : "") + (breite ? ", " + breite + " breit" : ""); };
+  /* Gelesener Text aus einem Bildschirmfoto: Symbole liest die Texterkennung als ein, zwei sinnlose Großbuchstaben („OÖ Text schreiben“). Die fliegen am Anfang raus. */
+  M.glatt = function (t) { return String(t || "").replace(/\s+/g, " ").trim().replace(/^(?:[^A-Za-zÄÖÜäöüß0-9]*[A-ZÄÖÜ]{1,2}[^A-Za-zÄÖÜäöüß0-9]+)+(?=[A-ZÄÖÜ][a-zäöüß]{2})/, ""); };
   return M;
 })();
 if (typeof module !== "undefined") { module.exports = HWMELD; }

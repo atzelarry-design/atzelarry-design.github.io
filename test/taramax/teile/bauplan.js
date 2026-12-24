@@ -16,7 +16,7 @@ var HWBAU = (function () {
     expose: { name: "Exposé", seiten: 6, anspruch: "Ein Vorhaben überzeugend planen: Frage, Stand, Vorgehen, Zeitplan." }
   };
   B.stufe = function (typ) { return B.STUFEN[typ] || B.STUFEN.hausarbeit; };
-  B.typAus = function (text) { var t = String(text || ""); return /doktor|dissertation|promotion/i.test(t) ? "dissertation" : /master/i.test(t) ? "masterarbeit" : /bachelor/i.test(t) ? "bachelorarbeit" : /referat|vortrag/i.test(t) ? "referat" : /expos[eé]/i.test(t) ? "expose" : /hausarbeit|seminararbeit/i.test(t) ? "hausarbeit" : ""; };
+  B.typAus = function (text) { var t = String(text || ""); return /doktor|dissertation|promotion/i.test(t) ? "dissertation" : /master/i.test(t) ? "masterarbeit" : /bachelor|abschlussarbeit/i.test(t) ? "bachelorarbeit" : /referat|vortrag/i.test(t) ? "referat" : /expos[eé]/i.test(t) ? "expose" : /hausarbeit|seminararbeit|facharbeit/i.test(t) ? "hausarbeit" : ""; };
   /* Welche Aufgabe hat ein Kapitel? Am Titel erkannt. */
   B.rolle = function (titel) {
     var t = String(titel || "").toLowerCase();

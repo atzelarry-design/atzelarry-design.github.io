@@ -1,7 +1,7 @@
 
-/* WORK-MAX – Steuerzentrale. Die interne Instanz, die alles regelt. Sie ist kein Sprachmodell, sondern rechnet nach festen, offenen Regeln:
+/* TARAMAX – Steuerzentrale. Die interne Instanz, die alles regelt. Sie ist kein Sprachmodell, sondern rechnet nach festen, offenen Regeln:
    1. Sie erkennt die Aufgabe hinter einer Frage (rechnen, nachschlagen, Quellen, schreiben, abwaegen …).
-   2. Sie entscheidet den Weg: WORK-MAX allein (Kern), eine KI (Sprachzentrum), erst Datenbank und dann KI, Rat mehrerer KIs oder das Team.
+   2. Sie entscheidet den Weg: TARAMAX allein (Kern), eine KI (Sprachzentrum), erst Datenbank und dann KI, Rat mehrerer KIs oder das Team.
    3. Sie waehlt je Aufgabe die KI, die sich bei genau dieser Art Aufgabe bewaehrt hat (gelernt aus Antworten, Ausfaellen, Belegpruefung und deinen Bewertungen).
    4. Sie prueft, ob eine Antwort aus dem eingebauten Wissen wirklich zur Frage passt, und sagt es offen, wenn nicht.
    5. Sie merkt sich, was du willst (z. B. oefter ausfuehrlich, bei Sachfragen immer mit Belegen) und passt die Entscheidungen an.
@@ -19,7 +19,7 @@ var HWS = (function () {
     wissen: "Begriffe und Regeln", sachfrage: "Sachfragen zum Fach", recherche: "Literatur suchen", schreiben: "Texte schreiben und umformulieren",
     abwaegen: "Abwägen und vergleichen", frei: "Freie Fragen", brainstorm: "Brainstorming", ideen: "Ideen finden"
   };
-  var WEGE = { kern: "WORK-MAX selbst", schnell: "eine KI", belege: "Datenbank, dann KI mit Belegprüfung", rat: "Rat mehrerer KIs", team: "Team (Entwurf, Kritik, Schlussfassung)", schmiede: "Ideen-Schmiede (getrennt denken, kreuzen, Turnier)" };
+  var WEGE = { kern: "TARAMAX selbst", schnell: "eine KI", belege: "Datenbank, dann KI mit Belegprüfung", rat: "Rat mehrerer KIs", team: "Team (Entwurf, Kritik, Schlussfassung)", schmiede: "Ideen-Schmiede (getrennt denken, kreuzen, Turnier)" };
 
   // ------------------------------------------------------------------ Speicher
   function speicher() {
@@ -134,7 +134,7 @@ var HWS = (function () {
     if (ok) { c.gut += 0.5; c.n++; c.ms += ms || 0; } else { c.schlecht += 1; }
     sichern();
   }
-  /* Belegpruefung durch WORK-MAX: falsche Verweise oder fremde Quellen zaehlen gegen die KI, saubere Belege fuer sie. */
+  /* Belegpruefung durch TARAMAX: falsche Verweise oder fremde Quellen zaehlen gegen die KI, saubere Belege fuer sie. */
   function lerneBelege(aufg, id, pruefung) {
     if (!aufg || !id || !pruefung) { return; }
     var c = zelle(aufg, id);
@@ -177,17 +177,20 @@ var HWS = (function () {
       if (!lage.still) { merkeWahl(aufg, lage.modus); }
       plan.weg = lage.modus; plan.grund = "Von dir gewählt: " + WEGE[lage.modus] + ".";
     } else if (!ki && db && (aufg === "recherche" || aufg === "sachfrage")) {
-      weg = "belege"; grund = "Ohne KI: WORK-MAX sucht selbst in der Literaturdatenbank und zeigt dir echte, geprüfte Treffer.";
+      weg = "belege"; grund = "Ohne KI: TARAMAX sucht selbst in der Literaturdatenbank und zeigt dir echte, geprüfte Treffer.";
     } else if (!ki) {
       weg = "kern";
-      grund = aufg === "recherche" && db ? "Literatursuche: WORK-MAX fragt die Datenbank selbst." : "Keine KI verbunden – WORK-MAX antwortet selbst.";
+      grund = aufg === "recherche" && db ? "Literatursuche: TARAMAX fragt die Datenbank selbst." : "Keine KI verbunden – TARAMAX antwortet selbst.";
     } else if (lage.brain) {
       weg = "schnell"; grund = "Brainstorming: Die KI stellt Rückfragen, deine Antworten landen wörtlich im Gedankenarchiv.";
     } else if (aufg === "rechnen" || aufg === "pruefen" || aufg === "quelle" || aufg === "zitieren" || aufg === "fuehren" || aufg === "gespraech") {
       weg = "kern";
-      grund = { rechnen: "Rechnen kann WORK-MAX selbst genauer als jede KI.", pruefen: "Feste Prüfregeln: WORK-MAX prüft selbst, gleiche Eingabe, gleiches Ergebnis.",
-        quelle: "Quellen prüft WORK-MAX selbst in den Datenbanken – keine KI rät mit.", zitieren: "Das Muster rechnet die Zitierhilfe aus deinem Profil.",
-        fuehren: "Durch dein Projekt führt WORK-MAX selbst, Schritt für Schritt.", gespraech: "Dafür braucht es keine KI." }[aufg];
+      grund = { rechnen: "Rechnen kann TARAMAX selbst genauer als jede KI.", pruefen: "Feste Prüfregeln: TARAMAX prüft selbst, gleiche Eingabe, gleiches Ergebnis.",
+        quelle: "Quellen prüft TARAMAX selbst in den Datenbanken – keine KI rät mit.", zitieren: "Das Muster rechnet die Zitierhilfe aus deinem Profil.",
+        fuehren: "Durch dein Projekt führt TARAMAX selbst, Schritt für Schritt.", gespraech: "Dafür braucht es keine KI." }[aufg];
+    } else if (aufg === "ideen" && lage.knapp) {
+      /* Kostenlose Zugaenge lassen nur wenige Fragen pro Minute und Tag zu: von selbst nur EINE Frage an die KI, mehr nur auf Wunsch („gründlich“) */
+      weg = "schnell"; grund = "Ideen-Aufgabe: eine KI antwortet, weil dein kostenloser Zugang nur wenige Fragen zulässt. Schreib „gründlich“ dazu, dann arbeiten mehrere zusammen.";
     } else if (aufg === "ideen") {
       weg = "schmiede"; grund = "Ideen-Aufgabe: Mehrere KI-Köpfe denken getrennt in ungewöhnlichen Rollen, eine strenge Jury kreuzt die besten Ideen, lässt sie im Turnier antreten und schärft den Sieger.";
     } else if (aufg === "wissen" && kernReicht(aufg)) {
@@ -197,14 +200,14 @@ var HWS = (function () {
     } else if (aufg === "wissen") {
       weg = "schnell"; grund = "Du wolltest hier öfter mehr als das eingebaute Wissen – deshalb formuliert jetzt eine KI, gestützt auf das geprüfte Grundwissen.";
     } else if (aufg === "recherche" || aufg === "sachfrage") {
-      if (db) { weg = "belege"; grund = (aufg === "recherche" ? "Literatursuche" : "Sachfrage") + ": erst geprüfte Treffer aus der Datenbank, dann schreibt die KI nur daraus – WORK-MAX prüft jeden Verweis."; }
+      if (db) { weg = "belege"; grund = (aufg === "recherche" ? "Literatursuche" : "Sachfrage") + ": erst geprüfte Treffer aus der Datenbank, dann schreibt die KI nur daraus – TARAMAX prüft jeden Verweis."; }
       else { weg = "schnell"; grund = "Sachfrage – in dieser Ansicht ist die Datenbank gesperrt, deshalb antwortet die KI ohne Belege. Prüfe Aussagen selbst."; }
     } else if (aufg === "schreiben") {
-      weg = ki >= 2 ? "team" : "schnell";
-      grund = ki >= 2 ? "Schreibauftrag: Eine KI entwirft, eine zweite kritisiert, dann die Schlussfassung." : "Schreibauftrag: eine KI schreibt. Mit einer zweiten KI würde die Steuerzentrale gegenlesen lassen.";
+      weg = ki >= 2 && !lage.knapp ? "team" : "schnell";
+      grund = weg === "team" ? "Schreibauftrag: Eine KI entwirft, eine zweite kritisiert, dann die Schlussfassung." : lage.knapp ? "Schreibauftrag: eine KI schreibt, weil dein kostenloser Zugang nur wenige Fragen zulässt. Schreib „gründlich“ dazu, dann liest eine zweite gegen." : "Schreibauftrag: eine KI schreibt. Mit einer zweiten KI würde die Steuerzentrale gegenlesen lassen.";
     } else if (aufg === "abwaegen") {
-      weg = ki >= 2 ? "rat" : "schnell";
-      grund = ki >= 2 ? "Abwägungsfrage: Mehrere KIs antworten unabhängig, Widersprüche werden als unsicher markiert." : "Abwägungsfrage: eine KI antwortet. Mit zwei KIs würde die Steuerzentrale einen Rat bilden.";
+      weg = ki >= 2 && !lage.knapp ? "rat" : "schnell";
+      grund = weg === "rat" ? "Abwägungsfrage: Mehrere KIs antworten unabhängig, Widersprüche werden als unsicher markiert." : lage.knapp ? "Abwägungsfrage: eine KI antwortet, weil dein kostenloser Zugang nur wenige Fragen zulässt. Mit „frag mehrere KIs“ bilden mehrere einen Rat." : "Abwägungsfrage: eine KI antwortet. Mit zwei KIs würde die Steuerzentrale einen Rat bilden.";
     } else if (kern && kern.passtFrage === false) {
       weg = "schnell"; grund = "Im eingebauten Wissen nur teilweise gefunden – die KI antwortet, gestützt auf das passende Grundwissen.";
     } else {
@@ -294,7 +297,7 @@ var HWS = (function () {
     if (n.split(" ").length <= 6 && /^(zuruck|geh zuruck|bring mich)?\s*(zur|zu der|auf die|zum)?\s*(startseite|start|home|anfang|hauptseite|ubersicht)( bitte)?$/.test(n) || /^(chat )?(schliessen|schliess|zumachen|zu machen)$/.test(n)) { return { tun: "startseite" }; }
     // Ueberblick: was habe ich schon gemacht?
     if (n.split(" ").length <= 10 && /^(was (hab|habe) ich (bis jetzt|bisher|schon|so) (alles )?(gemacht|geschafft|erledigt|gesammelt)|wo stehe ich|wie weit bin ich|mein stand|zeig mir meinen stand|uberblick|gib mir einen uberblick)\b/.test(n)) { return { tun: "ueberblick" }; }
-    // Verbesserungsvorschlag fuer WORK-MAX selbst
+    // Verbesserungsvorschlag fuer TARAMAX selbst
     m = /^\s*(?:mein\s+)?(?:verbesserungs)?(?:vorschlag|feedback|kritik|wunsch an work ?max|fehler(?:meldung)?)\s*[:–-]\s*([\s\S]{3,})$/i.exec(roh);
     if (m) { return { tun: "vorschlag", text: m[1].replace(/^\s+|\s+$/g, "") }; }
     m = /^\s*(?:mein\s+)?(?:verbesserungs)?(?:vorschlag|feedback|kritik)\s+(?!(?:für|fur|fuer|zu|zur|zum|von|über|uber)\b)([\s\S]{6,})$/i.exec(roh);
@@ -352,7 +355,7 @@ var HWS = (function () {
     if (z && weg && z.art === "baustein") { return { tun: "baustein", id: z.id, an: false }; }
     if (z && oeffnen) { return { tun: "oeffne", id: z.id }; }
     if (z && dazu && z.art === "baustein" && n.split(" ").length <= 12) { return { tun: "baustein", id: z.id, an: true }; }
-    if (/\b(aufraumen|weniger (knopfe|sachen|fenster|kram))\b/.test(n) || (n.split(" ").length <= 8 && /\b(einfacher|ubersichtlicher|zu viel|zu viele|zu voll|vereinfach\w*)\b/.test(n) && !/\b(text|antwort\w*|lesen|schreib\w*)\b/.test(n))) { return { tun: "aufraeumen" }; }
+    if (/\b(aufraumen|weniger (knopfe|sachen|fenster|kram))\b/.test(n) || (n.split(" ").length <= 8 && /\b(einfacher|ubersichtlicher|zu viel|zu viele|zu voll|vereinfach\w*)\b/.test(n) && !/\b(text|antwort\w*|lesen|schreib\w*|erklar\w*|versteh\w*|kind|kinder)\b/.test(n))) { return { tun: "aufraeumen" }; }
     return null;
   }
   /* Woertliche Zusaetze, mit denen die Person die Antwortart fuer EINE Frage bestimmt („mit Belegen“, „frag mehrere KIs“). */

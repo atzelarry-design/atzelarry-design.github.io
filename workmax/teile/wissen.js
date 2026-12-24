@@ -1,5 +1,5 @@
 
-/* WORK-MAX – Grundwissen Studium. Fest eingebaut, funktioniert ohne Internet und ohne KI.
+/* TARAMAX – Grundwissen Studium. Fest eingebaut, funktioniert ohne Internet und ohne KI.
    Allgemeine Regeln des wissenschaftlichen Arbeitens im deutschsprachigen Raum; Einzelheiten legt jede Hochschule selbst fest. */
 var HWW = (function () {
   "use strict";
@@ -26,7 +26,7 @@ var HWW = (function () {
     { id: "literatur", titel: "Literatur finden", kurz: "Bibliothek, Datenbanken, Schneeballsystem – und was eine DOI ist.",
       text: ["Fang im Katalog deiner Hochschulbibliothek an; dort sind auch E-Books und Fachzeitschriften freigeschaltet, die sonst Geld kosten. Dazu kommen Fachdatenbanken (die Bibliothek listet die für dein Fach) und frei zugängliche Suchmaschinen für Forschung.",
         "Das Schneeballsystem ist der schnellste Weg: Nimm einen aktuellen, guten Text zu deinem Thema und sieh in sein Literaturverzeichnis. Was dort mehrfach auftaucht, ist wichtig. Ein Überblicksartikel oder ein Handbuchbeitrag ist ein idealer Start.",
-        "DOI und ISBN sind Kennnummern: Die DOI gehört zu einem Aufsatz oder Kapitel und führt als Link (doi.org/…) dauerhaft dorthin. Die ISBN gehört zu einem Buch. Mit beiden lässt sich prüfen, ob es eine Quelle wirklich gibt – das macht in WORK-MAX der Bereich „Quellen“."] },
+        "DOI und ISBN sind Kennnummern: Die DOI gehört zu einem Aufsatz oder Kapitel und führt als Link (doi.org/…) dauerhaft dorthin. Die ISBN gehört zu einem Buch. Mit beiden lässt sich prüfen, ob es eine Quelle wirklich gibt – das macht in TARAMAX der Bereich „Quellen“."] },
     { id: "quellenqualitaet", titel: "Welche Quellen darf ich verwenden?", kurz: "Zitierfähig, zitierwürdig – und wozu Wikipedia taugt.",
       text: ["Zitierfähig ist, was veröffentlicht und für andere auffindbar ist. Zitierwürdig ist, was fachlich geprüft wurde: Fachbücher aus Wissenschaftsverlagen, Aufsätze in Fachzeitschriften (oft von anderen Forschenden begutachtet, das heißt „Peer Review“), Beiträge in Handbüchern, Berichte von Behörden und Forschungsinstituten, Gesetzestexte.",
         "Nur zum Einstieg, nicht als Beleg: Wikipedia, Lernplattformen, die meisten Webseiten, Ratgeber, Hausarbeiten anderer Studierender. Nutze sie, um ein Thema zu verstehen und Stichwörter zu finden – zitiere dann die Fachliteratur, auf die sie verweisen.",
@@ -34,7 +34,7 @@ var HWW = (function () {
     { id: "lesen", titel: "Lesen und Notizen machen", kurz: "Exzerpieren: so, dass du später richtig zitieren kannst.",
       text: ["Lies mit deiner Fragestellung im Kopf: erst Zusammenfassung, Einleitung und Schluss, dann nur die Teile genau, die du brauchst. Niemand liest für eine Hausarbeit zwanzig Bücher von vorn bis hinten.",
         "Schreib dir beim Lesen sofort drei Dinge auf: die vollständigen Angaben zur Quelle, die Seitenzahl jeder Stelle und ob deine Notiz wörtlich abgeschrieben oder in eigenen Worten ist. Diese drei Angewohnheiten verhindern fast alle späteren Probleme mit fehlenden Belegen und versehentlichem Abschreiben.",
-        "Eigene Gedanken, die dir beim Lesen kommen, getrennt notieren – in WORK-MAX gehört das ins Gedankenarchiv."] },
+        "Eigene Gedanken, die dir beim Lesen kommen, getrennt notieren – in TARAMAX gehört das ins Gedankenarchiv."] },
     { id: "gliederung", titel: "Aufbau: Einleitung, Hauptteil, Schluss", kurz: "Was in welchen Teil gehört und wie lang er sein soll.",
       text: ["Einleitung (etwa ein Zehntel des Textes): Worum geht es, warum ist es wichtig, wie lautet die Fragestellung, wie gehst du vor, wie ist die Arbeit aufgebaut? Die Einleitung verspricht, was der Rest hält – viele schreiben sie zuletzt.",
         "Hauptteil: Begriffe klären, Forschungsstand darstellen, dann die eigene Untersuchung oder Argumentation. Jedes Kapitel hat eine Aufgabe für die Antwort auf die Frage. Die Gliederung ist nummeriert (1, 1.1, 1.2, 2 …); ein Unterpunkt allein kommt nicht vor: Wer 2.1 schreibt, braucht auch 2.2.",
@@ -42,11 +42,11 @@ var HWW = (function () {
     { id: "zitieren", titel: "Zitieren: die Grundregeln", kurz: "Direkt, sinngemäß, Kurzbeleg, Literaturverzeichnis.",
       text: ["Alles, was nicht von dir stammt, bekommt einen Beleg – wörtliche Übernahmen genauso wie Gedanken, Zahlen und Bilder. Direktes Zitat: Wort für Wort, in Anführungszeichen, mit Seitenzahl. Sinngemäßes Zitat (Paraphrase): in deinen eigenen Worten und deinem eigenen Satzbau, ebenfalls mit Beleg, oft mit „vgl.“ eingeleitet.",
         "Es gibt zwei große Arten zu belegen. Im Text in Klammern: (Eco 2007: 45) – üblich in Sozialwissenschaften, Psychologie, Wirtschaft. Oder in Fußnoten: eine hochgestellte Zahl im Text, die Angabe unten auf der Seite – üblich in Geschichte, Kunst- und Literaturwissenschaft, Recht. Welche gilt, steht im Leitfaden deines Fachs. Wichtig ist, dass du in der ganzen Arbeit bei einer Art bleibst.",
-        "Am Ende steht das Literaturverzeichnis mit allen Quellen, die du im Text belegt hast – nicht mehr und nicht weniger –, alphabetisch nach Nachnamen. Die genaue Form (Punkte, Kommas, Reihenfolge) setzt in WORK-MAX die Zitierhilfe im Bereich „Quellen“."] },
+        "Am Ende steht das Literaturverzeichnis mit allen Quellen, die du im Text belegt hast – nicht mehr und nicht weniger –, alphabetisch nach Nachnamen. Die genaue Form (Punkte, Kommas, Reihenfolge) setzt in TARAMAX die Zitierhilfe im Bereich „Quellen“."] },
     { id: "plagiat", titel: "Plagiat – und wie du es sicher vermeidest", kurz: "Was als Täuschung gilt und welche Gewohnheiten schützen.",
       text: ["Ein Plagiat liegt vor, wenn fremde Texte, Gedanken, Daten oder Bilder als eigene erscheinen, weil der Beleg fehlt. Das gilt auch, wenn du umformulierst, übersetzt oder nur einzelne Wörter tauschst. Hochschulen werten das als Täuschungsversuch; die Folgen reichen von „nicht bestanden“ bis zum Ausschluss vom Studium.",
         "Die meisten Fälle entstehen nicht aus Absicht, sondern aus unsauberen Notizen. Deshalb: beim Lesen immer Quelle und Seite notieren; wörtliche Abschriften sofort kennzeichnen; beim Schreiben erst den Gedanken verstehen, das Buch zuklappen und dann in eigenen Worten formulieren; am Ende jede Aussage fragen: Woher weiß ich das?",
-        "Ebenso unzulässig: Quellen angeben, die du nicht gelesen hast, und Quellen oder Daten erfinden. WORK-MAX nennt deshalb keine Quelle aus dem Gedächtnis, sondern nur, was es in einer Datenbank gefunden hat."] },
+        "Ebenso unzulässig: Quellen angeben, die du nicht gelesen hast, und Quellen oder Daten erfinden. TARAMAX nennt deshalb keine Quelle aus dem Gedächtnis, sondern nur, was es in einer Datenbank gefunden hat."] },
     { id: "ki", titel: "KI im Studium", kurz: "Was erlaubt ist, entscheidet die Hochschule – so findest du es heraus.",
       text: ["Ob und wie du KI-Werkzeuge für Prüfungsleistungen nutzen darfst, ist nicht einheitlich geregelt. Manche Hochschulen erlauben es grundsätzlich, andere nur für bestimmte Schritte, viele verlangen, dass du die Nutzung angibst. Maßgeblich sind die Regeln deiner Hochschule und die Ansage der Lehrperson für die jeweilige Prüfung.",
         "Nachsehen kannst du im Leitfaden deines Fachs, auf den Seiten der Hochschule zum Thema KI und in der Erklärung, die du mit der Arbeit unterschreibst. Im Zweifel: vor dem Schreiben fragen.",
@@ -62,11 +62,11 @@ var HWW = (function () {
     { id: "zeitplan", titel: "Zeitplan: rückwärts vom Abgabetag", kurz: "Wie du eine Arbeit in Etappen teilst.",
       text: ["Plane vom Abgabetermin rückwärts und halte die letzte Woche frei für Korrektur, Formatierung und Unvorhergesehenes. Eine brauchbare Faustregel für die übrige Zeit: ein Drittel Einlesen und Fragestellung, ein Drittel Schreiben, ein Drittel Überarbeiten.",
         "Etappen einer Hausarbeit: Thema eingrenzen und Frage formulieren · Literatur beschaffen · lesen und Notizen machen · Gliederung mit der Lehrperson abstimmen · Rohfassung schreiben (nicht perfekt, nur vollständig) · überarbeiten · Belege und Verzeichnis prüfen · Korrektur lesen lassen · abgeben.",
-        "Trag die Frist in WORK-MAX beim Projekt ein. Wenn du merkst, dass es eng wird: früh mit der Lehrperson sprechen; eine Verlängerung muss vor Ablauf der Frist beantragt werden."] },
+        "Trag die Frist in TARAMAX beim Projekt ein. Wenn du merkst, dass es eng wird: früh mit der Lehrperson sprechen; eine Verlängerung muss vor Ablauf der Frist beantragt werden."] },
     { id: "kunst", titel: "Schreiben im Kunst- und Gestaltungsstudium", kurz: "Werkreflexion, Bildnachweise und die Rolle der eigenen Stimme.",
       text: ["Texte über die eigene Arbeit bestehen aus zwei Stoffen. Das eine weißt nur du: was die Arbeit ist, wie sie entstand, welche Entscheidungen du getroffen und was du verworfen hast, was sie auslösen soll. Das andere lässt sich nachlesen: der Zusammenhang in Kunstgeschichte und Theorie, die Positionen, auf die du dich beziehst. Der erste Teil darf und soll in deiner Stimme stehen; der zweite wird belegt wie in jeder anderen Arbeit.",
         "Beschreibe ein Werk so, dass jemand es sich vorstellen kann, der es nie gesehen hat: Material, Maße, Ort, Dauer. Abbildungen bekommen die Werkdaten als Unterschrift (Urheber*in, Titel, Jahr, Material, Maße, Standort) und einen Bildnachweis; bei eigenen Arbeiten nennst du, von wem das Foto ist.",
-        "In kunst- und geisteswissenschaftlichen Fächern wird meist mit Fußnoten belegt. WORK-MAX stellt dir dazu im Projekt gezielte Fragen und erfindet nichts über deine Arbeit."] },
+        "In kunst- und geisteswissenschaftlichen Fächern wird meist mit Fußnoten belegt. TARAMAX stellt dir dazu im Projekt gezielte Fragen und erfindet nichts über deine Arbeit."] },
     { id: "abgabe", titel: "Überarbeiten und abgeben", kurz: "Die Prüfliste für den letzten Durchgang.",
       text: ["Überarbeite in getrennten Durchgängen: erst Inhalt (Beantwortet der Schluss die Frage? Trägt jedes Kapitel dazu bei?), dann Sprache, dann Form. Lies den Text einmal laut oder lass ihn dir vorlesen – so fallen holprige Sätze auf. Bitte eine zweite Person um einen Blick.",
         "Prüfliste: Steht hinter jeder fremden Aussage ein Beleg? Steht jede belegte Quelle im Verzeichnis, und jede Quelle im Verzeichnis im Text? Stimmen Namen, Jahr und Seitenzahlen? Stimmen Inhaltsverzeichnis und Überschriften überein? Sind Titelblatt und Erklärung vollständig? Ist der Umfang eingehalten?",

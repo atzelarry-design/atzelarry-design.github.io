@@ -467,6 +467,20 @@ body.auf-start #leiste-oben .w-menue{margin-right:46px}
 .up-klein{flex:none;padding:0;height:auto;min-height:0;border-radius:10px;overflow:hidden;border:2px solid var(--linie);background:none}
 .up-klein canvas{display:block;width:96px;height:auto}
 
-.ab-tiefe button[aria-pressed="true"]{background:var(--marker,#f6d84c);color:#1a1a1a;border-color:transparent}
 .ab-typ{display:block;margin:10px 0 4px;font-size:.92rem}
 #ab-typ{width:100%;min-height:48px;font-size:16px;margin-bottom:10px}
+/* Symbole wie in einer Auswahlliste: links das Zeichen, daneben der Name und ein leiser Satz, rechts der Haken bei der gewählten Zeile */
+.tool{display:flex;align-items:flex-start}.tool>svg{flex:none;margin:2px 14px 0 0;color:var(--leise)}
+.start-wahl{display:flex;align-items:center}.start-wahl>svg{flex:none;margin-right:14px;color:var(--leise)}.start-wahl.haupt>svg{color:inherit}
+.blatt-knopf.mit-bild{display:flex;align-items:center;text-align:left;height:auto;padding:10px 16px}.blatt-knopf.mit-bild>svg{flex:none;margin-right:14px;opacity:.75}
+.b-satz{font-weight:400;font-size:14px;opacity:.75}
+.ab-tiefe{display:grid;gap:4px;margin:4px 0 10px}
+.ab-tiefe button{display:flex;align-items:center;width:100%;min-height:56px;height:auto;padding:8px 12px;border-radius:14px;background:transparent;text-align:left;border:1px solid transparent;font-weight:400;line-height:1.3;white-space:normal}
+.ab-tiefe button>svg{flex:none;margin-right:14px;color:var(--leise)}
+.ab-tiefe .t-name{font-weight:700;font-size:17px}.ab-tiefe .t-satz{font-size:14px;color:var(--leise)}
+.ab-tiefe .t-haken{flex:none;margin-left:10px;line-height:0;visibility:hidden}
+.ab-tiefe button[aria-pressed="true"]{background:var(--hoch);border-color:var(--linie)}.ab-tiefe button[aria-pressed="true"]>svg{color:var(--tinte)}
+.ab-tiefe button[aria-pressed="true"] .t-haken{visibility:visible;color:var(--marker)}
+p.ab-typ{font-weight:400}
+/* Startseite: Beim Rollen verschwindet der Inhalt weich hinter den Knöpfen oben, statt sich mit ihnen zu überlagern */
+body.auf-start #leiste-oben{background:linear-gradient(var(--grund) 62%,rgba(0,0,0,0))}

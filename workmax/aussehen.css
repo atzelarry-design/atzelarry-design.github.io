@@ -1,7 +1,7 @@
 
 /* Plan: Nachtschicht am Schreibtisch. Tintenblau-schwarzer Grund, helle Schrift, Textmarker-Gelb nur für das, was man antippen soll oder was als Nächstes dran ist.
    Vier Bereiche in einer schwebenden Leiste unten, große Kacheln, je Seite eine Aufgabe. Bewusst ein einziges, dunkles Farbschema. */
-:root{color-scheme:dark;--grund:#1b1a17;--blatt:#25241f;--hoch:#302e28;--tinte:#f3f0e8;--leise:#a39e92;--linie:#3a3831;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--marker:#ffd92e;--auf-marker:#141a26;--blau:#8fb4ff;--gut:#6fd3a0;--warn:#f2bd5b;--stop:#ff8a80;--display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:root{color-scheme:dark;--grund:#1b1a17;--blatt:#25241f;--hoch:#302e28;--tinte:#f3f0e8;--leise:#a39e92;--linie:#3a3831;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--marker:#ffd92e;--marker-rgb:255,217,46;--auf-marker:#141a26;--blau:#8fb4ff;--gut:#6fd3a0;--warn:#f2bd5b;--stop:#ff8a80;--display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--grund);color:var(--tinte);font:17px/1.5 var(--body);-webkit-text-size-adjust:100%}
@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .kopf-zeile .titel{font-size:21px;text-align:center;flex:1}
 .kopf-knoepfe{display:flex;align-items:center}
 .kopf-knoepfe>*{margin-left:8px}
-.marke{font:800 21px/1 var(--display);letter-spacing:.05em;color:var(--tinte);display:inline-block;background:linear-gradient(transparent 62%,rgba(255,217,46,.55) 62%);padding:0 3px}
+.marke{font:800 21px/1 var(--display);letter-spacing:.05em;color:var(--tinte);display:inline-block;background:linear-gradient(transparent 62%,rgba(var(--marker-rgb),.55) 62%);padding:0 3px}
 .rund{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--blatt);color:var(--tinte);text-decoration:none;border:0;flex:none}
 .rund.leer{background:transparent}
 main{margin-top:18px}
@@ -33,11 +33,11 @@ main>*+*{margin-top:14px}
 #nav .leiste-innen{pointer-events:auto;display:flex;width:100%;max-width:520px;background:var(--blatt);border:1px solid var(--linie);border-radius:28px;padding:6px;box-shadow:0 -6px 24px 10px var(--grund)}
 #nav a{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 2px 5px;border-radius:22px;color:var(--leise);text-decoration:none;font-weight:700;font-size:13px}
 #nav a svg{margin-bottom:2px}
-#nav a[aria-current="page"]{color:var(--marker);background:rgba(255,217,46,.1)}
+#nav a[aria-current="page"]{color:var(--marker);background:rgba(var(--marker-rgb),.1)}
 .fab{position:fixed;right:16px;right:max(16px,calc(50% - 344px));bottom:98px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:19;display:inline-flex;align-items:center;background:var(--marker);color:var(--auf-marker);font-weight:700;text-decoration:none;border-radius:18px;padding:13px 18px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .fab svg{margin-right:6px}
 .fab[hidden]{display:none}
-#chat-knopf{position:fixed;right:18px;right:max(18px,calc(50% - 340px));bottom:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:25;width:64px;height:64px;border-radius:50%;border:0;background:var(--marker);color:var(--auf-marker);box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 6px rgba(255,217,46,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+#chat-knopf{position:fixed;right:18px;right:max(18px,calc(50% - 340px));bottom:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:25;width:64px;height:64px;border-radius:50%;border:0;background:var(--marker);color:var(--auf-marker);box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 6px rgba(var(--marker-rgb),.12);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
 #chat-knopf:active{transform:scale(.92)}
 .ki-chip{display:inline-flex;align-items:center;height:40px;min-height:40px;margin-left:8px;padding:0 12px;border-radius:999px;background:transparent;border:1px solid var(--linie);color:var(--tinte);font-weight:600;font-size:15px;white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 .ki-chip svg{margin-right:6px;color:var(--marker);flex:none}
@@ -49,7 +49,7 @@ main>*+*{margin-top:14px}
 .ki-panel .ki-alle strong{font-size:17px}
 .ki-panel .nur-text{margin-top:6px}
 .hoert{background:var(--marker)!important;color:var(--auf-marker)!important;border-color:var(--marker)!important;-webkit-animation:hoert 1.2s ease-in-out infinite;animation:hoert 1.2s ease-in-out infinite}
-@-webkit-keyframes hoert{50%{box-shadow:0 0 0 8px rgba(255,217,46,.25)}}@keyframes hoert{50%{box-shadow:0 0 0 8px rgba(255,217,46,.25)}}
+@-webkit-keyframes hoert{50%{box-shadow:0 0 0 8px rgba(var(--marker-rgb),.25)}}@keyframes hoert{50%{box-shadow:0 0 0 8px rgba(var(--marker-rgb),.25)}}
 .cb-mikro{flex:none;width:52px;height:52px;margin-left:8px;border-radius:50%;border:1.5px solid var(--linie);background:transparent;color:var(--tinte);display:flex;align-items:center;justify-content:center;padding:0}
 html.plakette #chat-knopf{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 html.plakette .anf-unten{padding-bottom:74px;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
@@ -76,7 +76,7 @@ html.plakette body{padding-bottom:70px}
 .cb-senden.stop{background:var(--hoch);color:var(--tinte);font-size:18px}
 .antwort .warum{margin-top:8px}
 .start-gruss{font:500 36px/1.12 var(--serif);font-size:clamp(32px,9vw,46px);letter-spacing:-.6px;margin-top:9vh;text-align:center;padding:0 6px}
-body.auf-start:before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 34% at 50% 40%,rgba(255,217,46,.13),rgba(255,217,46,0) 70%),radial-gradient(45% 30% at 12% 72%,rgba(255,138,76,.10),rgba(255,138,76,0) 70%),radial-gradient(45% 30% at 90% 66%,rgba(143,180,255,.09),rgba(143,180,255,0) 70%)}
+body.auf-start:before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 34% at 50% 40%,rgba(var(--marker-rgb),.13),rgba(var(--marker-rgb),0) 70%),radial-gradient(45% 30% at 12% 72%,rgba(255,138,76,.10),rgba(255,138,76,0) 70%),radial-gradient(45% 30% at 90% 66%,rgba(143,180,255,.09),rgba(143,180,255,0) 70%)}
 .feld-leiste{display:flex;align-items:center;margin-top:8px}
 .feld-leiste .wachse{flex:1}
 .feld-rund{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--linie);color:var(--tinte);display:flex;align-items:center;justify-content:center;flex:none}
@@ -88,7 +88,7 @@ body.auf-start:before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-
 .start-karte strong{font-size:17px}
 .start-karte .k-satz{display:block;color:var(--leise);font-size:15px;margin-top:8px;line-height:1.4}
 .start-frage{color:var(--leise);text-align:center;font-size:19px;margin-top:10px}
-.start-feld{position:relative;margin-top:28px;background:#1f1e1a;border:1.5px solid rgba(255,217,46,.55);border-radius:26px;padding:16px 12px 12px 18px;box-shadow:0 0 0 4px rgba(255,217,46,.06),0 0 44px rgba(255,217,46,.16),0 10px 34px rgba(0,0,0,.35)}
+.start-feld{position:relative;margin-top:28px;background:#1f1e1a;border:1.5px solid rgba(var(--marker-rgb),.55);border-radius:26px;padding:16px 12px 12px 18px;box-shadow:0 0 0 4px rgba(var(--marker-rgb),.06),0 0 44px rgba(var(--marker-rgb),.16),0 10px 34px rgba(0,0,0,.35)}
 .start-feld textarea{display:block;width:100%;border:0;background:transparent;resize:none;font-size:18px;line-height:1.45;min-height:76px;outline:none;color:var(--tinte);padding:0 6px 0 0;margin:0}
 .start-feld textarea::placeholder{color:var(--leise)}
 .start-senden{height:44px;min-height:44px;border-radius:999px;padding:0 18px;background:var(--marker);color:var(--auf-marker);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none;-webkit-transition:opacity .2s;transition:opacity .2s}
@@ -130,7 +130,7 @@ body.auf-start:before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:70;background:var(--tinte);color:var(--grund);border-radius:14px;padding:10px 10px 10px 16px;display:flex;align-items:center;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:15px}
 .toast button{background:transparent;color:#5a4a00;min-height:40px;margin-left:10px;padding:6px 10px;text-decoration:underline}
 .buehne{display:flex;flex-direction:column;align-items:center;text-align:center;padding:9vh 8px 0;min-height:58vh}
-.buehne-kachel{width:112px;height:112px;border-radius:30px;background:var(--marker);color:var(--auf-marker);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 50px rgba(255,217,46,.18)}
+.buehne-kachel{width:112px;height:112px;border-radius:30px;background:var(--marker);color:var(--auf-marker);display:flex;align-items:center;justify-content:center;box-shadow:0 18px 50px rgba(var(--marker-rgb),.18)}
 .buehne-kachel svg{stroke-width:2.3}
 .buehne-titel{font-size:38px;font-weight:800;letter-spacing:-.5px;margin-top:26px;line-height:1.1}
 .buehne-text{color:var(--leise);font-size:19px;line-height:1.45;margin-top:14px;max-width:24em}
@@ -145,7 +145,7 @@ body.auf-start:before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;z-
 .weiter-karte>*+*{margin-top:8px}
 .weiter-karte h2{font-size:26px}
 .weiter-karte .zeile{margin-top:16px;align-items:center}
-.neu-karte{cursor:pointer;border:1.5px dashed rgba(255,217,46,.5)}
+.neu-karte{cursor:pointer;border:1.5px dashed rgba(var(--marker-rgb),.5)}
 .antwort .warum summary{color:var(--leise);font-size:14px;cursor:pointer;list-style:none}
 .antwort .warum summary::-webkit-details-marker{display:none}
 
@@ -190,7 +190,8 @@ button.stop{color:var(--stop)}
 button:disabled{opacity:.45;cursor:default}
 label{display:block;font-weight:700;font-size:15px}
 label span{font-weight:400;color:var(--leise)}
-input,select,textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1.5px solid var(--linie);border-radius:12px;background:var(--grund);min-height:46px}
+/* Unter 16px zoomt das iPhone beim Antippen heran */
+input,select,textarea{font-size:max(17px,calc(16.5px / var(--zoom,1)))!important;display:block;width:100%;margin-top:5px;padding:10px 12px;border:1.5px solid var(--linie);border-radius:12px;background:var(--grund);min-height:46px}
 textarea{min-height:96px;resize:vertical}
 input[type=checkbox],input[type=radio]{display:inline-block;width:20px;height:20px;min-height:0;margin:0 8px 0 0;vertical-align:-4px;flex:none;accent-color:var(--marker)}
 input[type=file]{padding:9px}
@@ -206,7 +207,7 @@ li+li{margin-top:4px}
 .wahl{display:flex}
 .wahl button{flex:1;border-radius:99px;min-height:46px;padding:6px 6px;font-size:15px;background:var(--blatt);color:var(--leise)}
 .wahl button+button{margin-left:8px}
-.wahl button[aria-pressed="true"]{background:rgba(255,217,46,.14);color:var(--marker)}
+.wahl button[aria-pressed="true"]{background:rgba(var(--marker-rgb),.14);color:var(--marker)}
 
 /* Fragen und Antworten */
 .chat>*+*{margin-top:10px}
@@ -251,7 +252,7 @@ button.rund{padding:0;min-height:44px;cursor:pointer}
 .option{display:flex;align-items:center;width:100%;text-align:left;background:var(--blatt);border:2px solid transparent;border-radius:16px;padding:14px;min-height:68px;font-weight:400}
 .option .punkt{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--leise);margin-right:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--auf-marker)}
 .option .punkt svg{stroke-width:3.2}
-.option[aria-checked="true"]{border-color:var(--marker);background:rgba(255,217,46,.08)}
+.option[aria-checked="true"]{border-color:var(--marker);background:rgba(var(--marker-rgb),.08)}
 .option[aria-checked="true"] .punkt{background:var(--marker);border-color:var(--marker)}
 .raster2{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;gap:10px}
 .raster2 .option{flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:96px;padding:12px}
@@ -259,7 +260,7 @@ button.rund{padding:0;min-height:44px;cursor:pointer}
 .splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 0 6px}
 .splash>*+*{margin-top:14px}
 .splash-bild{max-width:70%;height:auto}
-h1.splash-marke{font:800 46px/1 var(--display);letter-spacing:.04em;background:linear-gradient(transparent 60%,rgba(255,217,46,.6) 60%);padding:0 6px;display:inline-block}
+h1.splash-marke{font:800 46px/1 var(--display);letter-spacing:.04em;background:linear-gradient(transparent 60%,rgba(var(--marker-rgb),.6) 60%);padding:0 6px;display:inline-block}
 .splash-satz{font:600 22px/1.25 var(--display)}
 
 /* Fragekarte: eine Frage, Ja oder Nein, in der Mitte das Feld für alles andere */
@@ -290,7 +291,7 @@ h1.splash-marke{font:800 46px/1 var(--display);letter-spacing:.04em;background:l
 .warn-text{color:var(--warn)}
 a.start-karte{text-decoration:none}
 .lern-heute .zeile{margin-top:14px}
-.lern-karte{background:var(--tinte);color:#1b1a17;border-radius:20px;padding:28px 22px;min-height:150px;display:flex;align-items:center}
+.lern-karte{background:var(--tinte);color:var(--grund);border-radius:20px;padding:28px 22px;min-height:150px;display:flex;align-items:center}
 .lern-frage{font:700 22px/1.35 var(--display);overflow-wrap:break-word;word-wrap:break-word;min-width:0}
 .lern-antwort{font-size:19px;line-height:1.45}
 .lern-wahl{display:flex;margin:14px -4px 0}.lern-wahl button{flex:1;margin:0 4px;min-height:56px;padding:0 6px}
@@ -302,3 +303,184 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .karte>.zeile,main>.zeile{margin:12px -4px 0}
 label .tisch-text,label #l-text,label #l-eigen{font-weight:400}
 body.uebt #chat-knopf{display:none}
+
+/* 9.0 */
+.chips{display:flex;flex-wrap:wrap;margin:6px -4px 0}.chips button,button.chip{min-height:40px;padding:6px 14px;font-size:15px;border-radius:20px;margin:4px;font-weight:600}
+.farben{display:flex;flex-wrap:wrap;margin:0 -6px}.farbe{width:56px;height:56px;min-height:56px;border-radius:50%;padding:0;margin:6px;color:#1b1a17;display:flex;align-items:center;justify-content:center}.farbe[aria-checked=true],.farbe[aria-pressed=true]{box-shadow:0 0 0 3px var(--grund),0 0 0 5px var(--tinte)}
+.schalter input[type=checkbox]{flex:none}
+.geschenk .schritte{margin:0;padding:0;list-style:none;counter-reset:s}.schritte li{counter-increment:s;position:relative;padding:12px 0 12px 48px;font-size:17px;border-bottom:1px solid var(--linie)}.schritte li:last-child{border:0}.schritte li::before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--marker);color:var(--auf-marker);font-weight:700;display:flex;align-items:center;justify-content:center}
+.geschenk-titel{font-size:38px}
+.paket svg{overflow:visible;max-width:70vw;height:auto}.paket-deckel{transform-origin:200px 126px;transition:transform .55s cubic-bezier(.3,1.3,.5,1)}.paket-karte{transition:transform .6s .15s cubic-bezier(.2,.9,.3,1)}.paket.auf .paket-deckel{animation:deckel .6s forwards cubic-bezier(.3,1.2,.5,1)}.paket.auf .paket-karte{animation:karte .7s .15s both cubic-bezier(.2,.9,.3,1)}
+@keyframes deckel{to{transform:translate(26px,-34px) rotate(24deg)}}@keyframes karte{to{transform:translateY(-62px)}}
+@media (prefers-reduced-motion:reduce){.paket.auf .paket-deckel{animation:none!important;transform:translate(26px,-34px) rotate(24deg)}.paket.auf .paket-karte{animation:none!important;transform:translateY(-62px)}}
+.regel{border-top:1px solid var(--linie);padding:4px 0}.regel summary{padding:8px 0}.regel strong{color:var(--leise)}
+.stufe summary{min-height:44px}.stufe-punkt{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--leise);margin-right:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--auf-marker)}.stufe.fertig .stufe-punkt{background:var(--marker);border-color:var(--marker)}
+.quelle{display:flex;align-items:flex-start;border-top:1px solid var(--linie);padding:10px 0}.quelle input{flex:none;width:24px;height:24px;margin:2px 12px 0 0;accent-color:var(--marker)}.quelle label{flex:1;min-width:0;font-weight:400;overflow-wrap:break-word;word-wrap:break-word;margin:0}.quelle>span{flex:none;margin-left:10px}
+.kapitel{display:flex;align-items:flex-end}.kapitel label{flex:1;min-width:0}.kapitel button{margin-left:6px;flex:none;min-width:44px;min-height:46px}
+.lern-kurz,.blase{white-space:pre-wrap}.lern-kurz{line-height:1.5}
+.plan-tag{display:flex;align-items:center;margin-top:6px}.plan-tag>span:first-child{width:78px;flex:none}.plan-spur{flex:1;height:10px;border-radius:5px;background:var(--hoch);margin:0 10px;overflow:hidden}.plan-balken{display:block;height:100%;background:var(--marker);border-radius:5px}.plan-tag>span:last-child{width:92px;text-align:right;flex:none}
+.dia-bild{width:100%;background:#fff;border-radius:12px;padding:12px}
+label .tisch-text,label #w-notiz,label #w-idee,label #w-meinung,label #w-frage,label #u-eigen,label #k-text,label #w-neu{font-weight:400}
+
+
+.frei-zeile{display:flex;align-items:center;gap:.8rem;padding:.8rem 0;border-bottom:1px solid rgba(128,128,128,.25)}.frei-an{display:inline-flex;width:2.2rem;height:2.2rem;border-radius:50%;align-items:center;justify-content:center;background:var(--marker);color:var(--auf-marker)}
+
+/* Kompass */
+.kompass-karte{min-height:190px;padding:20px;-ms-touch-action:pan-y;touch-action:pan-y}.kompass-karte>*+*{margin-top:10px}.kompass-frage{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.k-gross{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.kompass-knoepfe{display:flex;gap:10px;align-items:center}.kompass-knoepfe>button{flex:1}.kompass-knoepfe>.leicht{flex:0 1 auto}
+.mitte{text-align:center}.kompass-schritt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;opacity:.6}.kompass-schritt.jetzt,.kompass-schritt:has(.an){opacity:1}.kompass-schritt.jetzt .stufe-punkt{border-color:var(--marker);animation:kompuls 1.4s ease-in-out infinite}.kompass-schritt .an{background:var(--marker);color:#1b1a17}
+@keyframes kompuls{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.kompass-schritt.jetzt .stufe-punkt{animation:none}}
+
+/* Sauber schreiben */
+.sauber-original{font-family:var(--serif);font-size:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.sauber-zu{border:1.5px dashed var(--leise);border-radius:14px;padding:16px;text-align:center;color:var(--leise)}
+.sauber-karte{border-left:5px solid var(--blau)}.sauber-karte.zitat{border-left-color:var(--marker)}.sauber-karte.eigen{border-left-color:var(--gut)}
+.sauber-stelle{font-family:var(--serif);background:var(--hoch);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}.sauber-art::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;background:var(--leise)}.sauber-art.stufe3::before{background:var(--stop)}.sauber-art.stufe2::before{background:var(--warn)}
+label #sa-notiz,label #sa-eigen,label #sa-frei,label #sa-neu{font-weight:400}
+
+/* Grundwissen-Paket */
+.pk-text{white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}.pk-werk{border-top:1px solid var(--linie);padding:12px 0;overflow-wrap:anywhere}
+
+/* Eine Karte fuer alles */
+.ablauf{border:1.5px solid var(--linie);background:var(--blatt);border-radius:22px;padding:18px}.ablauf>*+*{margin-top:14px}.ab-kopf{display:flex;align-items:flex-start;font-size:19px;line-height:1.3}.ab-kopf svg{flex:none;margin:1px 12px 0 0;color:var(--marker)}.ab-kopf strong{min-width:0;overflow-wrap:anywhere}
+.ab-schritte{list-style:none;margin:0;padding:0 0 0 2px}.ab-schritt{display:flex;align-items:flex-start;position:relative;padding:0 0 14px;color:var(--leise)}.ab-schritt>span:last-child{min-width:0;overflow-wrap:anywhere}.ab-punkt{flex:none;width:20px;height:20px;margin:2px 14px 0 0;border-radius:50%;border:2px solid var(--leise);display:flex;align-items:center;justify-content:center;background:var(--blatt);z-index:1}
+.ab-schritt:not(:last-child)::before{content:"";position:absolute;left:9px;top:22px;bottom:-2px;width:2px;background:var(--linie)}.ab-schritt:last-child{padding-bottom:0}.ab-schritt.jetzt{color:var(--tinte)}.ab-schritt.jetzt .ab-punkt{border-color:var(--marker);animation:kompuls 1.4s ease-in-out infinite}.ab-schritt.fertig .ab-punkt{background:var(--marker);border-color:var(--marker);color:var(--auf-marker)}
+.ab-dauer,.ab-fertig{display:flex;align-items:center}.ab-dauer svg,.ab-fertig svg{margin-right:8px;flex:none}.ab-fertig svg{color:var(--gut)}.ab-knoepfe{display:flex;justify-content:flex-end;flex-wrap:wrap;margin:14px -4px 0}.ab-knoepfe button{margin:4px;border-radius:22px;padding-left:20px;padding-right:20px}
+@media (prefers-reduced-motion:reduce){.ab-schritt.jetzt .ab-punkt{animation:none}}
+.cb-fuss #chat-plus{margin:0 8px 0 0;border:0}
+.ablauf>.ab-schritte{margin-top:16px}
+#sicher-streifen{position:fixed;left:16px;right:96px;bottom:92px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;min-height:44px;border-radius:22px;background:var(--hoch);color:var(--tinte);border:1.5px solid var(--warn);font-size:15px;padding:8px 16px}body.anfang #sicher-streifen{display:none}
+
+/* Aussehen per Satz */
+.g-rund button,.g-rund .karte,.g-rund .kachel,.g-rund input,.g-rund select,.g-rund textarea,.g-rund .lern-zeile,.g-rund .option{border-radius:26px}.g-eckig button:not(.rund):not(.farbe),.g-eckig .karte,.g-eckig .kachel,.g-eckig input,.g-eckig select,.g-eckig textarea,.g-eckig .option,.g-eckig .ablauf,.g-eckig .blase{border-radius:4px}
+.g-eng .karte{padding:12px}.g-eng main>*+*{margin-top:10px}.g-weit .karte{padding:26px}.g-weit main>*+*{margin-top:28px}
+/* Eigenes Werkzeug */
+.wz-rahmen{display:block;width:100%;height:72vh;height:calc(100dvh - 230px);min-height:420px;border:1.5px solid var(--linie);border-radius:18px;background:#fff}
+
+/* Feste Leiste oben: Menü, Zurück, Startseite (wege.js) */
+#leiste-oben,.cb-leiste{display:flex;align-items:center;background:var(--grund)}
+#leiste-oben{position:-webkit-sticky;position:sticky;top:0;z-index:22;margin:-14px -16px 0;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.cb-leiste{width:100%;max-width:720px;margin:0 auto;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+#leiste-oben>*+*,.cb-leiste>*+*{margin-left:8px}
+.w-menue,.w-zurueck{display:flex;align-items:center;height:46px;min-height:46px;border-radius:23px;background:var(--blatt);border:1px solid var(--linie);padding:0 14px 0 12px;flex:none}
+.w-menue svg,.w-zurueck svg{flex:none;margin-right:6px}
+.w-zurueck{flex:0 1 auto;min-width:0;text-align:left;padding-left:8px}
+.w-ziel{min-width:0;display:block;line-height:1.15}
+.w-klein,.w-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-klein{font-size:12px;font-weight:400;color:var(--leise)}.w-name{font-size:15px}
+.w-mitte{text-align:center}
+#leiste-oben .rund,.cb-leiste .rund{width:46px;height:46px;border:1px solid var(--linie);padding:0}
+#leiste-oben:empty{display:none}
+body.anfang #leiste-oben{background:none;border:0;box-shadow:none}
+.wo{color:var(--leise);font-size:15px;margin-top:12px;overflow-wrap:anywhere}.wo strong{color:var(--marker)}
+#kopf>.wo+.titel{margin-top:6px}
+#chat-blatt[data-eng] .cb-kopf{display:none}
+.cb-kopf{padding:4px 16px 8px}
+@media (max-width:350px){.w-menue span{display:none}.w-menue{padding:0 11px}.w-menue svg{margin:0}}
+/* Seitenleiste */
+#menue-huelle{position:fixed;top:0;left:0;right:0;bottom:0;z-index:55;background:rgba(0,0,0,.6);animation:blatt-ein .16s ease-out}
+#menue{position:absolute;top:0;left:0;bottom:0;width:86%;max-width:350px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--blatt);border-right:1px solid var(--linie);padding:8px 12px calc(24px + env(safe-area-inset-bottom,0px));padding-top:calc(8px + env(safe-area-inset-top,0px));animation:menue-rein .2s ease-out}
+@keyframes menue-rein{from{transform:translateX(-40px)}to{transform:none}}
+.m-kopf{display:flex;align-items:center;padding:0 0 8px 4px}.m-kopf .marke{flex:0 1 auto;margin-right:auto}.m-kopf .rund{background:var(--hoch);padding:0}
+.m-punkt,.m-gruppe>summary{display:flex;align-items:center;width:100%;min-height:52px;padding:8px 12px;border-radius:14px;background:transparent;text-align:left;font-weight:700;font-size:17px;list-style:none;cursor:pointer}
+.m-gruppe>summary::-webkit-details-marker{display:none}
+.m-punkt>svg,.m-gruppe>summary>svg{flex:none;margin-right:12px;color:var(--leise)}
+.m-pfeil{display:flex;color:var(--leise);transition:transform .15s}.m-gruppe[open]>summary .m-pfeil{transform:rotate(90deg)}
+.m-kinder{margin:0 0 8px 22px;padding-left:10px;border-left:2px solid var(--linie)}
+.m-kinder .m-punkt{min-height:48px;font-size:16px;font-weight:600}
+.m-satz{font-weight:400;font-size:14px;color:var(--leise);line-height:1.3}
+.m-titel{overflow-wrap:anywhere}
+.m-punkt.an{background:rgba(var(--marker-rgb),.14);color:var(--marker)}.m-punkt.an>svg,.m-gruppe.an>summary,.m-gruppe.an>summary>svg{color:var(--marker)}
+.m-hier{flex:none;margin-left:8px;font-size:13px;border-radius:99px;padding:2px 9px;background:var(--marker);color:var(--auf-marker)}
+/* Man sieht, was man gerade antippt */
+button:active,a:active,summary:active,.lern-zeile:active,.liste-zeile:active{filter:brightness(1.3);box-shadow:0 0 0 2px var(--marker)}
+/* Datumsfeld: auf dem iPhone sonst breiter als die Karte */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+.wo:empty{display:none}.nur-vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#kopf>.wo:empty+.titel{margin-top:14px}
+/* Alle Geräte: nicht aus Versehen neu laden (Android), Tastatur offen = Platz sparen, Maus zeigt, was klickbar ist (PC) */
+html,body,.cb-log{overscroll-behavior-y:contain}
+@media (max-height:460px) and (max-width:700px){.cb-kopf{display:none}.anf-unten{padding-top:6px}}
+@media (hover:hover){button:hover:not(:disabled),a.rund:hover,.start-karte:hover,.lern-zeile:hover,.liste-zeile:hover,.m-gruppe>summary:hover{filter:brightness(1.14)}.m-punkt:hover{background:var(--hoch)}}
+.m-installieren{margin-top:10px;border-top:1px solid var(--linie);border-radius:0}
+.q-fuss{margin-top:8px}.q-kurz{line-height:1.45}.q-zugang{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px}.q-zugang>*{margin:4px 14px 4px 0}.q-zugang a{min-height:32px;display:inline-flex;align-items:center;font-weight:700}
+.quelle{flex-wrap:wrap}.quelle .q-fuss{width:100%;padding-left:36px;margin-top:4px}.q-treffer strong{line-height:1.3}.wahl.q-wahl{margin:12px 0}
+.idee-knopf{display:inline-flex;align-items:center;min-height:40px;margin-top:6px!important;padding:6px 14px 6px 10px;border-radius:99px;background:transparent;border:1px solid var(--linie);color:var(--marker);font-size:15px}.idee-knopf svg{margin-right:6px;flex:none}.idee-knopf[hidden]{display:none}
+.blatt{max-height:88vh;overflow-y:auto}.blatt-knopf.idee{text-align:left;font-weight:400;height:auto;padding:14px 16px;line-height:1.4}
+.w-leiste{list-style:none;display:flex;margin:10px 0 6px;padding:0}.w-leiste li{flex:1}.w-leiste li+li{margin-left:6px}.w-leiste button{display:block;width:100%;min-height:44px;padding:6px 0;background:transparent;color:var(--leise);font-size:13px;font-weight:600;text-align:left;border-radius:8px}.w-strich{display:block;height:5px;border-radius:3px;background:var(--linie);margin-bottom:6px}.w-leiste .war .w-strich{background:rgba(var(--marker-rgb),.5)}.w-leiste .jetzt .w-strich{background:var(--marker)}.w-leiste .jetzt button{color:var(--tinte)}
+.w-gut{color:var(--gut);font-weight:700}.w-lauf{border:1.5px solid var(--marker)}button.breit{display:block;width:100%}
+/* Der Chat sitzt oben in der Leiste, nichts verdeckt mehr einen Knopf */
+#chat-knopf{display:none!important}#sicher-streifen{right:16px}#app{padding-bottom:70px}
+.w-leiste li,.w-leiste li+li{margin-top:0}.w-chat svg{color:var(--marker)}
+@media (max-width:400px){.w-menue{padding:0 11px}.w-menue svg{margin-right:4px}.w-menue span{font-size:15px}#leiste-oben>*+*{margin-left:6px}}
+.netz-links{margin:8px 0 0;padding-left:20px}.netz-links li{margin:4px 0;overflow-wrap:anywhere}
+
+/* ---- Stufen (v26): nie mehr zeigen, als man in dieser Sekunde braucht ---- */
+.start-drei{display:flex;flex-direction:column;gap:10px;margin:18px 0 8px}
+.start-wahl{display:block;width:100%;text-align:left;padding:15px 18px;border-radius:16px;border:1.5px solid var(--linie,#d9d9d9);background:var(--blatt,#fff);color:inherit;font:inherit;font-size:1.05rem;min-height:56px;cursor:pointer}
+.start-wahl.haupt{border-color:transparent;background:var(--marker,#ffd92e);color:#111;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.start-wahl .klein-text{opacity:.75;margin-top:2px}
+.start-wahl:active{transform:scale(.985)}
+.start-warn a{color:#b00020;font-weight:600}
+.start-fuss .nur-text{background:none;border:0;padding:6px 2px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0}
+body.auf-start #leiste-oben{background:none;border:0;box-shadow:none}
+body.auf-start #kopf{display:none}
+/* Im Gespräch zeigt nur die letzte Antwort Knöpfe. Daumen gibt es nicht mehr. */
+#chat .antwort:not(:last-child) .zeile,#chat .antwort:not(:last-child) details.warum,#chat .antwort:not(:last-child) .angebot{display:none}
+#chat .daumen{display:none}
+/* Schritt-Anzeige in einer Arbeit: nur Anzeige, kein Knopf */
+.w-fort{margin:4px 0 14px}.w-fort-text{display:block;font-size:.86rem;opacity:.75;margin-bottom:6px}
+.w-fort-bahn{display:block;height:6px;border-radius:6px;background:rgba(127,127,127,.22);overflow:hidden}
+.w-fort-voll{display:block;height:100%;border-radius:6px;background:var(--marker,#ffd92e)}
+.start-fuss .nur-text{display:inline;width:auto}
+body.in-arbeit #kopf{display:none}
+#chat details.grund{display:none}
+/* Quellen: Lesen-Links tauchen erst auf, wenn man die Quelle antippt */
+details.q-treffer>summary{list-style:none;cursor:pointer}details.q-treffer>summary::-webkit-details-marker{display:none}
+details.q-treffer:not([open]) .q-fuss a,.quelle .q-fuss:not(.auf) a{display:none}
+.quelle .q-fuss{cursor:pointer}
+/* ---- v27: Bedienung wie in einer Chat-App: drei Striche oben links, Schreibfeld unten, Projekte in der Seitenleiste ---- */
+.w-menue{width:46px;padding:0;justify-content:center}.w-menue svg{margin:0}
+.start-feld.pille{position:fixed;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);width:calc(100% - 24px);max-width:760px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0;display:flex;align-items:flex-end;padding:7px 8px;border-radius:30px;z-index:6}
+.start-feld.pille textarea{flex:1;min-width:0;width:auto;min-height:44px;height:44px;padding:10px 4px;font-size:17px}
+.start-feld.pille .feld-rund{margin:0}.start-feld.pille .start-senden{width:44px;padding:0;border-radius:50%}.start-feld.pille .start-senden svg{margin:0}
+body.auf-start main{padding-bottom:110px}.start-bsp{text-align:center;margin-top:10px}
+.m-titel-klein{font-size:.85rem;opacity:.6;margin:14px 6px 4px}.m-leer{margin:4px 6px}
+#menue{display:flex;flex-direction:column}#menue>*{flex:none}.wachse-hoch{flex:1 1 auto!important;min-height:16px}
+.m-fuss{display:flex;align-items:center;padding:10px 2px 0;position:sticky;bottom:0;background:var(--blatt)}
+.m-chat{display:flex;align-items:center;height:48px;min-height:48px;border-radius:24px;padding:0 20px 0 16px;background:var(--marker);color:var(--auf-marker,#111);font-weight:700}.m-chat svg{margin-right:8px}
+/* v34: einmal auf das Studium einstellen */
+.start-einstellen{margin:14px 0 6px;text-align:left}.start-einstellen p{margin:6px 0 10px}.start-einstellen-knoepfe{gap:10px;flex-wrap:wrap;align-items:center}.start-einstellen-knoepfe .haupt{flex:1 1 auto}
+
+/* Fragezeichen und Liste aller Funktionen */
+.w-hilfe span{font:800 21px/1 var(--display)}
+body.auf-start #leiste-oben .w-menue{margin-right:46px}
+.tools-titel{margin:22px 4px 8px}
+.tools-liste{display:grid;gap:8px}
+.tool{display:block;width:100%;height:auto;min-height:56px;padding:13px 16px;text-align:left;white-space:normal;background:var(--blatt);border:1px solid var(--linie);border-radius:18px;color:var(--tinte);font-weight:400;line-height:1.4}
+.tool strong{font-size:17px;margin-bottom:3px}
+.hilfe-text{margin:8px 6px;line-height:1.5}
+@media (min-width:760px){.tools-liste{grid-template-columns:1fr 1fr}}
+@media (max-width:350px){body.auf-start #leiste-oben .w-menue{margin-right:0}}
+
+/* Rückmeldung: Bild zum Einkreisen */
+.up-bild{display:block;width:100%;max-width:420px;height:auto;border-radius:14px;border:1px solid var(--linie);touch-action:none;margin:8px auto;cursor:crosshair}
+.up-reihe{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.up-klein{flex:none;padding:0;height:auto;min-height:0;border-radius:10px;overflow:hidden;border:2px solid var(--linie);background:none}
+.up-klein canvas{display:block;width:96px;height:auto}
+
+.ab-typ{display:block;margin:10px 0 4px;font-size:.92rem}
+#ab-typ{width:100%;min-height:48px;font-size:16px;margin-bottom:10px}
+/* Symbole wie in einer Auswahlliste: links das Zeichen, daneben der Name und ein leiser Satz, rechts der Haken bei der gewählten Zeile */
+.tool{display:flex;align-items:flex-start}.tool>svg{flex:none;margin:2px 14px 0 0;color:var(--leise)}
+.start-wahl{display:flex;align-items:center}.start-wahl>svg{flex:none;margin-right:14px;color:var(--leise)}.start-wahl.haupt>svg{color:inherit}
+.blatt-knopf.mit-bild{display:flex;align-items:center;text-align:left;height:auto;padding:10px 16px}.blatt-knopf.mit-bild>svg{flex:none;margin-right:14px;opacity:.75}
+.b-satz{font-weight:400;font-size:14px;opacity:.75}
+.ab-tiefe{display:grid;gap:4px;margin:4px 0 10px}
+.ab-tiefe button{display:flex;align-items:center;width:100%;min-height:56px;height:auto;padding:8px 12px;border-radius:14px;background:transparent;text-align:left;border:1px solid transparent;font-weight:400;line-height:1.3;white-space:normal}
+.ab-tiefe button>svg{flex:none;margin-right:14px;color:var(--leise)}
+.ab-tiefe .t-name{font-weight:700;font-size:17px}.ab-tiefe .t-satz{font-size:14px;color:var(--leise)}
+.ab-tiefe .t-haken{flex:none;margin-left:10px;line-height:0;visibility:hidden}
+.ab-tiefe button[aria-pressed="true"]{background:var(--hoch);border-color:var(--linie)}.ab-tiefe button[aria-pressed="true"]>svg{color:var(--tinte)}
+.ab-tiefe button[aria-pressed="true"] .t-haken{visibility:visible;color:var(--marker)}
+p.ab-typ{font-weight:400}
+/* Startseite: Beim Rollen verschwindet der Inhalt weich hinter den Knöpfen oben, statt sich mit ihnen zu überlagern */
+body.auf-start #leiste-oben{background:linear-gradient(var(--grund) 62%,rgba(0,0,0,0))}

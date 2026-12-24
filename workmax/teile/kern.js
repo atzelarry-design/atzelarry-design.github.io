@@ -1,5 +1,5 @@
 
-/* WORK-MAX – eingebauter Kern. Er antwortet IMMER: ohne Internet, ohne fremde KI, ohne Konto.
+/* TARAMAX – eingebauter Kern. Er antwortet IMMER: ohne Internet, ohne fremde KI, ohne Konto.
    Kein Sprachmodell, sondern Wissen und feste Regeln: Er erkennt das Anliegen, schlaegt im eingebauten Grundwissen und Glossar nach,
    rechnet mit den eigenen Werkzeugen (Zeitplan, Gliederung, Textpruefung), prueft Fragestellungen, fuehrt Frage fuer Frage durchs Projekt
    und sagt offen, was er nicht weiss. Gleiche Frage, gleiche Antwort – nichts wird erfunden.
@@ -8,7 +8,7 @@ var HWN = (function () {
   "use strict";
   var D = { HW: typeof HW !== "undefined" ? HW : null, HWW: typeof HWW !== "undefined" ? HWW : null, HWT: typeof HWT !== "undefined" ? HWT : null };
   function nutze(d) { for (var k in d) { D[k] = d[k]; } cache = null; }
-  var NAME = "WORK-MAX";
+  var NAME = "TARAMAX";
 
   // ------------------------------------------------------------------ Hilfen
   function norm(s) { return String(s || "").toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/é/g, "e").replace(/[^a-z0-9]+/g, " ").replace(/^\s+|\s+$/g, ""); }
@@ -322,7 +322,7 @@ var HWN = (function () {
       "Das kann ich allein:\n• Begriffe und Regeln des Studiums erklären („Was ist ein Exposé?“)\n• einen Zeitplan rechnen („Abgabe am 15.02.“)\n• eine Gliederung mit Wortzahlen vorschlagen („Gliederung Hausarbeit 15 Seiten“)\n" +
       "• deinen Text nach festen Regeln prüfen (Text einfügen)\n• deine Fragestellung prüfen\n• dich Frage für Frage durch dein Projekt führen („Wie fange ich an?“)\n• zeigen, wie du ein Buch, einen Aufsatz oder eine Internetquelle in deiner Zitierweise angibst\n" +
       (ctx.datenbank ? "• mit Internet: Quellen per DOI oder ISBN prüfen und Literatur in der Datenbank suchen\n" : "") +
-      "\nMeine Steuerzentrale entscheidet bei jeder Frage, ob ich selbst antworte oder eine KI, Quellen oder mehrere KIs dazuhole – und lernt aus deinen 👍 und 👎.\n" +
+      "\nMeine Steuerzentrale entscheidet bei jeder Frage, ob ich selbst antworte oder eine KI, Quellen oder mehrere KIs dazuhole – und lernt aus deinen Daumen hoch und runter.\n" +
       "\nDas kann ich nicht allein: frei formulieren, ganze Texte schreiben, über Inhalte deines Fachs urteilen. " + grenzeText(),
       { knoepfe: [{ titel: "KI-Verbindungen", tun: "ki" }, { titel: "Großer Rat", tun: "rat", wert: "" }] });
   }
@@ -616,7 +616,7 @@ var HWN = (function () {
       return projektSchritt(ctx, "", []);
     }
     // 9 Wer bist du, was kannst du
-    if (/\b(wer bist du|was bist du|was kannst du|was kann ich dich fragen|was kann ich hier|bist du (eine )?ki|wie funktionierst du|wie arbeitest du|was machst du)\b/.test(n) || /^(hilfe|help|anleitung)$/.test(n)) { return selbstAntwort(ctx); }
+    if (/\b(wer bist du|was bist du|was kann?st du|was kanst du|was kann ich dich fragen|was kann ich hier|bist du (eine )?ki|wie funktionierst du|wie arbeitest du|was machst du)\b/.test(n) || /^(hilfe|help|anleitung)$/.test(n)) { return selbstAntwort(ctx); }
     // 10 Gruss und Dank
     if (anz <= 4 && /^(hallo|hi|hey|moin|servus|guten (morgen|tag|abend)|gruss dich|na)\b/.test(n)) {
       var vor = ctx.z && ctx.z.profil && !ctx.beispiel ? trim(ctx.z.profil.name).split(" ").slice(0, /^(prof\.?|dr\.?|herr|frau)$/i.test(trim(ctx.z.profil.name).split(" ")[0]) ? (/^(dr\.?)$/i.test(trim(ctx.z.profil.name).split(" ")[1] || "") ? 3 : 2) : 1).join(" ") : "";
@@ -627,7 +627,7 @@ var HWN = (function () {
     var mZ = (/\b(zitier\w*|beleg\w*|angeb\w*|angabe|literaturangabe|quellenangabe|literaturverzeichnis)\b/.test(n) || /\b(gebe|geben|gibt)\b.*\ban\b/.test(n)) && /\b(wie|muster|beispiel|aussehen|aussieht|format)\b/.test(n) ? zitierArt(n) : "";
     if (mZ && D.HW) { return zitierMuster(mZ, ctx); }
     // 11 Ausserhalb des Zwecks
-    if (hatAnfang(n, ["gedicht", "songtext", "liedtext", "rap", "instagram", "tiktok", "werbetext", "witz", "rezept", "liebesbrief", "caption", "horoskop"])) {
+    if (!/\b(\w*arbeit|\w*paper|essay|referat|seminar\w*|thesis|thema|studie\w*|analys\w*|forsch\w*|politi\w*|wirkung|einfluss|vortrag|uni|studium)\b/.test(n) && hatAnfang(n, ["gedicht", "songtext", "liedtext", "rap", "instagram", "tiktok", "werbetext", "witz", "rezept", "liebesbrief", "caption", "horoskop"])) {
       return antwort("zweck", "Dafür bin ich nicht gedacht: Ich helfe bei Studium, Forschung und wissenschaftlichem Arbeiten.");
     }
     // 12 Nachfrage zum selben Eintrag

@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 44, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 45, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -78,6 +78,22 @@
   }
   /* Eigene, einfache Strichzeichnungen (24er-Raster). */
   var ZEICHEN = {
+    /* Ein Symbol für jede Sache, überall dasselbe (welches wozu gehört: hilfe.js). Alle selbst gezeichnet, Strich auf 24er Raster. */
+    blitz: ["M13.5 3 5.5 13.5H11L10 21l8.5-11H13z"], lupe: ["M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z", "m15.3 15.3 5.2 5.2"],
+    tiefe: ["M12 3.5 3.5 8l8.5 4.5L20.5 8z", "m3.5 12 8.5 4.5 8.5-4.5", "m3.5 16 8.5 4.5 8.5-4.5"],
+    blatt: ["M6 3h8.5L19 7.5V21H6z", "M14.5 3v4.5H19", "M9 12.5h6", "M9 16.5h6"],
+    neu: ["M19.5 12a7.5 7.5 0 0 1-12.9 5.2", "M4.5 12a7.5 7.5 0 0 1 12.9-5.2", "M17.6 3.4V7H14", "M6.4 20.6V17H10"],
+    welt: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M3 12h18", "M12 3c2.6 2.4 4 5.5 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.5-4-9s1.4-6.6 4-9z"],
+    hut: ["M2.5 9 12 4.5 21.5 9 12 13.5z", "M6.5 11.2v4.6c1.5 1.7 3.4 2.5 5.5 2.5s4-.8 5.5-2.5v-4.6", "M21.5 9v5.5"],
+    bau: ["M3.5 9.5 12 4l8.5 5.5z", "M6 9.5V17", "M10 9.5V17", "M14 9.5V17", "M18 9.5V17", "M5 17h14", "M3.5 20h17"],
+    kalender: ["M4.5 6h15v14h-15z", "M4.5 10.5h15", "M8.5 3.5V8", "M15.5 3.5V8"], hochladen: ["M12 15.5v-11", "m7.5 9 4.5-4.5L16.5 9", "M4.5 19.5h15"],
+    kompass: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "m15.5 8.5-2 5-5 2 2-5z"],
+    schere: ["M6.5 9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "M6.5 19.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "M8.6 8.4 20 18", "M8.6 15.6 20 6"],
+    kurz: ["M5 7h14", "M5 12h9", "M5 17h5"], wechsel: ["M4.5 8.5h13", "m14 5 3.5 3.5L14 12", "M19.5 15.5h-13", "m10 12-3.5 3.5L10 19"],
+    knopf: ["M7.5 8.5h9a3.5 3.5 0 0 1 0 7h-9a3.5 3.5 0 0 1 0-7z", "M10 12h4"], kasten: ["M5 5h14v14H5z", "M12 8.5v7", "M8.5 12h7"],
+    merk: ["M7 3.5h10v17l-5-4-5 4z"], ablage: ["M4 13.5 6.5 5h11L20 13.5V19H4z", "M4 13.5h4.5l1 2.5h5l1-2.5H20"],
+    buch: ["M6.5 3.5h12v17h-12a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z", "M4.5 18.5a2 2 0 0 1 2-2h12", "M9 8h6"],
+    pruef: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "m8 12.3 2.8 2.8L16.2 9.5"],
     einstellungen: ["M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z", "M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.5-1.9-3.3-2.3.9a7.5 7.5 0 0 0-2.6-1.5L14.1 2.7h-4.2l-.4 2.4a7.5 7.5 0 0 0-2.6 1.5l-2.3-.9-1.9 3.3 1.9 1.5a7.6 7.6 0 0 0 0 3l-1.9 1.5 1.9 3.3 2.3-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.4h4.2l.4-2.4a7.5 7.5 0 0 0 2.6-1.5l2.3.9 1.9-3.3z"],
     karten: ["M4 8.5h12V20H4z", "M8 8.5V4.5h12V16h-4", "M7 12.5h6", "M7 16h4"],
     start: ["M3 11.5 12 4l9 7.5", "M5.5 10v10h13V10", "M10 20v-5.5h4V20"],
@@ -637,7 +653,8 @@
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); if (knoepfe[0]) { knoepfe[0].tun(inp.value); schliesseBlatt(); } } });
       inhalt.push(inp);
     }
-    knoepfe.forEach(function (k) { inhalt.push(el("button", { type: "button", "class": "blatt-knopf" + (k.rot ? " rot" : "") + (k.haupt ? " haupt" : "") + (k.klasse ? " " + k.klasse : ""), text: k.titel, klick: function () { var v = inp ? inp.value : ""; schliesseBlatt(); k.tun(v); } })); });
+    knoepfe.forEach(function (k) { var los = function () { var v = inp ? inp.value : ""; schliesseBlatt(); k.tun(v); }, kl = "blatt-knopf" + (k.rot ? " rot" : "") + (k.haupt ? " haupt" : "") + (k.klasse ? " " + k.klasse : "");
+      inhalt.push(k.b ? el("button", { type: "button", "class": kl + " mit-bild", klick: los }, [zeichen(k.b, 24), el("span", { "class": "wachse" }, [el("span", { "class": "block", text: k.titel }), k.satz ? el("span", { "class": "block b-satz", text: k.satz }) : null])]) : el("button", { type: "button", "class": kl, text: k.titel, klick: los })); });
     inhalt.push(el("button", { type: "button", "class": "blatt-knopf leise-knopf", text: "Abbrechen", klick: schliesseBlatt }));
     var b = el("div", { "class": "blatt" }, inhalt);
     huelle.appendChild(b);
@@ -834,7 +851,7 @@
     var out = [el("p", { "class": "leise", text: "Tipp auf das, was du brauchst." })];
     HWHILFE.TOOLS.forEach(function (g) {
       out.push(el("h3", { "class": "tools-titel", text: g[0] }));
-      out.push(el("div", { "class": "tools-liste" }, g[1].map(function (x) { return el("button", { type: "button", "class": "tool", klick: function () { toolLos(x); } }, [el("strong", { "class": "block", text: x[0] }), el("span", { "class": "leise klein-text block", text: x[1] })]); })));
+      out.push(el("div", { "class": "tools-liste" }, g[1].map(function (x) { return el("button", { type: "button", "class": "tool", klick: function () { toolLos(x); } }, [zeichen(HWHILFE.bild(x[0]), 24), el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: x[0] }), el("span", { "class": "leise klein-text block", text: x[1] })])]); })));
     });
     return out;
   }
@@ -891,7 +908,7 @@
     function lesen() {
       if (!UP.bild) { return Promise.resolve(); } UP.laeuft = r ? "Ich lese, was du eingekreist hast …" : "Ich lese dein Bild …"; zeichne(true);
       var c2 = document.createElement("canvas"), q = r || { x: 0, y: 0, w: UP.bild.width, h: UP.bild.height }, f = Math.max(1, Math.min(2.5, 900 / q.w)); c2.width = Math.round(q.w * f); c2.height = Math.round(q.h * f); c2.getContext("2d").drawImage(UP.bild, q.x, q.y, q.w, q.h, 0, 0, c2.width, c2.height);
-      return Promise.race([FBDateien.bildText(c2), new Promise(function (ok) { setTimeout(function () { ok(null); }, 45000); })]).then(function (o) { markiert = o && o.text ? o.text.replace(/\s+/g, " ").slice(0, r ? 500 : 300) : ""; }, function () {});
+      return Promise.race([FBDateien.bildText(c2), new Promise(function (ok) { setTimeout(function () { ok(null); }, 45000); })]).then(function (o) { markiert = o && o.text ? HWMELD.glatt(o.text).slice(0, r ? 500 : 300) : ""; }, function () {});
     }
     lesen().then(function () {
       if (!LR.kiDa() || navigator.onLine === false) { return null; } UP.laeuft = "Ich überlege, was du meinst …"; zeichne(true);
@@ -948,9 +965,9 @@
   }
   function zeigeHilfe() {
     var s = !Z ? "anmeldung" : F.offen ? "chat" : seite(), h = HWHILFE.zu(s), kn = [];
-    if (Z && s !== "tools") { kn.push({ titel: "Alle Funktionen erklärt", haupt: true, tun: function () { WG.geh("tools"); } }); }
-    if (Z && s !== "chat") { kn.push({ titel: "TARAMAX fragen", tun: function () { oeffneChat(); } }); }
-    if (Z && s !== "update") { kn.push({ titel: "Etwas stört oder fehlt? Melden", tun: function () { UP.von = h[0]; F.offen = false; WG.geh("update"); } }); }
+    if (Z && s !== "tools") { kn.push({ titel: "Alle Funktionen erklärt", b: "liste", haupt: true, tun: function () { WG.geh("tools"); } }); }
+    if (Z && s !== "chat") { kn.push({ titel: "TARAMAX fragen", b: "fragen", tun: function () { oeffneChat(); } }); }
+    if (Z && s !== "update") { kn.push({ titel: "Etwas stört oder fehlt? Melden", b: "neu", tun: function () { UP.von = h[0]; F.offen = false; WG.geh("update"); } }); }
     blatt("Hilfe: " + h[0], kn);
     var b = document.querySelector("#blatt .blatt"), t = b.querySelector(".blatt-titel"), vor = t.nextSibling, zu = b.querySelector(".leise-knopf");
     h.slice(1).forEach(function (x) { b.insertBefore(el("p", { "class": "hilfe-text", text: x }), vor); }); if (zu) { zu.textContent = "Schließen"; }
@@ -968,7 +985,7 @@
     var ek = einstellKarte(); if (ek) { out.push(ek); }
     if (!L.arbeiten.length) { out.push(el("p", { "class": "leise start-bsp", text: "Zum Beispiel: " + fachBeispiel() })); }
     out.push(el("div", { "class": "start-drei", id: "s-drei" }, HWSTU.start(L).map(function (k) {
-      return el("button", { type: "button", "class": "start-wahl" + (k.haupt ? " haupt" : ""), id: "s-" + k.id, klick: function () { startTipp(k); } }, [el("strong", { "class": "block", text: k.titel }), k.satz ? el("span", { "class": "block klein-text", text: k.satz }) : null]); })));
+      return el("button", { type: "button", "class": "start-wahl" + (k.haupt ? " haupt" : ""), id: "s-" + k.id, klick: function () { startTipp(k); } }, [zeichen(k.b || HWHILFE.bild(k.titel), 24), el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: k.titel }), k.satz ? el("span", { "class": "block klein-text", text: k.satz }) : null])]); })));
     out.push(pille);
     if (SPEICHER === OHNE_SPEICHER) { out.push(el("p", { "class": "klein-text start-warn" }, [el("a", { href: "#mitnehmen", id: "speicher", text: "Achtung: Hier wird nichts gespeichert. Tippe hier für eine Sicherung." })])); }
     out.push(el("p", { "class": "leise klein-text start-fuss" }, [      el("a", { href: "#start", id: "s-datenschutz", text: "Datenschutz", klick: function (e) { if (e && e.preventDefault) { e.preventDefault(); } oeffneChat("Datenschutz"); } })]));
@@ -1947,8 +1964,8 @@
   }
   function faehigkeiten() {
     var ta = document.getElementById("f-frage") || document.getElementById("s-eingabe"), t = trim(ta ? ta.value : F.entwurf || ""), wahl = waehler("stoff"), vom = waehler("blatt");
-    blatt("Was soll ich machen?", [{ titel: "Blatt vom Prof hochladen", haupt: true, tun: function () { vom.click(); } }, { titel: "Stoff zum Lernen hochladen", tun: function () { wahl.click(); } }, { titel: "Neues Projekt anfangen", tun: function () { oeffneChat("Ich möchte einen Text schreiben"); } }]
-      .concat(AB.ARTEN.map(function (x) { return { titel: x[1], tun: function () { F.offen = true; zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }), [{ titel: "Mich abfragen", tun: function () { oeffneChat("Frag mich ab"); } }, { titel: "Alle Tools mit Erklärung", tun: function () { F.offen = false; WG.geh("tools"); } }]));
+    blatt("Was soll ich machen?", [{ titel: "Blatt vom Prof hochladen", b: "blatt", haupt: true, tun: function () { vom.click(); } }, { titel: "Stoff zum Lernen hochladen", b: "hochladen", tun: function () { wahl.click(); } }, { titel: "Neues Projekt anfangen", b: "plus", tun: function () { oeffneChat("Ich möchte einen Text schreiben"); } }]
+      .concat(AB.ARTEN.map(function (x) { return { titel: x[1], b: x[2] || "funke", tun: function () { F.offen = true; zeigeAblauf(x[0], t, "So gehe ich vor:"); } }; }), [{ titel: "Mich abfragen", b: "fragen", tun: function () { oeffneChat("Frag mich ab"); } }, { titel: "Alle Tools mit Erklärung", b: "liste", tun: function () { F.offen = false; WG.geh("tools"); } }]));
   }
   /* Ein „Soll ich …?“ wurde beantwortet, getippt oder geschrieben */
   function tatUrteil(t, ja) {

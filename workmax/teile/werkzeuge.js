@@ -1,5 +1,5 @@
 
-/* WORK-MAX – Werkzeuge, die das Programm ganz allein erledigt: ohne KI, ohne Internet, immer mit demselben Ergebnis.
+/* TARAMAX – Werkzeuge, die das Programm ganz allein erledigt: ohne KI, ohne Internet, immer mit demselben Ergebnis.
    Zeitplan (rueckwaerts vom Abgabetag), Gliederung mit Wortbudget, Textpruefung nach festen Regeln. */
 var HWT = (function () {
   "use strict";

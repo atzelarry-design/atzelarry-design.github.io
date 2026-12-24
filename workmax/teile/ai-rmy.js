@@ -753,7 +753,7 @@
       (t.match(/\b10\.\d{4,9}\/[^\s"<>)\]]+/g) || []).forEach((d) => add('doi', d.replace(/[.,;:]+$/, '')));
       (t.match(/https?:\/\/[^\s"<>)\]]+/g) || []).forEach((u) => { u = u.replace(/[.,;:]+$/, ''); if (!/doi\.org\/10\./i.test(u)) add('link', u); });
       (t.match(/arxiv[:\s./a-z]*?(\d{4}\.\d{4,5})/gi) || []).forEach((a) => add('arxiv', a.match(/\d{4}\.\d{4,5}/)[0]));
-      // Autor-Jahr-Angaben wie "(Müller & Schmidt, 2019)" oder "Becker et al. (2021)": gerade die werden oft erfunden (Hinweis aus WORK-MAX, dort vermutet)
+      // Autor-Jahr-Angaben wie "(Müller & Schmidt, 2019)" oder "Becker et al. (2021)": gerade die werden oft erfunden (Hinweis aus TARAMAX, dort vermutet)
       const NOAUTHOR = /^(Stand|Seit|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Version|Abb|Tab|Kapitel|Jahr|Abruf|Ausgabe|Auflage|Band|Heft|Seite|Vgl|Siehe|Quelle|Anfang|Ende|Mitte|Herbst|Winter|Sommer|Frühjahr|Frühling)$/;
       const AJ = /\(?\b([A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?)(?:\s+(?:&|und|u\.)\s+([A-ZÄÖÜ][a-zäöüß]+)|\s+et\s+al\.)?,?\s+\(?((?:19|20)\d{2})[a-z]?\b/g;
       let mm;
@@ -1553,7 +1553,7 @@
   const TASKS = TESTSET.AUFGABEN.map((a) => ({ id: a.id, cat: KAT[a.kat], half: a.teil, q: a.frage, hint: false, score: a.pruefe, check: (t) => a.pruefe(t) >= 0.999 }));
   const CATS = ['Wissen', 'Logik', 'Schreiben', 'Ideen', 'Quellen'];
   // ---------------------------------------------------------------- Zusatz-Testsätze (laufen getrennt vom 40-Aufgaben-Test, mit bench.runSet)
-  // Testsatz "wissenschaft": 40 Aufgaben fürs wissenschaftliche Arbeiten aus dem Projekt WORK-MAX (Rückbericht 11.12.2026).
+  // Testsatz "wissenschaft": 40 Aufgaben fürs wissenschaftliche Arbeiten aus dem Projekt TARAMAX (Rückbericht 11.12.2026).
   // Jede Lösung prüft ein Programm. Alle Namen, Titel und Verlage sind ausgedachte Übungsangaben. Mit echten Modellen nicht geeicht.
   const WISS = (function () {
     function norm(s) { return String(s || '').replace(/\[\[CHECK\]\][\s\S]*$/i, '').replace(/[„“”»«"]/g, '').replace(/[–—]/g, '–').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }

@@ -1,5 +1,5 @@
 
-/* WORK-MAX – Quellen aus offenen Datenbanken (ohne Konto, ohne Schluessel).
+/* TARAMAX – Quellen aus offenen Datenbanken (ohne Konto, ohne Schluessel).
    Crossref (Aufsaetze, Buchkapitel, Buecher mit DOI), doi.org (alle DOI-Vergabestellen),
    Open Library und Google Books (Buecher per ISBN), Wikipedia (nur als Einstieg, nicht zitierfaehig).
    Einfaches JavaScript; alle Netzzugriffe laufen ueber HWQ.api.fetch (fuer Tests austauschbar). */
@@ -14,7 +14,7 @@ var HWQ = (function () {
     var d = new Date(); function z(n) { return (n < 10 ? "0" : "") + n; }
     return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
   }
-  function holen(url, opts) {
+  function einmal(url, opts) {
     var f = api.fetch || (typeof fetch !== "undefined" ? fetch : null);
     if (!f) { return Promise.reject(fehler("kein_netz", "Dieser Browser kann keine Internetabfragen senden.")); }
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -24,13 +24,40 @@ var HWQ = (function () {
     return f(url, init).then(function (r) {
       clearTimeout(timer);
       if (r.status === 404) { throw fehler("nicht_gefunden", "nicht gefunden"); }
-      if (r.status === 429) { throw fehler("limit", "Der Dienst bremst gerade (zu viele Anfragen). Versuch es in einer Minute noch einmal."); }
+      if (r.status === 429) {
+        var w = parseInt(r.headers && r.headers.get && r.headers.get("retry-after"), 10) || 0;
+        return (r.text ? r.text().then(null, function () { return ""; }) : Promise.resolve("")).then(function (t) {
+          /* OpenAlex gibt jedem Anschluss ohne Konto nur ein kleines Tagesguthaben (seit Februar 2026). Ist es leer, hilft Warten nicht. */
+          if (/daily_budget|daily budget|daily limit/i.test(String(t))) { throw fehler("tageslimit", "Diese Datenbank hat für heute genug Anfragen von deinem Anschluss bekommen. Morgen geht es wieder."); }
+          var e = fehler("limit", "Der Dienst bremst gerade (zu viele Anfragen). Versuch es in einer Minute noch einmal."); e.warte = w; throw e;
+        });
+      }
       if (!r.ok) { throw fehler("http", "Der Dienst antwortet mit Fehler " + r.status + "."); }
       return r.json();
     }, function () {
       clearTimeout(timer);
       throw fehler("netz", "Keine Verbindung zur Datenbank. Bist du online?");
     });
+  }
+  /* Mehrere Leute im selben WLAN zählen bei den Datenbanken als ein Anschluss. Crossref erlaubt ohne Anmeldung eine Suche pro Sekunde
+     und nur eine zur selben Zeit (seit Juli 2026). Darum stehen Suchen dort an, und wer gebremst wird, wartet kurz und fragt noch einmal. */
+  var reihe = Promise.resolve(), zuletzt = 0;
+  function anstehen(tun) {
+    var lauf = reihe.then(function () { var rest = 1100 - (Date.now() - zuletzt); return rest > 0 ? new Promise(function (ok) { setTimeout(ok, rest); }) : null; }).then(function () { zuletzt = Date.now(); return tun(); });
+    reihe = lauf.then(function () {}, function () {}); return lauf;
+  }
+  function holen(url, opts) {
+    var echt = !api.fetch, cr = echt && url.indexOf(api.crossref + "/works?") === 0, n = 0;
+    function los() { return cr ? anstehen(function () { return einmal(url, opts); }) : einmal(url, opts); }
+    return (function versuch() {
+      var t0 = Date.now();
+      return los().then(null, function (e) {
+        /* Bremst Crossref, fehlt der Antwort die Erlaubnis für Browser. Dann sieht es aus wie „kein Netz“, kommt aber sofort. Auch das ist ein Bremsen. */
+        var gebremst = e.code === "limit" || cr && e.code === "netz" && Date.now() - t0 < 4000 && !(typeof navigator !== "undefined" && navigator.onLine === false);
+        if (!gebremst || !echt || n >= 2) { throw e; } n++;
+        return new Promise(function (ok) { setTimeout(ok, Math.max(1200, Math.min(6000, (e.warte || 0) * 1000 || 1500 * n))); }).then(versuch);
+      });
+    })();
   }
 
   // ------------------------------------------------------------------ Hilfen
@@ -283,16 +310,54 @@ var HWQ = (function () {
     return out.slice(0, 8).join(" ");
   }
   /* Fuehrt mehrere Suchen aus, entfernt Doppelte und ordnet: Relevanz, mit Kurzfassung zuerst. */
-  function recherche(suchen, n) {
-    var alle = [], gesehen = {}, i = 0, fehlerText = "";
+  /* Zweite Datenbank: OpenAlex (frei). Findet auch, was Crossref nicht hat, und kennt frei lesbare Fassungen. Faellt sie aus, bleibt Crossref. */
+  function ausOpenAlex(it) {
+    var b = it.biblio || {}, o = ((it.primary_location || {}).source || {}), doi = String(it.doi || "").replace(/^https?:\/\/doi\.org\//i, "").toLowerCase(), wort = [], k, i, inv = it.abstract_inverted_index || {}, frei = (it.open_access || {}).oa_url || "";
+    for (k in inv) { for (i = 0; i < inv[k].length; i++) { wort[inv[k][i]] = k; } }
+    var typ = it.type === "book" ? "buch" : it.type === "book-chapter" ? "kapitel" : "zeitschrift", t = sauber(it.title), u = "", d = t.indexOf(": "); if (d > 0) { u = t.slice(d + 2); t = t.slice(0, d); }
+    var q = { typ: typ, typRoh: it.type || "", autoren: (it.authorships || []).slice(0, 12).map(function (a) { return nameDrehen(sauber((a.author || {}).display_name)); }).filter(Boolean), institution: "", jahr: it.publication_year || "", titel: t, untertitel: u, zeitschrift: typ === "zeitschrift" ? sauber(o.display_name) : "", sammelband: typ === "kapitel" ? sauber(o.display_name) : "", herausgeber: [], jahrgang: sauber(b.volume), heft: sauber(b.issue), seiten: b.first_page ? b.first_page + (b.last_page && b.last_page !== b.first_page ? "-" + b.last_page : "") : "", doi: doi, verlag: "", ort: "", isbn: "", url: it.doi || it.id || "", zitiert: it.cited_by_count || 0, kurzfassung: sauber(wort.join(" ")).slice(0, 4000), score: 0, zugang: it.open_access && it.open_access.is_oa !== undefined ? (it.open_access.is_oa ? "frei" : "kosten") : "", frei: /^https:/.test(frei) ? frei : it.open_access && it.open_access.is_oa && doi ? "https://doi.org/" + doi : "", hinweise: [], geprueft: { dienst: "OpenAlex", datum: heute() } };
+    if (!doi) { q.hinweise.push("Ohne DOI – Angaben im Original nachsehen."); } if (typ !== "zeitschrift") { q.hinweise.push("Verlag und Ort fehlen im Datensatz – im Buch nachsehen."); } return q;
+  }
+  var OA_FELD = "&select=id,doi,title,type,cited_by_count,publication_year,authorships,biblio,primary_location,open_access,abstract_inverted_index";
+  /* Kostet das Geld? OpenAlex weiss zu fast jeder DOI, ob es eine kostenlose Fassung gibt. Ergaenzt auch fehlende Kurzfassungen. */
+  function zugangPruefen(l) {
+    l = l.filter(function (q) { return q.doi && !/[|,]/.test(q.doi); }).slice(0, 40); if (!l.length) { return Promise.resolve(l); }
+    return holen("https://api.openalex.org/works?per-page=50" + OA_FELD + "&filter=doi:" + encodeURIComponent(l.map(function (q) { return q.doi; }).join("|"))).then(function (j) {
+      var da = {}; (j.results || []).map(ausOpenAlex).forEach(function (x) { if (x.doi) { da[x.doi] = x; } });
+      l.forEach(function (q) { var x = da[String(q.doi).toLowerCase()]; if (!x) { return; } q.zugang = x.zugang; if (x.frei) { q.frei = x.frei; } if (!q.kurzfassung) { q.kurzfassung = x.kurzfassung; } }); return l;
+    });
+  }
+  function openAlex(suche, n, nurFrei) { return holen("https://api.openalex.org/works?per-page=" + (n || 6) + OA_FELD + (nurFrei ? "&filter=is_oa:true" : "") + "&search=" + encodeURIComponent(String(suche).slice(0, 200))).then(function (j) { return (j.results || []).map(ausOpenAlex); }); }
+  /* o.frei = nur, was man kostenlos ganz lesen kann. Ohne Angabe gilt die Einstellung der Person (api.nurFrei). */
+  function recherche(suchen, n, o) {
+    var nurFrei = o && o.frei !== undefined ? !!o.frei : !!(api.nurFrei && api.nurFrei());
+    var alle = [], gesehen = {}, i = 0, fehlerText = "", crGut = 0, oaVoll = false;
+    /* Treffer aus OpenAlex einsortieren: Bekanntes ergaenzen (freier Volltext, Kurzfassung), Neues aufnehmen */
+    function ausOpenAlex(l) {
+      l.forEach(function (q, k) { var key = q.doi || norm(q.titel), da = null; if (!q.titel) { return; } if (gesehen[key]) { alle.forEach(function (x) { if ((x.doi || norm(x.titel)) === key) { da = x; } }); if (da && q.frei) { da.frei = q.frei; } if (da && q.zugang) { da.zugang = q.zugang; } if (da && !da.kurzfassung) { da.kurzfassung = q.kurzfassung; } if (da) { da.rang += 0.3; } return; } gesehen[key] = true; q.rang = 0.75 - k * 0.06 + (q.kurzfassung ? 0.2 : 0) + (q.autoren.length ? 0 : -0.4); alle.push(q); });
+    }
     return new Promise(function (fertig, abbruch) {
+      function ende() {
+        if (!alle.length && fehlerText) { abbruch(fehler("netz", fehlerText)); return; }
+        var ohne = alle.filter(function (q) { return q.doi && !q.zugang; });
+        (ohne.length && !oaVoll ? zugangPruefen(ohne).then(null, function (e) { if (e.code === "tageslimit") { oaVoll = true; } if (!fehlerText) { fehlerText = e.message; } }) : Promise.resolve()).then(function () {
+          if (nurFrei) { var vorher = alle.length; alle = alle.filter(function (q) { return q.zugang === "frei"; }); if (!alle.length && vorher && (fehlerText || oaVoll)) { abbruch(oaVoll ? fehler("tageslimit", "Was kostenlos lesbar ist, kann ich heute nicht mehr prüfen: Die Datenbank dafür hat für deinen Anschluss ihr Tageslimit erreicht. Tippe auf „Alle Quellen“ oder versuch es morgen.") : fehler("netz", "Ob etwas kostenlos ist, kann ich gerade nicht prüfen. Versuch es gleich noch einmal.")); return; } }
+          var titel = {}; alle.sort(function (a, b) { return b.rang - a.rang; }); fertig(alle.filter(function (q) { var k = norm(q.titel) + "|" + nachname(q.autoren[0]); if (titel[k]) { return false; } titel[k] = 1; return true; }).slice(0, n || 8));          // dieselbe Arbeit in zwei Auflagen nur einmal
+        });
+      }
       function weiter() {
         if (i >= suchen.length) {
-          if (!alle.length && fehlerText) { abbruch(fehler("netz", fehlerText)); return; }
-          alle.sort(function (a, b) { return b.rang - a.rang; });
-          fertig(alle.slice(0, n || 8)); return;
+          /* OpenAlex wird immer gefragt. Hat Crossref gar nicht geantwortet (23.12.2026 erlebt: Crossref langsam, OpenAlex schnell),
+             traegt OpenAlex die Suche allein, dann mit allen Suchworten. Frueher brach die ganze Suche ab. */
+          var worte = crGut && !nurFrei ? suchen.slice(0, 2) : suchen.slice(0, 3), j = 0, oaGut = 0;
+          (function naechstes() {
+            if (j >= worte.length) { ende(); return; }
+            openAlex(worte[j], nurFrei ? 12 : crGut ? 6 : 8, nurFrei).then(function (l) { oaGut++; ausOpenAlex(l); }, function (e) { if (e.code === "tageslimit") { oaVoll = true; j = worte.length; } if (!fehlerText) { fehlerText = e.message; } if (!oaGut) { j = worte.length; } }).then(function () { j++; setTimeout(naechstes, 120); });
+          })();
+          return;
         }
         crossrefThema(suchen[i], 6).then(function (liste) {
+          crGut++;
           var top = liste.length ? (liste[0].score || 1) : 1;
           for (var k = 0; k < liste.length; k++) {
             var q = liste[k], key = q.doi || norm(q.titel);
@@ -301,7 +366,8 @@ var HWQ = (function () {
             q.rang = (q.score || 0) / top + (q.kurzfassung ? 0.25 : 0) + (q.autoren.length ? 0.05 : -0.3) - k * 0.01;
             alle.push(q);
           }
-        }, function (e) { fehlerText = e.message; }).then(function () { i++; setTimeout(weiter, 120); });
+        }, function (e) { fehlerText = e.message; if (!crGut) { i = suchen.length; } })      // antwortet Crossref schon beim ersten Mal nicht, nicht bei jedem Suchwort wieder warten
+          .then(function () { i++; setTimeout(weiter, 120); });
       }
       weiter();
     });
@@ -389,7 +455,7 @@ var HWQ = (function () {
 
   return { api: api, erkenne: erkenne, doiAusText: doiAusText, isbnAusText: isbnAusText, ausCrossref: ausCrossref, crossrefAngabe: crossrefAngabe,
     crossrefThema: crossrefThema, doiSuche: doiSuche, isbnSuche: isbnSuche, wikipedia: wikipedia, vergleich: vergleich, pruefeEintrag: pruefeEintrag,
-    listeTeilen: listeTeilen, listePruefen: listePruefen, suchbegriffe: suchbegriffe, recherche: recherche, trefferBlock: trefferBlock,
+    listeTeilen: listeTeilen, listePruefen: listePruefen, suchbegriffe: suchbegriffe, recherche: recherche, zugangPruefen: zugangPruefen, trefferBlock: trefferBlock,
     belegPruefung: belegPruefung, autorJahr: autorJahr, doisAusText: doisAusText, nennungen: nennungen, kurzAutoren: kurzAutoren, sauber: sauber, norm: norm };
 })();
 if (typeof module !== "undefined") { module.exports = HWQ; }

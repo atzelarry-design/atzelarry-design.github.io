@@ -1,7 +1,7 @@
 # Zwei Apps
 
 - `rap/` – Rap-Maschine: https://atzelarry-design.github.io/rap/
-- `workmax/` – WORK-MAX: https://atzelarry-design.github.io/workmax/
+- `workmax/` – TARAMAX: https://atzelarry-design.github.io/workmax/
 
 Reine Webseiten ohne Server. Tests: `node tests/rap.tests.js`, `node tests/workmax.tests.js`.
 Nach Änderungen in der jeweiligen `sw.js` die Zahl in `NAME` erhöhen.
