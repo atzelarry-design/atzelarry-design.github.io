@@ -67,7 +67,7 @@
   };
   /* Nur die Zahlen, die zum Stil gehören (werden mit dem Abdruck gemerkt). zeilen = Zeilenzahl des Textes, falls einer da ist. */
   H.passt = function (h, f) { var soll = f ? Math.round(f.n * f.silben) : 0; return !!soll && Math.abs(h.silben - soll) / soll <= 0.25; };
-  H.kern = function (h, f) { return { bpm: h.bpm, proTakt: h.proTakt, proSek: h.proSek, pausenAnteil: h.pausenAnteil, pausenJeZeile: f && H.passt(h, f) ? rund(h.pausen.length / f.n, 2) : 0, beat: h.beat }; };
+  H.kern = function (h, f) { return { bpm: h.bpm, proTakt: h.proTakt, proSek: h.proSek, pausenAnteil: h.pausenAnteil, pausenJeZeile: h.quelle === "zeit" ? rund(h.pausen.length / h.zeilen, 2) : f && H.passt(h, f) ? rund(h.pausen.length / f.n, 2) : 0, beat: h.beat }; };
   /* In einfachen Sätzen. f = Abdruck des Textes (darf fehlen). [{ t, ids, warn }] */
   H.saetze = function (h, f) {
     var aus = []; if (h.still) { return [{ t: "Ich habe " + komma(h.dauer) + " Sekunden gehört, aber fast nichts war laut genug. Halt das Mikrofon näher an den Lautsprecher.", ids: [], warn: true }]; }
@@ -86,6 +86,27 @@
     if (k.proTakt && !k.beat) { t.push("Gerappt werden etwa " + Math.round(k.proTakt) + " Silben je Takt" + (k.proTakt >= 14 ? " (sehr dicht)." : k.proTakt < 9 ? " (ruhig, mit Luft)." : ".")); }
     if (!k.beat && k.pausenJeZeile) { t.push(k.pausenJeZeile >= 0.8 ? "Nach fast jeder Zeile ist eine Atempause: Jede Zeile muss für sich stehen können." : k.pausenJeZeile >= 0.4 ? "Etwa nach jeder zweiten Zeile ist eine Atempause: Zwei Zeilen gehören zusammen." : "Kaum Pausen: Die Zeilen laufen ineinander."); }
     return t;
+  };
+  /* Abkürzung ohne Ton: Zeitstempel aus einer Songtext-Sammlung ("[01:23.45] Zeile"). Sie sagen, wann jede Zeile anfängt.
+     Daraus: Silben pro Sekunde, Pausen nach Zeilen, schnelle Zeilen, geschätztes Tempo. zahl = Funktion, die Silben zählt. */
+  H.ausZeit = function (lrc, zahl) {
+    var roh = [], re = /^\s*\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/, L = [], i;
+    String(lrc || "").split("\n").forEach(function (l) { var m = re.exec(l); if (m) { roh.push({ t: +m[1] * 60 + +m[2], text: m[3].trim() }); } });
+    for (i = 0; i + 1 < roh.length; i++) { var n = roh[i].text ? zahl(roh[i].text) : 0, d = roh[i + 1].t - roh[i].t; if (n >= 3 && d > 0.4) { L.push({ t0: roh[i].t, d: d, n: n, text: roh[i].text }); } }
+    if (L.length < 6) { return null; }
+    var tempo = quant(L.map(function (x) { return x.n / x.d; }), 0.75), pausen = [], schnell = [], ohne = [], pz = 0, laengste = 0, silben = 0;
+    L.forEach(function (x, k) { var p = x.d - x.n / tempo; silben += x.n; if (p > 8) { /* Zwischenspiel ohne Stimme: keine Atempause */ } else if (p >= 0.7) { pausen.push({ t: rund(x.t0 + x.n / tempo, 1), l: rund(p, 1), nach: k, text: x.text }); pz += p; laengste = Math.max(laengste, p); } else { ohne.push(x.d); } if (x.n >= 8 && x.n / x.d > 1.35 * tempo) { schnell.push(k); } });
+    var takt = quant(ohne.length >= 4 ? ohne : L.map(function (x) { return x.d; }), 0.5), bpm = takt ? 240 / takt : 0; while (bpm && bpm < 70) { bpm *= 2; } while (bpm > 160) { bpm /= 2; }
+    var dauer = L[L.length - 1].t0 + L[L.length - 1].d - L[0].t0;
+    return { quelle: "zeit", zeilen: L.length, dauer: rund(dauer, 1), still: false, bpm: Math.round(bpm), sicher: 0.2, beat: false, silben: silben, proSek: rund(tempo, 1), proTakt: bpm ? rund(tempo * 240 / bpm, 1) : 0, pausen: pausen, pausenAnteil: dauer ? Math.round(100 * pz / dauer) : 0, laengste: rund(laengste, 1), phrasen: [], schnell: schnell };
+  };
+  H.zeitSaetze = function (h) {
+    var aus = [{ t: "Abkürzung: Zu diesem Song gibt es Zeitstempel. Ich weiß, wann jede Zeile anfängt, und rechne daraus. Ganz ohne Ton.", ids: [] }];
+    aus.push({ t: "Gerappt werden etwa " + komma(h.proSek) + " Silben pro Sekunde" + (h.bpm ? ". Wenn jede Zeile ein Takt ist, sind das etwa " + h.bpm + " Schläge pro Minute (geschätzt)." : "."), ids: ["silbendichte"].concat(h.bpm ? ["bpm"] : []) });
+    aus.push({ t: h.pausen.length ? "Nach " + h.pausen.length + " von " + h.zeilen + " Zeilen kommt eine Pause. Die längste dauert " + komma(h.laengste) + " Sekunden." : "Keine Zeile hat danach eine deutliche Pause.", ids: ["pause"] });
+    if (h.schnell.length) { aus.push({ t: (h.schnell.length === 1 ? "Eine Zeile ist" : h.schnell.length + " Zeilen sind") + " viel schneller gerappt als der Rest.", ids: ["doubletime"] }); }
+    aus.push({ t: "Die Pausen sind gerechnet, nicht gehört: Sie stimmen ungefähr.", ids: [], warn: true });
+    return aus;
   };
   /* Auf etwa 11 000 Werte je Sekunde verkleinern (Mittel über Nachbarn). Spart Speicher, reicht für Rhythmus. */
   H.klein = function (x, rate) { var teil = Math.max(1, Math.round(rate / 11025)), n = Math.floor(x.length / teil), aus = new Float32Array(n), i, j, s; if (teil === 1) { return { x: x, rate: rate }; } for (i = 0; i < n; i++) { s = 0; for (j = 0; j < teil; j++) { s += x[i * teil + j]; } aus[i] = s / teil; } return { x: aus, rate: rate / teil }; };

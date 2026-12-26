@@ -113,6 +113,33 @@
     var s = b.join(""); if (/^(.)\1\1\1?$/.test(s) && s[0] !== "–") { return "haufenreim"; } if (b.length < 4) { return b.length >= 2 && b[0] === b[1] && b[0] !== "–" ? "paarreim" : ""; }
     var a = b[0], c = b[1], d = b[2], e = b[3]; if (a !== "–" && a === c && d === e && d !== "–" && a !== d) { return "paarreim"; } if (a !== "–" && a === d && c === e && c !== "–" && a !== c) { return "kreuzreim"; } if (a !== "–" && a === e && c === d && c !== "–" && a !== c) { return "umarmend"; } if (c !== "–" && c === e && (a === "–" || d === "–" || a !== d)) { return "halbkreuz"; } return "";
   };
+  /* Neun Regeln, die sich am Text messen lassen. Z = Zeilen aus der Analyse. [{ id, t }] */
+  W.regeln = function (Z) {
+    var aus = [], n = Z.length, st = {}, reime = 0, eins = 0, binnen = 0, i; if (n < 4) { return aus; }
+    function nr(l) { return (l.length === 1 ? "Zeile " : "Zeilen ") + l.slice(0, 4).join(", ") + (l.length > 4 ? " und weitere" : ""); }
+    function sag(id, t) { aus.push({ id: id, t: t }); }
+    var voll = [], fuell = [], gleich = [], hohl = [], stolper = [];
+    Z.forEach(function (x, k) {
+      var w = M.norm(x.t).split(" "), l = w[w.length - 1], v = x.mit >= 0 ? Z[x.mit] : null; (st[x.s] = st[x.s] || []).push(x);
+      if (x.silben > 16) { voll.push(k + 1); } if (/^(?:ja|halt|eben|irgendwie|sozusagen|quasi|und so|einfach so)$/.test(l) || /(?:^| )und so$/.test(w.join(" "))) { fuell.push(k + 1); }
+      if (k && l && l === M.norm(Z[k - 1].t).split(" ").pop() && Z[k - 1].s === x.s && M.norm(x.t) !== M.norm(Z[k - 1].t)) { gleich.push(k + 1); }
+      if (/(?:^| )ich bin (?:der beste|die beste|der krasseste|krass|real|der king|der coolste|unbesiegbar)(?: |$)|niemand h(?:ä|ae)lt mich auf|keiner kann mich stoppen/.test(w.join(" "))) { hohl.push(k + 1); }
+      if (v && v.s === x.s && Math.abs(v.silben - x.silben) > 3) { stolper.push((x.silben > v.silben ? k : x.mit) + 1); }
+      if (x.mit >= 0 && x.n) { reime++; if (x.n === 1) { eins++; } } binnen += x.binnen || 0;
+    });
+    if (voll.length) { sag("voll", nr(voll) + ": mehr als 16 Silben. So viel passt nicht in einen Takt. Kürzen oder auf zwei Zeilen verteilen."); }
+    if (stolper.length) { sag("stolper", nr(stolper.filter(function (x, k) { return stolper.indexOf(x) === k; })) + ": viel länger als die Zeile, auf die sie reimt. Das kann stolpern. Streich Füllwörter."); }
+    if (gleich.length) { sag("gleich", nr(gleich) + ": endet auf dasselbe Wort wie die Zeile davor. Das zählt nur, wenn das Wort etwas anderes bedeutet."); }
+    if (fuell.length) { sag("fuell", nr(fuell) + ": endet auf ein Füllwort. Das Zeilenende ist der stärkste Platz. Setz dort ein Wort mit Bild hin."); }
+    if (hohl.length) { sag("hohl", nr(hohl) + ": eine leere Behauptung. Zeig es lieber mit einem Ort, einem Ding oder einer Szene."); }
+    if (reime >= 4 && eins / reime > 0.7) { sag("einsilbig", eins + " von " + reime + " Reimen gehen nur über eine Silbe. Probier Reime über zwei oder mehr Silben."); }
+    Object.keys(st).forEach(function (k) {
+      var l = st[k], paar = 0, lang = 0, atem = false; if (l.length >= 6 && l.length % 4) { sag("zahl", "Ein Teil hat " + l.length + " Zeilen. Beats laufen meist in Vierer-Blöcken. Besser passen " + (l.length - l.length % 4) + " oder " + (l.length + 4 - l.length % 4) + "."); }
+      for (i = 0; i + 1 < l.length; i += 2) { if (l[i].buchst !== "–" && l[i].buchst === l[i + 1].buchst) { paar++; } } if (l.length > 8 && paar === Math.floor(l.length / 2) && !binnen) { sag("paarreim", "Mehr als acht Zeilen nur im Paarreim. Bau einen Reim mitten in der Zeile ein, oder reim mal über Kreuz."); }
+      l.forEach(function (x) { if (x.silben >= 13 && !/[,;:.!?–-]/.test(x.t)) { lang++; if (lang >= 4) { atem = true; } } else { lang = 0; } }); if (atem) { sag("atem", "Vier lange Zeilen ohne Pause hintereinander. Plan eine Stelle zum Luftholen ein."); }
+    });
+    return aus.filter(function (x, k) { return aus.map(function (y) { return y.id; }).indexOf(x.id) === k; });
+  };
   W.blick = function (Z) {
     var z = {}, aus = [], st = {}, i; function plus(id, n) { z[id] = (z[id] || 0) + (n || 1); }
     Z.forEach(function (x, k) {
