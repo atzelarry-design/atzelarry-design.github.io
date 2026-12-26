@@ -78,3 +78,9 @@ button.verweis{display:inline-flex;align-items:center;min-height:40px;width:auto
 .wk-probe,.wk-erg{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 8px}.wk-erg{font-weight:600}.wk-code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--hoch);padding:10px;border-radius:10px;max-height:240px;overflow:auto}
 .netz-zeile{text-align:center;margin-top:10px}.chips.auch{align-items:center;margin:8px 0}.hinweis-zeile{background:var(--hoch);padding:10px 12px;border-radius:12px}
 #r-meinst{border:2px solid var(--marker)}#r-meinst p{margin:0 0 8px}.ef-frage{background:var(--hoch);border-radius:12px;padding:10px 12px;margin:8px 0}.ef-frage p{margin:0 0 8px}
+.chips.fach{margin:6px 0}.chips.fach .chip{background:var(--hoch)}
+.ft-takt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:10px 0 2px}.ft-zelle{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid var(--linie);border-radius:6px;overflow:hidden;padding:0 1px;text-align:center;overflow-wrap:anywhere;line-height:1.1}.ft-zelle.schlag{border-width:2px;border-color:var(--leise);font-weight:600}.ft-zelle.leer{color:var(--leise)}.ft-zelle.jetzt{background:var(--marker);color:var(--auf-marker)}.ft-takt[data-plaetze="16"] .ft-zelle{font-size:10px;min-height:52px;writing-mode:vertical-rl}
+
+/* Zuhören: Dateiwahl ist da, aber unsichtbar (der Knopf daneben öffnet sie) */
+.versteckt { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+#nb-hoer .zeile { flex-wrap: wrap; }

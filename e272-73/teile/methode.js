@@ -292,6 +292,16 @@
   M.glatt = function (text) {
     return String(text || "").replace(/[A-Za-zÄÖÜäöüß]{6,}/g, function (w) { var k = w.toLowerCase(), i; if (GLATT.indexOf(k) >= 0) { return w; } for (i = 0; i < GLATT.length; i++) { if (Math.abs(GLATT[i].length - k.length) <= 1 && k.charAt(0) === GLATT[i].charAt(0) && M.abstand(k, GLATT[i]) === 1) { return GLATT[i].charAt(0).toUpperCase() === GLATT[i].charAt(0) ? GLATT[i] : (w.charAt(0) === w.charAt(0).toUpperCase() ? GLATT[i].charAt(0).toUpperCase() + GLATT[i].slice(1) : GLATT[i]); } } return w; });
   };
+  /* ---------- Flow-Raster: Eine Zeile ist ein Takt mit vier Schlägen. Die Silben kommen der Reihe nach auf Achtel (8 Plätze) oder, wenn es mehr sind, auf Sechzehntel (16 Plätze).
+     Mehr als 16 Silben passen nicht in einen Takt. Zurück je Zeile: { t, silben: [Text], plaetze: 8 oder 16, voll: zu viele, zahl } */
+  M.raster = function (text) {
+    return String(text || "").split(/\n/).map(function (l) { return l.replace(/\[[^\]]*\]/g, "").trim(); }).filter(function (l) { return l && /[a-zäöü]/i.test(l); }).slice(0, 8).map(function (l) {
+      var sil = []; l.split(/\s+/).forEach(function (w) { var tr = M.trenne(w); if (!tr || !tr.length) { if (O.zahl(w)) { sil.push(w); } return; } Array.prototype.forEach.call(tr, function (x, i) { sil.push(x + (i < tr.length - 1 ? "-" : "")); }); });
+      var n = sil.length; return { t: l, silben: sil, zahl: n, plaetze: n > 8 ? 16 : 8, voll: n > 16 };
+    });
+  };
+  /* Welche Schlagzeug-Teile kommen auf welches Sechzehntel (0 bis 15)? Kick auf 1 und 3, Snare auf 2 und 4, Hi-Hat auf jedes Achtel. */
+  M.schlag = function (i) { return { kick: i === 0 || i === 8 ? 1 : i === 10 ? 0.6 : 0, snare: i === 4 || i === 12 ? 1 : 0, hat: i % 2 === 0 ? (i % 4 === 0 ? 0.5 : 0.3) : 0 }; };
   M.einfall = function (text) {
     var t = String(text || "").replace(/[„“"»«]/g, " ").replace(/[ \t]+/g, " ").trim(); if (!t) { return null; }
     var will = /(?:^|[^a-zäöüß])(?:favorit\w*|speicher\w*|abspeicher\w*|merk dir|merken|heb\w* (?:das|die|den) auf)(?![a-zäöüß])/i.test(t), idee = /(?:^|[^a-zäöüß])(?:einfall|eingefallen|idee|reimkette|neuer reim|neuen reim|neue reime)(?![a-zäöüß])/i.test(t),
