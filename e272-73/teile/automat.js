@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 7, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 8, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -49,7 +49,7 @@
   function ladeDatei(name, text, typ) { var a = el("a", { download: name }); a.href = URL.createObjectURL(new Blob([text], { type: typ || "text/plain" })); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1500); }
 
   /* ============================================================ Speicher: alles bleibt auf dem Gerät */
-  function leer() { return { v: 1, ki: null, tiefe: 2, kraft: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], favoriten: [], favRegel: [], kommentare: [], ich: {}, vorbilder: [], merkReime: true, siebStand: { n: 0, ok: 0 }, siebLauf: [], siebEimer: {}, welten: [], syn: {}, werkzeuge: [], gespuer: {}, kleinGut: [], texte: [], meldungen: [] }; }
+  function leer() { return { v: 1, ki: null, tiefe: 2, kraft: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], favoriten: [], favRegel: [], kommentare: [], ich: {}, vorbilder: [], merkReime: true, siebStand: { n: 0, ok: 0 }, siebLauf: [], siebEimer: {}, welten: [], syn: {}, werkzeuge: [], gespuer: {}, kenne: {}, kleinGut: [], texte: [], meldungen: [] }; }
   var OHNE_SPEICHER = false;
   function laden() { var z = leer(), k; try { var j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && typeof j === "object") { for (k in z) { if (j[k] !== undefined && typeof j[k] === typeof z[k] || (k === "ki" && j[k] !== undefined)) { z[k] = j[k]; } } if (!j.kraft && z.tiefe === 1) { z.tiefe = 2; } z.kraft = 1; } } catch (e) { OHNE_SPEICHER = true; } return z; }
   var Z = laden();
@@ -149,7 +149,7 @@
   var arb = null, wartend = {}, arbNr = 0, arbBereit = false, arbFehler = "";
   function arbeiter() {
     if (arb || typeof Worker === "undefined") { return; }
-    try { arb = new Worker("teile/werk.js"); arb.onmessage = function (e) { var d = e.data || {}; if (d.bereit) { arbBereit = true; return; } if (d.fehler) { arbFehler = d.fehler; return; } if (d.nr && wartend[d.nr]) { var f = wartend[d.nr]; delete wartend[d.nr]; f(d.kind ? d.kind : d.erg ? { erg: d.erg, bau: d.bau || [] } : null); } }; arb.onerror = function () { arbFehler = "Wortschatz nicht geladen"; var w = wartend; wartend = {}; Object.keys(w).forEach(function (k) { w[k](null); }); }; } catch (e) { arbFehler = "Wortschatz nicht geladen"; arb = null; }
+    try { arb = new Worker("teile/werk.js"); arb.onmessage = function (e) { var d = e.data || {}; if (d.bereit) { arbBereit = true; return; } if (d.fehler) { arbFehler = d.fehler; return; } if (d.nr && wartend[d.nr]) { var f = wartend[d.nr]; delete wartend[d.nr]; f(d.nah ? d.nah : d.kind ? d.kind : d.erg ? { erg: d.erg, bau: d.bau || [] } : null); } }; arb.onerror = function () { arbFehler = "Wortschatz nicht geladen"; var w = wartend; wartend = {}; Object.keys(w).forEach(function (k) { w[k](null); }); }; } catch (e) { arbFehler = "Wortschatz nicht geladen"; arb = null; }
   }
   function wortschatz(z) {
     arbeiter(); return new Promise(function (ok) {
@@ -160,6 +160,41 @@
 
   /* Der Kleine (kind.js im Hintergrund): schreibt Zeilen ohne Internet aus gezählten Wortfolgen, vor allem aus den eigenen Texten */
   function eigeneZeilen() { var l = Z.kleinGut.slice(); Z.texte.forEach(function (x) { x.text.split("\n").forEach(function (z) { z = trim(z); if (z.length > 8 && z.length < 140) { l.push(z); } }); }); return l.slice(0, 600); }
+  /* ============================================================ Nachfragen statt raten: vertippt, falsch angetippt, falsch diktiert?
+     Der Wortschatz sagt, ob er ein Wort kennt und welche bekannten Wörter fast gleich geschrieben sind. Gefragt wird nur, wenn es einen klaren besseren Vorschlag gibt.
+     Sagt er „so lassen“, merkt sich die App das Wort (Z.kenne) und fragt dazu nie wieder. */
+  function nahe(woerter, max) { arbeiter(); return new Promise(function (ok) { if (!arb || !woerter.length) { ok([]); return; } var nr = ++arbNr; wartend[nr] = function (r) { ok(r || []); }; arb.postMessage({ nr: nr, nah: { woerter: woerter, max: max || 1 } }); setTimeout(function () { if (wartend[nr]) { delete wartend[nr]; ok([]); } }, 20000); }); }
+  function wieGetippt(vorschlag, getippt) { return /^[A-ZÄÖÜ]/.test(getippt) ? vorschlag.charAt(0).toUpperCase() + vorschlag.slice(1) : vorschlag.charAt(0).toLowerCase() + vorschlag.slice(1); }
+  function kenntEr(k) { if (Z.kenne[k]) { return true; } var da = false; function schau(t) { if (!da && (" " + M.norm(t) + " ").indexOf(" " + k + " ") >= 0) { da = true; } } Z.favoriten.forEach(function (x) { schau(x.t); }); Z.gelernt.forEach(function (x) { if (x.gut) { schau(x.a); schau(x.r); } }); return da; }
+  /* Tippfehler in einem Reimwort? { alt, neu, text } oder null. Nur unbekannte Wörter, die einen Buchstaben neben einem bekannten liegen (bei langen Wörtern zwei). */
+  function tippfehler(text) {
+    var w = String(text).split(/\s+/).filter(function (x) { return x.replace(/[^A-Za-zÄÖÜäöüß]/g, "").length >= 4; }); if (!w.length) { return Promise.resolve(null); }
+    return nahe(w, 2).then(function (r) { var i, x, k, v; for (i = 0; i < r.length; i++) { x = r[i]; k = M.norm(x.w); if (x.bekannt || x.teilbar || kenntEr(k) || /(?:ste|[^aeiouäöü]i|ie|a)$/.test(k) && k.length <= 8) { continue; }   /* Umgangssprache wie „machste“, „Späti“, „Mudda“ ist kein Tippfehler */
+        v = x.nah.filter(function (n) { var c = n.t.toLowerCase(); if (n.h && (n.h.length < 5 || n.h.charAt(0) !== n.c.charAt(0) || (n.h.length === n.c.length && n.h.split("").sort().join("") !== n.c.split("").sort().join("")))) { return false; }   /* in zusammengesetzten Wörtern nur klare Fälle */
+          if (k.indexOf(c) === 0 && !(k.length === c.length + 1 && k.charAt(k.length - 1) === k.charAt(k.length - 2))) { return false; } return n.d === 1 || (k.length >= 9 && n.d === 2); })[0]; if (v) { var neu = wieGetippt(v.t, x.w.replace(/[^A-Za-zÄÖÜäöüß]/g, "")); return { alt: x.w, neu: neu, text: String(text).replace(x.w, neu) }; } } return null; });
+  }
+  /* Ein Stück reimt sich nicht (oder nur ungefähr) auf seinen Partner: Gibt es ein fast gleich geschriebenes Wort, mit dem es sauber reimt? Dann war es wohl vertippt oder falsch diktiert. */
+  function rette(stueck, partner, nurSauber) {
+    var w = stueck.split(" "), letzt = w[w.length - 1], vorher = M.vergleich(partner, stueck), davor = (w[w.length - 2] || "").toLowerCase();
+    /* Hauptwort erwartet? Nach „am, im, der, ein, mein …“ oder wenn er groß geschrieben hat. Dann kommen Hauptwörter zuerst. */
+    var hw = /^[A-ZÄÖÜ]/.test(letzt) || /^(?:am|im|zum|zur|beim|vom|ans|ins|der|die|das|den|dem|des|eine?[mnrs]?|[mds]eine?[mnrs]?|keine?[mnrs]?)$/.test(davor);
+    return nahe([letzt], 2).then(function (r) {
+      var aus = [], da = {}; ((r[0] || {}).nah || []).forEach(function (n) { var neu = w.slice(0, -1).concat([wieGetippt(n.t, letzt)]).join(" "), k = M.norm(neu), v = M.vergleich(partner, neu); if (da[k] || k === M.norm(partner)) { return; } da[k] = 1; if (v.stufe >= 1 && v.stufe <= (nurSauber ? 1 : 2) && v.n >= 2 && v.n >= Math.min(O.zahl(neu), O.zahl(partner), 3) && (!nurSauber || v.n >= vorher.n)) { aus.push({ t: neu, n: v.n, stufe: v.stufe, d: n.d, r: n.r, hw: /^[A-ZÄÖÜ]/.test(n.t) === hw ? 0 : 1 }); } });
+      aus.sort(function (a, b) { return a.stufe - b.stufe || b.n - a.n || a.hw - b.hw || a.d - b.d || a.r - b.r; }); return aus.slice(0, 3);
+    });
+  }
+  /* Rückfrage vor dem Speichern: Reimt sich in der Liste ein Stück nicht auf das erste, wird gefragt. weiter(liste) bekommt, was er gewählt hat. */
+  function reimRueckfrage(st, weiter, speichern) {
+    var i, schief = -1; for (i = 1; i < st.length && schief < 0; i++) { if (!M.reimtN(st[0], st[i])) { schief = i; } } if (schief < 0) { weiter(st); return Promise.resolve(false); }
+    var a = st[0], b = st[schief], kopf = "Ich höre keinen Reim zwischen „" + kurz(a, 40) + "“ und „" + kurz(b, 40) + "“.";
+    blatt("Da reimt sich etwas nicht", [], [kopf, "Ich schaue, ob ein Tippfehler oder die Spracheingabe schuld ist …"]);
+    return Promise.all([rette(b, a), rette(a, b)]).then(function (r) {
+      var k = []; r[0].slice(0, 3).forEach(function (v) { k.push({ titel: "Ich meinte: " + v.t, b: "haken", haupt: !k.length, satz: "statt „" + b + "“ · reimt dann über " + zahl(v.n, "Silbe", "Silben"), tun: function () { var l = st.slice(); l[schief] = v.t; weiter(l); } }); });
+      r[1].slice(0, 1).forEach(function (v) { k.push({ titel: "Ich meinte: " + v.t, b: "haken", haupt: !k.length, satz: "statt „" + a + "“ · reimt dann über " + zahl(v.n, "Silbe", "Silben"), tun: function () { var l = st.slice(); l[0] = v.t; weiter(l); } }); });
+      k.push({ titel: "Nein, genau so" + (speichern ? " speichern" : ""), b: "stern", satz: st.join(" · "), tun: function () { st.forEach(function (x) { x.split(" ").forEach(function (wt) { var kk = M.norm(wt); if (kk.length >= 4) { Z.kenne[kk] = 1; } }); }); sichern(); weiter(st); } });
+      blatt("Da reimt sich etwas nicht", k, [kopf, k.length > 1 ? "Hast du dich vertippt, oder hat die Spracheingabe etwas falsch verstanden?" : "Ein Tippfehler, der das erklärt, fällt mir nicht ein. War das so gemeint?"]); return true;
+    });
+  }
   function kleiner(o) { arbeiter(); return new Promise(function (ok) { if (!arb) { ok(null); return; } var nr = ++arbNr; o.eigene = eigeneZeilen(); wartend[nr] = ok; arb.postMessage({ nr: nr, kind: o }); setTimeout(function () { if (wartend[nr]) { delete wartend[nr]; ok(null); } }, 30000); }); }
   function kleinFuellt() {
     if (K_LAEUFT) { return; } var offen = S.auswahl.filter(function (x) { return !trim(x.vor); }), enden = []; S.auswahl.forEach(function (x) { enden = enden.concat(x.ende.split(" ")); }); K_LAEUFT = "Der Kleine schreibt. Ohne Internet."; K_FEHLER = ""; zeichne(true);
@@ -179,8 +214,9 @@
     var alt = S.ziel && M.norm(S.ziel.text) === M.norm(z.text) ? S.auswahl.filter(function (x) { return !x.eigen; }) : [];
     S.eingabe = text; S.ziel = z; S.q = { gelernt: M.eigene(Z), ki: [], frech: [], stueck: [], wort: [] }; S.bau = []; S.sinn = null; S.treffer = []; S.durch = []; S.fehler = ""; S.laeuft = ""; S.offen3 = false; S.mehr = {}; S.kiRoh = 0; S.von = ""; S.lauf++;
     S.auswahl = [{ vor: z.frei.length ? "" : tl.vor, ende: z.frei.length ? z.text : tl.ende, fest: true, eigen: true }].concat(alt);
-    mische(); S.sucht = true; zeichne();
+    mische(); S.sucht = true; S.meinst = null; zeichne();
     var nr = S.lauf;
+    tippfehler(text).then(function (m) { if (m && nr === S.lauf) { S.meinst = m; if (seite() === "reime") { zeichne(true); } } }, function () {});
     return wortschatz(z).then(function (r) {
       if (nr !== S.lauf) { return; } S.sucht = false;
       if (r) {
@@ -294,6 +330,7 @@
       if (kiAn()) { out.push(tiefeWahl()); } else { out.push(kiKarte()); }
       return out;
     }
+    if (S.meinst) { var mm = S.meinst; out.push(el("div", { "class": "karte hinweis-karte", id: "r-meinst" }, [el("p", {}, ["Meintest du ", el("strong", { text: "„" + mm.neu + "“" }), "? Du hast „" + mm.alt + "“ geschrieben."]), el("div", { "class": "zeile" }, [knopf("Ja, das meinte ich", function () { starteSuche(mm.text); }, "haupt klein"), knopf("Nein, so lassen", function () { Z.kenne[M.norm(mm.alt)] = 1; S.meinst = null; sichern(); zeichne(true); }, "klein")])])); }
     if (EF && EF.lauf === S.lauf) { out.push(efKarte()); }
     out.push(silbenBild(z.roh, z.n, z.frei));
     if (!z.frei.length && z.zahl > 1) {
@@ -610,12 +647,30 @@
     hinweis(!neu.length ? "Das steht schon in deinen Favoriten." : alt > 0 ? "Gespeichert. Passt zu deiner Reimkette „" + kurz(g.titel, 18) + "“." : "Gespeichert als neue Reimkette.", neu.length ? "Rückgängig" : "", function () { neu.forEach(function (x) { FV.weg(Z, x); }); EF.da = false; EF.neu = 0; sichern(); zeichne(true); });
   }
   function einfall(e) {
-    EF = { stuecke: e.stuecke.slice(0, 8), n: e.n, will: e.will, da: false, neu: 0, lauf: 0 }; if (e.will) { efSpeichern(); }
+    if (e.unsicher) { return reimRueckfrage(e.stuecke, function (l) { var n = 9; l.forEach(function (x, i) { if (i) { n = Math.min(n, M.reimtN(l[0], x)); } }); einfallLos({ stuecke: l, n: n === 9 ? 0 : n, will: e.will, rest: [] }); }, e.will); }
+    einfallLos(e); return Promise.resolve();
+  }
+  function einfallLos(e) {
+    EF = { stuecke: e.stuecke.slice(0, 8), n: e.n, will: e.will, da: false, neu: 0, lauf: 0, frage: null }; if (e.will) { efSpeichern(); }
     WG.geh("reime"); starteSuche(EF.stuecke[0]); S.lieb = true; S.weg = false; S.kom = false; EF.lauf = S.lauf; zeichne(true);
+    var mein = EF, st = EF.stuecke, rest = (e.rest || [])[0];
+    function zeig(f) { if (EF === mein && !mein.frage) { mein.frage = f; if (seite() === "reime") { zeichne(true); } } }
+    /* Ein Stück im selben Satz reimt nicht mit: nachfragen. Sonst: Reimt eins nur ungefähr und gäbe es ein fast gleiches Wort, das sauber reimt? Auch dann nachfragen. */
+    if (rest) { rette(rest, st[0]).then(function (r) { zeig({ alt: rest, neu: r[0] ? r[0].t : "", neu2: r[1] ? r[1].t : "", fehlt: true }); }, function () {}); }
+    else { st.slice(1).reduce(function (p, x) { return p.then(function (schon) { if (schon || M.vergleich(st[0], x).stufe !== 2 || Z.kenne[M.norm(x.split(" ").pop())]) { return schon; } return rette(x, st[0], true).then(function (r) { if (r[0]) { zeig({ alt: x, neu: r[0].t, neu2: r[1] ? r[1].t : "", fehlt: false }); return true; } return false; }); }); }, Promise.resolve(false)).then(null, function () {}); }
+  }
+  /* Antwort auf die Frage in der Einfall-Karte: das richtige Wort nehmen, das Stück doch dazunehmen oder es lassen */
+  function efAntwort(nimm) {
+    var f = EF.frage, st = EF.stuecke, i; if (!f) { return; }
+    if (nimm) { var neu = nimm === true ? f.alt : nimm === "neu2" ? f.neu2 : f.neu; if (f.fehlt) { st.push(neu); if (EF.da) { FV.dazu(Z, neu, st[0]); M.lerne(Z, st[0], neu, true, true); } } else { i = st.indexOf(f.alt); if (i >= 0) { st[i] = neu; } if (EF.da) { FV.weg(Z, f.alt); M.vergiss(Z, st[0], f.alt, "gut"); FV.dazu(Z, neu, st[0]); M.lerne(Z, st[0], neu, true, true); } } }
+    else { f.alt.split(" ").forEach(function (w) { var k = M.norm(w); if (k.length >= 4) { Z.kenne[k] = 1; } }); }
+    EF.frage = null; EF.gefragt = true; sichern(); zeichne(true);
   }
   function efKarte() {
     var st = EF.stuecke, g = EF.da ? efKette() : efPasst(), alt = g ? g.liste.filter(function (x) { return !st.some(function (y) { return M.norm(y) === M.norm(x.t); }); }) : [], innen = [el("strong", { "class": "k-art", text: "Dein Einfall" }), el("p", { "class": "ef-stuecke", text: st.join(" · ") })], wz = WZ.lies(st.join(", "));
-    if (st.length > 1) { innen.push(el("p", { "class": "klein-text", text: "Das Ohr sagt: reimt sich über " + zahl(EF.n, "Silbe", "Silben") + "." })); }
+    if (st.length > 1) { innen.push(el("p", { "class": "klein-text", text: EF.n ? "Das Ohr sagt: reimt sich über " + zahl(EF.n, "Silbe", "Silben") + "." : "Das Ohr hört hier keinen Reim. Du wolltest es so." })); }
+    if (EF.frage) { var fr = EF.frage; innen.push(el("div", { "class": "ef-frage", id: "ef-frage" }, [el("p", {}, fr.fehlt ? ["„" + fr.alt + "“ habe ich weggelassen. Es reimt sich nicht auf „" + st[0] + "“." + (fr.neu ? " Meintest du " : ""), fr.neu ? el("strong", { text: "„" + fr.neu + "“" }) : null, fr.neu ? "?" : null] : ["„" + fr.alt + "“ reimt nur ungefähr. Meintest du ", el("strong", { text: "„" + fr.neu + "“" }), "? Das reimt sauber."]),
+      el("div", { "class": "zeile" }, [fr.neu ? knopf("Ja, „" + kurz(fr.neu, 22) + "“", function () { efAntwort("neu"); }, "haupt klein") : null, fr.neu2 ? knopf("Nein, „" + kurz(fr.neu2, 22) + "“", function () { efAntwort("neu2"); }, "klein") : null, fr.fehlt ? knopf(fr.neu ? "Nein, „" + kurz(fr.alt, 18) + "“ dazunehmen" : "Trotzdem dazunehmen", function () { efAntwort(true); }, "klein") : null, knopf(fr.fehlt ? "Weglassen" : "Nein, so lassen", function () { efAntwort(false); }, "klein")])])); }
     innen.push(el("p", { id: "ef-stand", text: EF.da ? (alt.length ? "Gespeichert. Steht bei deiner Reimkette „" + kurz(g.titel, 24) + "“, zusammen mit: " + alt.slice(0, 5).map(function (x) { return x.t; }).join(", ") + (alt.length > 5 ? " und " + (alt.length - 5) + " mehr" : "") + "." : "Gespeichert. Das ist eine neue Reimkette.") : alt.length ? "Würde zu deiner Reimkette „" + kurz(g.titel, 24) + "“ passen (" + alt.slice(0, 4).map(function (x) { return x.t; }).join(", ") + ")." : "Dazu hast du noch keine Reimkette." }));
     if (wz.kniffe.some(function (x) { return x.k !== "derb"; })) { innen.push(el("p", { "class": "klein-text", text: WZ.sag(st.join(", ")) })); }
     innen.push(el("div", { "class": "zeile" }, [!EF.da ? bildKnopf("stern", "In Favoriten speichern", function () { efSpeichern(); zeichne(true); }, "haupt klein") : bildKnopf("stern", "Kette ansehen", function () { FA.reiter = "ketten"; FA.suche = ""; WG.geh("favoriten"); }, "klein"), st.join(" ").split(" ").length >= 3 ? bildKnopf("gedanken", "Warum witzig?", function () { witzBlatt(st.join(" / ")); }, "klein") : null]));
@@ -864,7 +919,8 @@
     var NT = Z.texte.map(function (x) { return { x: x, n: " " + M.norm(x.text) + " " }; });
     var out = [reiter, el("p", { "class": "leise", text: "Deine besten Reime. Sie ordnen sich von selbst: Was sich reimt, steht zusammen. Passt etwas nicht, tipp darauf und schieb es um. Das merke ich mir." })], alle = FV.gruppen(Z), q = M.norm(FA.suche);
     var neu = el("input", { id: "f-neu", type: "text", placeholder: "Reim selbst eintragen", "aria-label": "Reim selbst eintragen", autocomplete: "off" }); neu.value = FA.neu; neu.addEventListener("input", function () { FA.neu = neu.value; });
-    function dazu() { var t = trim(neu.value), l = t.split(/\s+\/\s+/).filter(trim), n = 0; if (!t) { return; } l.forEach(function (x, i) { if (FV.dazu(Z, x, i ? l[0] : l[1] || "")) { n++; } if (i) { M.lerne(Z, l[0], x, true, true); } }); FA.neu = ""; sichern(); zeichne(); hinweis(n ? zahl(n, "Favorit", "Favoriten") + " eingeordnet." : "Den hast du schon."); }
+    function dazu() { var t0 = trim(neu.value), l0 = t0.split(/\s+\/\s+/).filter(trim); if (!t0) { return; } if (l0.length > 1) { reimRueckfrage(l0, eintragen, true); } else { eintragen(l0); } }
+    function eintragen(l) { var n = 0; l.forEach(function (x, i) { if (FV.dazu(Z, x, i ? l[0] : l[1] || "")) { n++; } if (i) { M.lerne(Z, l[0], x, true, true); } }); FA.neu = ""; sichern(); zeichne(); hinweis(n ? zahl(n, "Favorit", "Favoriten") + " eingeordnet." : "Den hast du schon."); }
     neu.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); dazu(); } });
     out.push(el("div", { "class": "zeile" }, [el("div", { "class": "wachse" }, [neu]), knopf("Dazu", dazu, "haupt")]));
     if (!alle.length) { out.push(el("div", { "class": "karte", id: "f-leer" }, [el("strong", { text: "Noch keine Favoriten" }), el("p", { text: "Such ein Wort, tipp auf „Favoriten wählen“ und dann auf die besten Reime. Bei den Lernkarten gibt es auch einen Stern." }), knopf("Reime finden", function () { WG.geh("reime"); }, "haupt")])); return out; }
@@ -1176,6 +1232,6 @@
   window.addEventListener("online", netzWechsel); window.addEventListener("offline", netzWechsel);
   /* Startwissen über ihn: Was er selbst über seinen Rap gesagt hat. Wird einmal übernommen, jeder Satz lässt sich im Rap-Ich wieder vergessen. */
   try { if (window.STARTICH && !localStorage.getItem(KEY + ".ich")) { var si = window.STARTICH, xi = ICH.daten(Z); Object.keys(si.antworten || {}).forEach(function (k) { if (!xi.antworten[k]) { xi.antworten[k] = si.antworten[k]; } }); (si.zuege || []).forEach(function (t) { if (xi.nein.indexOf(t) < 0 && !xi.zuege.some(function (z) { return z.t === t; })) { xi.zuege.push({ t: t, z: Date.now() }); } }); localStorage.setItem(KEY + ".ich", "1"); sichern(); } } catch (e) {}
-  window.RAPTEST = { netzWechsel: netzWechsel, offline: false, online: online, kannKI: kannKI, netzSatz: netzSatz, WK: WK, werkBau: werkBau, werkLauf: werkLauf, werkPruef: werkPruef, synonyme: synonyme, synBlatt: synBlatt, netz: null, WZ: WZ, SG: SG, FA: FA, EF: function () { return EF; }, einfall: einfall, ueberblick: ueberblick, humor: humor, witzBlatt: witzBlatt, besserBlatt: besserBlatt, songStart: songStart, songPlan: songPlan, KL: KL, uebe: uebe, kleiner: kleiner, kleinZeig: kleinZeig, RI: RI, ICH: ICH, nachdenken: nachdenken, rede: rede, stilOpts: stilOpts, favorit: favorit, FV: FV, S: S, V: V, P: P, C: C, F: F, UP: UP, L: L, GL: GL, geschmack: geschmack, sucheVorbild: sucheVorbild, lieder: null, Z: function () { return Z; }, sende: sende, starteSuche: starteSuche, kiSuche: kiSuche, generiere: generiere, strophe: strophe, zeichne: zeichne, pannen: function () { return PANNEN; }, fassung: FASSUNG, bereit: function () { return arbBereit; }, ki: null };
+  window.RAPTEST = { nahe: nahe, tippfehler: tippfehler, rette: rette, netzWechsel: netzWechsel, offline: false, online: online, kannKI: kannKI, netzSatz: netzSatz, WK: WK, werkBau: werkBau, werkLauf: werkLauf, werkPruef: werkPruef, synonyme: synonyme, synBlatt: synBlatt, netz: null, WZ: WZ, SG: SG, FA: FA, EF: function () { return EF; }, einfall: einfall, ueberblick: ueberblick, humor: humor, witzBlatt: witzBlatt, besserBlatt: besserBlatt, songStart: songStart, songPlan: songPlan, KL: KL, uebe: uebe, kleiner: kleiner, kleinZeig: kleinZeig, RI: RI, ICH: ICH, nachdenken: nachdenken, rede: rede, stilOpts: stilOpts, favorit: favorit, FV: FV, S: S, V: V, P: P, C: C, F: F, UP: UP, L: L, GL: GL, geschmack: geschmack, sucheVorbild: sucheVorbild, lieder: null, Z: function () { return Z; }, sende: sende, starteSuche: starteSuche, kiSuche: kiSuche, generiere: generiere, strophe: strophe, zeichne: zeichne, pannen: function () { return PANNEN; }, fassung: FASSUNG, bereit: function () { return arbBereit; }, ki: null };
   zeichne();
 })();

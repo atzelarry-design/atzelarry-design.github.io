@@ -280,33 +280,54 @@
     var best = null; st.forEach(function (a, i) { var g = [i], n = 9; st.forEach(function (b, j) { if (i === j) { return; } var v = efReimt(a, b); if (v) { g.push(j); n = Math.min(n, v); } }); if (g.length >= 2 && (!best || n > best.n || (n === best.n && g.length > best.g.length))) { best = { g: g, n: n }; } });
     return best ? { liste: best.g.sort(function (x, y) { return x - y; }).map(function (i) { return st[i]; }), n: best.n } : null;
   }
+  M.reimtN = efReimt;
+  /* Wie viele Tasten liegen zwei Wörter auseinander? (ein Buchstabe falsch, zu viel, zu wenig, zwei vertauscht) */
+  M.abstand = function (a, b) {
+    var la = a.length, lb = b.length, i, j, p2 = null, p1 = [], c, k; for (j = 0; j <= lb; j++) { p1[j] = j; }
+    for (i = 1; i <= la; i++) { c = [i]; for (j = 1; j <= lb; j++) { k = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1; c[j] = Math.min(p1[j] + 1, c[j - 1] + 1, p1[j - 1] + k); if (p2 && i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) { c[j] = Math.min(c[j], p2[j - 2] + 1); } } p2 = p1; p1 = c; }
+    return p1[lb];
+  };
+  /* Vertippte Befehlswörter glätten („speicehr“, „Favoritne“, „Synonmye“), damit der Satz trotzdem verstanden wird. Nur Wörter, die fast ein Befehlswort sind. */
+  var GLATT = ["speicher", "speichern", "favoriten", "einfall", "synonyme", "synonym", "update", "updates", "strophe", "reimkette", "vorschläge", "eingefallen"];
+  M.glatt = function (text) {
+    return String(text || "").replace(/[A-Za-zÄÖÜäöüß]{6,}/g, function (w) { var k = w.toLowerCase(), i; if (GLATT.indexOf(k) >= 0) { return w; } for (i = 0; i < GLATT.length; i++) { if (Math.abs(GLATT[i].length - k.length) <= 1 && k.charAt(0) === GLATT[i].charAt(0) && M.abstand(k, GLATT[i]) === 1) { return GLATT[i].charAt(0).toUpperCase() === GLATT[i].charAt(0) ? GLATT[i] : (w.charAt(0) === w.charAt(0).toUpperCase() ? GLATT[i].charAt(0).toUpperCase() + GLATT[i].slice(1) : GLATT[i]); } } return w; });
+  };
   M.einfall = function (text) {
     var t = String(text || "").replace(/[„“"»«]/g, " ").replace(/[ \t]+/g, " ").trim(); if (!t) { return null; }
     var will = /(?:^|[^a-zäöüß])(?:favorit\w*|speicher\w*|abspeicher\w*|merk dir|merken|heb\w* (?:das|die|den) auf)(?![a-zäöüß])/i.test(t), idee = /(?:^|[^a-zäöüß])(?:einfall|eingefallen|idee|reimkette|neuer reim|neuen reim|neue reime)(?![a-zäöüß])/i.test(t),
       mehr = /(?:^|[^a-zäöüß])(?:f[äa]llt dir|noch welche|noch was|noch mehr|vorschl[äa]g\w*|schlag\w* .{0,20}vor|weitere|erg[äa]nz\w*|reinpass\w*|rein passt|passt .{0,30}(?:rein|dazu)|reimkette)(?![a-zäöüß])/i.test(t);
     if (!will && !idee) { return null; }
     function stuecke(mitUnd) {
-      var aus = [], da = {}; t.split(/[.!?\n:]+/).forEach(function (satz) {
+      var aus = [], da = {}; t.split(/[.!?\n:]+/).forEach(function (satz, nr) {
         satz.split(mitUnd ? /\s*(?:[\/,;|–—]|\s-\s|\sreimt sich (?:auf|mit)\s|\sund\s|\soder\s|\ssowie\s)\s*/i : /\s*(?:[\/,;|–—]|\s-\s|\sreimt sich (?:auf|mit)\s)\s*/i).forEach(function (p) {
           /* Befehlswörter schneiden das Stück: Davor und danach kann Reim stehen */
-          p.replace(EF_TEIL, " \u0001 ").split("\u0001").forEach(function (q) { q = M.putz(q); var k = M.norm(q); if (!k || da[k] || !O.zahl(q) || q.split(" ").length > 12) { return; } da[k] = 1; aus.push(q); });
+          var teile = p.replace(EF_TEIL, " \u0001 ").split("\u0001"); teile.forEach(function (q) { q = M.putz(q); var k = M.norm(q); if (!k || da[k] || !O.zahl(q) || q.split(" ").length > 12) { return; } da[k] = 1; aus.push({ t: q, s: nr, rein: teile.length === 1 }); });
         });
       }); return aus;
     }
-    var kand = [], i;
+    var kand = [], i, alle = stuecke(true);
     [true, false].forEach(function (mitUnd) {
-      var st = stuecke(mitUnd).filter(efInhalt), g = efGruppe(st); if (g) { kand.push(g); }
+      var st = (mitUnd ? alle : stuecke(false)).map(function (x) { return x.t; }).filter(efInhalt), g = efGruppe(st); if (g) { kand.push(g); }
       st.forEach(function (x) { var w = x.split(" "), c = w.length >= 2 && w.length <= 14 ? efSchneide(w) : null; if (c) { c = c.filter(efInhalt); var gg = c.length >= 2 ? efGruppe(c) : null; if (gg && gg.liste.length === c.length) {
         /* Ohne Trennzeichen bleiben oft Bindewörter vorn hängen („und harter Clown“). Weg damit, wenn es sich danach noch reimt. */
         var l = gg.liste.map(function (x, i) { var w2 = x.split(" "); while (w2.length > 1 && /^(?:und|oder|zu|sowie|dann|also)$/i.test(w2[0]) && gg.liste.every(function (y, j) { return i === j || efReimt(w2.slice(1).join(" "), y) >= 2; })) { w2.shift(); } return w2.join(" "); }), g2 = efGruppe(l);
         kand.push(g2 && g2.liste.length === l.length ? g2 : gg); } } });
     });
     kand.sort(function (a, b) { return b.n - a.n || b.liste.length - a.liste.length; });
+    /* Kurze Stücke ohne Befehlswort: Das können Reime sein, die nur nicht (oder noch nicht) passen */
+    function kurz(x) { return x.rein && efInhalt(x.t) && x.t.split(" ").length <= 5 && O.zahl(x.t) >= 2; }
     if (kand.length) {
       /* Lange Stücke mit Gerede davor auf den Reim kürzen: nur so viele Wörter, wie der Reim braucht */
-      var n = kand[0].n, liste = kand[0].liste.map(function (x) { return x.split(" ").length > 4 ? M.teile(x, Math.max(n, 2)).ende : x; });
-      return { stuecke: liste, n: n, will: will, mehr: mehr, einzeln: false };
+      var n = kand[0].n, roh = kand[0].liste, liste = roh.map(function (x) { return x.split(" ").length > 4 ? M.teile(x, Math.max(n, 2)).ende : x; });
+      /* Was im selben Satz stand, aber nicht mitreimt: vielleicht vertippt oder falsch diktiert. Darüber wird nachgefragt, nicht geraten. */
+      var saetze = {}, rest = []; alle.forEach(function (x) { if (roh.indexOf(x.t) >= 0) { saetze[x.s] = 1; } });
+      alle.forEach(function (x) { if (saetze[x.s] && roh.indexOf(x.t) < 0 && kurz(x) && !liste.some(function (y) { return M.norm(y) === M.norm(x.t) || efReimt(y, x.t); })) { rest.push(x.t); } });
+      return { stuecke: liste, n: n, will: will, mehr: mehr, einzeln: false, rest: rest.slice(0, 3) };
     }
+    /* Kein Reim gefunden, aber er nennt mehrere kurze Stücke: unsicher. Dann fragt die App nach. */
+    var jeSatz = {}; alle.forEach(function (x) { if (kurz(x)) { (jeSatz[x.s] = jeSatz[x.s] || []).push(x.t); } });
+    var bester = Object.keys(jeSatz).map(function (k) { return jeSatz[k]; }).sort(function (a, b) { return b.length - a.length; })[0];
+    if (bester && bester.length >= 2) { return { stuecke: bester.slice(0, 6), n: 0, will: will, mehr: mehr, einzeln: false, unsicher: true, rest: [] }; }
     /* Nur ein Stück: „Speicher Kabelsalat in meine Favoriten“ */
     var m = /(?:speicher\w*|abspeicher\w*|merk dir|pack\w*|tu\w*|leg\w*|nimm)\s+(?:mir\s+|mal\s+|bitte\s+)*(.+?)\s+(?:in|zu|bei|unter|als)\s+(?:mein\w*\s+|die\s+|den\s+|einen\s+)?favorit\w*/i.exec(t) || /favorit\w*\s*:\s*(.+)$/i.exec(t);
     if (m && O.zahl(m[1]) && m[1].split(" ").length <= 8 && !EF_RE.test(m[1])) { return { stuecke: [M.putz(m[1])], n: 0, will: true, mehr: mehr, einzeln: true }; }
@@ -318,7 +339,7 @@
 
   /* ---------- Das Eingabefeld versteht ganze Sätze ---------- */
   M.befehl = function (text) {
-    var t = String(text || "").trim(), m, zeilen = t.split(/\n/).filter(function (x) { return x.trim(); });
+    var t = M.glatt(String(text || "").trim()), m, zeilen = t.split(/\n/).filter(function (x) { return x.trim(); });
     if (!t) { return null; }
     if ((m = /^(?:hey[,!]?\s+)?(?:bitte\s+)?(?:such\w*|mach\w*|hol\w*|zieh\w*)?\s*(?:mal\s+)?(?:dir\s+)?(?:ein\s+|nach\s+(?:einem\s+)?)?(?:updates?|aktualisier\w*)(?:\s+dich)?(?:\s+(?:mal|bitte|selbst|durch))*[.!]*$/i.exec(t)) || /^(?:update|aktualisier\w*) dich\b/i.test(t)) { return { art: "update" }; }
     if ((m = /^(?:bitte\s+)?(?:andere w[öo]rter|synonyme?|anderes wort|was (?:hei[sß]t|sagt man) noch)\s+(?:f[üu]r|zu|von)\s+(.{2,60}?)[.!?]*$/i.exec(t))) { return { art: "syn", wort: m[1].replace(/^[„"»]|[“"«]$/g, "").trim() }; }

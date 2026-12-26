@@ -77,3 +77,4 @@ button.verweis{display:inline-flex;align-items:center;min-height:40px;width:auto
 .spanne button .block{display:block}
 .wk-probe,.wk-erg{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 8px}.wk-erg{font-weight:600}.wk-code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--hoch);padding:10px;border-radius:10px;max-height:240px;overflow:auto}
 .netz-zeile{text-align:center;margin-top:10px}.chips.auch{align-items:center;margin:8px 0}.hinweis-zeile{background:var(--hoch);padding:10px 12px;border-radius:12px}
+#r-meinst{border:2px solid var(--marker)}#r-meinst p{margin:0 0 8px}.ef-frage{background:var(--hoch);border-radius:12px;padding:10px 12px;margin:8px 0}.ef-frage p{margin:0 0 8px}

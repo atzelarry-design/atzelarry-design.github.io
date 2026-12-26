@@ -19,6 +19,6 @@
     aus.saetze = lauf(D.saetze[f] || [], "Satz", function (t) { return Math.min(4, (t.match(DERB) || []).length) * 2.5 - Math.max(0, O.zahl(t) - 11); });
     return aus;
   };
-  S.woerter = function (f) { return D.woerter[f] || []; }; S.saetze = function () { return Object.keys(D.saetze).map(function (k) { return D.saetze[k]; }); };
+  S.woerter = function (f) { return D.woerter[f] || []; }; S.saetze = function () { return Object.keys(D.saetze).map(function (k) { return D.saetze[k]; }); }; S.alle = function () { return D.woerter; };
   root.Suche = S; if (typeof module === "object" && module.exports) module.exports = S;
 })(typeof window !== "undefined" ? window : self);
