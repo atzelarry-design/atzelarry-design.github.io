@@ -66,3 +66,12 @@ body:not(.auf-start) .toast{bottom:24px;bottom:calc(24px + env(safe-area-inset-b
 .chips .chip[aria-pressed="true"]{background:var(--marker);color:var(--auf-marker)}
 #blatt textarea{margin:10px 0}
 .vz .stern{width:36px;min-height:36px;flex:none}
+/* Version 4: Reden, Einfall, Songs, Verweise */
+.rede-blase{max-width:92%}.rede-blase.von-mir{margin-left:auto;background:var(--hoch)}.rede-blase p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#ef-karte{border:2px solid var(--marker)}#ef-karte .ef-stuecke{font-size:19px;font-weight:600;margin:4px 0 6px;overflow-wrap:anywhere}
+button.verweis{display:inline-flex;align-items:center;min-height:40px;width:auto;padding:4px 12px;margin:6px 6px 0 0;border-radius:999px;background:var(--hoch);color:var(--tinte);font-size:14px;text-align:left;overflow-wrap:anywhere}
+.vz.vz-ab{margin-top:10px}.vz.vz-ab strong{font-size:14px;color:var(--leise);text-transform:none}
+.sg-kette .treffer-kopf button.klein{width:auto;min-height:38px;padding:0 14px;flex:none}
+#f-reiter{margin-bottom:12px}#f-reiter button{min-height:46px}
+#sg-art{margin-bottom:14px}#t-titel{font-weight:600;font-size:18px;margin-bottom:8px}
+.spanne button .block{display:block}

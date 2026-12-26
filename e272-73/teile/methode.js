@@ -127,7 +127,7 @@
       var k = pos + "-" + len + (i === p.teile.length - 1 ? "!" : ""); if (!da[k]) { da[k] = 1; aus.push({ pos: pos, len: len, t: (len === 1 ? "Silbe " + (pos + 1) : "Silben " + (pos + 1) + " bis " + (pos + len)) + ": " + p.kaesten[i].slice(0, je || 22).map(function (x) { return x.t || x; }).join(", ") }); } pos += len; }); });
     return aus.sort(function (a, b) { return a.pos - b.pos || b.len - a.len; }).map(function (x) { return x.t; }).join("\n");
   };
-  function rahmen(o) { return (o.thema ? "THEMA (soll durchscheinen, wo es passt): " + o.thema + "\n" : "") + "STIL: " + (o.stil || G.STIL) + "\n" + G.REGELN + (o.regeln && o.regeln.length ? "\nSEINE EIGENEN WÜNSCHE:\n" + liste(o.regeln.slice(-8)) : ""); }
+  function rahmen(o) { return (o.thema ? "THEMA (soll durchscheinen, wo es passt): " + o.thema + "\n" : "") + "STIL: " + (o.stil || G.STIL) + "\n" + G.REGELN + (root.Witz ? "\n" + (o.witzLang ? root.Witz.WISSEN : root.Witz.KURZ) : "") + (o.regeln && o.regeln.length ? "\nSEINE EIGENEN WÜNSCHE:\n" + liste(o.regeln.slice(-8)) : ""); }
   M.endenAuftrag = function (z, o) {
     o = o || {}; var mit = !!(o.plaene && o.plaene.length), zahl = o.zahl || (mit ? 20 : 30);
     return "Du bist der Reim-Partner eines deutschen Rappers. Finde Reime auf: „" + z.text + "“\n\n" +
@@ -173,7 +173,7 @@
     return "Du schreibst mit einem deutschen Rapper eine Reimkette. Die Enden der Zeilen stehen fest und reimen sich schon. Du schreibst nur den Anfang jeder offenen Zeile (den Vorspann).\n\n" +
       (vorlage ? "SEINE VORLAGE: „" + vorlage.vor + " | " + vorlage.ende + "“. So soll es klingen.\n" : "") +
       "REGELN:\n- Jeder Vorspann hat genau so viele Silben, wie bei der Zeile steht. Zähl laut mit.\n- Vorspann und Ende ergeben zusammen einen Satz mit Sinn. Der Vorspann führt zum Ende hin, das Ende ist die Pointe.\n- Alle Zeilen bleiben in einer Szene. Zeile für Zeile geht die kleine Geschichte weiter.\n- Das Ende nicht verändern, nicht wiederholen. Kein Reimwort aus irgendeiner Zeile darf im Vorspann stehen.\n- Keine Füllwörter nur für die Silben. Keine Zeile ohne Bild oder Pointe.\n" +
-      (o.reimen && vorlage ? "- Der Vorspann soll sich Silbe für Silbe auf den Vorspann der Vorlage reimen (Klang " + O.folge(O.silben(vorlage.vor)) + ").\n" : "") + "\n" + rahmen(o) + "\n\nDIE ZEILEN:\n" +
+      (o.reimen && vorlage ? "- Der Vorspann soll sich Silbe für Silbe auf den Vorspann der Vorlage reimen (Klang " + O.folge(O.silben(vorlage.vor)) + ").\n" : "") + "\n" + rahmen({ thema: o.thema, stil: o.stil, regeln: o.regeln, witzLang: true }) + "\n\nDIE ZEILEN:\n" +
       Z.map(function (x, i) { return (i + 1) + " " + (x.fest && x.vor ? "[steht fest] " + x.vor + " | " + x.ende : "[offen, Vorspann mit genau " + x.n + " Silben] … | " + x.ende); }).join("\n") +
       (o.hinweise && o.hinweise.length ? "\n\nBEIM LETZTEN MAL DURCHGEFALLEN:\n" + o.hinweise.map(function (h) { return "- Zeile " + h.nr + ": „" + h.t + "“ → " + h.grund; }).join("\n") : "") +
       "\n\nAntworte nur mit den offenen Zeilen, je eine pro Zeile, in dieser Form:\n2: der Vorspann ohne das Ende";
@@ -258,19 +258,79 @@
   };
 
 
+  /* ---------- Einfall: Er redet frei („Hey, mir ist was eingefallen: A, B und C. Speicher das in meine Favoriten.“).
+     Das Ohr sucht in dem Satz die Stücke, die sich aufeinander reimen. Was Befehl oder Gerede ist, fällt dabei von selbst raus, weil es sich auf nichts reimt.
+     Zurück: null oder { stuecke: [Text], n: Silben des Reims, will: speichern gewünscht, mehr: Vorschläge gewünscht, einzeln: nur ein Stück } */
+  var EF_WORT = "speicher\\w*|abspeicher\\w*|favorit\\w*|merk\\w*|einfall\\w*|eingefallen|idee\\w*|reimkette\\w*|reinpass\\w*|guck\\w*|schau\\w*|irgendwo|existier\\w*|vorschl[äa]g\\w*|schlag\\w*|bitte|kannst|könntest|sollst|f[äa]llt|hallo|hey|moin|servus|digga|alter|gerade|grade|gehabt|folgendes?", EF_RE = new RegExp("(?:^|[^a-zäöüß])(?:" + EF_WORT + ")(?![a-zäöüß])", "i"), EF_TEIL = new RegExp("(?:^|\\s)(?:" + EF_WORT + ")(?=$|[\\s,.;:!?])", "gi");
+  function efReimt(a, b) { if (M.norm(a) === M.norm(b)) { return 0; } var v = M.vergleich(a, b), na = O.zahl(a), nb = O.zahl(b); return v.stufe >= 1 && v.stufe <= 2 && v.n >= Math.min(na, nb, 2) && (v.n >= 2 || (na === 1 && nb === 1)) ? v.n : 0; }
+  /* Ein Stück ohne Trennzeichen (diktiert): von hinten in Teile schneiden, die sich alle auf das letzte reimen */
+  function efSchneide(worte) {
+    var best = null, L, K;
+    for (L = 1; L <= Math.min(4, worte.length - 1); L++) {
+      var ref = worte.slice(-L).join(" "), teile = [ref], ende = worte.length - L, summe = 0;
+      for (;;) { var gut = null; for (K = 1; K <= Math.min(4, ende); K++) { var c = worte.slice(ende - K, ende).join(" "), n = efReimt(ref, c); if (n >= 2 && n >= Math.min(O.zahl(ref), 3) && (!gut || n > gut.n)) { gut = { k: K, n: n, c: c }; } } if (!gut) { break; } teile.unshift(gut.c); summe += gut.n; ende -= gut.k; }
+      if (teile.length >= 2 && (!best || teile.length > best.teile.length || (teile.length === best.teile.length && summe > best.summe))) { best = { teile: teile, summe: summe }; }
+    }
+    return best ? best.teile : null;
+  }
+  var EF_STOP = {}; "ich du er sie es wir ihr mich mir dich dir ihn ihm uns euch mein meine meinen meiner meinem dein deine deinen der die das den dem des ein eine einen einem einer nen ne und oder aber dann denn dass ob wenn als wie so auch noch schon mal nur ja nein nicht kein keine in im an am auf aus bei mit von vom zu zum zur für über unter vor nach um durch ohne bis ist bin bist sind war hat habe hab hast haben hatte wird werde kann kannst soll will was wer wo wie warum neu neue neuen neuer neues gerade grade jetzt hier da mehr welche welchen etwas irgendwas dazu rein".split(" ").forEach(function (w) { EF_STOP[w] = 1; });
+  function efInhalt(t) { return M.norm(t).split(" ").some(function (w) { return w && !EF_STOP[w]; }); }
+  /* Die größte Gruppe von Stücken, die sich alle auf eines reimen. { liste, n: kürzester Reim in Silben } */
+  function efGruppe(st) {
+    var best = null; st.forEach(function (a, i) { var g = [i], n = 9; st.forEach(function (b, j) { if (i === j) { return; } var v = efReimt(a, b); if (v) { g.push(j); n = Math.min(n, v); } }); if (g.length >= 2 && (!best || n > best.n || (n === best.n && g.length > best.g.length))) { best = { g: g, n: n }; } });
+    return best ? { liste: best.g.sort(function (x, y) { return x - y; }).map(function (i) { return st[i]; }), n: best.n } : null;
+  }
+  M.einfall = function (text) {
+    var t = String(text || "").replace(/[„“"»«]/g, " ").replace(/[ \t]+/g, " ").trim(); if (!t) { return null; }
+    var will = /(?:^|[^a-zäöüß])(?:favorit\w*|speicher\w*|abspeicher\w*|merk dir|merken|heb\w* (?:das|die|den) auf)(?![a-zäöüß])/i.test(t), idee = /(?:^|[^a-zäöüß])(?:einfall|eingefallen|idee|reimkette|neuer reim|neuen reim|neue reime)(?![a-zäöüß])/i.test(t),
+      mehr = /(?:^|[^a-zäöüß])(?:f[äa]llt dir|noch welche|noch was|noch mehr|vorschl[äa]g\w*|schlag\w* .{0,20}vor|weitere|erg[äa]nz\w*|reinpass\w*|rein passt|passt .{0,30}(?:rein|dazu)|reimkette)(?![a-zäöüß])/i.test(t);
+    if (!will && !idee) { return null; }
+    function stuecke(mitUnd) {
+      var aus = [], da = {}; t.split(/[.!?\n:]+/).forEach(function (satz) {
+        satz.split(mitUnd ? /\s*(?:[\/,;|–—]|\s-\s|\sreimt sich (?:auf|mit)\s|\sund\s|\soder\s|\ssowie\s)\s*/i : /\s*(?:[\/,;|–—]|\s-\s|\sreimt sich (?:auf|mit)\s)\s*/i).forEach(function (p) {
+          /* Befehlswörter schneiden das Stück: Davor und danach kann Reim stehen */
+          p.replace(EF_TEIL, " \u0001 ").split("\u0001").forEach(function (q) { q = M.putz(q); var k = M.norm(q); if (!k || da[k] || !O.zahl(q) || q.split(" ").length > 12) { return; } da[k] = 1; aus.push(q); });
+        });
+      }); return aus;
+    }
+    var kand = [], i;
+    [true, false].forEach(function (mitUnd) {
+      var st = stuecke(mitUnd).filter(efInhalt), g = efGruppe(st); if (g) { kand.push(g); }
+      st.forEach(function (x) { var w = x.split(" "), c = w.length >= 2 && w.length <= 14 ? efSchneide(w) : null; if (c) { c = c.filter(efInhalt); var gg = c.length >= 2 ? efGruppe(c) : null; if (gg && gg.liste.length === c.length) {
+        /* Ohne Trennzeichen bleiben oft Bindewörter vorn hängen („und harter Clown“). Weg damit, wenn es sich danach noch reimt. */
+        var l = gg.liste.map(function (x, i) { var w2 = x.split(" "); while (w2.length > 1 && /^(?:und|oder|zu|sowie|dann|also)$/i.test(w2[0]) && gg.liste.every(function (y, j) { return i === j || efReimt(w2.slice(1).join(" "), y) >= 2; })) { w2.shift(); } return w2.join(" "); }), g2 = efGruppe(l);
+        kand.push(g2 && g2.liste.length === l.length ? g2 : gg); } } });
+    });
+    kand.sort(function (a, b) { return b.n - a.n || b.liste.length - a.liste.length; });
+    if (kand.length) {
+      /* Lange Stücke mit Gerede davor auf den Reim kürzen: nur so viele Wörter, wie der Reim braucht */
+      var n = kand[0].n, liste = kand[0].liste.map(function (x) { return x.split(" ").length > 4 ? M.teile(x, Math.max(n, 2)).ende : x; });
+      return { stuecke: liste, n: n, will: will, mehr: mehr, einzeln: false };
+    }
+    /* Nur ein Stück: „Speicher Kabelsalat in meine Favoriten“ */
+    var m = /(?:speicher\w*|abspeicher\w*|merk dir|pack\w*|tu\w*|leg\w*|nimm)\s+(?:mir\s+|mal\s+|bitte\s+)*(.+?)\s+(?:in|zu|bei|unter|als)\s+(?:mein\w*\s+|die\s+|den\s+|einen\s+)?favorit\w*/i.exec(t) || /favorit\w*\s*:\s*(.+)$/i.exec(t);
+    if (m && O.zahl(m[1]) && m[1].split(" ").length <= 8 && !EF_RE.test(m[1])) { return { stuecke: [M.putz(m[1])], n: 0, will: true, mehr: mehr, einzeln: true }; }
+    return null;
+  };
+
+  /* Redet er mit mir (Gruß, Bitte, Meinung gefragt) oder ist das eine Zeile zum Reimen? Im Zweifel: Zeile. */
+  M.gerede = function (t) { t = String(t || "").trim(); var w = t.split(/\s+/).length; return /^(?:hey|hi|hallo|moin|servus)[\s!.,]*$/i.test(t) || w >= 3 && (/^(?:hey|hi|hallo|moin|servus|yo|ey|na|guten (?:morgen|tag|abend))(?:[\s,!.]|$)/i.test(t) && w >= 4 || /(?:^|[^a-zäöüß])(?:kannst du|könntest du|kannste|sag mal|sag mir|was hältst du|was haltest du|wie findest du|was denkst du|was meinst du|erklär\w* mir|hilf mir|was ist dein\w*|wer bist du|wie geht'?s|was geht|lass uns|erzähl\w*|warum ist|wieso ist|ist das witzig|findest du das)(?![a-zäöüß])/i.test(t)); };
+
   /* ---------- Das Eingabefeld versteht ganze Sätze ---------- */
   M.befehl = function (text) {
     var t = String(text || "").trim(), m, zeilen = t.split(/\n/).filter(function (x) { return x.trim(); });
     if (!t) { return null; }
+    var ef = M.einfall(t); if (ef) { return { art: "einfall", einfall: ef }; }
     if (zeilen.length >= 3) { return { art: "pruefen", text: t }; }
     if ((m = /^(?:bitte\s+)?(?:pr[üu]f\w*|check\w*|analysier\w*)\b[^:\n]{0,40}[:\n]\s*([\s\S]{20,})$/i.exec(t))) { return { art: "pruefen", text: m[1].trim() }; }
-    if ((m = /^(?:bitte\s+)?(?:schreib\w*|mach\w*|bau\w*)\b.{0,30}\b(?:strophe|part|sechzehner|16er|8er|text|song|zeilen)\b\s*(?:über|zum thema|zu|von|:)?\s*(.*)$/i.exec(t))) { return { art: "strophe", thema: m[1].replace(/[.!?]+$/, "").trim() }; }
+    if ((m = /^(?:bitte\s+)?(?:schreib\w*|mach\w*|bau\w*)\b.{0,30}\b(?:strophe|part|sechzehner|16er|8er|text|zeilen)\b\s*(?:über|zum thema|zu|von|:)?\s*(.*)$/i.exec(t))) { return { art: "strophe", thema: m[1].replace(/[.!?]+$/, "").trim() }; }
+    if ((m = /^(?:bitte\s+)?(?:bastel\w*|bau\w*|mach\w*|schreib\w*)\b.{0,30}\b(?:song|lied|track)\b\s*(?:über|zum thema|zu|von|:)?\s*(.*)$/i.exec(t)) || (m = /\b(?:idee|einfall)\s+für\s+(?:einen|nen|n|ein)\s+(?:song|lied|track)\b\s*(?:über|zum thema|zu|von|:)?\s*(.*)$/i.exec(t))) { return { art: "song", thema: m[1].replace(/[.!?]+$/, "").trim() }; }
     if ((m = /^(?:thema|es geht um)\s*:?\s+(.{2,})$/i.exec(t))) { return { art: "thema", thema: m[1].replace(/[.!?]+$/, "").trim() }; }
     if ((m = /^(?:reimt sich|reimt)\s+(.+?)\s+(?:auf|mit)\s+(.+?)\??$/i.exec(t)) || (m = /^(.{2,60}?)\s*(?:\/|=|<>| vs\.? )\s*(.{2,60})$/i.exec(t))) { return { art: "vergleich", a: M.putz(m[1]), b: M.putz(m[2]) }; }
     if ((m = /^(?:bitte\s+)?(?:(?:finde?|such\w*|gib)\s+(?:mir\s+)?)?(?:reime?|reimw[öo]rter|was reimt sich)\s+(?:auf|zu|für)\s+(.+?)[.!?]*$/i.exec(t))) { return { art: "reime", ziel: m[1].replace(/^[„"»]|[“"«]$/g, "").trim() }; }
     if ((m = /^(?:bitte\s+)?(?:lern\w*|karten|vorbild\w*)\s+(?:von|zu|über|aus|mit)\s+(.{2,80}?)[.!]*$/i.exec(t))) { return { art: "vorbild", q: m[1].replace(/^[„"»]|[“"«]$/g, "").trim() }; }
     if (/^(?:nochmal|noch mal|mehr|weiter|mehr vorschläge)[.!]*$/i.test(t)) { return { art: "mehr" }; }
-    if (/\?$/.test(t) && t.split(" ").length > 4) { return { art: "frage", text: t }; }
+    if ((/\?$/.test(t) && t.split(" ").length > 4) || M.gerede(t)) { return { art: "frage", text: t }; }
     return { art: "reime", ziel: t.replace(/[.!]+$/, "") };
   };
   /* ---------- Von Vorbildern lernen. Aus einem Songtext werden Lernkarten: Reimpaare, Reimketten, Reime mitten in der Zeile.
@@ -319,25 +379,46 @@
   }
   function zahlen(m) { return [1, m.n === 1 ? 1 : 0, m.n === 2 ? 1 : 0, m.n >= 3 && m.n <= 4 ? 1 : 0, m.n >= 5 ? 1 : 0, m.w === 2 ? 1 : 0, m.s === 1 ? 1 : 0, m.a === "k" ? 1 : 0, m.a === "b" ? 1 : 0, m.b === undefined ? 0.5 : m.b, m.t || 0]; }
   /* Kleiner Lerner (logistische Regression mit Bremse). Rechnet in Millisekunden auf dem Handy, braucht kein Internet. */
-  M.sieb = function (U) {
-    var D = (U || []).filter(function (x) { return x.u !== 0; }).map(function (x) { return { x: zahlen(x), y: x.u > 0 ? 1 : 0 }; }), w = zahlen({}).map(function () { return 0; }), r, k;
+  /* Die festen Regeln des Siebs, ohne Gelerntes: { q, gr: was dafür spricht, st: was dagegen spricht } */
+  M.siebRegel = function (m) {
+    var q = 40, gr = [], st = [];
+    if (m.a === "b") { q = 52; gr.push("Reime mitten in der Zeile"); }
+    else {
+      if (m.n <= 1) { q -= 22; st.push("reimt nur über eine Silbe"); } else if (m.n === 2) { q += 6; } else { q += m.n === 3 ? 16 : 22; gr.push("reimt über " + m.n + " Silben"); }
+      if (m.s === 1) { q += 6; gr.push("klingt genau gleich"); } else if (m.s === 3) { q -= 14; st.push("klingt nur ähnlich"); }
+      if (m.w === 2) { q += 8; gr.push("aus mehreren Wörtern"); }
+      if (m.b) { q += 10; gr.push("macht ein Bild"); } else { q -= 10; st.push("kein Bild"); }
+      if (m.a === "k") { q += 5; gr.push("lange Kette"); }
+      if (m.t) { q -= 32; st.push("billiger Reim"); }
+    }
+    return { q: q, gr: gr, st: st };
+  };
+  function siebLern(D, runden) {
+    var w = zahlen({}).map(function () { return 0; }), r, k;
     function p(x) { var s = 0; for (k = 0; k < w.length; k++) { s += w[k] * x[k]; } return 1 / (1 + Math.exp(-s)); }
-    if (D.length) { for (r = 0; r < 200; r++) { var g = w.map(function (v, i) { return i ? 1.0 * v : 0.2 * v; }); D.forEach(function (d) { var f = p(d.x) - d.y; for (k = 0; k < w.length; k++) { g[k] += f * d.x[k]; } }); for (k = 0; k < w.length; k++) { w[k] -= g[k] * 1.5 / (D.length + 4); } } }
-    var gewicht = D.length / (D.length + 8);
-    return { karten: D.length, urteil: function (karte) {
-      var m = M.merkmal(karte, 0), q = 40, gr = [], st = [];
-      if (m.a === "b") { q = 52; gr.push("Reime mitten in der Zeile"); }
-      else {
-        if (m.n <= 1) { q -= 22; st.push("reimt nur über eine Silbe"); } else if (m.n === 2) { q += 6; } else { q += m.n === 3 ? 16 : 22; gr.push("reimt über " + m.n + " Silben"); }
-        if (m.s === 1) { q += 6; gr.push("klingt genau gleich"); } else if (m.s === 3) { q -= 14; st.push("klingt nur ähnlich"); }
-        if (m.w === 2) { q += 8; gr.push("aus mehreren Wörtern"); }
-        if (m.b) { q += 10; gr.push("macht ein Bild"); } else { q -= 10; st.push("kein Bild"); }
-        if (m.a === "k") { q += 5; gr.push("lange Kette"); }
-        if (m.t) { q -= 32; st.push("billiger Reim"); }
-      }
+    if (D.length) { for (r = 0; r < runden; r++) { var g = w.map(function (v, i) { return i ? 1.0 * v : 0.2 * v; }); D.forEach(function (d) { var f = p(d.x) - d.y; for (k = 0; k < w.length; k++) { g[k] += f * d.x[k]; } }); for (k = 0; k < w.length; k++) { w[k] -= g[k] * 1.5 / (D.length + 4); } } }
+    return p;
+  }
+  /* Das Sieb lernt nur aus seinen Urteilen, nie daraus, von wem ein Reim stammt.
+     Schutz vor Verschlimmbessern: Vor jedem Einsatz wird das Gelernte an seinen eigenen früheren Urteilen geprüft, die es dabei nicht sehen durfte (4 Teile, reihum).
+     Trifft das Gelernte ihn schlechter als die festen Regeln, bekommt es nur noch wenig Gewicht. So kann neues Lernen die Trefferquote nicht nach unten ziehen. */
+  M.sieb = function (U) {
+    var D = (U || []).filter(function (x) { return x.u !== 0; }).map(function (x) { return { x: zahlen(x), y: x.u > 0 ? 1 : 0, m: x }; }), p = siebLern(D, 200), gewicht = D.length / (D.length + 8), pruef = null;
+    if (D.length >= 12) {
+      var okR = 0, okG = 0, f, i; D.forEach(function (d) { if ((M.siebRegel(d.m).q >= 50 ? 1 : 0) === d.y) { okR++; } });
+      for (f = 0; f < 4; f++) { var lern = D.filter(function (d, j) { return j % 4 !== f; }), test = D.filter(function (d, j) { return j % 4 === f; }), pf = siebLern(lern, 80); for (i = 0; i < test.length; i++) { if ((pf(test[i].x) >= 0.5 ? 1 : 0) === test[i].y) { okG++; } } }
+      pruef = { n: D.length, regel: Math.round(100 * okR / D.length), gelernt: Math.round(100 * okG / D.length), schutz: okG < okR }; if (pruef.schutz) { gewicht *= 0.3; }
+    }
+    return { karten: D.length, pruef: pruef, urteil: function (karte) {
+      var m = M.merkmal(karte, 0), R = M.siebRegel(m), q = R.q, gr = R.gr, st = R.st;
       if (D.length >= 4) { var pp = p(zahlen(m)); q = q * (1 - gewicht) + 100 * pp * gewicht; if (pp > 0.62) { gr.unshift("so etwas hat dir gefallen"); } else if (pp < 0.38) { st.unshift("so etwas fandest du schwach"); } }
       q = Math.max(0, Math.min(100, Math.round(q))); return { note: q, gut: q >= 58 ? 1 : q >= 42 ? 0 : -1, gruende: (q >= 42 ? gr : st.length ? st : gr).slice(0, 3) };
     } };
+  };
+  /* Je Künstler: Wie viel fand er stark, wie viel schwach, und woran lag das Schwache meistens? Auch Lieblingsrapper schreiben nicht nur Gutes. */
+  M.kuenstler = function (vorbilder) {
+    var K = {}; (vorbilder || []).forEach(function (v) { var k = v.k || "Unbekannt", e = K[k] = K[k] || { k: k, n: 0, gut: 0, schwach: 0, gr: {}, lieder: 0 }; e.lieder++; (v.u || []).forEach(function (m) { if (!m.u) { return; } e.n++; if (m.u > 0) { e.gut++; } else { e.schwach++; M.siebRegel(m).st.forEach(function (g) { e.gr[g] = (e.gr[g] || 0) + 1; }); } }); });
+    return Object.keys(K).map(function (k) { var e = K[k]; e.gruende = Object.keys(e.gr).sort(function (a, b) { return e.gr[b] - e.gr[a]; }).slice(0, 2); delete e.gr; return e; }).filter(function (e) { return e.n; }).sort(function (a, b) { return b.n - a.n; });
   };
   /* Eine Reimliste (zum Beispiel von einer anderen KI) statt eines Songtexts? Zeilen wie „A / B / C“. */
   M.istListe = function (text) { var l = listenZeilen(text), alle = String(text || "").split("\n").filter(function (x) { return x.trim(); }).length; return l.length >= 1 && l.length >= alle * 0.3; };
