@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 45, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 46, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -1063,7 +1063,7 @@
     if (!/^(?:übrigens[,:]? |neu[,:] )?(?:(?:mein(?:e)?|der|die|unser(?:e)?) (?:prof|professor|professorin|dozent|dozentin|lehrperson|lehrer|lehrerin|betreuer|betreuerin) (?:hat (?:heute |gestern |jetzt |noch |uns |mir )*(?:gesagt|geschrieben|angekündigt)|sagt|will|möchte|verlangt|schreibt vor)\b|neue (?:vorgabe|regel)\s*:)[,:]? .{6,}/i.test(t)) { return null; }
     var p = Z.profil, d = new Date(), satz = trim(t).replace(/\s+/g, " ");
     p.vorgaben = (trim(p.vorgaben || "") ? trim(p.vorgaben) + "\n" : "") + satz + " (notiert am " + d.getDate() + "." + (d.getMonth() + 1) + ".)"; sichern();
-    return befehlAntwort("Als Vorgabe gemerkt: „" + satz + "“\n\nDas gilt ab jetzt überall zuerst. Hast du dazu ein Blatt, lade es mit hoch.", [{ titel: "Blätter und Vorgaben", tun: "geh", wert: { z: "uni" } }]);
+    return befehlAntwort("Als Vorgabe gemerkt: „" + satz + "“\n\nDas gilt ab jetzt überall zuerst. Hast du dazu ein Blatt, lade es mit hoch.", [{ titel: "Blätter vom Prof", tun: "geh", wert: { z: "uni" } }]);
   }
   /* „mein Thema“, „meine Arbeit“, „mein Fach“: TARAMAX weiß, was gemeint ist */
   function meinThema(th) {
@@ -1631,8 +1631,8 @@
       return befehlAntwort("Danke! Dein Vorschlag ist gespeichert: „" + (bf.text.length > 140 ? bf.text.slice(0, 140) + " …" : bf.text) + "“\n\n" + vorschlagWeg());
     }
     if (bf.tun === "speichern") {
-      var skn = [{ titel: "Sicherung kopieren", tun: "sicherung" }, { titel: "Sicherung laden", tun: "frage", wert: "Öffne Mitnehmen" }];
-      if (driveMoeglich()) { skn.unshift({ titel: DR.an ? "Online-Sicherung ansehen" : "Online sichern (Google Drive)", tun: "frage", wert: "Öffne Mitnehmen" });
+      var skn = [{ titel: "Sicherung kopieren", tun: "sicherung" }, { titel: "Sicherung laden", tun: "frage", wert: "Öffne die Sicherung" }];
+      if (driveMoeglich()) { skn.unshift({ titel: DR.an ? "Online-Sicherung ansehen" : "Online sichern (Google Drive)", tun: "frage", wert: "Öffne die Sicherung" });
         if (bf.online) { return befehlAntwort(DR.an ? "Die Online-Sicherung ist an. " + driveText() : "Gern. Standard ist: alles bleibt auf diesem Gerät. Zusätzlich kann ich in deinem eigenen Google Drive sichern – in einem versteckten Ordner, den nur TARAMAX sieht. Dann ist alles auch auf einem anderen Gerät da. Tipp auf „Online sichern“ und dann auf „Mit Google verbinden“.", skn); } }
       if (dbGelesen) { return befehlAntwort("Du musst nichts tun: Ich speichere alles automatisch in deinem Claude-Konto. Wenn du TARAMAX auf einem anderen Gerät über denselben Link öffnest, ist alles da.\n\nWenn du ganz sicher gehen willst, mach ab und zu eine Sicherung.", skn); }
       var anleitung = "\n\nSo behältst du alles:\n1. Tipp auf „Sicherung kopieren“.\n2. Füg den Text dort ein, wo er bleibt – zum Beispiel in einer Notiz oder einer E-Mail an dich selbst.\n3. Beim nächsten Mal tippst du auf „Sicherung laden“ und fügst den Text wieder ein.";
@@ -1680,7 +1680,7 @@
       sichern();
       var satz = "Alles klar: " + (bf.typ === "referat" ? "Referat" : istSchule() && bf.typ === "hausarbeit" ? "Facharbeit" : HW.typName(bf.typ).split(" / ")[0]) + " über „" + bf.titel + "“" + (bf.frist ? ", Abgabe am " + HW.de(bf.frist) : "") + ". Als Erstes suchen wir die Frage, die deine Arbeit beantwortet.";
       try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().then(null, function () {}); } } catch (ep) {}
-      if (handy() === "ios" && !alsApp() && !fz["hinweis:woche"]) { fz["hinweis:woche"] = "gesagt"; sichern(); satz += "\n\nTipp: Leg TARAMAX auf deinen Startbildschirm oder mach ab und zu eine Sicherung (im Menü unter „Mein Studium“). Sonst kann das iPhone deine Sachen löschen, wenn du eine Woche nicht hier warst."; }
+      if (handy() === "ios" && !alsApp() && !fz["hinweis:woche"]) { fz["hinweis:woche"] = "gesagt"; sichern(); satz += "\n\nTipp: Leg TARAMAX auf deinen Startbildschirm oder mach ab und zu eine Sicherung (im Menü unter „Mein Studium“, dann „Daten sichern“). Sonst kann das iPhone deine Sachen löschen, wenn du eine Woche nicht hier warst."; }
       if (uniFrage) { var sf = studiumFrage(satz); sf.knoepfe.unshift(arbeitKnopf(ar, "Los geht’s", 1)); return sf; }
       return befehlAntwort(satz, [arbeitKnopf(ar, "Los geht’s", 1)]);
     }
@@ -2126,6 +2126,18 @@
         antwort.meta.von = r.richter ? "Rat aus " + gut + " KIs, zusammengeführt von " + r.richter.name : (r.verbindung ? r.verbindung.name : "einer KI") + " (nur diese hat geantwortet)";
       });
     } else { p = eine({}); }
+    /* Hört eine KI-Antwort mitten im Satz auf, schreibt TARAMAX sie einmal zu Ende. Klappt das nicht, endet sie am letzten ganzen Satz.
+       Nur im einfachen Gespräch: Antworten mit geprüften Treffern, Team, Rat und Schmiede bleiben, wie sie sind (dort würde eine Fortsetzung ohne die Treffer raten). */
+    p = p.then(function (x) {
+      var t0 = String(antwort.content || ""), m = antwort.meta, wie = m.kiId && !m.treffer && !m.team && !m.einzel && !m.schmiede && !m.wissen && !brain ? HWK.abgerissen(t0.replace(/\n?AKTION:\s*\{[^\n]*\}\s*$/, ""), x && x.ende) : "";
+      if (!wie || /AKTION:\s*\{[^\n]*\}\s*$/.test(t0) || (signal && signal.aborted)) { return x; }
+      stand("Die Antwort hat mitten im Satz aufgehört. Ich schreibe sie zu Ende …");
+      function schluss(t) { antwort.content = t; if (t !== t0) { m.zuEnde = true; } return x; }
+      return HWK.frage(function (v) { return nachrichten(v, text, {}).concat([{ role: "assistant", content: t0.slice(-3000) }, { role: "user", content: HWK.WEITER }]); },
+        { onText: function (t) { if (t && !/^\s*["„“]?FERTIG/i.test(t) && t.length > 6) { setzeLive("f-live", HWK.fuege(t0, t)); } }, onStatus: function () {}, signal: signal, maxVersuche: 2, timeout: 20000, ordnen: plan ? plan.ordnen : null })
+        .then(function (r) { var g = HWK.fuege(t0, r.text); return schluss(HWK.abgerissen(g, r.ende) ? HWK.bisSatz(g) : g); },
+          function (e) { if (signal && signal.aborted) { throw e; } return schluss(wie === "sicher" ? HWK.bisSatz(t0) : t0); });
+    });
     p.then(null, function (e) {
       if (e && e.versuche) { antwort.meta.versuche = e.versuche; }
       if (e && (e.code === "abbruch" || (signal && signal.aborted))) { antwort.content = fehlerText(e); antwort.meta.fehler = true; return; }
@@ -2620,9 +2632,10 @@
     var out = [], P = HW.PROFILE[Z.profil.profil_id], kandAlle = HWK.kandidaten(), kand = kandAlle.some(function (x) { return x.privat !== "oeffentlich"; }) ? kandAlle.filter(function (x) { return x.privat !== "oeffentlich"; }) : kandAlle, gut = kand.length > 1 ? kand[1] : kand[0], e = ZP.regeln, v = ZP.vorgaben;
     out.push(el("p", { "class": "leise", text: "Prüft deinen Text jederzeit unabhängig: nach festen Regeln und nach den Vorgaben in deinem Profil. Das geht ohne KI und ohne Internet." }));
     out.push(el("div", { "class": "karte" }, [feld("zp-text", "Dein Text", "(bleibt auf diesem Gerät)", { type: "textarea", wert: ZP.text, merke: function (t) { ZP.text = t; } }),
-      knopf("Prüfen", function () {
+      el("div", { "class": "zeile", id: "zp-knoepfe" }, [knopf("Prüfen", function () {
         ZP.text = wert("zp-text"); ZP.regeln = HWT.textCheck(ZP.text); ZP.vorgaben = ZP.regeln.fehler ? null : HWT.vorgabenCheck(ZP.text, P); ZP.ki = ""; ZP.kiVon = ""; ZP.fehler = ""; zeichne();
-      }, "haupt"), knopf("Auf Plagiat prüfen", function () { ZP.text = wert("zp-text"); SR.pruefeFrei(ZP.text); }, "klein")]));
+      }, "haupt"), knopf("Auf Plagiat prüfen", function () { ZP.text = wert("zp-text"); SR.pruefeFrei(ZP.text); }, "klein"),
+      knopf("Korrigieren", function () { ZP.text = wert("zp-text"); var kt0 = trim(ZP.text); oeffneChat(kt0.length > 8 ? "Korrigiere diesen Text: " + kt0 : "Korrigiere meinen Text"); }, "klein")])]));
     if (e && e.fehler) { out.push(el("div", { "class": "hinweis", id: "zp-fehler" }, [el("p", { text: e.fehler })])); }
     else if (e && v) {
       out.push(el("div", { "class": "karte", id: "zp-regeln" }, [el("h3", { text: "Feste Regeln: " + anzahlHinweise(e.hinweise.length) }),
@@ -2652,9 +2665,11 @@
           kt.push(el("p", { "class": "leise klein-text", text: "Antwort von: " + ZP.kiVon + ". Eine KI kann sich irren: Prüfe jeden Einwand selbst." + (ZP.gekuerzt ? " Der Text war für diese KI zu lang; sie hat nur den Anfang gelesen." : "") }));
         }
         if (ZP.fehler) { kt.push(el("p", { "class": "fehler-text", id: "zp-ki-fehler", text: ZP.fehler })); }
+        if (gut.privat === "oeffentlich") { kt.push(el("p", { "class": "hinweis klein-text", id: "zp-offen", text: "Achtung: Gerade ist nur diese eine KI frei. Sie läuft auf Rechnern von Freiwilligen. Schick dorthin nichts Geheimes, zum Beispiel keine unveröffentlichte Abschlussarbeit. Die Prüfung nach festen Regeln oben bleibt auf deinem Gerät." })); }
         kt.push(knopf(ZP.ki ? "Noch einmal prüfen lassen" : "KI-Prüfung starten", function () {
           ZP.text = wert("zp-text");
           if (trim(ZP.text).length < 200) { ZP.fehler = "Füge zuerst oben einen Text ein (mindestens einen Absatz)."; zeichne(true); return; }
+          if (gut.privat === "oeffentlich" && window.confirm && !window.confirm("Dein Text geht an Rechner von Freiwilligen. Behandle ihn dort wie öffentlich.\n\nTrotzdem senden?")) { return; }
           prueferKI();
         }, "klein"));
       }

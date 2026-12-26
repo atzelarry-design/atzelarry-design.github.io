@@ -183,7 +183,7 @@ t("Stufen: nie mehr als drei Knöpfe, keine leeren Regale, Uni-Frage nur bei Uni
   const S = require(W + "/teile/stufen.js"), fs = require("fs"), viele = { arbeiten: [{ id: "a", titel: "Haie" }, { id: "b", titel: "Bienen", fertig: true }], karten: 9, dran: 3, unterlagen: 2, studium: true, regale: { quellen: 2, uni: 1, gedanken: 0 } };
   [{}, { arbeiten: [{ id: "a", titel: "Haie" }] }, { karten: 1 }, viele].forEach(o => { const l = S.start(o); A(l.length <= 6 && l.length >= 3, JSON.stringify(l)); A(l.filter(x => x.haupt).length <= 1); });
   A.deepStrictEqual(S.start({}).map(x => x.titel), ["Text schreiben", "Deep Research", "Sonstige Tools"]); A.deepStrictEqual(S.start(viele).map(x => x.id), ["weiter", "t-schreiben", "t-research", "t-tools"]); A.strictEqual(S.start(viele)[0].nr, "a");
-  A.deepStrictEqual(S.mehr({}).map(x => x.t), ["Einstellungen"]); A(S.mehr({})[0].k.length <= 3); const m = S.mehr(viele).map(x => x.t); A(m.includes("Meine Quellen") && m.includes("Meine Uni") && !m.includes("Gedanken")); A(!S.mehr({ regale: { uni: 1 } }).some(x => x.t === "Meine Uni"));
+  A.deepStrictEqual(S.mehr({}).map(x => x.t), ["Einstellungen"]); A(S.mehr({})[0].k.length <= 3); const m = S.mehr(viele).map(x => x.t); A(m.includes("Meine Quellen") && m.includes("Blätter vom Prof") && !m.includes("Gedanken")); A(!S.mehr({ regale: { uni: 1 } }).some(x => x.t === "Meine Uni"));
   A(S.uniWort("Ich schreibe eine Hausarbeit") && !S.uniWort("Referat über Haie") && S.schulSatz("Mein Lehrer will ein Referat") && !S.schulSatz("Ich schreibe über Schule in Finnland") && !S.schulSatz("Hausarbeit für die Schule im Studium"));
   A.deepStrictEqual(S.studium("Ich studiere Biologie an der Uni Leipzig, Schwerpunkt Ökologie"), { fach: "Biologie", hochschule: "Uni Leipzig", genau: "Schwerpunkt Ökologie" }); A(S.studium("nein").leer && S.studium("Ich bin noch in der Schule, 10. Klasse").schule); A.strictEqual(S.studium("Physik, TU Braunschweig").hochschule, "TU Braunschweig");
   A.strictEqual(S.typAus("Referat über Haie"), "referat"); A.strictEqual(S.typen([["expose", "Exposé"]], true).some(x => /Expos|Bachelor|Master/.test(x[1])), false);
@@ -344,5 +344,34 @@ t("Zusammenhang: jede KI-Frage kennt Fach und Hochschule, kein fremder Leitfaden
   const objekt = new Function(/  function objekt\(t\) \{[\s\S]*?\n  \}\n/.exec(ab)[0] + "; return objekt;")(), ganz = '{"prognose":"gut","angriff":[{"stelle":"a b c","problem":"x } y"},{"stelle":"d","problem":"z"}],"fragen":["eins"]}';
   A.deepStrictEqual(objekt("Hier: " + ganz + " Ende"), JSON.parse(ganz)); A.strictEqual(objekt(ganz.slice(0, 70)).angriff.length, 1, "bis zum letzten vollständigen Eintrag"); A.strictEqual(objekt("kein json"), null);
   A(/Einstellen auf dein Studium/.test(fs.readFileSync(W + "/datenschutz.html", "utf8")) && /rahmen: false/.test(o), "Datenschutzseite nennt, was mitgeht; Design-Aufträge bleiben ohne Rahmen");
+});
+/* ---- 26.12.2026: Hinweise aus der Prüfung mit zwölf Testpersonen ---- */
+t("Abgerissene Antwort: erkannt, zu Ende gefügt oder auf den letzten ganzen Satz gekürzt; Fertiges bleibt unberührt", async () => {
+  const lang = "Sure, I can help you with that. First we look at the task and the rules of your university. ";
+  A.strictEqual(K9.abgerissen(lang + "Do you want me to explain it or do you want to keep"), "wohl");
+  A.strictEqual(K9.abgerissen("Die Weimarer Republik entstand 1918. Sie hatte von Anfang an viele Gegner,"), "wohl");
+  A.strictEqual(K9.abgerissen("Kurz und gut.", "length"), "sicher");
+  for (const fertig of ["Die Weimarer Republik entstand 1918. Sie endete 1933.", lang + "Viel Erfolg", lang + "\n- Einleitung\n- Hauptteil\n- Schluss: Warum scheiterte sie", lang + "Hier steht es: https://www.gesetze-im-internet.de/bgb/__985.html", lang + "\n| A | B |", lang + "Ich sehe nach:", lang + "\nAKTION: {\"tun\":\"oeffne\",\"ziel\":\"start\"}", "Ja"]) A.strictEqual(K9.abgerissen(fertig), "", fertig.slice(-40));
+  A.strictEqual(K9.fuege("do you want to keep", " the old outline?"), "do you want to keep the old outline?");
+  A.strictEqual(K9.fuege("Sie hatte viele Gegner,", "Sie hatte viele Gegner, vor allem rechts."), "Sie hatte viele Gegner, vor allem rechts.");
+  A.strictEqual(K9.fuege("Das war alles", "FERTIG"), "Das war alles"); A.strictEqual(K9.fuege("Das war alles", "„FERTIG“."), "Das war alles");
+  A.strictEqual(K9.bisSatz("Erster Satz. Zweiter Satz ist auch da. Und der dritte hört mitten"), "Erster Satz. Zweiter Satz ist auch da.");
+  A.strictEqual(K9.bisSatz("Das ist die ganze Erklärung zum Thema.\n\nKleine Rückfrage: Meins"), "Das ist die ganze Erklärung zum Thema.");
+  A.strictEqual(K9.bisSatz("Nur ein angefangener Satz ohne"), "Nur ein angefangener Satz ohne");
+  K9.zuruecksetzen(); const mem = {}; K9.U.speicher = { lies: () => mem.t || null, schreib: (x) => { mem.t = x; } }; let grund = "length";
+  K9.U.fetch = (url) => { if (!/chat\/completions/.test(url)) return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, json: () => Promise.resolve({ data: [] }), text: () => Promise.resolve('{"data":[]}') });
+    const zeilen = ['data: {"choices":[{"delta":{"content":"Halber Satz ohne"}}]}', 'data: {"choices":[{"delta":{},"finish_reason":"' + grund + '"}]}', "data: [DONE]"].join("\n");
+    return Promise.resolve({ ok: true, status: 200, headers: { get: () => "text/plain" }, text: () => Promise.resolve(zeilen) }); };
+  K9.setze("frei", true); const kilo = K9.alle().filter(v => v.dienst === "kilo" && v.nutzbar)[0].id;
+  let r = await K9.frage([{ role: "user", content: "Hallo" }], { verbindung: kilo }); A.strictEqual(r.text, "Halber Satz ohne"); A.strictEqual(r.ende, "length"); A.strictEqual(K9.abgerissen(r.text, r.ende), "sicher");
+  grund = "stop"; r = await K9.frage([{ role: "user", content: "Hallo" }], { verbindung: kilo }); A.strictEqual(r.ende, "stop"); A.strictEqual(K9.abgerissen(r.text, r.ende), "");
+  K9.U.fetch = null; K9.zuruecksetzen();
+});
+t("Ein Name je Bildschirm, AI Horde ohne doppelten Zusatz", () => {
+  A.strictEqual(V9.finde("mitnehmen").name, "Daten sichern"); A.strictEqual(V9.finde("pruefer").name, "Text prüfen");
+  const alles = ["bausteine", "wege", "stufen", "uniraum", "kern", "hilfe", "oberflaeche"].map(n => fs.readFileSync(W + "/teile/" + n + ".js", "utf8")).join("\n");
+  A(!/"(Zwischenprüfer|Meine Uni|Mitnehmen|Blätter und Vorgaben)"/.test(alles), "alter Name als Titel");
+  K9.zuruecksetzen(); K9.setze("frei", true); const h = K9.alle().filter(v => v.dienst === "horde")[0]; A.strictEqual((h.name + " (" + h.privatText + ")").match(/Rechner von Freiwilligen/g).length, 1);
+  K9.zuruecksetzen();
 });
 (async () => { let f = 0; for (const [n, g] of T) { try { await g(); console.log("ok   " + n); } catch (e) { f++; console.log("FAIL " + n + " - " + String(e.stack).slice(0, 400)); } } console.log("\n" + (T.length - f) + " von " + T.length + " Tests bestanden"); process.exit(f ? 1 : 0); })();
