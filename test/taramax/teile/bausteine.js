@@ -17,7 +17,7 @@ var HWV = (function () {
       frage: "Soll ich dir helfen, dass dir nie aus Versehen ein Plagiat passiert? Du liest, klappst zu und schreibst mit eigenen Worten. Die Quelle bleibt immer dran." },
     { id: "werkstatt", kurz: "Aus einer Idee wird Schritt für Schritt eine Arbeit: Frage, Quellen, Gliederung, Kapitel", name: "Werkstatt", bild: "werkzeuge", ziel: "werkstatt",
       frage: "Hast du eine Idee für eine Arbeit? In der Werkstatt machen wir daraus Schritt für Schritt eine Fragestellung, Quellen, eine Gliederung und Kapitel." },
-    { id: "uni", kurz: "Live die Vorgaben deiner Hochschule holen: Zitierweise, Ränder, Umfang", name: "Meine Uni", bild: "wissen", ziel: "uni",
+    { id: "uni", kurz: "Live die Vorgaben deiner Hochschule holen: Zitierweise, Ränder, Umfang", name: "Blätter vom Prof", bild: "wissen", ziel: "uni",
       frage: "Soll ich die Vorgaben deiner Hochschule heraussuchen? Dann passen Zitierweise, Ränder und Umfang." },
     { id: "knoepfe", kurz: "Bau dir Werkzeuge, wie du sie brauchst", name: "Eigene Knöpfe", bild: "plus", ziel: "knoepfe",
       frage: "Möchtest du dir eigene Knöpfe bauen? Du sagst, was sie tun sollen, zum Beispiel Notizen ordnen." },
@@ -33,8 +33,8 @@ var HWV = (function () {
       frage: "Soll ich einen Quellen-Prüfer in deinen TARAMAX einbauen? Er prüft, ob es eine Quelle wirklich gibt, und setzt sie in deine Zitierweise." },
     { id: "gliederung", kurz: "Kapitel mit Wortzahlen vorschlagen", name: "Gliederung", bild: "liste", ziel: "werkzeuge", reiter: "gliederung",
       frage: "Soll ich einen Gliederungs-Helfer einbauen? Er schlägt dir Kapitel mit Wortzahlen vor." },
-    { id: "pruefer", kurz: "Texte jederzeit unabhängig prüfen", name: "Zwischenprüfer", bild: "schild", ziel: "pruefer",
-      frage: "Soll ich einen Zwischenprüfer fest in deinen TARAMAX einbauen? Er prüft deine Texte jederzeit unabhängig – nach festen Regeln und nach den Vorgaben in deinem Profil." },
+    { id: "pruefer", kurz: "Texte jederzeit unabhängig prüfen", name: "Text prüfen", bild: "schild", ziel: "pruefer",
+      frage: "Soll ich „Text prüfen“ fest in deinen TARAMAX einbauen? Das prüft deine Texte jederzeit unabhängig – nach festen Regeln und nach den Vorgaben in deinem Profil." },
     { id: "wissen", kurz: "Begriffe und Regeln des Studiums", name: "Grundwissen", bild: "wissen", ziel: "wissen",
       frage: "Soll ich ein Grundwissen einbauen? Dort stehen die Begriffe und Regeln des Studiums, kurz erklärt – auch ohne Internet." },
     { id: "gedanken", kurz: "Was du mir über deine Arbeit gesagt hast", name: "Gedanken", bild: "gedanken", ziel: "gedanken",
@@ -43,7 +43,7 @@ var HWV = (function () {
       frage: "Soll ich TARAMAX mit einer KI verbinden? Dann bekommst du auch freie Antworten und ganze Textentwürfe. Bis dahin antworte ich aus eingebautem Wissen." },
     { id: "rat", kurz: "Mehrere KIs befragen und vergleichen", name: "Großer Rat", bild: "rat", ziel: "rat",
       frage: "Soll ich den Großen Rat einbauen? Damit befragst du ChatGPT, Claude und andere über ihre kostenlosen Apps, und ich vergleiche die Antworten." },
-    { id: "mitnehmen", kurz: "Sichern und auf ein anderes Gerät mitnehmen", name: "Mitnehmen", bild: "mitnehmen", ziel: "mitnehmen",
+    { id: "mitnehmen", kurz: "Sichern und auf ein anderes Gerät mitnehmen", name: "Daten sichern", bild: "mitnehmen", ziel: "mitnehmen",
       frage: "Soll ich eine Sicherung einbauen? Damit nimmst du deinen TARAMAX auf ein anderes Gerät mit." }
   ];
   /* Welche Seite gehoert zu welchem Baustein (wer eine Seite oeffnet, hat sich damit fuer den Baustein entschieden). */

@@ -253,9 +253,9 @@ var HWS = (function () {
   // ------------------------------------------------------------------ 6 Steuern per Chat: was die Person an der App aendern will (rein rechnend, Ausfuehrung macht die Oberflaeche)
   var ZIELE = [
     ["quellen", "seite", /\b(quellen|quelle|zitierhilfe|quellenprufer|literaturliste)\b/], ["zeitplan", "baustein", /\b(zeitplan|zeitplanung|zeitplaner|etappen)\b/],
-    ["gliederung", "baustein", /\b(gliederung|gliederungshelfer|kapitelplan)\b/], ["pruefer", "baustein", /\b(zwischenprufer|prufer|textprufung|korrektur)\b/],
+    ["gliederung", "baustein", /\b(gliederung|gliederungshelfer|kapitelplan)\b/], ["pruefer", "baustein", /\b(zwischenprufer|prufer|textprufung|korrektur|text prufen)\b/],
     ["wissen", "baustein", /\b(grundwissen|wissen|lexikon|begriffe)\b/], ["gedanken", "baustein", /\b(gedanken|gedankenarchiv|notizen|ideen)\b/],
-    ["brainstorm", "baustein", /\b(brainstorm\w*)\b/], ["rat", "baustein", /\b(grosser rat|grossen rat|rat der kis|rat)\b/], ["mitnehmen", "baustein", /\b(mitnehmen|sicherung|backup|export\w*)\b/],
+    ["brainstorm", "baustein", /\b(brainstorm\w*)\b/], ["rat", "baustein", /\b(grosser rat|grossen rat|rat der kis|rat)\b/], ["mitnehmen", "baustein", /\b(mitnehmen|daten sichern|sicherung|backup|export\w*)\b/], ["uni", "baustein", /\b(blatter vom prof|blatt vom prof|meine uni)\b/],
     ["ki", "baustein", /\b(ki verbindungen?|ki einstellungen|verbindungen)\b/], ["projekte", "baustein", /\b(projekte|projektliste)\b/], ["projekt", "seite", /\b(mein projekt|projekt)\b/],
     ["ich", "seite", /\b(profil|einstellungen|mein name)\b/], ["start", "seite", /\b(start|startseite|anfang|home)\b/], ["bereiche", "seite", /\b(bereiche|ubersicht|alle bereiche|alles)\b/]
   ];
