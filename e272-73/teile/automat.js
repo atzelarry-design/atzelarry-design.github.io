@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 19, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 20, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -21,12 +21,12 @@
     kinder = kinder || []; for (var i = 0; i < kinder.length; i++) { if (kinder[i]) { e.appendChild(typeof kinder[i] === "string" ? document.createTextNode(kinder[i]) : kinder[i]); } }
     return e;
   }
-  /* Textfeld, das mit dem Text mitwächst, damit man lange Antworten ganz sieht. Enter schickt ab wie vorher, wenn „enter“ da ist. */
-  function wachsFeld(attrs, enter) {
+  /* Textfeld, das mit dem Text mitwächst, damit man lange Antworten ganz sieht. Enter schickt nie etwas ab: In Feldern für ganze Sätze (mehrzeilig) macht es eine neue Zeile, in kurzen Feldern schließt es nur die Tastatur. */
+  function wachsFeld(attrs, mehrzeilig) {
     var a = {}, k; for (k in attrs) { if (k !== "type") { a[k] = attrs[k]; } } a.rows = "1"; a["class"] = "feld-wachs"; var f = el("textarea", a);
     function hoch() { f.style.height = "auto"; if (f.scrollHeight) { f.style.height = Math.min(320, f.scrollHeight + 4) + "px"; } }
     f.addEventListener("input", hoch); f.addEventListener("focus", hoch); setTimeout(hoch, 0);
-    f.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (enter) { enter(); } else { f.blur(); } } });
+    f.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !mehrzeilig && !e.isComposing) { e.preventDefault(); f.blur(); } setTimeout(hoch, 0); });
     return f;
   }
   function knopf(titel, fn, klasse, aus) { var b = el("button", { type: "button", text: titel, "class": klasse || "" }); if (aus) { b.disabled = true; } b.addEventListener("click", fn); return b; }
@@ -667,7 +667,7 @@
     if (RI.laeuft) { out.push(el("div", { "class": "lauf", role: "status" }, [el("span", { "class": "punkt-lauf", "aria-hidden": "true" }), el("span", { text: RI.laeuft })])); }
     if (RI.fehler) { out.push(el("p", { "class": "fehler-text", role: "alert", text: RI.fehler })); }
     if (!kiAn() && !RI.verlauf.length) { out.push(el("p", { "class": "leise klein-text", text: "Zum Antworten brauche ich eine KI. Einfälle speichern und Reime prüfen geht auch ohne." })); }
-    var ta = el("textarea", { id: "fr-text", rows: "2", placeholder: "Nachricht", "aria-label": "Nachricht" }); ta.value = RI.text; ta.addEventListener("input", function () { RI.text = ta.value; }); ta.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey) { e.preventDefault(); redeSende(); } });
+    var ta = el("textarea", { id: "fr-text", rows: "2", placeholder: "Nachricht", "aria-label": "Nachricht" }); ta.value = RI.text; ta.addEventListener("input", function () { RI.text = ta.value; }); ta.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && !e.isComposing && window.innerWidth > 700) { e.preventDefault(); redeSende(); } });
     out.push(ta); out.push(el("div", { "class": "zeile" }, [knopf("Senden", redeSende, "haupt", !!RI.laeuft), RI.verlauf.length ? knopf("Gespräch leeren", function () { RI.verlauf = []; zeichne(); }, "klein") : null]));
     return out;
   }
@@ -1376,7 +1376,7 @@
       out.push(el("div", { "class": "karte frage", id: "ich-vermutung" }, [el("strong", { "class": "k-art", text: "Ich vermute" }), el("p", { "class": "k-zeile", text: t.replace(/^Er\s/, "Du: ") }), el("p", { "class": "k-frage", text: "Stimmt das?" }), el("div", { "class": "k-urteil" }, [knopf("Stimmt", function () { x.zuege.push({ t: t, z: Date.now() }); weg(); }, "haupt"), knopf("Stimmt nicht", function () { x.nein.unshift(t); if (x.nein.length > 40) { x.nein.length = 40; } weg(); })])]));
     });
     if (q && !x.offen.length) {
-      var frei = wachsFeld({ id: "ich-antwort", placeholder: "Oder eigene Antwort", "aria-label": q.f, autocomplete: "off" }, function () { sag(); }), w = {}; RI.frei = RI.frei || {}; frei.value = RI.frei[q.id] || ""; frei.addEventListener("input", function () { RI.frei[q.id] = frei.value; }); function sag() { var l = Object.keys(w).concat(trim(frei.value) ? [trim(frei.value).slice(0, 1200)] : []); if (!l.length) { hinweis("Tipp etwas an oder schreib eine Antwort."); return; } x.antworten[q.id] = l.join(", "); delete RI.frei[q.id]; sichern(); zeichne(); }
+      var frei = wachsFeld({ id: "ich-antwort", placeholder: "Oder eigene Antwort", "aria-label": q.f, autocomplete: "off" }, true), w = {}; RI.frei = RI.frei || {}; frei.value = RI.frei[q.id] || ""; frei.addEventListener("input", function () { RI.frei[q.id] = frei.value; }); function sag() { var l = Object.keys(w).concat(trim(frei.value) ? [trim(frei.value).slice(0, 1200)] : []); if (!l.length) { hinweis("Tipp etwas an oder schreib eine Antwort."); return; } x.antworten[q.id] = l.join(", "); delete RI.frei[q.id]; sichern(); zeichne(); }
       out.push(el("div", { "class": "karte", id: "ich-frage" }, [el("p", { "class": "leise klein-text", text: "Frage " + (Object.keys(x.antworten).length + 1) + " von " + ICH.FRAGEN.length }), el("strong", { "class": "k-zeile block", text: q.f }), q.w.length ? el("div", { "class": "chips" }, q.w.map(function (t) { var b = el("button", { type: "button", "class": "chip", "aria-pressed": "false", text: t, klick: function () { if (w[t]) { delete w[t]; } else { w[t] = 1; } b.setAttribute("aria-pressed", w[t] ? "true" : "false"); } }); return b; })) : null, frei, el("div", { "class": "zeile" }, [knopf("Weiter", sag, "haupt"), knopf("Überspringen", function () { RI.weg[q.id] = 1; zeichne(); }, "klein")])]));
     }
     if (RI.laeuft) { out.push(el("div", { "class": "lauf", role: "status" }, [el("span", { "class": "punkt-lauf", "aria-hidden": "true" }), el("span", { text: RI.laeuft })])); } if (RI.fehler) { out.push(el("p", { "class": "fehler-text", role: "alert", text: RI.fehler })); }
@@ -1386,7 +1386,7 @@
     var lo = lebenO(), lw2 = LB.wunsch(Z, lo), lx = LB.daten(Z), heuteS = new Date().toDateString(), lf = lx.fragTag === heuteS && !(window.RAPTEST && window.RAPTEST.vielFragen) ? null : LB.frage(Z, lo), kopf = [el("strong", { "class": "k-art", text: "Mein Kopf" })];
     LB.selbst(Z, lo).slice(0, -1).forEach(function (t) { kopf.push(el("p", { text: t })); });
     kopf.push(el("div", { "class": "ef-frage", id: "ich-wunsch" }, [el("p", {}, [el("strong", { text: lw2.t }), " " + lw2.warum]), el("div", { "class": "zeile" }, [knopf("Mach das", function () { wunschTun(lw2); }, "haupt klein"), knopf("Was willst du noch?", function () { LB.anders(Z); sichern(); zeichne(true); }, "klein"), knopf("Wie werde ich besser?", function () { planBlatt(); }, "klein")])]));
-    if (lf) { var li2 = wachsFeld({ id: "ich-neugier", placeholder: "Deine Antwort", "aria-label": "Antwort auf die Frage", autocomplete: "off" }); function lant() { var t = trim(li2.value); if (!t) { return; } LB.antworte(Z, lf, t); lx.fragTag = heuteS; if (lf.a === "vergleich") { Z.kommentare.unshift({ t: "", a: "", c: "Zu „" + lf.paar[0] + "“ oder „" + lf.paar[1] + "“: " + t.slice(0, 200), u: 0, z: Date.now() }); } sichern(); zeichne(); hinweis("Danke. Das merke ich mir."); } li2.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); lant(); } });
+    if (lf) { var li2 = wachsFeld({ id: "ich-neugier", placeholder: "Deine Antwort", "aria-label": "Antwort auf die Frage", autocomplete: "off" }, true); function lant() { var t = trim(li2.value); if (!t) { return; } LB.antworte(Z, lf, t); lx.fragTag = heuteS; if (lf.a === "vergleich") { Z.kommentare.unshift({ t: "", a: "", c: "Zu „" + lf.paar[0] + "“ oder „" + lf.paar[1] + "“: " + t.slice(0, 200), u: 0, z: Date.now() }); } sichern(); zeichne(); hinweis("Danke. Das merke ich mir."); } 
       kopf.push(el("div", { "class": "ef-frage", id: "ich-frage2" }, [el("p", {}, [el("strong", { text: "Ich bin neugierig: " }), lf.t]), li2, el("div", { "class": "zeile" }, [knopf("Antworten", lant, "haupt klein"), knopf("Heute nicht", function () { LB.ueberspringe(Z, lf); lx.fragTag = heuteS; sichern(); zeichne(true); }, "klein")])])); }
     if (lx.buch.length) { kopf.push(el("details", { id: "ich-buch" }, [el("summary", { text: "Mein Tagebuch (" + lx.buch.length + ")" })].concat(lx.buch.slice(0, 20).map(function (b) { return el("p", { "class": "klein-text", text: new Date(b.z).toLocaleDateString("de-DE") + ": " + b.t }); }), [el("div", { "class": "zeile" }, [knopf("Tagebuch und Interessen löschen", function () { var alt = Z.leben; Z.leben = { geburt: alt.geburt }; sichern(); zeichne(true); hinweis("Gelöscht.", "Rückgängig", function () { Z.leben = alt; sichern(); zeichne(true); }); }, "klein")])]))); }
     out.push(el("div", { "class": "karte", id: "ich-leben" }, kopf));
@@ -1708,7 +1708,7 @@
     /* Abkürzung fürs iPhone: Link oder Text in einer anderen App kopieren, hier einmal tippen. Die Tür sortiert es selbst ein. */
     var rein1 = navigator.clipboard && navigator.clipboard.readText ? el("button", { type: "button", "class": "leise-link", id: "s-einfuegen", text: "Kopiertes einfügen", klick: function () { navigator.clipboard.readText().then(function (t) { t = trim(t); if (!t) { hinweis("In der Zwischenablage ist kein Text."); return; } if (/^https?:\/\/\S+$/.test(t) || t.split("\n").filter(trim).length >= 2) { chat(t); } else { ein.value = t; ENTWURF = t; los.className = "start-senden"; ein.dispatchEvent(new Event("input")); ein.focus(); } }, function () { hinweis("Ich darf die Zwischenablage nicht lesen. Tipp lang ins Feld und wähl „Einsetzen“."); }); } }) : null;
     ein.addEventListener("input", function () { ENTWURF = ein.value; los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); ein.style.height = "auto"; ein.style.height = Math.min(150, ein.scrollHeight) + "px"; });
-    ein.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && ein.value.indexOf("\n") < 0) { e.preventDefault(); los.click(); } });
+    ein.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && !e.isComposing && window.innerWidth > 700) { e.preventDefault(); los.click(); } });
     if (rein1) { out.push(el("p", { "class": "start-rein" }, [rein1])); }
     out.push(el("div", { "class": "start-feld pille", id: "s-neu" }, [el("button", { type: "button", "class": "feld-rund ohne-rand", id: "s-plus", "aria-label": "Alle Funktionen", klick: funktionen }, [zeichen("plus", 24)]), ein, los]));
     out.push(el("p", { "class": "klein-text leise netz-zeile", id: "netz-zeile", role: "status", text: netzSatz() }));
@@ -1745,6 +1745,8 @@
   /* Netz weg oder wieder da: Anzeige auffrischen. Wieder online und noch keine KI-Reime zur laufenden Suche? Dann legt die KI von selbst los. */
   window.addEventListener("hashchange", function () { if (FT.an && seite() !== "takt") { ftStopp(); } if (HR.an && seite() !== "nachbau") { hoerStopp(false); } });
   function netzWechsel() { try { zeichne(true); if (online() && kiAn() && seite() === "reime" && S.ziel && !S.stopp && !S.q.ki.length) { kiSuche(false); } } catch (e) {} }
+  /* iPhone und iPad zoomen beim Tippen in ein Feld heran. Mit „maximum-scale=1“ lassen sie das. Mit zwei Fingern vergrößern geht dort trotzdem weiter. Nur auf Apple-Geräten, damit Android das Vergrößern behält. */
+  try { var apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), vp = document.querySelector('meta[name="viewport"]'); if (apple && vp && !/maximum-scale/.test(vp.content)) { vp.setAttribute("content", vp.content + ", maximum-scale=1"); } } catch (e) {}
   setTimeout(autoErkunden, 5000);
   /* Abkürzung von außen: …/#rein=TEXT öffnet die App und sortiert den Text selbst ein (für einen Kurzbefehl im Teilen-Menü). Der Teil hinter # verlässt das Gerät nicht. */
   function rein() { var m = /^#rein=([\s\S]+)$/.exec(location.hash || ""); if (!m) { return; } var tx = m[1]; try { tx = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {} try { history.replaceState(null, "", location.pathname + location.search + "#start"); } catch (e2) {} setTimeout(function () { WG.geh("start"); chat(tx); }, 60); }
