@@ -95,7 +95,7 @@
       /* Was er selbst als Reim auf genau dieses Wort beigebracht hat, gilt. Auch wenn das Ohr es anders hört. */
       if (!u.stufe && sicher[k]) { u = { stufe: 2, note: 70 }; }
       if (!u.stufe) { if (o.durch && q.art === "KI") { o.durch.push({ t: t, grund: u.grund }); } return; }
-      var art = sicher[k] ? "Gelernt" : q.art, kl = o.fav && o.fav[k] ? -2 : sicher[k] ? -1 : KLASSE[art] !== undefined ? KLASSE[art] : 2, rang = u.note + (o.mehrwort ? o.mehrwort * (t.indexOf(" ") > 0 ? 6 : -6) : 0) + (n === z.n ? 8 : n === z.zahl ? 6 : -2 * Math.max(0, n - z.n)) + (art === "Satzstück" ? (M.bildhaft(t) ? 10 : 0) : (BONUS[art] || 0)), urteil = "";
+      var art = sicher[k] ? "Gelernt" : q.art, kl = o.fav && o.fav[k] ? -2 : sicher[k] ? -1 : KLASSE[art] !== undefined ? KLASSE[art] : 2, rang = u.note + (o.mehrwort ? o.mehrwort * (t.indexOf(" ") > 0 ? 6 : -6) : 0) + (n === z.n ? 8 : n === z.zahl ? 6 : -2 * Math.max(0, n - z.n)) + (art === "Satzstück" ? (M.bildhaft(t) ? 10 : 0) : (BONUS[art] || 0)) + (o.griff ? o.griff(t, art, n) : 0), urteil = "";
       /* Hat der Sinn-Richter geurteilt? Gutes nach vorn (in seiner Reihenfolge), Wortsalat ans Ende der Gruppe. Was er noch nicht kennt, mischt sich nach Klang unter den Wortschatz. */
       if (art === "KI" && sinn && sinn[k] !== undefined) { if (sinn[k] >= 0) { kl = 1; rang = 1000 - sinn[k]; urteil = "gut"; } else { kl = 3; urteil = "salat"; } }
       aus.push({ t: t, art: art, gesagt: !!sicher[k], fav: !!(o.fav && o.fav[k]), sinn: urteil, stufe: u.stufe, note: u.note, silben: n, klasse: kl, rang: rang });
