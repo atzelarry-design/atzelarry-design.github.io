@@ -484,3 +484,4 @@ body.auf-start #leiste-oben .w-menue{margin-right:46px}
 p.ab-typ{font-weight:400}
 /* Startseite: Beim Rollen verschwindet der Inhalt weich hinter den Knöpfen oben, statt sich mit ihnen zu überlagern */
 body.auf-start #leiste-oben{background:linear-gradient(var(--grund) 62%,rgba(0,0,0,0))}
+.blatt .or-satz{margin:10px 4px;font-size:16px;line-height:1.45}.blatt #or-titel{margin:6px 4px 2px;font-size:19px}

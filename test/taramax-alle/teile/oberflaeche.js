@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 49, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 50, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -1931,7 +1931,7 @@
     if (!F.offen) { kn.removeAttribute("hidden"); bl.setAttribute("hidden", "hidden"); document.documentElement.style.overflow = ""; return; }
     kn.setAttribute("hidden", "hidden");
     var altFeld = document.getElementById("f-frage"), hatFokus = altFeld && document.activeElement === altFeld;
-    if (altFeld) { F.entwurf = altFeld.value; }
+    if (altFeld) { F.entwurf = istNachhall(altFeld.value) ? "" : altFeld.value; }
     if (bl.hasAttribute("hidden")) { bl.className = "auf"; setTimeout(function () { bl.className = ""; }, 300); }
     bl.removeAttribute("hidden"); document.documentElement.style.overflow = "hidden";
     while (bl.firstChild) { bl.removeChild(bl.firstChild); }
@@ -1956,7 +1956,7 @@
     log.appendChild(innen); bl.appendChild(log);
     var ta = el("textarea", { id: "f-frage", rows: "1", placeholder: brain ? "Deine Antwort …" : "Schreib mir einfach …", "aria-label": "Deine Nachricht" });
     ta.value = F.entwurf || "";
-    ta.addEventListener("input", function () { F.entwurf = ta.value; ta.style.height = "auto"; ta.style.height = Math.min(160, ta.scrollHeight) + "px"; });
+    ta.addEventListener("input", function () { if (istNachhall(ta.value)) { ta.value = ""; } F.entwurf = ta.value; ta.style.height = "auto"; ta.style.height = Math.min(160, ta.scrollHeight) + "px"; });
     ta.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && !e.isComposing && window.innerWidth > 700) { e.preventDefault(); sende(ta.value); } });
     if (!ARTEFAKT) {
       var kwc = kiWahl(), cbk = el("button", { type: "button", "class": "ki-chip" + (kwc.gesamt ? "" : " verbinden"), id: "chat-ki", klick: function () { if (!kwc.gesamt) { kiVerbinden(); } else { kiBlatt(); } } },
@@ -1999,10 +1999,19 @@
     else if (t.id === "plagiat") { SR.pruefeFrei(t.text); }
     else if (t.id === "paket") { PK.lade(); location.hash = "#wissen"; }
   }
+  /* Nach dem Abschicken ist das Feld leer (26.12.2026: auf einem Android-Handy blieb der Text stehen und musste von Hand gelöscht werden).
+     Das Gespräch wird neu gezeichnet und las dabei den alten Text aus dem Feld zurück. Jetzt wird das Feld selbst geleert.
+     Manche Tastaturen melden ihr letztes Wort erst danach: Kommt kurz nach dem Abschicken genau der abgeschickte Text wieder, wird er verworfen. */
+  function leereFrage(text) {
+    var ff = document.getElementById("f-frage");
+    if (ff && trim(ff.value) === text) { ff.value = ""; ff.style.height = "auto"; }
+    F.gesendet = text; F.gesendetUm = Date.now();
+  }
+  function istNachhall(v) { return !!F.gesendet && Date.now() - (F.gesendetUm || 0) < 800 && trim(v) === F.gesendet; }
   function sende(text, roh) {
     var hin = F.laeuft || F.warte ? null : HWWEG.wohin(text); if (hin) { F.entwurf = ""; var ff = document.getElementById("f-frage"); if (ff) { ff.value = ""; } WG.geh(hin.z, hin.u); return; }          // „Öffne den Schreibtisch“ passiert einfach
     text = trim(text); if (!text || F.laeuft) { return; }
-    F.entwurf = ""; F.offen = true;
+    F.entwurf = ""; F.offen = true; leereFrage(text);
     var sm = /\b(AIza[0-9A-Za-z_\-]{30,45})\b/.exec(text) || /\b(sk-or-v1-[0-9a-f]{40,80})\b/.exec(text);
     if (sm && Z) { verbindeSchluessel(sm[1]); return; }
     var gest = Z && !(F.warte && F.warte.art !== "ja") && HWD.lies(text, Z.ansicht); if (gest) { gestalte(text, gest); return; }
