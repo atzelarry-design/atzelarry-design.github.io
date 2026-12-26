@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 5, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 6, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -49,9 +49,9 @@
   function ladeDatei(name, text, typ) { var a = el("a", { download: name }); a.href = URL.createObjectURL(new Blob([text], { type: typ || "text/plain" })); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1500); }
 
   /* ============================================================ Speicher: alles bleibt auf dem Gerät */
-  function leer() { return { v: 1, ki: null, tiefe: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], favoriten: [], favRegel: [], kommentare: [], ich: {}, vorbilder: [], merkReime: true, siebStand: { n: 0, ok: 0 }, siebLauf: [], siebEimer: {}, welten: [], syn: {}, werkzeuge: [], kleinGut: [], texte: [], meldungen: [] }; }
+  function leer() { return { v: 1, ki: null, tiefe: 2, kraft: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], favoriten: [], favRegel: [], kommentare: [], ich: {}, vorbilder: [], merkReime: true, siebStand: { n: 0, ok: 0 }, siebLauf: [], siebEimer: {}, welten: [], syn: {}, werkzeuge: [], kleinGut: [], texte: [], meldungen: [] }; }
   var OHNE_SPEICHER = false;
-  function laden() { var z = leer(), k; try { var j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && typeof j === "object") { for (k in z) { if (j[k] !== undefined && typeof j[k] === typeof z[k] || (k === "ki" && j[k] !== undefined)) { z[k] = j[k]; } } } } catch (e) { OHNE_SPEICHER = true; } return z; }
+  function laden() { var z = leer(), k; try { var j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && typeof j === "object") { for (k in z) { if (j[k] !== undefined && typeof j[k] === typeof z[k] || (k === "ki" && j[k] !== undefined)) { z[k] = j[k]; } } if (!j.kraft && z.tiefe === 1) { z.tiefe = 2; } z.kraft = 1; } } catch (e) { OHNE_SPEICHER = true; } return z; }
   var Z = laden();
   function sichern() { try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) { OHNE_SPEICHER = true; } }
   try { if (window.STARTREIME && !localStorage.getItem(KEY + ".start")) { M.einlesen(window.STARTREIME).reverse().forEach(function (p) { M.lerne(Z, p[0], p[1], true, true); }); localStorage.setItem(KEY + ".start", "1"); sichern(); } } catch (e) {}
@@ -61,17 +61,28 @@
   /* ============================================================ Die KI fragen. Tests hängen sich über RAPTEST.ki ein. */
   /* Kleine KIs hören keine Reime (im Labor gemessen: fast nichts kommt durchs Ohr). Darum zuerst die großen fragen, die kleinen nur als Notlösung. */
   function schwach(v) { return /mini|small|nano|tiny|lite|horde|[-_ \/:](?:[1-9]|1[0-9])b\b/i.test(String((v && (v.name || v.id)) || "")); }
-  function frag(auftrag, signal, ms, egal, temperatur) {
+  /* Netz-Automatik: Ohne Internet arbeitet alles, was im Gerät steckt (Wortschatz, Ohr, Gelerntes, der Kleine, Mustersuche).
+     Mit Internet kommt von selbst alles dazu: KIs (zwei gleichzeitig), Sinn-Richter, Wörterbuch. Der Nutzer muss nichts umschalten. */
+  function online() { return !(window.RAPTEST && window.RAPTEST.offline) && navigator.onLine !== false; }
+  /* Eine KI im Gerät selbst (zum Beispiel die eingebaute Chrome-KI)? Die geht auch ohne Internet. */
+  function geraetKI() { try { return K.kandidaten().filter(function (v) { return v.privat === "geraet"; }); } catch (e) { return []; } }
+  function kannKI() { return kiAn() && (online() || geraetKI().length > 0); }
+  function netzSatz() { return !online() ? (kannKI() ? "Offline. Die KI in deinem Gerät hilft mit." : "Offline. Ich arbeite mit Wortschatz, Gelerntem und dem Kleinen.") : kiAn() ? "Online. Volle Kraft: KIs, Sinn-Prüfung und Wörterbuch." : "Online. Die KI ist aus."; }
+  function frag(auftrag, signal, ms, egal, temperatur, zweit) {
+    if (!online() && !geraetKI().length) { return new Promise(function (ok, nein) { var e = new Error("offline"); e.code = "offline"; nein(e); }); }
     if (window.RAPTEST && typeof window.RAPTEST.ki === "function") { return new Promise(function (ok) { ok(window.RAPTEST.ki(auftrag)); }).then(function (r) { if (signal && signal.aborted) { var a = new Error("Abgebrochen."); a.code = "abbruch"; throw a; } return typeof r === "string" ? { text: r, von: "Test" } : r; }); }
     function einmal(meiden) { return new Promise(function (ok, nein) {
       var zu = false, uhr = setTimeout(function () { if (!zu) { zu = true; var e = new Error("Die kostenlose KI antwortet gerade nicht. Versuch es später noch einmal."); e.code = "zeit"; nein(e); } }, ms || 100000);
       K.frage(function () { return [{ role: "user", content: auftrag }]; }, { maxVersuche: 3, signal: signal, meiden: meiden, temperatur: temperatur, timeout: Math.max(30000, (ms || 100000) - 10000) }).then(function (r) { if (zu) { return; } zu = true; clearTimeout(uhr); ok({ text: String((r && r.text) || ""), von: (r && r.verbindung && r.verbindung.name) || "" }); }, function (e) { if (zu) { return; } zu = true; clearTimeout(uhr); nein(e); });
     }); }
     var meiden = []; if (!egal) { try { var k = K.kandidaten(), w = k.filter(schwach); if (w.length && w.length < k.length) { meiden = w.map(function (v) { return v.id; }); } } catch (e) {} }
+    /* Ohne Internet nur die KI im Gerät. Die zweite gleichzeitige Anfrage geht an einen anderen Dienst als die erste. */
+    try { var alle = K.kandidaten(); if (!online()) { meiden = alle.filter(function (v) { return v.privat !== "geraet"; }).map(function (v) { return v.id; }); } else if (zweit) { var stark = alle.filter(function (v) { return meiden.indexOf(v.id) < 0; }); if (stark.length > 1) { meiden = meiden.concat([stark[0].id]); } } } catch (e2) {}
     return einmal(meiden).then(null, function (e) { if (meiden.length && e && (e.code === "alle" || e.code === "keine") && !(signal && signal.aborted)) { return einmal([]); } throw e; });
   }
   function fehlerText(e) {
     if (e && e.code === "abbruch" || e && e.name === "AbortError") { return "Angehalten."; }
+    if (e && e.code === "offline") { return "Du bist gerade nicht im Internet. Das hier braucht die KI. Alles andere geht weiter."; }
     if (e && e.code === "keine") { return "Es ist keine KI verbunden. Unter „KI“ kannst du sie einschalten."; }
     if (e && e.code === "alle") { return "Die kostenlosen KIs antworten gerade nicht. Versuch es gleich noch einmal."; }
     if (e && e.code === "zeit") { return e.message; }
@@ -126,7 +137,7 @@
   /* Stammt der Reim von einer Lernkarte (einem Vorbild)? Der geht nie an die KI, auch nicht als Baustein. Eigene Reime gehen als Baustein mit, weil er sie dafür selbst auswählt. */
   function vonVorbild(text) { var k = M.norm(text); return Z.gelernt.some(function (x) { return x.v && (M.norm(x.a) === k || M.norm(x.r) === k); }); }
   function istPrivat(text) { var k = M.norm(text); return Z.gelernt.some(function (x) { return (x.v || (x.e && !Z.eigenMit)) && (M.norm(x.a) === k || M.norm(x.r) === k); }); }
-  var RUNDEN = [1, 2, 4], VERSUCHE = [2, 3, 5], TIEFE = [["blitz", "Schnell", "Eine Runde: Die KI baut aus Wörtern, die schon richtig klingen."], ["lupe", "Gründlich", "Zwei Runden: dazu freie Einfälle nach deiner Methode."], ["tiefe", "Sehr gründlich", "Vier Runden: Die KI lernt aus dem, was am Ohr durchfällt."]];
+  var RUNDEN = [1, 2, 4], VERSUCHE = [2, 3, 5], TIEFE = [["blitz", "Schnell", "Eine Runde: Die KI baut aus Wörtern, die schon richtig klingen."], ["lupe", "Gründlich", "Zwei KIs gleichzeitig: eine baut aus passenden Wörtern, eine reimt frei. Dauert nicht länger als Schnell."], ["tiefe", "Sehr gründlich", "Vier Runden: Die KI lernt aus dem, was am Ohr durchfällt."]];
   function tiefeWahl(neu) {
     var w = el("div", { "class": "ab-tiefe", role: "group", "aria-label": "Wie gründlich?" });
     TIEFE.forEach(function (t, i) { w.appendChild(el("button", { type: "button", "aria-pressed": Z.tiefe === i + 1 ? "true" : "false", klick: function () { Z.tiefe = i + 1; sichern(); (neu || zeichne)(true); } },
@@ -196,7 +207,7 @@
     }, function (e) { if (e && e.code === "abbruch") { throw e; } return false; /* ohne Richter bleibt die Reihenfolge des Ohrs */ });
   }
   function kiSuche(mehr, erfinden) {
-    var z = S.ziel; if (!z || S.stopp) { return Promise.resolve(); }
+    var z = S.ziel; if (!z || S.stopp) { return Promise.resolve(); } if (!kannKI()) { if (mehr) { hinweis("Ohne Internet kann die KI nichts erfinden. Der Wortschatz steht unten."); } return Promise.resolve(); }
     var runden = mehr ? 1 : RUNDEN[Z.tiefe - 1], nr = S.lauf, stopp = typeof AbortController !== "undefined" ? new AbortController() : { signal: {}, abort: function () { this.signal.aborted = true; } }; S.stopp = stopp; S.fehler = "";
     function auftragFuer(r) {
       var o = stilOpts(), gut = S.treffer.filter(function (t) { return t.art === "KI" && t.stufe <= 2; }).map(function (t) { return t.t; }); o.schon = schonDa(S.treffer); o.plaene = S.bau;
@@ -205,8 +216,15 @@
       if (!mehr && r === 1 && S.bau.length) { return M.endenAuftrag(z, o); }
       return M.nachAuftrag(z, o, S.durch.slice(-12), gut);
     }
+    function nimm(a) { if (nr !== S.lauf) { return; } S.von = S.von && a.von && S.von.indexOf(a.von) < 0 ? S.von + " und " + a.von : a.von || S.von; var neu = M.liesListe(a.text); S.kiRoh += neu.length; S.q.ki = S.q.ki.concat(neu); mische(); zeichne(true); }
     function eine(r) {
-      if (r >= runden || stopp.signal.aborted || nr !== S.lauf) { return Promise.resolve(); }
+      if (r >= Math.max(runden, r === 0 ? 1 : 0) || stopp.signal.aborted || nr !== S.lauf) { return Promise.resolve(); }
+      /* Volle Kraft: Die ersten zwei Runden laufen gleichzeitig bei zwei verschiedenen KIs. Eine baut aus den Kästen, eine reimt frei. Fällt eine aus, zählt die andere. */
+      if (r === 0 && !mehr && !erfinden && runden >= 2 && S.bau.length && !S.q.ki.length && online()) {
+        status("Zwei KIs erfinden gleichzeitig Reime. Das Ohr prüft jeden. Kostenlose KIs brauchen dafür oft eine Minute." + (S.treffer.length ? " Die Reime aus dem Wortschatz stehen schon unten." : ""));
+        var o2 = stilOpts(), f1 = null, f2 = null; o2.schon = schonDa(S.treffer); o2.plaene = S.bau;
+        return Promise.all([frag(auftragFuer(0), stopp.signal, 0, false, 0.8).then(nimm, function (e) { f1 = e; }), frag(M.endenAuftrag(z, o2), stopp.signal, 0, false, 0.8, true).then(nimm, function (e) { f2 = e; })]).then(function () { if (f1 && f2) { throw f1; } return eine(2); });
+      }
       if (erfinden) { status("Erfinder-Runde: Ich kreuze zwei Welten und suche Wörter, die es noch nicht gibt. Das Ohr prüft jeden."); } else
       status("Die KI erfindet Reime" + (runden > 1 ? " (Runde " + (r + 1) + " von " + runden + ")" : "") + ". Das Ohr prüft jeden. Kostenlose KIs brauchen dafür oft eine Minute." + (S.treffer.length ? " Die Reime aus dem Wortschatz stehen schon unten." : ""));
       return frag(auftragFuer(r), stopp.signal, 0, false, 0.8).then(function (a) {
@@ -296,6 +314,10 @@
     var akt = [];
     if (kiAn()) { akt.push(bildKnopf("funke", "Mehr Vorschläge", function () { kiSuche(true); }, "", !!S.stopp)); akt.push(bildKnopf("blitz", "Erfinden", function () { kiSuche(true, true); }, "", !!S.stopp)); } else { akt.push(bildKnopf("ki", "KI einschalten", function () { kiFrage(function () { kiSuche(false); }); })); }
     akt.push(bildKnopf("wechsel", "Andere Wörter", function () { synBlatt(ankerVon(z)); }));
+    /* Online und KI an: Das Wörterbuch wird von selbst gefragt (ein Wort, einmal). Die besten anderen Wörter stehen dann zum Antippen da. */
+    var sk = M.norm(ankerVon(z)), sl = Z.syn[sk]; if (!sl && kiAn() && online() && sk.indexOf(" ") < 0 && !SYN_LAUF[sk]) { SYN_LAUF[sk] = 1; synonyme(ankerVon(z)).then(function () { if (seite() === "reime" && S.ziel === z) { zeichne(true); } }, function () {}); }
+    if (sl && sl.length) { out.push(el("div", { "class": "chips auch", id: "r-auch", role: "group", "aria-label": "Andere Wörter dafür" }, [el("span", { "class": "leise klein-text", text: "Auch probieren: " })].concat(sl.slice(0, 5).map(function (x) { return el("button", { type: "button", "class": "chip", text: x.t, klick: function () { starteSuche(x.t); } }); })))); }
+    if (!online()) { out.push(el("p", { "class": "klein-text leise", id: "r-offline", text: "Offline: Reime aus Wortschatz und Gelerntem. Die KI macht von selbst wieder mit, sobald du online bist." })); }
     if (S.treffer.length) { akt.push(bildKnopf("stern", S.lieb ? "Fertig mit Favoriten" : "Favoriten wählen", function () { S.lieb = !S.lieb; S.weg = false; S.kom = false; zeichne(true); }, S.lieb ? "haupt" : "")); }
     if (S.treffer.length) { akt.push(bildKnopf("runter", S.weg ? "Fertig mit Aussortieren" : "Schlechte aussortieren", function () { S.weg = !S.weg; S.lieb = false; S.kom = false; zeichne(true); }, S.weg ? "haupt" : "")); akt.push(bildKnopf("sprech", S.kom ? "Fertig mit Kommentieren" : "Kommentieren", function () { S.kom = !S.kom; S.weg = false; S.lieb = false; zeichne(true); }, S.kom ? "haupt" : "")); }
     out.push(el("div", { "class": "zeile" }, akt));
@@ -377,23 +399,30 @@
   /* ============================================================ Strophe schreiben: von hinten nach vorn */
   var V = { thema: "", zahl: 8, silben: 11, laeuft: false, i: -1, live: [], zeilen: [], fehler: "", stopp: null, von: "" }, SCHRITTE = ["Reimwort zum Thema suchen", "Reime sammeln, das Ohr prüft", "Zeilen von hinten nach vorn schreiben", "Silben zählen und nachbessern"];
   function vSag(i, t) { V.i = i; V.live[i] = t || SCHRITTE[i]; if (vSeite()) { zeichne(true); } }
+  /* Reimwörter ohne KI: Wörter aus dem Thema, dann die Überschriften seiner Reimketten, dann Gelerntes, dann ein paar eingebaute. Jedes Mal anders gemischt. */
+  function ankerOffline(thema, schon) {
+    var l = [], da = {}; function dazu(t) { var k = M.norm(t), n = O.zahl(t); if (k && !da[k] && n >= 3 && n <= 6 && schon.indexOf(k) < 0) { da[k] = 1; l.push(t); } }
+    String(thema || "").split(/[\s,.;:!?]+/).forEach(function (w) { if (/^[A-ZÄÖÜ]/.test(w)) { dazu(w); } });
+    var rest = FV.gruppen(Z).filter(function (g) { return g.liste.length > 1; }).map(function (g) { return g.titel; }).concat(Z.gelernt.filter(function (x) { return x.gut && !x.v; }).slice(0, 40).map(function (x) { return x.a; }), ["Gartenzaun", "Nudelsalat", "Dosenbier", "Tannenbaum", "Hosenstall", "Pausenbrot", "Kartoffelsalat", "Feuerwehr", "Regenschirm", "Fahrradschloss"]);
+    rest.sort(function () { return Math.random() - 0.5; }).forEach(dazu); return l.slice(0, 6);
+  }
   function vSeite() { var x = seite(); return x === "schreiben" || x === "song"; }
   function planEinfach(n) { var p = [], g; for (g = 0; g * 4 < n; g++) { p.push({ name: "", je: Math.min(4, n - g * 4), fest: null }); } return p; }
   /* plan: [{ name: Abschnitt, je: Zeilen, fest: [Reimkette aus den Favoriten] oder null }]. Ohne Plan: je vier Zeilen auf ein Reimwort, das die KI sucht. */
   function strophe() {
     if (V.laeuft) { return Promise.resolve(); }
-    var plan = V.plan || planEinfach(V.zahl), teile = plan.length, schon = [], stopp = typeof AbortController !== "undefined" ? new AbortController() : { signal: {}, abort: function () { this.signal.aborted = true; } }, sig = stopp.signal, o0 = stilOpts(), runden = RUNDEN[Z.tiefe - 1], max = VERSUCHE[Z.tiefe - 1];
+    var plan = V.plan || planEinfach(V.zahl), teile = plan.length, schon = [], stopp = typeof AbortController !== "undefined" ? new AbortController() : { signal: {}, abort: function () { this.signal.aborted = true; } }, sig = stopp.signal, o0 = stilOpts(), netz = kannKI(), runden = netz ? RUNDEN[Z.tiefe - 1] : 0, max = VERSUCHE[Z.tiefe - 1];
     V.laeuft = true; V.zeilen = []; V.fehler = ""; V.live = []; V.stopp = stopp; o0.thema = trim(V.thema) || Z.thema;
     function halt() { if (sig.aborted) { var e = new Error("Angehalten."); e.code = "abbruch"; throw e; } }
     function reimeFuer(z, brauche) {
       var q = { gelernt: M.eigene(Z), ki: [], frech: [], stueck: [], wort: [] }, durch = [], tr = [], bau = [], sinn = {};
       /* Für die Strophe zählt der Sinn mehr als die letzte Feinheit im Klang: erst Gelerntes und was der Richter gut fand, dann Sprüche und Satzstücke mit Bild */
-      function wert(t) { return t.art === "Gelernt" || t.sinn === "gut" ? 0 : t.art === "Spruch" ? 1 : t.art === "Satzstück" && M.bildhaft(t.t) ? 2 : t.art === "KI" && t.sinn !== "salat" ? 3 : 9; }
-      function misch() { durch = []; tr = M.sammle(z, [{ art: "Gelernt", liste: q.gelernt }, { art: "KI", liste: q.ki }, { art: "Spruch", liste: q.frech }, { art: "Satzstück", liste: q.stueck }], { weg: M.weg(Z, z.text), sicher: M.sicher(Z, z.text), durch: durch, jeEnde: 1, sinn: Object.keys(sinn).length ? sinn : null }).filter(function (t) { return t.stufe <= 2 && wert(t) < 9; }); tr.sort(function (a, b) { return wert(a) - wert(b) || a.stufe - b.stufe || b.rang - a.rang; }); }
-      return wortschatz(z).then(function (r) { if (r) { bau = r.bau || []; r = r.erg; q.frech = r.frech.liste.map(function (x) { return x.t; }); q.stueck = M.stuecke(r.saetze.liste.map(function (x) { return x.t; }), z); } misch(); })
+      function wert(t) { return t.art === "Wort" ? (netz ? 9 : 4) : t.art === "Gelernt" || t.sinn === "gut" ? 0 : t.art === "Spruch" ? 1 : t.art === "Satzstück" && M.bildhaft(t.t) ? 2 : t.art === "KI" && t.sinn !== "salat" ? 3 : 9; }
+      function misch() { durch = []; tr = M.sammle(z, [{ art: "Gelernt", liste: q.gelernt }, { art: "KI", liste: q.ki }, { art: "Spruch", liste: q.frech }, { art: "Satzstück", liste: q.stueck }, { art: "Wort", liste: netz ? [] : q.wort }], { weg: M.weg(Z, z.text), sicher: M.sicher(Z, z.text), durch: durch, jeEnde: 1, sinn: Object.keys(sinn).length ? sinn : null }).filter(function (t) { return t.stufe <= 2 && wert(t) < 9; }); tr.sort(function (a, b) { return wert(a) - wert(b) || a.stufe - b.stufe || b.rang - a.rang; }); }
+      return wortschatz(z).then(function (r) { if (r) { bau = r.bau || []; r = r.erg; q.frech = r.frech.liste.map(function (x) { return x.t; }); q.stueck = M.stuecke(r.saetze.liste.map(function (x) { return x.t; }), z); q.wort = r.woerter.liste.map(function (x) { return x.t; }); } misch(); })
         .then(function runde(r) { r = r || 0; halt(); if (r >= runden) { return tr; } var o = stilOpts(); o.thema = o0.thema; o.schon = schonDa(tr); o.zahl = 20; o.plaene = bau;
           return frag(r === 0 ? (bau.length ? M.bauAuftrag(z, bau, o) : M.endenAuftrag(z, o)) : r === 1 && bau.length ? M.endenAuftrag(z, o) : M.nachAuftrag(z, o, durch.slice(-10), tr.filter(function (t) { return t.art === "KI"; }).map(function (t) { return t.t; })), sig, 0, false, 0.8).then(function (a) { V.von = a.von || V.von; q.ki = q.ki.concat(M.liesListe(a.text)); misch(); return tr.filter(function (t) { return t.art === "KI"; }).length >= brauche + 3 ? tr : runde(r + 1); }); })
-        .then(function () { halt(); return sinnRichter(z, tr, sinn, sig); }).then(function () { misch(); return tr; });
+        .then(function () { halt(); return netz ? sinnRichter(z, tr, sinn, sig) : false; }).then(function () { misch(); return tr; });
     }
     function teil(g) {
       if (g >= teile) { return Promise.resolve(); } halt();
@@ -403,9 +432,9 @@
         anker = P.fest[0]; z = M.ziel(anker, Math.min(O.zahl(anker), 4)); var fest = P.fest.slice(1, je).map(function (t) { return { t: t }; }); vSag(1, "Deine Reimkette „" + kurz(anker, 24) + "“" + wo);
         start = fest.length >= je - 1 ? Promise.resolve().then(function () { enden = fest; }) : reimeFuer(z, je - 1 - fest.length).then(function (tr) { var da = {}; fest.forEach(function (f) { da[M.norm(f.t)] = 1; }); enden = fest.concat(tr.filter(function (t) { return !da[M.norm(t.t)]; })).slice(0, je - 1); });
       } else { vSag(0, SCHRITTE[0] + wo);
-      start = frag(M.ankerAuftrag({ thema: o0.thema, vorher: V.zeilen.map(function (x) { return x.t; }), schon: schon, stil: o0.stil, regeln: o0.regeln }), sig).then(function (a) {
+      start = (netz ? frag(M.ankerAuftrag({ thema: o0.thema, vorher: V.zeilen.map(function (x) { return x.t; }), schon: schon, stil: o0.stil, regeln: o0.regeln }), sig) : Promise.resolve({ text: ankerOffline(o0.thema, schon).join("\n"), von: "" })).then(function (a) {
         V.von = a.von || V.von; var l = M.liesListe(a.text).filter(function (t) { var n = O.zahl(t); return n >= 3 && n <= 6 && schon.indexOf(M.norm(t)) < 0; }).slice(0, 3);
-        if (!l.length) { throw new Error("Die KI hat kein brauchbares Reimwort geliefert. Versuch es noch einmal."); }
+        if (!l.length) { throw new Error(netz ? "Die KI hat kein brauchbares Reimwort geliefert. Versuch es noch einmal." : "Ohne Internet fand ich kein Reimwort. Speicher erst ein paar Favoriten."); }
         function probier(k) {
           halt(); if (k >= l.length) { if (enden.length >= 1) { return null; } throw new Error("Zu diesem Thema fand ich keine Reime, die das Ohr durchlässt. Versuch ein anderes Thema."); }
           anker = l[k]; z = M.ziel(anker, Math.min(O.zahl(anker), 4)); vSag(1, "Reime auf „" + anker + "“ sammeln, das Ohr prüft" + wo);
@@ -418,6 +447,10 @@
         var hinweise = [], fast = {};
         function runde(r) {
           halt(); var offen = Zl.filter(function (x) { return !x.vor; }); if (!offen.length || r >= max + 1) { return null; }
+          if (!netz) {   /* Ohne Internet schreibt der Kleine die Anfänge. Er zählt nur Wortfolgen, die Silben stimmen, der Sinn oft nicht. */
+            if (r > 0) { return null; } vSag(2, "Der Kleine schreibt die Zeilen. Ohne Internet." + wo); var meid = []; Zl.forEach(function (y) { meid = meid.concat(y.ende.split(" ")); });
+            return offen.reduce(function (pp, x) { return pp.then(function () { halt(); return kleiner({ ende: x.ende, silben: x.n + O.zahl(x.ende), n: 1, meiden: meid.filter(function (w) { return w.length > 4; }) }); }).then(function (kk) { if (kk && kk.zeilen && kk.zeilen[0]) { x.vor = kk.zeilen[0].vor; } }); }, Promise.resolve()).then(function () { V.von = "dem Kleinen, ohne Internet"; return null; });
+          }
           vSag(r ? 3 : 2, (r ? SCHRITTE[3] : SCHRITTE[2]) + wo); var o = stilOpts(); o.thema = o0.thema; o.hinweise = hinweise.slice(-6); o.zeilen = Zl.map(function (x) { return { vor: x.vor, ende: x.ende, fest: !!x.vor, n: x.n }; });
           return frag(M.vorspannAuftrag(o) + (V.zeilen.length ? "\n\nDIE STROPHE BISHER (daran anschließen):\n" + V.zeilen.map(function (x) { return x.t; }).join("\n") : ""), sig).then(function (a) {
             var neu = M.liesVorspann(a.text, o.zeilen); hinweise = [];
@@ -429,7 +462,7 @@
       });
     }
     /* Freestyle-Song ohne Thema: erst eine komische Grundidee suchen */
-    function thema0() { if (!V.song || o0.thema) { return Promise.resolve(); } vSag(0, "Ich denke mir ein Thema aus"); return frag(WZ.themaAuftrag({ stil: o0.stil || G.STIL, regeln: G.REGELN, humor: WZ.satz(humor()), schon: Z.texte.slice(0, 8).map(function (x) { return x.titel; }) }), sig, 0, false, 0.9).then(function (a) { var t = WZ.liesThema(a.text); if (t) { V.thema = t; o0.thema = t; } }, function (e) { if (e && e.code === "abbruch") { throw e; } }); }
+    function thema0() { if (!V.song || o0.thema || !netz) { return Promise.resolve(); } vSag(0, "Ich denke mir ein Thema aus"); return frag(WZ.themaAuftrag({ stil: o0.stil || G.STIL, regeln: G.REGELN, humor: WZ.satz(humor()), schon: Z.texte.slice(0, 8).map(function (x) { return x.titel; }) }), sig, 0, false, 0.9).then(function (a) { var t = WZ.liesThema(a.text); if (t) { V.thema = t; o0.thema = t; } }, function (e) { if (e && e.code === "abbruch") { throw e; } }); }
     return thema0().then(function () { return teil(0); }).then(function () { V.laeuft = false; V.i = 9; V.stopp = null; if (vSeite()) { zeichne(true); } }, function (e) { V.laeuft = false; V.stopp = null; V.fehler = e && e.code ? fehlerText(e) : (e && e.message) || fehlerText(e); if (vSeite()) { zeichne(true); } });
   }
   /* Eine einzelne Zeile der Strophe neu schreiben, mit seinem Kommentar */
@@ -484,7 +517,7 @@
     }
     var out = [], fertig = !V.laeuft && V.zeilen.length, wunschZeile = geschmack().zeile; if (!(wunschZeile >= 8 && wunschZeile <= 14)) { wunschZeile = 0; }
     if (wunschZeile && !V.gewaehlt && !V.laeuft && !V.zeilen.length) { V.silben = wunschZeile; }
-    if (!kiAn()) { out.push(kiKarte("Zum Schreiben brauche ich eine KI. Reime finden und Text prüfen gehen auch ohne.")); return out; }
+    if (!kannKI()) { if (Z.ki === null && online()) { out.push(kiKarte("Mit KI werden die Zeilen besser. Ohne schreibt der Kleine, ein winziges Sprachmodell in deinem Gerät.")); } else { out.push(el("p", { "class": "klein-text hinweis-zeile", id: "v-offline", text: (online() ? "Die KI ist aus. " : "Du bist offline. ") + "Dann schreibt der Kleine. Die Reime stimmen, die Zeilen sind einfacher und oft schief." })); } }
     if (song && !V.laeuft && !fertig) { songForm(out); }
     var th = el("input", { id: "v-thema", type: "text", placeholder: "Zum Beispiel: mein Nachbar grillt jeden Abend", autocomplete: "off" }); th.value = V.thema; th.addEventListener("input", function () { V.thema = th.value; });
     if (!song) { out.push(el("label", { "for": "v-thema" }, ["Worum soll es gehen?", th])); }
@@ -590,13 +623,14 @@
      Quelle: OpenThesaurus.de, ein freies Wörterbuch (CC BY-SA 4.0), das dafür eine offene Schnittstelle anbietet. Nur das eine Wort geht dorthin.
      Was es gelernt hat, merkt es sich (Z.syn), damit es beim nächsten Mal nicht wieder fragen muss. */
   function synonyme(wort) {
-    var k = M.norm(wort); if (!k) { return Promise.resolve([]); } if (Z.syn[k]) { return Promise.resolve(Z.syn[k]); }
+    var k = M.norm(wort); if (!k) { return Promise.resolve([]); } if (Z.syn[k]) { return Promise.resolve(Z.syn[k]); } if (!online()) { var eo = new Error("Ohne Internet kenne ich nur Wörter, die ich schon einmal nachgeschlagen habe. Dieses war noch nicht dabei."); eo.sag = true; return Promise.reject(eo); }
     var hol = window.RAPTEST && typeof window.RAPTEST.netz === "function" ? new Promise(function (ok) { ok(window.RAPTEST.netz(wort)); }) : fetch("https://www.openthesaurus.de/synonyme/search?q=" + encodeURIComponent(wort) + "&format=application/json").then(function (r) { if (r.status === 429) { var e = new Error("OpenThesaurus hat gerade zu viele Anfragen. Versuch es in einer Minute noch einmal."); e.sag = true; throw e; } if (!r.ok) { throw new Error("status " + r.status); } return r.json(); });
     return hol.then(function (j) {
       var aus = [], da = {}; ((j && j.synsets) || []).forEach(function (sy) { (sy.terms || []).forEach(function (t) { var w = trim(String(t.term || "").replace(/\s*\([^)]*\)/g, "")), n = M.norm(w); if (!n || n === k || da[n] || /\.\.\.$/.test(w) || w.split(" ").length > 4 || !O.zahl(w)) { return; } da[n] = 1; aus.push({ t: w, u: /umgangs|salopp|derb|vulg|jugend|fig/i.test(String(t.level || "")) ? 1 : 0 }); }); });
       aus.sort(function (a, b) { return b.u - a.u; }); aus = aus.slice(0, 40); var keys = Object.keys(Z.syn); if (keys.length > 200) { delete Z.syn[keys[0]]; } Z.syn[k] = aus; sichern(); return aus;
     });
   }
+  var SYN_LAUF = {};
   function synBlatt(wort) {
     wort = trim(String(wort || "").replace(/[.!?„“"]+/g, "")); if (!wort) { return Promise.resolve(); } var kern = wort.split(" ").length > 3 ? wort.split(" ").pop() : wort;
     blatt("Andere Wörter für „" + kurz(kern, 30) + "“", [], ["Ich frage das freie Wörterbuch OpenThesaurus …"]);
@@ -718,8 +752,16 @@
     return frag(ICH.denkAuftrag(Z, denkStoff()), null, 0, false, 0.6).then(function (a) { var x = ICH.daten(Z), n = ICH.liesDenken(Z, a.text); x.offen = x.offen.concat(n).slice(-10); x.stand = ICH.reife(Z).punkte; sichern(); if (!n.length) { RI.fehler = "Mir ist nichts Neues eingefallen. Bewerte noch ein paar Reime."; } }, function (e) { RI.fehler = fehlerText(e); }).then(function () { RI.laeuft = ""; if (seite() === "ich") { zeichne(true); } });
   }
   function rede() {
-    var t = trim(RI.text); if (!t || RI.laeuft) { return; } if (!kiAn()) { kiFrage(rede); return; } RI.verlauf.push({ t: t }); RI.text = ""; RI.laeuft = ICH.name(Z) + " überlegt …"; RI.fehler = ""; zeichne();
+    var t = trim(RI.text); if (!t || RI.laeuft) { return; }
+    if (!kannKI() && (!online() || Z.ki === false)) { RI.verlauf.push({ t: t }); RI.verlauf.push({ ich: true, t: redeOffline(t) }); RI.text = ""; RI.fehler = ""; zeichne(); return Promise.resolve(); }
+    if (!kiAn()) { kiFrage(rede); return; } RI.verlauf.push({ t: t }); RI.text = ""; RI.laeuft = ICH.name(Z) + " überlegt …"; RI.fehler = ""; zeichne();
     return frag(ICH.redeAuftrag(Z, RI.verlauf.slice(0, -1), t.slice(0, 1500), stilOpts().stil || G.STIL, G.REGELN, { ueberblick: ueberblick(), fakten: ohrFakten(t) }), null, 0, false, 0.8).then(function (a) { RI.verlauf.push({ ich: true, t: a.text.replace(/^RAP-PERSON:\s*/i, "").replace(/\*\*/g, "").trim() }); }, function (e) { RI.fehler = fehlerText(e); }).then(function () { RI.laeuft = ""; if (seite() === "ich" || seite() === "frage") { zeichne(true); } });
+  }
+  /* Antwort ohne KI: nur was sich rechnen lässt. Ehrlich sagen, dass Plaudern Internet braucht. */
+  function redeOffline(t) {
+    var f = ohrFakten(t).map(function (x) { return x.replace("in seiner Nachricht", "in deiner Nachricht"); }), aus = [];
+    if (/wie viele|was wei[sß]t du|[üu]berblick|meine (?:favoriten|songs|reimketten|reime)|was hast du/i.test(t)) { aus = ueberblick().split("\n").slice(0, 3); } else if (f.length) { aus = f; } else { aus = [online() ? "Die KI ist aus. Plaudern kann ich nur mit KI." : "Ich bin gerade ohne Internet. Plaudern kann ich erst wieder online."]; }
+    aus.push("Das geht auch so: Reime finden, Einfälle speichern, Text prüfen, Song mit dem Kleinen."); return aus.join("\n");
   }
   /* Was das Ohr und die Mustersuche an seiner Nachricht messen. Das bekommt die KI als Tatsache, damit sie nicht rät. */
   function ohrFakten(t) {
@@ -1091,6 +1133,7 @@
     ein.addEventListener("input", function () { ENTWURF = ein.value; los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); ein.style.height = "auto"; ein.style.height = Math.min(150, ein.scrollHeight) + "px"; });
     ein.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && ein.value.indexOf("\n") < 0) { e.preventDefault(); los.click(); } });
     out.push(el("div", { "class": "start-feld pille", id: "s-neu" }, [el("button", { type: "button", "class": "feld-rund ohne-rand", id: "s-plus", "aria-label": "Alle Funktionen", klick: funktionen }, [zeichen("plus", 24)]), ein, los]));
+    out.push(el("p", { "class": "klein-text leise netz-zeile", id: "netz-zeile", role: "status", text: netzSatz() }));
     if (OHNE_SPEICHER) { out.push(el("p", { "class": "klein-text warn-text", text: "Achtung: Dieser Browser speichert hier nichts. Was du lernst und schreibst, ist nach dem Schließen weg." })); }
     out.push(el("p", { "class": "klein-text", style: "text-align:center;margin-top:26px" }, [el("a", { href: "datenschutz.html", "class": "leise", text: "Datenschutz" })]));
     return out;
@@ -1121,6 +1164,9 @@
   arbeiter();
   try { if (sessionStorage.getItem(KEY + ".neu")) { sessionStorage.removeItem(KEY + ".neu"); setTimeout(function () { hinweis("Aktualisiert. Du hast jetzt Version " + FASSUNG + "."); }, 400); } } catch (e) {}
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register("sw.js").then(null, function () {}); } catch (e) {} }
-  window.RAPTEST = { WK: WK, werkBau: werkBau, werkLauf: werkLauf, werkPruef: werkPruef, synonyme: synonyme, synBlatt: synBlatt, netz: null, WZ: WZ, SG: SG, FA: FA, EF: function () { return EF; }, einfall: einfall, ueberblick: ueberblick, humor: humor, witzBlatt: witzBlatt, besserBlatt: besserBlatt, songStart: songStart, songPlan: songPlan, KL: KL, uebe: uebe, kleiner: kleiner, kleinZeig: kleinZeig, RI: RI, ICH: ICH, nachdenken: nachdenken, rede: rede, stilOpts: stilOpts, favorit: favorit, FV: FV, S: S, V: V, P: P, C: C, F: F, UP: UP, L: L, GL: GL, geschmack: geschmack, sucheVorbild: sucheVorbild, lieder: null, Z: function () { return Z; }, sende: sende, starteSuche: starteSuche, kiSuche: kiSuche, generiere: generiere, strophe: strophe, zeichne: zeichne, pannen: function () { return PANNEN; }, fassung: FASSUNG, bereit: function () { return arbBereit; }, ki: null };
+  /* Netz weg oder wieder da: Anzeige auffrischen. Wieder online und noch keine KI-Reime zur laufenden Suche? Dann legt die KI von selbst los. */
+  function netzWechsel() { try { zeichne(true); if (online() && kiAn() && seite() === "reime" && S.ziel && !S.stopp && !S.q.ki.length) { kiSuche(false); } } catch (e) {} }
+  window.addEventListener("online", netzWechsel); window.addEventListener("offline", netzWechsel);
+  window.RAPTEST = { netzWechsel: netzWechsel, offline: false, online: online, kannKI: kannKI, netzSatz: netzSatz, WK: WK, werkBau: werkBau, werkLauf: werkLauf, werkPruef: werkPruef, synonyme: synonyme, synBlatt: synBlatt, netz: null, WZ: WZ, SG: SG, FA: FA, EF: function () { return EF; }, einfall: einfall, ueberblick: ueberblick, humor: humor, witzBlatt: witzBlatt, besserBlatt: besserBlatt, songStart: songStart, songPlan: songPlan, KL: KL, uebe: uebe, kleiner: kleiner, kleinZeig: kleinZeig, RI: RI, ICH: ICH, nachdenken: nachdenken, rede: rede, stilOpts: stilOpts, favorit: favorit, FV: FV, S: S, V: V, P: P, C: C, F: F, UP: UP, L: L, GL: GL, geschmack: geschmack, sucheVorbild: sucheVorbild, lieder: null, Z: function () { return Z; }, sende: sende, starteSuche: starteSuche, kiSuche: kiSuche, generiere: generiere, strophe: strophe, zeichne: zeichne, pannen: function () { return PANNEN; }, fassung: FASSUNG, bereit: function () { return arbBereit; }, ki: null };
   zeichne();
 })();
