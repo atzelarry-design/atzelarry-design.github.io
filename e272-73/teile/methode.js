@@ -95,10 +95,10 @@
       /* Was er selbst als Reim auf genau dieses Wort beigebracht hat, gilt. Auch wenn das Ohr es anders hört. */
       if (!u.stufe && sicher[k]) { u = { stufe: 2, note: 70 }; }
       if (!u.stufe) { if (o.durch && q.art === "KI") { o.durch.push({ t: t, grund: u.grund }); } return; }
-      var art = sicher[k] ? "Gelernt" : q.art, kl = sicher[k] ? -1 : KLASSE[art] !== undefined ? KLASSE[art] : 2, rang = u.note + (o.mehrwort ? o.mehrwort * (t.indexOf(" ") > 0 ? 6 : -6) : 0) + (n === z.n ? 8 : n === z.zahl ? 6 : -2 * Math.max(0, n - z.n)) + (art === "Satzstück" ? (M.bildhaft(t) ? 10 : 0) : (BONUS[art] || 0)), urteil = "";
+      var art = sicher[k] ? "Gelernt" : q.art, kl = o.fav && o.fav[k] ? -2 : sicher[k] ? -1 : KLASSE[art] !== undefined ? KLASSE[art] : 2, rang = u.note + (o.mehrwort ? o.mehrwort * (t.indexOf(" ") > 0 ? 6 : -6) : 0) + (n === z.n ? 8 : n === z.zahl ? 6 : -2 * Math.max(0, n - z.n)) + (art === "Satzstück" ? (M.bildhaft(t) ? 10 : 0) : (BONUS[art] || 0)), urteil = "";
       /* Hat der Sinn-Richter geurteilt? Gutes nach vorn (in seiner Reihenfolge), Wortsalat ans Ende der Gruppe. Was er noch nicht kennt, mischt sich nach Klang unter den Wortschatz. */
       if (art === "KI" && sinn && sinn[k] !== undefined) { if (sinn[k] >= 0) { kl = 1; rang = 1000 - sinn[k]; urteil = "gut"; } else { kl = 3; urteil = "salat"; } }
-      aus.push({ t: t, art: art, gesagt: !!sicher[k], sinn: urteil, stufe: u.stufe, note: u.note, silben: n, klasse: kl, rang: rang });
+      aus.push({ t: t, art: art, gesagt: !!sicher[k], fav: !!(o.fav && o.fav[k]), sinn: urteil, stufe: u.stufe, note: u.note, silben: n, klasse: kl, rang: rang });
     }); });
     aus.sort(function (a, b) { return a.stufe - b.stufe || a.klasse - b.klasse || b.rang - a.rang; });
     return aus.filter(function (x) { var e = M.norm(x.t).split(" ").pop(); e = e.length > 6 ? e.slice(-6) : e; je[e] = (je[e] || 0) + 1; return je[e] <= (o.jeEnde || 3); });
@@ -225,7 +225,9 @@
     D.gelernt = D.gelernt || [];
     (raus || []).slice().sort(function (p, q) { return p.i - q.i; }).forEach(function (e) { var a = M.norm(e.x.a), r = M.norm(e.x.r); if (D.gelernt.some(function (x) { return paarGleich(x, a, r); })) { return; } D.gelernt.splice(Math.min(e.i, D.gelernt.length), 0, e.x); });
   };
-  M.beispiele = function (D, n, mitEigenen) { var da = {}, aus = []; (D.gelernt || []).forEach(function (x) { if (!x.gut || x.v || (x.e && !mitEigenen) || aus.length >= (n || 12)) { return; } var k = M.norm(x.a); da[k] = (da[k] || 0) + 1; if (da[k] <= 2) { aus.push(x.a + " / " + x.r); } }); return aus; };
+  M.beispiele = function (D, n, mitEigenen) { var da = {}, aus = []; var lieb = {}; (D.favoriten || []).forEach(function (f) { lieb[M.norm(f.t)] = 1; });
+    /* Favoriten zuerst: Sie zeigen seinen Geschmack am besten */
+    (D.gelernt || []).slice().sort(function (p, q) { return (lieb[M.norm(q.r)] || 0) - (lieb[M.norm(p.r)] || 0); }).forEach(function (x) { if (!x.gut || x.v || (x.e && !mitEigenen) || aus.length >= (n || 12)) { return; } var k = M.norm(x.a); da[k] = (da[k] || 0) + 1; if (da[k] <= 2) { aus.push(x.a + " / " + x.r); } }); return aus; };
   /* Alles Gelernte als Kandidaten: Jeder Reim und jedes Reimwort kann auch auf das neue Ziel passen */
   M.eigene = function (D) { var da = {}, aus = []; (D.gelernt || []).forEach(function (x) { if (!x.gut) { return; } [x.a, x.r].forEach(function (t) { var k = M.norm(t); if (!da[k]) { da[k] = 1; aus.push(t); } }); }); return aus; };
   /* Reime, die er genau für dieses Reimwort beigebracht hat (das Paar gilt in beide Richtungen, auch am Ende einer Zeile) */
