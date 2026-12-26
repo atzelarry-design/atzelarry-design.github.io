@@ -100,8 +100,15 @@
     var dauer = L[L.length - 1].t0 + L[L.length - 1].d - L[0].t0;
     return { quelle: "zeit", zeilen: L.length, dauer: rund(dauer, 1), still: false, bpm: Math.round(bpm), sicher: 0.2, beat: false, silben: silben, proSek: rund(tempo, 1), proTakt: bpm ? rund(tempo * 240 / bpm, 1) : 0, pausen: pausen, pausenAnteil: dauer ? Math.round(100 * pz / dauer) : 0, laengste: rund(laengste, 1), phrasen: [], schnell: schnell };
   };
+  /* Mehrere Songs mit Zeitstempeln zu einem Bild mitteln (Tempo: der mittlere Wert) */
+  H.zeitMittel = function (hs) {
+    hs = (hs || []).filter(Boolean); if (!hs.length) { return null; } if (hs.length === 1) { return hs[0]; }
+    var b = hs.map(function (h) { return h.bpm; }).filter(Boolean).sort(function (x, y) { return x - y; }), bpm = b.length ? b[Math.floor((b.length - 1) / 2)] : 0, aus = { quelle: "zeit", songs: hs.length, zeilen: 0, dauer: 0, still: false, bpm: bpm, sicher: 0.2, beat: false, silben: 0, proSek: 0, pausen: [], pausenAnteil: 0, laengste: 0, phrasen: [], schnell: [] };
+    hs.forEach(function (h) { aus.zeilen += h.zeilen; aus.dauer += h.dauer; aus.silben += h.silben; aus.proSek += h.proSek / hs.length; aus.pausenAnteil += h.pausenAnteil / hs.length; aus.laengste = Math.max(aus.laengste, h.laengste); aus.pausen = aus.pausen.concat(h.pausen); aus.schnell = aus.schnell.concat(h.schnell); });
+    aus.proSek = rund(aus.proSek, 1); aus.pausenAnteil = Math.round(aus.pausenAnteil); aus.dauer = rund(aus.dauer, 1); aus.proTakt = bpm ? rund(aus.proSek * 240 / bpm, 1) : 0; return aus;
+  };
   H.zeitSaetze = function (h) {
-    var aus = [{ t: "Abkürzung: Zu diesem Song gibt es Zeitstempel. Ich weiß, wann jede Zeile anfängt, und rechne daraus. Ganz ohne Ton.", ids: [] }];
+    var aus = [{ t: h.songs > 1 ? "Abkürzung: Zu " + h.songs + " dieser Songs gibt es Zeitstempel. Daraus rechne ich Tempo und Pausen. Ganz ohne Ton." : "Abkürzung: Zu diesem Song gibt es Zeitstempel. Ich weiß, wann jede Zeile anfängt, und rechne daraus. Ganz ohne Ton.", ids: [] }];
     aus.push({ t: "Gerappt werden etwa " + komma(h.proSek) + " Silben pro Sekunde" + (h.bpm ? ". Wenn jede Zeile ein Takt ist, sind das etwa " + h.bpm + " Schläge pro Minute (geschätzt)." : "."), ids: ["silbendichte"].concat(h.bpm ? ["bpm"] : []) });
     aus.push({ t: h.pausen.length ? "Nach " + h.pausen.length + " von " + h.zeilen + " Zeilen kommt eine Pause. Die längste dauert " + komma(h.laengste) + " Sekunden." : "Keine Zeile hat danach eine deutliche Pause.", ids: ["pause"] });
     if (h.schnell.length) { aus.push({ t: (h.schnell.length === 1 ? "Eine Zeile ist" : h.schnell.length + " Zeilen sind") + " viel schneller gerappt als der Rest.", ids: ["doubletime"] }); }

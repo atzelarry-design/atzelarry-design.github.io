@@ -70,5 +70,18 @@
   /* Abschreib-Sperre: Hat die neue Zeile vier Wörter am Stück mit dem Vorbild gemeinsam? Oder dasselbe Zeilenende (ab drei Silben)? */
   S.vierer = function (text) { var da = {}; M.saeubere(text).split("\n").forEach(function (l) { var w = M.norm(l).split(" ").filter(Boolean), i; for (i = 0; i + 4 <= w.length; i++) { da[w.slice(i, i + 4).join(" ")] = 1; } if (w.length >= 2) { var e = w.slice(-2).join(" "); if (O.zahl(e) >= 3) { da["$" + e] = 1; } } }); return da; };
   S.geklaut = function (zeile, vierer) { var w = M.norm(zeile).split(" ").filter(Boolean), i; for (i = 0; i + 4 <= w.length; i++) { if (vierer[w.slice(i, i + 4).join(" ")]) { return true; } } return w.length >= 2 && !!vierer["$" + w.slice(-2).join(" ")]; };
+  /* Mehrere Abdrücke (mehrere Songs eines Künstlers) zu einem Künstler-Stil mitteln. Nur Zahlen. */
+  S.mittel = function (fs) {
+    fs = (fs || []).filter(Boolean); if (!fs.length) { return null; } var aus = { n: 0, songs: fs.length }, zahl = ["silben", "streu", "reimquote", "reimlang", "multi", "einsilbig", "rein", "spalt", "binnen", "ich", "du", "ausruf", "umgang", "derb", "bild", "vergleich", "wortlang"], sch = {}, hu = {};
+    zahl.forEach(function (k) { var su = 0; fs.forEach(function (f) { su += f[k] || 0; }); aus[k] = rund(su / fs.length, k === "binnen" ? 2 : 1); });
+    aus.identisch = 0; aus.waisen = 0; aus.kette = 0; fs.forEach(function (f) { aus.n += f.n; aus.identisch += f.identisch || 0; aus.waisen += f.waisen || 0; aus.kette = Math.max(aus.kette, f.kette || 0); if (f.schema) { sch[f.schema] = (sch[f.schema] || 0) + 1; } (f.humor || []).forEach(function (h, i) { hu[h] = (hu[h] || 0) + 3 - i; }); });
+    aus.waisen = Math.round(aus.waisen / fs.length); aus.identisch = Math.round(aus.identisch / fs.length);
+    aus.schema = Object.keys(sch).sort(function (a, b) { return sch[b] - sch[a]; })[0] || ""; aus.humor = Object.keys(hu).sort(function (a, b) { return hu[b] - hu[a]; }).slice(0, 3); return aus;
+  };
+  S.urteilSumme = function (us) {
+    var aus = { karten: 0, gut: 0, schwach: 0, offen: 0, gruendeGut: [], gruendeSchwach: [], schwachEnden: [] }, gg = {}, gs = {};
+    (us || []).forEach(function (u) { aus.karten += u.karten; aus.gut += u.gut; aus.schwach += u.schwach; aus.offen += u.offen; u.gruendeGut.forEach(function (g, i) { gg[g] = (gg[g] || 0) + 3 - i; }); u.gruendeSchwach.forEach(function (g, i) { gs[g] = (gs[g] || 0) + 3 - i; }); aus.schwachEnden = aus.schwachEnden.concat(u.schwachEnden.slice(0, 2)); });
+    function top(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, 3); } aus.gruendeGut = top(gg); aus.gruendeSchwach = top(gs); aus.schwachEnden = aus.schwachEnden.slice(0, 6); return aus;
+  };
   root.Stil = S; if (typeof module === "object" && module.exports) { module.exports = S; }
 })(typeof window !== "undefined" ? window : globalThis);
