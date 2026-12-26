@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 18, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 19, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1046,6 +1046,7 @@
     EF = { stuecke: gut, n: n, will: !!speichern, da: false, neu: 0, lauf: 0, frage: null }; var vorher = efKette() || efPasst(), neu = [], akt = [];
     if (speichern) { gut.forEach(function (x, i) { if (favDazu(x, i ? a : gut[1])) { neu.push(x); } }); EF.da = true; var g = efKette(); if (neu.length) { LB.erlebe(Z, "kette", vorher ? "Wir haben „" + neu.join("“, „") + "“ zur Reimkette „" + (g || vorher).titel + "“ gepackt." : "Neue Reimkette: „" + gut.join("“, „") + "“."); LB.interesse(Z, a, 1); } sichern(); }
     var t1 = (n >= 3 ? "Stark. " : "") + (gut.length === 2 ? "„" + gut[0] + "“ auf „" + gut[1] + "“" : gut.length + " Reime auf „" + a + "“") + ": reimt über " + zahl(n, "Silbe", "Silben") + ".";
+    var bp = null, bn = n; gut.slice(1).forEach(function (x, i) { gut.slice(i + 2).forEach(function (y) { var q = M.vergleich(x, y), m2 = q.stufe >= 1 ? M.reimtN(x, y) : 0; if (m2 > bn) { bn = m2; bp = [x, y]; } }); }); if (bp) { t1 += " „" + bp[0] + "“ und „" + bp[1] + "“ reimen sogar über " + bn + " Silben."; }
     if (schlecht.length) { t1 += " „" + schlecht.join("“ und „") + "“ reimt für mein Ohr nicht mit, das lass ich draußen."; }
     if (speichern) { t1 += !neu.length ? " Das hattest du schon in den Favoriten." : vorher ? " Liegt jetzt in deiner Reimkette „" + kurz(vorher.titel, 24) + "“." : " Liegt jetzt in deinen Favoriten, als neue Reimkette."; if (neu.length) { akt.push({ a: "rueck", w: neu, anker: a, t: "Rückgängig" }); } }
     else { if (vorher) { t1 += " Das würde in deine Reimkette „" + kurz(vorher.titel, 24) + "“ passen."; } akt.push({ a: "das", tun: "speichern", t: "In die Favoriten" }); }

@@ -361,12 +361,13 @@
     var ko = t.split(/\s*,\s*|\s+und\s+/).map(function (x) { return x.replace(/[.!]+$/, "").trim(); }).filter(Boolean);
     if (zl.length === 1 && ko.length >= 2 && ko.length <= 12 && kurzS(ko) && t.indexOf(":") < 0 && ko.slice(1).some(function (x) { return M.vergleich(ko[0], x).stufe >= 1; })) { return { a: "liste", stuecke: ko }; }
     if (zl.length >= 6) { return { a: "text", text: t }; }
+    var frage = /\?\s*$/.test(t) && /^(was|wie|warum|wieso|findest|ist|sind|taugt|geht|kann|soll|meinst|glaubst)\b/.test(k);   /* eine echte Frage ist kein Auftrag */
     if (zl.length === 1 && w <= 12) {
       if (be && /(hefte|pinn|leg|pack|setz|zeig|will|h(?:ä|ae)tte|mach|tu).{0,50}(auf (?:den|die|der|meinen|meine) start|ins? men(?:ü|ue)|im men(?:ü|ue)|anheften|\ban\W*$|startseite|oben hin|immer sehen)/.test(k)) { return { a: "heften", z: be.z, name: be.name, r: be.r }; }
       if (be && /(nimm|mach|entfern|l(?:ö|oe)sch|schmei(?:ß|ss)|tu).{0,50}(weg|\bab\b|raus|vom start|aus dem men)/.test(k)) { return { a: "abheften", z: be.z, name: be.name, r: be.r }; }
       if (be && /^(zeig|(?:ö|oe)ffne|mach|geh|bring|wo|ich will|lass|gib)\b/.test(k) && w <= 9 && !/ auf \S+$/.test(k.replace(/mach .* auf\W*$/, "")) && !/(über|ueber|zum thema) /.test(k)) { return { a: "seite", z: be.z, name: be.name, r: be.r }; }
       if (t.indexOf(":") < 0 && (/^(ja[, ]+|ok[, ]+|dann )?(speicher|merk|sicher|pack|leg|tu|nimm)\b.{0,14}\b(das|die|den|sie|es|alle|beide|davon)\b/.test(k) || /^(ab )?in die favoriten\W*$/.test(k))) { return { a: "das", tun: "speichern" }; }
-      if (/(song|part|strophe|text|zeilen|was).{0,14}\b(draus|daraus|damit|davon)\b|\b(draus|daraus)\b.{0,20}(song|part|strophe|text)/.test(k)) { return { a: "das", tun: "song" }; }
+      if (!frage && (/(mach|bau|schreib|bastel|rapp).{0,30}\b(draus|daraus|damit|davon)\b/.test(k) || /(song|part|strophe|text|zeilen).{0,14}\b(draus|daraus)\b|\b(draus|daraus)\b.{0,20}(song|part|strophe|text)/.test(k))) { return { a: "das", tun: "song" }; }
       if (/^(und |noch |gib mir )*(mehr|weitere)( davon| reime| dazu)?\W*$|was reimt sich noch|mehr davon|noch mehr/.test(k)) { return { a: "das", tun: "mehr" }; }
       if (/^(pr(?:ü|ue)f|check|guck|schau).{0,12}\b(das|den|die|es)\b/.test(k)) { return { a: "das", tun: "pruefen" }; }
       if (/^(vergiss|l(?:ö|oe)sch|nimm|mach).{0,12}\b(das|die|den|es)\b/.test(k) && /vergiss|wieder|weg|raus|l(?:ö|oe)sch/.test(k)) { return { a: "das", tun: "weg" }; }
