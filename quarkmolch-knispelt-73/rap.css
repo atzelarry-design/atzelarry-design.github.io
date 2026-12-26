@@ -1,0 +1,58 @@
+/* Rap-Automat: alles Übrige kommt aus aussehen.css von TARAMAX. Hier nur die eigene Farbe und was es dort nicht gibt. */
+:root{--marker:#ff8a4c;--marker-rgb:255,138,76;--auf-marker:#1a120c}
+.silben{display:flex;flex-wrap:wrap;align-items:flex-end;margin:10px -3px 0}
+.silbe{margin:3px;padding:8px 10px;border-radius:12px;background:var(--hoch);font:700 19px/1.1 var(--display);letter-spacing:.02em;text-align:center;min-width:38px}
+.silbe small{display:block;font:400 12px/1.2 var(--body);color:var(--leise);margin-top:4px;letter-spacing:0}
+.silbe.stark{background:rgba(var(--marker-rgb),.18);color:var(--marker);text-transform:uppercase}
+.silbe.reim{box-shadow:inset 0 -3px 0 var(--marker)}
+.silbe.frei{opacity:.55;border:1.5px dashed var(--linie);background:transparent}
+.silbe.luecke{background:transparent;min-width:8px;padding:8px 0}
+.spanne{display:flex;flex-wrap:wrap;margin:6px -4px 0}
+.spanne button{min-width:46px;min-height:44px;margin:4px;border-radius:22px;padding:6px 12px}
+.spanne button[aria-pressed="true"]{background:var(--marker);color:var(--auf-marker)}
+.treffer-kopf{display:flex;align-items:baseline;margin:18px 2px 2px}.treffer-kopf h3{flex:1}
+.treffer{display:flex;flex-wrap:wrap;margin:6px -4px 0}
+.reimknopf{margin:4px;min-height:44px;padding:8px 14px;border-radius:22px;background:var(--blatt);border:1.5px solid var(--linie);font-weight:600;font-size:16px;text-align:left;white-space:normal;line-height:1.25}
+.reimknopf small{font-weight:400;color:var(--leise);margin-left:6px;font-size:12px}
+.reimknopf[aria-pressed="true"]{background:rgba(var(--marker-rgb),.16);border-color:var(--marker);color:var(--marker)}
+.reimknopf.s3{border-style:dashed}
+body.wegmodus .reimknopf{border-color:var(--stop)}
+.kette{background:var(--blatt);border-radius:18px;padding:6px 14px}
+.kz{display:flex;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--linie)}.kz:last-child{border-bottom:0}
+.kz input{flex:1 1 100%;min-width:0;margin:0 0 6px}
+.kz .ende{font:700 17px/1.2 var(--display);color:var(--marker);margin:6px 8px 6px 0}
+.kz .zahl{font-size:13px;color:var(--leise);margin-right:6px;white-space:nowrap}
+.kz .zahl.falsch{color:var(--warn)}
+.kz button{min-height:40px;padding:4px 12px;font-size:14px;border-radius:20px;margin:2px}
+.fuss{position:-webkit-sticky;position:sticky;bottom:0;background:linear-gradient(rgba(27,26,23,0),var(--grund) 28%);padding:18px 0 10px;margin-top:8px}
+.lauf{display:flex;align-items:center;color:var(--leise);font-size:15px}.lauf svg{flex:none;margin-right:8px;color:var(--marker)}.lauf .wachse{min-width:0}
+.punkt-lauf{width:10px;height:10px;border-radius:50%;background:var(--marker);margin-right:10px;flex:none;animation:kompuls 1.4s ease-in-out infinite}
+.vers{background:var(--blatt);border-radius:18px;padding:8px 14px}
+.vz{display:flex;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--linie);line-height:1.45}.vz:last-child{border-bottom:0}
+.vz .bst{flex:none;width:26px;font:700 14px/1 var(--display);color:var(--leise)}.vz .txt{flex:1;min-width:0;overflow-wrap:anywhere}.vz .sz{flex:none;margin-left:8px;font-size:13px;color:var(--leise)}
+.vz mark{background:rgba(var(--marker-rgb),.2);color:var(--marker);border-radius:4px;padding:0 2px}
+.f1{color:#8fb4ff}.f2{color:#6fd3a0}.f3{color:#f2bd5b}.f4{color:#e59bff}.f5{color:#7fdfe6}.f0{color:inherit}
+.vz.allein .txt{color:var(--leise)}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:420px){.zwei{grid-template-columns:1fr}}
+.gelernt-zeile{display:flex;align-items:center;padding:10px 4px 10px 14px;border-bottom:1px solid var(--linie)}.gelernt-zeile:last-child{border-bottom:0}.gelernt-zeile .wachse{overflow-wrap:anywhere}
+.gelernt-zeile button{min-height:40px;width:40px;padding:0;border-radius:50%;background:transparent;color:var(--leise);flex:none}
+.wahl.klein button{min-height:40px;font-size:14px}
+@media (prefers-reduced-motion:reduce){.punkt-lauf{animation:none}}
+
+.reimknopf.salat{opacity:.55}
+
+/* Meine Reime: vergessen und zurückholen */
+.gelernt-zeile .g-marke{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--hoch);color:var(--leise);font-size:12px;font-weight:400;white-space:nowrap}
+.gelernt-zeile button.g-hol{width:auto;min-height:38px;padding:0 14px;border-radius:999px;background:var(--hoch);color:var(--tinte);font-size:14px}
+#g-suche{margin:14px 0 0}
+/* Lernkarten */
+.k-fort{height:6px;border-radius:3px;background:var(--hoch);overflow:hidden;margin:4px 0 10px}.k-fort span{display:block;height:100%;background:var(--marker);border-radius:3px}
+.lernkarte{padding:20px 18px}.k-art{display:block;color:var(--marker);font-size:14px;letter-spacing:.02em;margin-bottom:10px}
+.k-zeile{font-size:19px;line-height:1.45;margin:0 0 8px;overflow-wrap:anywhere}.k-zeile mark{background:rgba(var(--marker-rgb),.22);color:var(--tinte);border-radius:5px;padding:1px 4px}
+.k-fakt{margin:14px 0 0}.k-frage{font-weight:700;margin:18px 0 10px}
+.k-urteil{display:flex;gap:8px}.k-urteil button{flex:1 1 0;min-height:56px;padding:0 6px;font-size:16px}
+.k-gelernt{margin:10px 0 6px;padding-left:20px}.k-gelernt li{margin:0 0 6px}
+.tool.fund[aria-pressed="true"]{border-color:var(--marker);background:rgba(var(--marker-rgb),.12)}.tool.fund[aria-pressed="true"] svg{color:var(--marker)}
+/* Hinweis unten: volle Breite auf dem Handy, damit Text und „Rückgängig“ nebeneinander passen */
+.toast{left:4vw;right:4vw;transform:none;max-width:480px;margin-left:auto;margin-right:auto;justify-content:space-between}.toast span{flex:1 1 auto;min-width:0}.toast button{flex:none;white-space:nowrap}
+body:not(.auf-start) .toast{bottom:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
