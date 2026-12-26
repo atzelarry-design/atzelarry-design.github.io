@@ -6,14 +6,14 @@ var HWWEG = (function () {
   var P = {
     start: { t: "Startseite", b: "start", z: "start" },
     werkstatt: { t: "Werkstatt", s: "Von der Idee zur fertigen Arbeit", b: "stift", z: "werkstatt" }, lernen: { t: "Lernen", s: "Unterlagen rein, abfragen lassen", b: "karten", z: "lernen" }, quellen: { t: "Quellen", s: "Suchen, prüfen, richtig zitieren", b: "quellen", z: "quellen" },
-    schreibtisch: { t: "Schreibtisch", s: "Texte schreiben, als Word mitnehmen", b: "stift", z: "schreibtisch" }, pruefer: { t: "Zwischenprüfer", s: "Einen Text prüfen lassen", b: "schild", z: "pruefer" }, uni: { t: "Meine Uni", s: "Blätter vom Prof und Vorgaben", b: "wissen", z: "uni" }, knoepfe: { t: "Eigene Knöpfe", b: "plus", z: "knoepfe" },
+    schreibtisch: { t: "Schreibtisch", s: "Texte schreiben, als Word mitnehmen", b: "stift", z: "schreibtisch" }, pruefer: { t: "Text prüfen", s: "Einen Text prüfen lassen", b: "schild", z: "pruefer" }, uni: { t: "Blätter vom Prof", s: "Aufgabe, Merkblatt, Vorgaben", b: "wissen", z: "uni" }, knoepfe: { t: "Eigene Knöpfe", b: "plus", z: "knoepfe" },
     gliederung: { t: "Gliederung", z: "werkzeuge", u: { reiter: "gliederung" } }, sauber: { t: "Sauber schreiben", s: "Schutz vor Plagiaten", z: "sauber" }, wissen: { t: "Grundwissen", s: "Nachschlagen, auch ohne Internet", z: "wissen" }, zeitplan: { t: "Zeitplan", z: "werkzeuge", u: { reiter: "zeitplan" } },
     gedanken: { t: "Gedanken", z: "gedanken" }, kompass: { t: "Kompass", s: "Was TARAMAX für dich gefunden hat", z: "kompass" }, werkzeug: { t: "Eigene Werkzeuge", z: "werkzeug" }, rat: { t: "Großer Rat", s: "Mehrere KIs vergleichen", z: "rat" }
   }, REST = ["werkstatt", "schreibtisch", "gliederung", "sauber", "pruefer", "lernen", "wissen", "quellen", "uni", "zeitplan", "gedanken", "kompass", "knoepfe", "werkzeug", "rat"];
   function menue(haeufig) {
     var l = haeufig.filter(function (x) { return P[x]; }).slice(0, 3);
     return [P.start, { t: "Meine Arbeiten", b: "projekte", arbeiten: true, k: [{ t: "Neue Arbeit", z: "neu" }, { t: "Alle Arbeiten", z: "projekte" }] }].concat(l.map(function (x) { return P[x]; }), [
-      { t: "Einstellungen", b: "person", k: [{ t: "Profil", s: "Name, Farbe, Zitierweise", z: "ich" }, { t: "Blätter vom Prof", s: "Aufgabe, Merkblatt, Vorgaben", z: "uni" }, { t: "Über dich", s: "Was TARAMAX gelernt hat", z: "kennen" }, { t: "KI-Verbindungen", z: "ki" }, { t: "Sichern und mitnehmen", z: "mitnehmen" }, { t: "Bausteine", z: "bereiche" }] },
+      { t: "Einstellungen", b: "person", k: [{ t: "Profil", s: "Name, Farbe, Zitierweise", z: "ich" }, { t: "Blätter vom Prof", s: "Aufgabe, Merkblatt, Vorgaben", z: "uni" }, { t: "Über dich", s: "Was TARAMAX gelernt hat", z: "kennen" }, { t: "KI-Verbindungen", z: "ki" }, { t: "Daten sichern", z: "mitnehmen" }, { t: "Bausteine", z: "bereiche" }] },
       { t: "Alles andere", b: "bereiche", k: REST.filter(function (x) { return l.indexOf(x) < 0; }).map(function (x) { var p = P[x]; return { t: p.t, s: p.s, z: p.z, u: p.u }; }) }]);
   }
   function schluessel(o) { return o ? o.s + "|" + (o.chat ? 1 : 0) + "|" + JSON.stringify(o.u || {}) : ""; }

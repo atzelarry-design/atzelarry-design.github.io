@@ -23,7 +23,7 @@ var HWSTU = (function () {
 
   /* Was hinter „Mehr“ liegt: nur Regale, in denen etwas steht, und die Einstellungen.
      o: wie oben, dazu regale: { seite: anzahl } und studium (true, wenn eine Hochschule bekannt ist) */
-  var REGALE = [["quellen", "Meine Quellen"], ["schreibtisch", "Meine Texte"], ["gedanken", "Gedanken"], ["zeitplan", "Zeitplan"], ["uni", "Meine Uni"], ["werkzeug", "Eigene Werkzeuge"], ["knoepfe", "Eigene Knöpfe"], ["kompass", "Kompass"], ["wissen", "Grundwissen"], ["sauber", "Sauber schreiben"]];
+  var REGALE = [["quellen", "Meine Quellen"], ["schreibtisch", "Meine Texte"], ["gedanken", "Gedanken"], ["zeitplan", "Zeitplan"], ["uni", "Blätter vom Prof"], ["werkzeug", "Eigene Werkzeuge"], ["knoepfe", "Eigene Knöpfe"], ["kompass", "Kompass"], ["wissen", "Grundwissen"], ["sauber", "Sauber schreiben"]];
   function mehr(o) {
     var a = o.arbeiten || [], r = o.regale || {}, l = [];
     if (a.length) { l.push({ t: "Meine Arbeiten (" + a.length + ")", b: "projekte", z: "werkstatt", u: { id: "" }, alle: true }); }

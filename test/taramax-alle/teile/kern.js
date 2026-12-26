@@ -246,7 +246,7 @@ var HWN = (function () {
       (h.stellen || []).forEach(function (s) { L.push("   – " + s); });
     });
     L.push("", r.grenze);
-    return antwort("textpruefung", L.join("\n"), { knoepfe: [{ titel: "Im Zwischenprüfer öffnen", tun: "pruefer" }] });
+    return antwort("textpruefung", L.join("\n"), { knoepfe: [{ titel: "In „Text prüfen“ öffnen", tun: "pruefer" }] });
   }
 
   var JA_NEIN = ["ist", "sind", "war", "waren", "hat", "haben", "hatte", "kann", "konnen", "konnte", "soll", "sollte", "sollten", "muss", "mussen", "darf", "durfen", "gibt", "wird", "werden", "wurde",
@@ -574,7 +574,7 @@ var HWN = (function () {
     var befehlText = /^(kannst du |konnen sie |bitte )?(pruf\w*|check\w*|korrigier\w*|uberpruf\w*|lies|les|guck\w*|schau\w*)\b[^:]{0,40}\b(text|absatz|abschnitt|einleitung|fazit|kapitel)\b/.test(n) ||
       (anz <= 12 && /\b(text|absatz|abschnitt|einleitung|fazit|kapitel)\b.{0,25}\b(prufen|checken|korrigieren|uberprufen|durchsehen|durchlesen|anschauen)\b/.test(n));
     if ((anz >= 60 && !frage) || (befehlText && anz >= 14)) { return textAntwort(befehlText ? roh.replace(/^[^:\n]{0,60}[:\n]/, "") : roh); }
-    if (befehlText) { return antwort("textpruefung", "Füge den Text hier ein (mindestens ein Absatz), dann prüfe ich ihn nach festen Regeln: Satzlänge, Belege, Zitate, Füllwörter, Umgangssprache.", { knoepfe: [{ titel: "Zum Zwischenprüfer", tun: "pruefer" }] }); }
+    if (befehlText) { return antwort("textpruefung", "Füge den Text hier ein (mindestens ein Absatz), dann prüfe ich ihn nach festen Regeln: Satzlänge, Belege, Zitate, Füllwörter, Umgangssprache.", { knoepfe: [{ titel: "Zu „Text prüfen“", tun: "pruefer" }] }); }
 
     // 4 Zeitplan
     var zeitWort = hatAnfang(n, ["zeitplan", "abgabe", "abgeben", "frist", "deadline", "abgabetermin", "einreichen"]) || /\b(bis zum|bis|zeit bis|wie viel zeit|wochen zeit|tage zeit|monate zeit|zeit)\b/.test(n);
