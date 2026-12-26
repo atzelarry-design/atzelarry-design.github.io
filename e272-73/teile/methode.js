@@ -348,6 +348,42 @@
   M.gerede = function (t) { t = String(t || "").trim(); var w = t.split(/\s+/).length; return /^(?:hey|hi|hallo|moin|servus)[\s!.,]*$/i.test(t) || w >= 3 && (/^(?:hey|hi|hallo|moin|servus|yo|ey|na|guten (?:morgen|tag|abend))(?:[\s,!.]|$)/i.test(t) && w >= 4 || /(?:^|[^a-zäöüß])(?:kannst du|könntest du|kannste|sag mal|sag mir|was hältst du|was haltest du|wie findest du|was denkst du|was meinst du|erklär\w* mir|hilf mir|was ist dein\w*|wer bist du|wie geht'?s|was geht|lass uns|erzähl\w*|warum ist|wieso ist|ist das witzig|findest du das)(?![a-zäöüß])/i.test(t)); };
 
   /* ---------- Das Eingabefeld versteht ganze Sätze ---------- */
+  /* Bereiche der App, wie man sie im Gespräch nennt: [Muster, Seite, Name, Reiter] */
+  M.BEREICHE = [[/song basteln|basteln/, "song", "Song basteln"], [/reimkette|favorit|ketten/, "favoriten", "Reimketten", "ketten"], [/\bsongs?\b|meine texte/, "favoriten", "Songs", "songs"], [/flow|takt|beat/, "takt", "Flow-Trainer"], [/fachw|rap-?wissen|lexikon/, "wissen", "Rap-Wissen"], [/stil nachbau|nachbau|zerleg/, "nachbau", "Stil nachbauen"], [/text pr(?:ü|ue)f|pr(?:ü|ue)fen/, "pruefen", "Text prüfen"], [/reim-?check/, "check", "Reim-Check"], [/vorbild|lernkarten|karten/, "vorbild", "Von Vorbildern lernen"], [/mein kopf|rap-?ich|tagebuch|w(?:ü|ue)nsche/, "ich", "Mein Rap-Ich"], [/update|r(?:ü|ue)ckmeldung/, "update", "Update"], [/werkstatt|selbst verbessern/, "werkstatt", "Selbst verbessern"], [/gelernt|meine reime/, "gelernt", "Meine Reime"], [/sichern|backup/, "sichern", "Daten sichern"], [/feedback|kommentare/, "feedback", "Mein Feedback"], [/strophe schreiben/, "schreiben", "Strophe schreiben"], [/reime finden|reimsuche/, "reime", "Reime finden"], [/einstellung|\bki\b/, "ki", "KI"], [/alle tools|alles|funktionen|was du kannst|tools/, "tools", "Alle Tools"]];
+  M.bereich = function (text) { var k = String(text || "").toLowerCase(), i; for (i = 0; i < M.BEREICHE.length; i++) { if (M.BEREICHE[i][0].test(k)) { return { z: M.BEREICHE[i][1], name: M.BEREICHE[i][2], r: M.BEREICHE[i][3] || "" }; } } return null; };
+  /* Was will er im Gespräch? Reine Logik, ohne KI. { a: link | liste | text | zeilen | heften | abheften | seite | das | schreib | ankuendigung | befehl | reime | reden | unklar } */
+  M.absicht = function (text) {
+    var t = String(text || "").replace(/\r/g, "").trim(), k = t.toLowerCase(), zl = t.split("\n").map(function (x) { return x.trim(); }).filter(Boolean), m, b, w = k.split(/\s+/).length, be = M.bereich(k);
+    function kurzS(l) { return l.every(function (x) { return x.split(/\s+/).length <= 5 && !/[?]$/.test(x); }); }
+    if (/^https?:\/\/\S+$/i.test(t)) { return { a: "link", url: t }; }
+    var st = t.split(/\s*\/\s*|\n+/).map(function (x) { return x.replace(/^[\s\-•*\d.)]+/, "").replace(/[,;.]+$/, "").trim(); }).filter(Boolean);
+    if (st.length >= 2 && st.length <= 12 && kurzS(st)) { return { a: "liste", stuecke: st }; }
+    var ko = t.split(/\s*,\s*|\s+und\s+/).map(function (x) { return x.replace(/[.!]+$/, "").trim(); }).filter(Boolean);
+    if (zl.length === 1 && ko.length >= 2 && ko.length <= 12 && kurzS(ko) && t.indexOf(":") < 0 && ko.slice(1).some(function (x) { return M.vergleich(ko[0], x).stufe >= 1; })) { return { a: "liste", stuecke: ko }; }
+    if (zl.length >= 6) { return { a: "text", text: t }; }
+    if (zl.length === 1 && w <= 12) {
+      if (be && /(hefte|pinn|leg|pack|setz|zeig|will|h(?:ä|ae)tte|mach|tu).{0,50}(auf (?:den|die|der|meinen|meine) start|ins? men(?:ü|ue)|im men(?:ü|ue)|anheften|\ban\W*$|startseite|oben hin|immer sehen)/.test(k)) { return { a: "heften", z: be.z, name: be.name, r: be.r }; }
+      if (be && /(nimm|mach|entfern|l(?:ö|oe)sch|schmei(?:ß|ss)|tu).{0,50}(weg|\bab\b|raus|vom start|aus dem men)/.test(k)) { return { a: "abheften", z: be.z, name: be.name, r: be.r }; }
+      if (be && /^(zeig|(?:ö|oe)ffne|mach|geh|bring|wo|ich will|lass|gib)\b/.test(k) && w <= 9 && !/ auf \S+$/.test(k.replace(/mach .* auf\W*$/, "")) && !/(über|ueber|zum thema) /.test(k)) { return { a: "seite", z: be.z, name: be.name, r: be.r }; }
+      if (t.indexOf(":") < 0 && (/^(ja[, ]+|ok[, ]+|dann )?(speicher|merk|sicher|pack|leg|tu|nimm)\b.{0,14}\b(das|die|den|sie|es|alle|beide|davon)\b/.test(k) || /^(ab )?in die favoriten\W*$/.test(k))) { return { a: "das", tun: "speichern" }; }
+      if (/(song|part|strophe|text|zeilen|was).{0,14}\b(draus|daraus|damit|davon)\b|\b(draus|daraus)\b.{0,20}(song|part|strophe|text)/.test(k)) { return { a: "das", tun: "song" }; }
+      if (/^(und |noch |gib mir )*(mehr|weitere)( davon| reime| dazu)?\W*$|was reimt sich noch|mehr davon|noch mehr/.test(k)) { return { a: "das", tun: "mehr" }; }
+      if (/^(pr(?:ü|ue)f|check|guck|schau).{0,12}\b(das|den|die|es)\b/.test(k)) { return { a: "das", tun: "pruefen" }; }
+      if (/^(vergiss|l(?:ö|oe)sch|nimm|mach).{0,12}\b(das|die|den|es)\b/.test(k) && /vergiss|wieder|weg|raus|l(?:ö|oe)sch/.test(k)) { return { a: "das", tun: "weg" }; }
+      if ((m = /^(?:ey |hey |bitte |komm[, ]+)?(?:schreib|mach|bau|bastel|rapp|gib|hau)(?: mir| uns)?(?: mal| bitte| schnell| kurz)*\s+(?:was|etwas|(?:ein|eine|einen|nen|ne|n)\s+(song|part|strophe|hook|text|sechzehner|16er|achter|lied|track)|(?:ein paar |paar )?(?:zeilen|lines|bars))?\s*(?:über|ueber|zu|zum thema|von|mit)\s+(.{2,120})$/i.exec(t))) { return { a: "schreib", thema: m[2].replace(/[.!?]+$/, "").trim(), song: /song|lied|track/i.test(m[1] || "") }; }
+    }
+    b = M.befehl(t);
+    if (zl.length === 1 && (!b || b.art === "reime" || b.art === "frage")) {
+      var nach = t.indexOf(":") >= 0 ? t.slice(t.lastIndexOf(":") + 1).trim() : null;
+      if (/(reim|line|zeile|idee|einfall|eingefallen|was neues|neuen? (?:text|part|song|hook))/.test(k) && /^(ey |hey |jo |yo |also |digga |alter |ok |okay )*(ich|mir|hab|pass|h(?:ö|oe)r|guck|check|schau|wir)\b/.test(k) && (nach === "" || (nach === null && w <= 12 && !/\?$/.test(k) && !/ auf \S/.test(k)))) { return { a: "ankuendigung", was: /text|part|song|hook/.test(k) && !/reim/.test(k) ? "text" : "reime" }; }
+    }
+    if (b && b.art !== "reime") { return { a: "befehl", b: b }; }
+    if ((m = /^(?:was reimt sich auf|reime? auf|reim mal auf|finde? reime auf|gib mir reime auf|such reime auf)\s+(.+)$/i.exec(t))) { return { a: "reime", ziel: m[1].replace(/[?!.]+$/, "").trim() }; }
+    if (zl.length >= 2) { return { a: "zeilen", text: t }; }
+    if (/\?\s*$/.test(t) || /^(hey|hi|hallo|moin|na|jo|yo|ey|digga|alter|was|wie|warum|wieso|weshalb|wer|wo|wann|kannst|k(?:ö|oe)nntest|bist|hast|willst|soll|ich bin|ich hab|ich habe|ich will|ich m(?:ö|oe)chte|ich wei(?:ß|ss)|ich find|mir|sag|erz(?:ä|ae)hl|erkl(?:ä|ae)r|danke|ok|okay|ja|nein|nee|geil|stark|krass|lol|haha|du)\b/.test(k)) { return { a: "reden", text: t }; }
+    if (w <= 4) { return { a: "reime", ziel: (b && b.ziel) || t }; }
+    return { a: "unklar", text: t };
+  };
   M.befehl = function (text) {
     var t = M.glatt(String(text || "").trim()), m, zeilen = t.split(/\n/).filter(function (x) { return x.trim(); });
     if (!t) { return null; }

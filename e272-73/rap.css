@@ -91,3 +91,12 @@ button.verweis{display:inline-flex;align-items:center;min-height:40px;width:auto
 
 /* Feld, das mitwächst */
 textarea.feld-wachs { min-height: 48px; resize: none; overflow-y: auto; line-height: 1.4; box-sizing: border-box; }
+
+/* Gespräch auf der Startseite */
+#chat { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+#chat .rede-blase { margin: 0; }
+.chat-akt { margin-top: 10px; }
+.chat-akt .chip[disabled] { opacity: .6; }
+.start-heft { margin: 14px 0 150px; justify-content: center; }
+#chat .rede-blase.von-mir { margin-left: auto; width: -webkit-fit-content; width: fit-content; max-width: 86%; }
+#chat .rede-blase.frage { max-width: 94%; }
