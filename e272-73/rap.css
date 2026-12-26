@@ -56,3 +56,5 @@ body.wegmodus .reimknopf{border-color:var(--stop)}
 /* Hinweis unten: volle Breite auf dem Handy, damit Text und „Rückgängig“ nebeneinander passen */
 .toast{left:4vw;right:4vw;transform:none;max-width:480px;margin-left:auto;margin-right:auto;justify-content:space-between}.toast span{flex:1 1 auto;min-width:0}.toast button{flex:none;white-space:nowrap}
 body:not(.auf-start) .toast{bottom:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.gelernt-zeile .g-marke.g-lang{white-space:normal}
+.k-meinung{margin:8px 0 0;color:var(--marker)}

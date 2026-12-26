@@ -225,7 +225,7 @@
     D.gelernt = D.gelernt || [];
     (raus || []).slice().sort(function (p, q) { return p.i - q.i; }).forEach(function (e) { var a = M.norm(e.x.a), r = M.norm(e.x.r); if (D.gelernt.some(function (x) { return paarGleich(x, a, r); })) { return; } D.gelernt.splice(Math.min(e.i, D.gelernt.length), 0, e.x); });
   };
-  M.beispiele = function (D, n, mitEigenen) { var da = {}, aus = []; (D.gelernt || []).forEach(function (x) { if (!x.gut || (x.e && !mitEigenen) || aus.length >= (n || 12)) { return; } var k = M.norm(x.a); da[k] = (da[k] || 0) + 1; if (da[k] <= 2) { aus.push(x.a + " / " + x.r); } }); return aus; };
+  M.beispiele = function (D, n, mitEigenen) { var da = {}, aus = []; (D.gelernt || []).forEach(function (x) { if (!x.gut || x.v || (x.e && !mitEigenen) || aus.length >= (n || 12)) { return; } var k = M.norm(x.a); da[k] = (da[k] || 0) + 1; if (da[k] <= 2) { aus.push(x.a + " / " + x.r); } }); return aus; };
   /* Alles Gelernte als Kandidaten: Jeder Reim und jedes Reimwort kann auch auf das neue Ziel passen */
   M.eigene = function (D) { var da = {}, aus = []; (D.gelernt || []).forEach(function (x) { if (!x.gut) { return; } [x.a, x.r].forEach(function (t) { var k = M.norm(t); if (!da[k]) { da[k] = 1; aus.push(t); } }); }); return aus; };
   /* Reime, die er genau für dieses Reimwort beigebracht hat (das Paar gilt in beide Richtungen, auch am Ende einer Zeile) */
@@ -305,7 +305,66 @@
     return { karten: aus, zeilen: Zn.length, quote: A.bericht ? A.bericht.quote : 0 };
   };
   /* Was von einer bewerteten Karte bleibt: nur Zahlen. u: 1 stark, 0 geht so, -1 schwach */
-  M.merkmal = function (k, u) { return { a: k.art === "kette" ? "k" : k.art === "binnen" ? "b" : "p", n: k.n || 0, w: k.woerter > 1 ? 2 : 1, s: k.stufe || 0, l: k.laenge || 1, z: k.silben || 0, u: u }; };
+  M.merkmal = function (k, u) { var m = { a: k.art === "kette" ? "k" : k.art === "binnen" ? "b" : "p", n: k.n || 0, w: k.woerter > 1 ? 2 : 1, s: k.stufe || 0, l: k.laenge || 1, z: k.silben || 0, u: u }; if (k.enden) { m.b = bilder(k.enden); m.t = billig(k.enden) ? 1 : 0; } return m; };
+  /* ---------- Das Sieb: Gutes von Schlechtem trennen. Erst der Grundgeschmack (aus seinen eigenen Reimpaaren abgelesen: mehrere Silben, mehrere Wörter, Bilder),
+     dann das, was er an den Karten geurteilt hat. Je mehr Karten, desto mehr zählt sein Urteil. */
+  function bilder(enden) { var c = 0; enden.forEach(function (e) { if (M.bildhaft(e)) { c++; } }); return c / enden.length >= 0.5 ? 1 : 0; }
+  /* Billig: gleiche Endung (Hoffnung/Wohnung) oder dasselbe Schlusswort in Grün (gehen/vergehen) */
+  function billig(enden) {
+    var l = enden.map(function (e) { return M.norm(e).split(" ").pop(); }), i, j;
+    for (i = 0; i < l.length; i++) { for (j = i + 1; j < l.length; j++) { var a = l[i], b = l[j]; if (a === b || (a.length > 3 && b.length > 3 && (a.slice(-b.length) === b || b.slice(-a.length) === a))) { return true; } } }
+    return ["ung", "ungen", "keit", "heit", "lich", "isch", "ieren", "iert", "tion", "schaft"].some(function (s) { return l.every(function (w) { return w.length > s.length + 1 && w.slice(-s.length) === s; }); });
+  }
+  function zahlen(m) { return [1, m.n === 1 ? 1 : 0, m.n === 2 ? 1 : 0, m.n >= 3 && m.n <= 4 ? 1 : 0, m.n >= 5 ? 1 : 0, m.w === 2 ? 1 : 0, m.s === 1 ? 1 : 0, m.a === "k" ? 1 : 0, m.a === "b" ? 1 : 0, m.b === undefined ? 0.5 : m.b, m.t || 0]; }
+  /* Kleiner Lerner (logistische Regression mit Bremse). Rechnet in Millisekunden auf dem Handy, braucht kein Internet. */
+  M.sieb = function (U) {
+    var D = (U || []).filter(function (x) { return x.u !== 0; }).map(function (x) { return { x: zahlen(x), y: x.u > 0 ? 1 : 0 }; }), w = zahlen({}).map(function () { return 0; }), r, k;
+    function p(x) { var s = 0; for (k = 0; k < w.length; k++) { s += w[k] * x[k]; } return 1 / (1 + Math.exp(-s)); }
+    if (D.length) { for (r = 0; r < 200; r++) { var g = w.map(function (v, i) { return i ? 1.0 * v : 0.2 * v; }); D.forEach(function (d) { var f = p(d.x) - d.y; for (k = 0; k < w.length; k++) { g[k] += f * d.x[k]; } }); for (k = 0; k < w.length; k++) { w[k] -= g[k] * 1.5 / (D.length + 4); } } }
+    var gewicht = D.length / (D.length + 8);
+    return { karten: D.length, urteil: function (karte) {
+      var m = M.merkmal(karte, 0), q = 40, gr = [], st = [];
+      if (m.a === "b") { q = 52; gr.push("Reime mitten in der Zeile"); }
+      else {
+        if (m.n <= 1) { q -= 22; st.push("reimt nur über eine Silbe"); } else if (m.n === 2) { q += 6; } else { q += m.n === 3 ? 16 : 22; gr.push("reimt über " + m.n + " Silben"); }
+        if (m.s === 1) { q += 6; gr.push("klingt genau gleich"); } else if (m.s === 3) { q -= 14; st.push("klingt nur ähnlich"); }
+        if (m.w === 2) { q += 8; gr.push("aus mehreren Wörtern"); }
+        if (m.b) { q += 10; gr.push("macht ein Bild"); } else { q -= 10; st.push("kein Bild"); }
+        if (m.a === "k") { q += 5; gr.push("lange Kette"); }
+        if (m.t) { q -= 32; st.push("billiger Reim"); }
+      }
+      if (D.length >= 4) { var pp = p(zahlen(m)); q = q * (1 - gewicht) + 100 * pp * gewicht; if (pp > 0.62) { gr.unshift("so etwas hat dir gefallen"); } else if (pp < 0.38) { st.unshift("so etwas fandest du schwach"); } }
+      q = Math.max(0, Math.min(100, Math.round(q))); return { note: q, gut: q >= 58 ? 1 : q >= 42 ? 0 : -1, gruende: (q >= 42 ? gr : st.length ? st : gr).slice(0, 3) };
+    } };
+  };
+  /* Eine Reimliste (zum Beispiel von einer anderen KI) statt eines Songtexts? Zeilen wie „A / B / C“. */
+  M.istListe = function (text) { var l = listenZeilen(text), alle = String(text || "").split("\n").filter(function (x) { return x.trim(); }).length; return l.length >= 1 && l.length >= alle * 0.3; };
+  function listenZeilen(text) { return String(text || "").split("\n").map(function (l) { return l.replace(/[*`_]/g, "").replace(/^\s*(?:[-•–]|\d+[.):])\s*/, "").trim(); }).filter(function (l) { return / \/ /.test(l) && !/https?:|www\./i.test(l); }); }
+  /* Jede Gruppe geht durchs Ohr. Was nicht reimt, fliegt mit Grund raus. */
+  function genau(a, b) {
+    var v = M.vergleich(a, b), A = O.silben(a), B = O.silben(b), n, u; if (!(v.stufe >= 1 && v.stufe <= 2) || v.n >= 2 || A.length < 2 || B.length < 2) { return v; }
+    /* Nur die letzte Silbe passt: Klingt das Ganze wenigstens ähnlich, soll er selbst entscheiden */
+    for (n = Math.min(A.length, B.length, 5); n >= 3; n--) { u = O.urteil(a, b, n); if (u.stufe === 3) { return { stufe: 3, n: n, lang: true }; } }
+    /* Unbetonte Endung allein (gehen/sagen) ist kein Reim */
+    if (!/^[HN]$/.test(A[A.length - 1].k) || !/^[HN]$/.test(B[B.length - 1].k)) { return { stufe: 0, n: 0, grund: "nur die Endung ist gleich" }; } return v;
+  }
+  M.listenKarten = function (text) {
+    var aus = [], raus = [], da = {};
+    listenZeilen(text).forEach(function (l, i) {
+      var t = l.split(/ \/ /).map(function (x) { return x.replace(/["„“»«]/g, "").replace(/\s+/g, " ").trim(); }).filter(Boolean), gut = [t[0]], n = 99, st = 1; if (t.length < 2) { return; }
+      t.slice(1, 8).forEach(function (b) {
+        if (O.zahl(b) > 9 || O.zahl(t[0]) > 9) { raus.push({ t: t[0] + " / " + b, grund: "zu lang für ein Reim-Ende" }); return; }
+        if (M.norm(b) === M.norm(t[0])) { return; } var v = genau(t[0], b); if (!v.stufe || v.stufe > 2) { if (!(v.stufe === 3 && v.lang)) { raus.push({ t: t[0] + " / " + b, grund: v.grund || "reimt sich nicht" }); return; } }
+        gut.push(b); n = Math.min(n, v.n); st = Math.max(st, v.stufe);
+      });
+      if (gut.length < 2) { return; } var k = gut.map(M.norm).sort().join("|"); if (da[k]) { return; } da[k] = 1;
+      var s = 0; gut.forEach(function (g) { s += O.zahl(g); });
+      aus.push({ art: gut.length >= 3 ? "kette" : "paar", liste: true, zeilen: gut, enden: gut, n: n, stufe: st, woerter: Math.max.apply(null, gut.map(function (g) { return g.split(" ").length; })), laenge: gut.length, silben: 0, klang: M.ziel(gut[0], Math.min(n, O.zahl(gut[0]))).klang, ort: i, wert: 0 });
+    });
+    return { karten: aus, raus: raus };
+  };
+  /* Kurze Reim-Enden einer Karte zum Merken: höchstens 5 Silben, nie die ganze Zeile */
+  M.kern = function (k) { var da = {}; return (k.liste ? k.enden : k.zeilen.map(function (z) { return M.teile(z, Math.max(2, Math.min(k.n, 5))).ende; })).map(function (t) { return t.replace(/[,;.!?…]+$/, "").trim(); }).filter(function (t) { var x = M.norm(t); if (!x || da[x]) { return false; } da[x] = 1; return true; }); };
   /* Aus allen Urteilen wird sein Geschmack. saetze: für ihn (du). regeln: für die KI (er). Dazu Zahlen, nach denen sich der Automat richtet. */
   M.geschmack = function (U) {
     U = U || []; var g = { karten: U.length, saetze: [], regeln: [], spanne: 0, mehrwort: 0, unrein: 0, ketten: 0, binnen: 0, zeile: 0 }, best = null, n;

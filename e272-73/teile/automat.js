@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 1, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 2, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, K = window.HWK, zeichen = window.RAZ.zeichen;
   var main = document.getElementById("main"), PANNEN = [];
   window.addEventListener("error", function (e) { PANNEN.push(String(e.message || e)); });
 
@@ -47,7 +47,7 @@
   function ladeDatei(name, text, typ) { var a = el("a", { download: name }); a.href = URL.createObjectURL(new Blob([text], { type: typ || "text/plain" })); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1500); }
 
   /* ============================================================ Speicher: alles bleibt auf dem Gerät */
-  function leer() { return { v: 1, ki: null, tiefe: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], vorbilder: [], texte: [], meldungen: [] }; }
+  function leer() { return { v: 1, ki: null, tiefe: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], vorbilder: [], merkReime: true, siebStand: { n: 0, ok: 0 }, texte: [], meldungen: [] }; }
   var OHNE_SPEICHER = false;
   function laden() { var z = leer(), k; try { var j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && typeof j === "object") { for (k in z) { if (j[k] !== undefined && typeof j[k] === typeof z[k] || (k === "ki" && j[k] !== undefined)) { z[k] = j[k]; } } } } catch (e) { OHNE_SPEICHER = true; } return z; }
   var Z = laden();
@@ -134,7 +134,7 @@
      Zum Schluss sortiert ein Sinn-Richter: Was ein Mensch so sagen würde, kommt nach vorn. */
   /* Was die KI nicht noch einmal bringen soll: zuerst ihre eigenen Treffer und das Gelernte, dann das Beste aus dem Wortschatz */
   function schonDa(treffer) {
-    var vorn = [], rest = [], privat = {}; if (!Z.eigenMit) { Z.gelernt.forEach(function (x) { if (x.e) { privat[M.norm(x.a)] = privat[M.norm(x.r)] = 1; } }); }   /* Selbst Beigebrachtes bleibt ohne Erlaubnis auf dem Gerät */
+    var vorn = [], rest = [], privat = {}; { Z.gelernt.forEach(function (x) { if (x.v || (x.e && !Z.eigenMit)) { privat[M.norm(x.a)] = privat[M.norm(x.r)] = 1; } }); }   /* Selbst Beigebrachtes bleibt ohne Erlaubnis auf dem Gerät */
     treffer.forEach(function (t) { if (privat[M.norm(t.t)]) { return; } (t.art === "KI" || t.art === "Gelernt" ? vorn : rest).push(t.t); }); return vorn.slice(0, 40).concat(rest.slice(0, 25));
   }
   function sinnRichter(z, treffer, sinn, signal) {
@@ -456,7 +456,7 @@
     var g2 = gut.filter(passt), w2 = weg.filter(passt);
     if (gut.length) {
       out.push(kopf("Gelernt", g2.length, gut.length));
-      if (g2.length) { out.push(el("div", { "class": "liste", id: "g-liste" }, g2.slice(0, GL.zeige).map(function (x) { return el("div", { "class": "gelernt-zeile" }, [el("span", { "class": "wachse" }, [el("strong", { text: x.a }), " / " + x.r, x.e ? el("small", { "class": "g-marke", text: "selbst beigebracht" }) : null]), el("button", { type: "button", "aria-label": "Vergessen: " + x.a + " / " + x.r, text: "✕", klick: function () { nachVergessen("Vergessen: " + kurz(x.a + " / " + x.r, 40), M.vergiss(Z, x.a, x.r, "gut")); } })]); }))); }
+      if (g2.length) { out.push(el("div", { "class": "liste", id: "g-liste" }, g2.slice(0, GL.zeige).map(function (x) { return el("div", { "class": "gelernt-zeile" }, [el("span", { "class": "wachse" }, [el("strong", { text: x.a }), " / " + x.r, x.e ? el("small", { "class": "g-marke", text: x.v ? "von Vorbild" : "selbst beigebracht" }) : null]), el("button", { type: "button", "aria-label": "Vergessen: " + x.a + " / " + x.r, text: "✕", klick: function () { nachVergessen("Vergessen: " + kurz(x.a + " / " + x.r, 40), M.vergiss(Z, x.a, x.r, "gut")); } })]); }))); }
       if (g2.length > GL.zeige) { out.push(knopf("Mehr zeigen (" + (g2.length - GL.zeige) + ")", function () { GL.zeige += 60; zeichne(true); }, "klein")); }
     }
     if (weg.length) {
@@ -561,12 +561,19 @@
       if (seite() === "vorbild") { zeichne(true); }
     });
   }
+  function alleUrteile() { var u = []; (Z.vorbilder || []).forEach(function (v) { u = u.concat(v.u || []); }); return u; }
+  /* Erst trennt das Sieb (methode.js) Gutes von Schlechtem, dann fragt es ihn mit Karten. Zuerst die guten, dann die unsicheren. Die schwachen liegen daneben und lassen sich zurückholen. */
   function baueDeck(lieder) {
-    var stapel = [], je = lieder.length > 2 ? 7 : lieder.length === 2 ? 10 : 14;
-    var da = {};   /* derselbe Song in zwei Fassungen soll nicht dieselbe Karte zweimal bringen */
-    lieder.forEach(function (f) { M.karten(f.text, { max: je }).karten.forEach(function (x) { var k = x.art + "|" + (x.enden || x.zeilen).map(M.norm).sort().join("|"); if (da[k]) { return; } da[k] = 1; x.lied = { id: f.id, t: f.t, k: f.k }; stapel.push(x); }); });
-    if (!stapel.length) { hinweis("Darin finde ich keine Reime, aus denen ich Karten machen kann."); return false; }
-    L.deck = { karten: stapel.slice(0, 24), u: 0, lieder: lieder.map(function (f) { return f.t + " · " + f.k; }) }; L.i = 0; L.funde = null; L.wahl = {}; L.eigen = ""; L.eigenAuf = false;   /* die ganzen Texte ab hier loslassen */
+    var da = {}, alle = [], raus = [], sieb = M.sieb(alleUrteile());   /* derselbe Song in zwei Fassungen soll nicht dieselbe Karte zweimal bringen */
+    lieder.forEach(function (f) {
+      var r = f.liste ? M.listenKarten(f.text) : M.karten(f.text, { max: 60 }); (r.raus || []).forEach(function (x) { raus.push(x); });
+      r.karten.forEach(function (x) { var k = x.art + "|" + (x.enden || x.zeilen).map(M.norm).sort().join("|"); if (da[k]) { return; } da[k] = 1; x.lied = { id: f.id, t: f.t, k: f.k }; x.sieb = sieb.urteil(x); alle.push(x); });
+    });
+    if (!alle.length) { hinweis(raus.length ? "Kein Reim davon hat das Ohr bestanden." : "Darin finde ich keine Reime, aus denen ich Karten machen kann."); return false; }
+    alle.sort(function (a, b) { return b.sieb.note - a.sieb.note; });
+    var gut = alle.filter(function (x) { return x.sieb.gut > 0; }), offen = alle.filter(function (x) { return x.sieb.gut === 0; }), schwach = alle.filter(function (x) { return x.sieb.gut < 0; }), max = 40;
+    var karten = gut.slice(0, max - Math.min(8, offen.length)).concat(offen.slice(0, 8)); if (!karten.length) { karten = schwach.splice(0, 6); }
+    L.deck = { karten: karten, schwach: schwach, raus: raus, gut: gut.length, offen: offen.length, u: 0, ok: 0, gez: 0, gemerkt: 0, vor: true, lieder: lieder.map(function (f) { return f.t + " · " + f.k; }) }; L.i = 0; L.funde = null; L.wahl = {}; L.eigen = ""; L.eigenAuf = false;   /* die ganzen Texte ab hier loslassen */
     zeichne(); return true;
   }
   function urteile(u) {
@@ -574,21 +581,36 @@
     if (u !== null) {
       var v = Z.vorbilder.filter(function (x) { return x.id === k.lied.id; })[0];
       if (!v) { v = { id: k.lied.id, t: k.lied.t, k: k.lied.k, zeit: Date.now(), u: [] }; Z.vorbilder.unshift(v); if (Z.vorbilder.length > 60) { Z.vorbilder.length = 60; } }
-      v.u.push(M.merkmal(k, u)); if (v.u.length > 60) { v.u.shift(); } L.deck.u++; sichern();
+      v.u.push(M.merkmal(k, u)); if (v.u.length > 60) { v.u.shift(); } L.deck.u++;
+      if (u !== 0 && k.sieb.gut !== 0) { var stimmt = (u > 0) === (k.sieb.gut > 0); L.deck.gez++; Z.siebStand.n++; if (stimmt) { L.deck.ok++; Z.siebStand.ok++; } }
+      if (u > 0 && Z.merkReime && k.enden) { var e = M.kern(k), i; for (i = e.length - 1; i > 0; i--) { M.lerne(Z, e[0], e[i], true, true); Z.gelernt[0].v = 1; L.deck.gemerkt++; } }
+      sichern();
     }
     L.i++; zeichne();
   }
+  function siebSatz(k) { return (k.sieb.gut > 0 ? "Ich glaube: gut" : k.sieb.gut === 0 ? "Ich bin unsicher" : "Ich glaube: schwach") + (k.sieb.gruende.length ? ", weil: " + k.sieb.gruende.join(", ") : "") + "."; }
   function markiert(zeile, ende) { var i = zeile.lastIndexOf(ende); return i < 0 ? [zeile] : [zeile.slice(0, i), el("mark", { text: ende }), zeile.slice(i + ende.length)]; }
   function kartenFakt(k) {
     if (k.art === "binnen") { return zahl(k.binnen, "Reim", "Reime") + " mitten in der Zeile · " + k.silben + " Silben"; }
-    return "Reimt über " + zahl(k.n, "Silbe", "Silben") + " (Klang " + k.klang + ") · " + (k.stufe === 1 ? "passt genau" : "passt gut") + " · " + (k.woerter > 1 ? "aus mehreren Wörtern" : "einzelne Wörter") + " · etwa " + k.silben + " Silben je Zeile";
+    return "Reimt über " + zahl(k.n, "Silbe", "Silben") + " (Klang " + k.klang + ") · " + M.NAMEN[k.stufe].toLowerCase() + " · " + (k.woerter > 1 ? "aus mehreren Wörtern" : "einzelne Wörter") + (k.silben ? " · etwa " + k.silben + " Silben je Zeile" : "");
   }
   function gelerntListe(g) { return g.saetze.length ? el("ul", { "class": "k-gelernt" }, g.saetze.map(function (t) { return el("li", { text: t }); })) : el("p", { "class": "leise", text: "Noch zu wenig für ein klares Bild. Bewerte ein paar Karten mehr." }); }
   function zeigeKarte() {
     var d = L.deck, n = d.karten.length, k = d.karten[L.i], out = [];
+    if (d.vor) {
+      out.push(el("div", { "class": "karte", id: "k-sieb" }, [el("strong", { text: "Ich habe vorsortiert" }), el("p", { "class": "leise klein-text", text: d.lieder.join(" – ") }),
+        el("ul", { "class": "k-gelernt" }, [el("li", { text: zahl(d.gut, "Reim", "Reime") + ": wahrscheinlich gut" }), el("li", { text: zahl(d.offen, "Reim", "Reime") + ": da bin ich unsicher" }), el("li", { text: zahl(d.schwach.length, "Reim", "Reime") + ": wahrscheinlich schwach" }), d.raus.length ? el("li", { text: zahl(d.raus.length, "Paar reimt", "Paare reimen") + " sich nicht" }) : null]),
+        el("p", { text: "Jetzt entscheidest du. Aus jedem Urteil lerne ich, beim nächsten Mal besser zu trennen." })]));
+      out.push(el("label", { "class": "leise", "for": "k-merk" }, [(function () { var c = el("input", { type: "checkbox", id: "k-merk" }); c.checked = !!Z.merkReime; c.addEventListener("change", function () { Z.merkReime = c.checked; sichern(); }); return c; })(), "Reime, die ich stark finde, unter „Meine Reime“ merken (nur die kurzen Reim-Enden)"]));
+      out.push(el("div", { "class": "zeile" }, [bildKnopf("karten", "Karten durchgehen (" + n + ")", function () { d.vor = false; zeichne(); }, "haupt")]));
+      if (d.schwach.length) { out.push(el("div", { "class": "treffer-kopf" }, [el("h3", { text: "Aussortiert als schwach" }), el("span", { "class": "leise klein-text", text: String(d.schwach.length) })])); out.push(el("p", { "class": "leise klein-text", text: "Liege ich falsch? Hol den Reim zurück, dann frage ich dich danach." }));
+        out.push(el("div", { "class": "liste", id: "k-schwach" }, d.schwach.slice(0, 30).map(function (x) { return el("div", { "class": "gelernt-zeile" }, [el("span", { "class": "wachse" }, [(x.enden || x.zeilen).slice(0, 3).join(" / "), el("small", { "class": "g-marke g-lang", text: x.sieb.gruende[0] || "schwach" })]), el("button", { type: "button", "class": "g-hol", "aria-label": "Zurückholen: " + (x.enden || x.zeilen)[0], text: "Zurückholen", klick: function () { d.schwach = d.schwach.filter(function (y) { return y !== x; }); d.karten.push(x); zeichne(true); } })]); }))); }
+      if (d.raus.length) { out.push(el("div", { "class": "treffer-kopf" }, [el("h3", { text: "Reimt sich nicht" }), el("span", { "class": "leise klein-text", text: String(d.raus.length) })])); out.push(el("div", { "class": "liste", id: "k-raus" }, d.raus.slice(0, 30).map(function (x) { return el("div", { "class": "gelernt-zeile" }, [el("span", { "class": "wachse" }, [x.t, el("small", { "class": "g-marke g-lang", text: x.grund })])]); }))); }
+      return out;
+    }
     if (!k) {
       var g = geschmack();
-      out.push(el("div", { "class": "karte", id: "k-ende" }, [el("strong", { text: "Fertig. " + zahl(d.u, "Karte", "Karten") + " bewertet." }), el("p", { "class": "leise klein-text", text: d.lieder.join(" – ") })]));
+      out.push(el("div", { "class": "karte", id: "k-ende" }, [el("strong", { text: "Fertig. " + zahl(d.u, "Karte", "Karten") + " bewertet." }), el("p", { "class": "leise klein-text", text: d.lieder.join(" – ") }), d.gez ? el("p", { id: "k-treffer", text: "Meine Vorsortierung stimmte bei " + d.ok + " von " + d.gez + " Karten." + (Z.siebStand.n > d.gez ? " Insgesamt bei " + Z.siebStand.ok + " von " + Z.siebStand.n + "." : "") }) : null, d.gemerkt ? el("p", { text: zahl(d.gemerkt, "Reim", "Reime") + " unter „Meine Reime“ gemerkt." }) : null]));
       out.push(el("div", { "class": "karte frage" }, [el("strong", { text: "Das habe ich bis jetzt gelernt" }), gelerntListe(g), g.saetze.length ? el("p", { "class": "leise", text: "Danach richte ich mich jetzt: beim Reime-Finden, beim Strophe-Schreiben und in jedem Auftrag an die KI." }) : null]));
       out.push(el("div", { "class": "zeile" }, [knopf("Weitere Karten", function () { L.deck = null; zeichne(); }, "haupt"), knopf("Zur Startseite", function () { L.deck = null; WG.nachHause(); })]));
       return out;
@@ -599,7 +621,7 @@
     if (k.art === "paar") { innen.push(el("strong", { "class": "k-art", text: "Reimpaar" })); k.zeilen.forEach(function (z, i) { innen.push(el("p", { "class": "k-zeile" }, markiert(z, k.enden[i]))); }); }
     else if (k.art === "kette") { innen.push(el("strong", { "class": "k-art", text: "Reimkette über " + k.laenge + " Zeilen" })); k.enden.forEach(function (e) { innen.push(el("p", { "class": "k-zeile" }, [el("span", { "class": "leise", text: "… " }), el("mark", { text: e })])); }); }
     else { innen.push(el("strong", { "class": "k-art", text: "Reime mitten in der Zeile" })); var p = el("p", { "class": "k-zeile" }); k.worte.forEach(function (w, i) { p.appendChild(el("span", { "class": w.f ? "f" + (1 + (w.f - 1) % 5) : "f0", text: w.w })); if (i < k.worte.length - 1) { p.appendChild(document.createTextNode(" ")); } }); innen.push(p); }
-    innen.push(el("p", { "class": "leise klein-text k-fakt", text: kartenFakt(k) }));
+    innen.push(el("p", { "class": "leise klein-text k-fakt", text: kartenFakt(k) })); innen.push(el("p", { "class": "klein-text k-meinung", text: siebSatz(k) }));
     out.push(el("div", { "class": "karte lernkarte", id: "lernkarte", "data-art": k.art }, innen));
     out.push(el("p", { "class": "k-frage", text: "Wie findest du das?" }));
     out.push(el("div", { "class": "k-urteil" }, [knopf("Stark", function () { urteile(1); }, "haupt"), knopf("Geht so", function () { urteile(0); }), knopf("Schwach", function () { urteile(-1); })]));
@@ -626,9 +648,9 @@
       }
     }
     if (L.eigenAuf) {
-      var ta = el("textarea", { id: "vb-text", rows: "6", placeholder: "Füg hier einen Songtext ein. Eine Zeile pro Zeile.", "aria-label": "Songtext" }); ta.value = L.eigen; ta.addEventListener("input", function () { L.eigen = ta.value; });
-      out.push(el("div", { "class": "karte" }, [el("label", { "for": "vb-text" }, ["Text selbst einfügen", ta]), el("div", { "class": "zeile" }, [bildKnopf("karten", "Karten machen", function () { if (trim(L.eigen).split("\n").filter(trim).length < 4) { hinweis("Füg mindestens vier Zeilen ein."); return; } baueDeck([{ id: "e" + Date.now().toString(36), t: "Eingefügter Text", k: "von dir eingefügt", text: L.eigen.slice(0, 12000) }]); }, "haupt")])]));
-    } else { out.push(knopf("Oder: Text selbst einfügen", function () { L.eigenAuf = true; zeichne(true); }, "klein")); }
+      var ta = el("textarea", { id: "vb-text", rows: "6", placeholder: "Songtext, eine Zeile pro Zeile. Oder eine Reimliste, zum Beispiel von Gemini: Dosenbier / Rosen hier", "aria-label": "Songtext oder Reimliste" }); ta.value = L.eigen; ta.addEventListener("input", function () { L.eigen = ta.value; });
+      out.push(el("div", { "class": "karte" }, [el("label", { "for": "vb-text" }, ["Songtext oder Reimliste einfügen", ta]), el("div", { "class": "zeile" }, [bildKnopf("karten", "Karten machen", function () { var li = M.istListe(L.eigen); if (!li && trim(L.eigen).split("\n").filter(trim).length < 4) { hinweis("Füg mindestens vier Zeilen ein."); return; } baueDeck([{ id: "e" + Date.now().toString(36), t: li ? "Reimliste" : "Eingefügter Text", k: "von dir eingefügt", liste: li, text: L.eigen.slice(0, li ? 40000 : 12000) }]); }, "haupt")])]));
+    } else { out.push(knopf("Oder: Songtext oder Reimliste einfügen", function () { L.eigenAuf = true; zeichne(true); }, "klein")); }
     var g = geschmack(), vb = Z.vorbilder, k = [el("strong", { text: "Das habe ich von Vorbildern gelernt" })];
     if (!vb.length) { k.push(el("p", { "class": "leise", text: "Noch nichts. Such einen Künstler oder Song." })); }
     else {
@@ -637,7 +659,7 @@
       k.push(el("div", { "class": "zeile" }, [knopf("Alles wieder vergessen", function () { var vorher = Z.vorbilder.slice(); Z.vorbilder = []; sichern(); zeichne(true); hinweis("Alles von Vorbildern vergessen.", "Rückgängig", function () { Z.vorbilder = vorher; sichern(); zeichne(true); }); }, "klein")]));
     }
     out.push(el("div", { "class": "karte", id: "vb-gelernt" }, k));
-    out.push(el("p", { "class": "leise klein-text", text: "Die Texte gehören den Künstlern. Ich zeige einzelne Zeilen nur zum Lernen und speichere sie nicht. Ich merke mir nur Künstler, Titel und dein Urteil in Zahlen. In deine Reime übernehme ich nichts daraus." }));
+    out.push(el("p", { "class": "leise klein-text", text: "Die Texte gehören den Künstlern. Ich zeige einzelne Zeilen nur zum Lernen und speichere sie nicht. Ich merke mir Künstler, Titel, dein Urteil in Zahlen und, wenn du das willst, die kurzen Reim-Enden, die du stark findest. Bau daraus eigene Zeilen, schreib keine ganzen ab." }));
     return out;
   }
 
@@ -647,7 +669,7 @@
     ["Mein Stil", [["Meine Reime", "merk", "Was ich von dir gelernt habe. Hier bringst du mir eigene Reime bei. Und ich vergesse wieder, was falsch oder schlecht war.", "gelernt"], ["Von Vorbildern lernen", "karten", "Nenn einen Künstler oder Song. Ich mache Lernkarten daraus, gehe sie mit dir durch und lerne aus deinen Urteilen.", "vorbild"], ["Stil und Wünsche", "einstellungen", "Sag in eigenen Worten, wie es klingen soll. Das gilt dann bei jedem Auftrag.", "stil"], ["Update und Rückmeldung", "neu", "Neue Version holen. Und schreiben, was stört oder fehlt.", "update"], ["Daten sichern", "mitnehmen", "Alles in eine Datei packen und auf ein anderes Gerät mitnehmen.", "sichern"], ["KI", "ki", "Kostenlose KIs ein- oder ausschalten und einstellen, wie gründlich sie arbeiten.", "ki"]]]];
   function zeigeTools() { var out = [el("p", { "class": "leise", text: "Tipp auf das, was du brauchst." })]; TOOLS.forEach(function (g) { out.push(el("h3", { "class": "tools-titel", text: g[0] })); out.push(el("div", { "class": "tools-liste" }, g[1].map(function (x) { return el("button", { type: "button", "class": "tool", klick: function () { WG.geh(x[3]); } }, [zeichen(x[1], 24), el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: x[0] }), el("span", { "class": "leise klein-text block", text: x[2] })])]); }))); }); return out; }
   var TITEL = { start: "Startseite", reime: "Reime finden", schreiben: "Strophe schreiben", pruefen: "Text prüfen", check: "Reim-Check", frage: "Frage", tools: "Alle Tools", text: "Mein Text", gelernt: "Meine Reime", vorbild: "Von Vorbildern lernen", stil: "Stil und Wünsche", ki: "KI", sichern: "Daten sichern", update: "Update und Rückmeldung" };
-  var HILFE = { start: ["Schreib unten ein Wort oder eine Zeile. Ich suche Reime darauf.", "Mit dem Plus siehst du alles, was ich kann."], reime: ["Oben steht dein Reimwort in Silben. Groß = betont.", "Tipp Reime an, die dir gefallen. Sie landen unten als Zeilen.", "Schreib bei einer Zeile den Anfang. „Generieren“ füllt die anderen mit gleich vielen Silben.", "Wörter in Klammern sind freie Silben, zum Beispiel: Hebel (im) Sitz."], schreiben: ["Nenn ein Thema und tipp auf „Starten“.", "Je vier Zeilen reimen auf dasselbe Wort. Die Reime prüft das Ohr."], pruefen: ["Füg deinen Text ein und tipp auf „Prüfen“.", "Gleicher Buchstabe links = die Zeilen reimen sich."], check: ["Schreib zwei Wörter oder Zeilen. Das Urteil kommt sofort."], gelernt: ["Hier steht, was ich mir gemerkt habe.", "Ein Reim ist falsch oder schlecht? Tipp auf das Kreuz. Dann vergesse ich ihn. Mit „Rückgängig“ holst du ihn gleich zurück.", "Unter „Aussortiert“ steht, was ich bei einem Wort nicht mehr zeige. Mit „Zurückholen“ zeige ich es wieder.", "Eigene Reime: eine Gruppe pro Zeile, mit Schrägstrich getrennt."], vorbild: ["Nenn einen Künstler oder Song und tipp auf „Suchen“.", "Wähl bis zu 3 Songs. Ich mache Karten daraus.", "Bei jeder Karte tippst du: Stark, Geht so oder Schwach.", "Aus deinen Urteilen lerne ich deinen Geschmack. Die Songtexte speichere ich nicht.", "Was ich so gelernt habe, kannst du unten wieder vergessen lassen."], stil: ["Was du hier schreibst, geht bei jedem Auftrag an die KI mit."], ki: ["Ohne KI geht nichts ins Internet. Mit KI erfinde ich neue Reime und Zeilen."], sichern: ["Eine Sicherung ist eine Datei. Du kannst sie auf einem anderen Gerät wieder laden."], update: ["„Nach Updates suchen“ holt die neueste Version.", "Schreib, was stört. Ich sage dir, wie ich es verstanden habe."], tools: ["Jede Zeile ist eine Funktion. Tipp drauf, um sie zu öffnen."], text: ["Dein gespeicherter Text. Änderungen werden von selbst gesichert."], frage: ["Hier steht meine Antwort. Stell unten auf der Startseite die nächste Frage."] };
+  var HILFE = { start: ["Schreib unten ein Wort oder eine Zeile. Ich suche Reime darauf.", "Mit dem Plus siehst du alles, was ich kann."], reime: ["Oben steht dein Reimwort in Silben. Groß = betont.", "Tipp Reime an, die dir gefallen. Sie landen unten als Zeilen.", "Schreib bei einer Zeile den Anfang. „Generieren“ füllt die anderen mit gleich vielen Silben.", "Wörter in Klammern sind freie Silben, zum Beispiel: Hebel (im) Sitz."], schreiben: ["Nenn ein Thema und tipp auf „Starten“.", "Je vier Zeilen reimen auf dasselbe Wort. Die Reime prüft das Ohr."], pruefen: ["Füg deinen Text ein und tipp auf „Prüfen“.", "Gleicher Buchstabe links = die Zeilen reimen sich."], check: ["Schreib zwei Wörter oder Zeilen. Das Urteil kommt sofort."], gelernt: ["Hier steht, was ich mir gemerkt habe.", "Ein Reim ist falsch oder schlecht? Tipp auf das Kreuz. Dann vergesse ich ihn. Mit „Rückgängig“ holst du ihn gleich zurück.", "Unter „Aussortiert“ steht, was ich bei einem Wort nicht mehr zeige. Mit „Zurückholen“ zeige ich es wieder.", "Eigene Reime: eine Gruppe pro Zeile, mit Schrägstrich getrennt."], vorbild: ["Nenn einen Künstler oder Song und tipp auf „Suchen“.", "Wähl bis zu 3 Songs. Ich mache Karten daraus.", "Ich sortiere vor: gut, unsicher, schwach. Dann frage ich dich mit Karten.", "Bei jeder Karte tippst du: Stark, Geht so oder Schwach.", "Du kannst auch eine Reimliste einfügen, zum Beispiel von Gemini. Was sich nicht reimt, werfe ich raus.", "Aus deinen Urteilen lerne ich deinen Geschmack. Die Songtexte speichere ich nicht.", "Was ich so gelernt habe, kannst du unten wieder vergessen lassen."], stil: ["Was du hier schreibst, geht bei jedem Auftrag an die KI mit."], ki: ["Ohne KI geht nichts ins Internet. Mit KI erfinde ich neue Reime und Zeilen."], sichern: ["Eine Sicherung ist eine Datei. Du kannst sie auf einem anderen Gerät wieder laden."], update: ["„Nach Updates suchen“ holt die neueste Version.", "Schreib, was stört. Ich sage dir, wie ich es verstanden habe."], tools: ["Jede Zeile ist eine Funktion. Tipp drauf, um sie zu öffnen."], text: ["Dein gespeicherter Text. Änderungen werden von selbst gesichert."], frage: ["Hier steht meine Antwort. Stell unten auf der Startseite die nächste Frage."] };
   function zeigeHilfe() { var s = seite(), k = []; if (s !== "tools") { k.push({ titel: "Alle Funktionen erklärt", b: "liste", haupt: true, tun: function () { WG.geh("tools"); } }); } if (s !== "update") { k.push({ titel: "Etwas stört oder fehlt? Melden", b: "neu", tun: function () { WG.geh("update"); } }); } blatt("Hilfe: " + TITEL[s], k, HILFE[s] || HILFE.start); }
   function menue() {
     return [{ t: "Meine Texte", b: "projekte", id: "m-projekte", offen: true, k: [{ t: "Neuer Reim", b: "plus", sag: "\u0001neu" }].concat(S.ziel ? [{ t: "Weiter mit „" + kurz(S.ziel.text, 30) + "“", b: "lupe", s: zahl(S.auswahl.length, "Zeile", "Zeilen"), z: "reime" }] : [], Z.texte.slice(0, 12).map(function (x) { return { t: x.titel, b: "blatt", s: zahl(x.text.split("\n").filter(trim).length, "Zeile", "Zeilen"), z: "text", u: { id: x.id } }; })) },
