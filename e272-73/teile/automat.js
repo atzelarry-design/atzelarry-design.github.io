@@ -645,7 +645,7 @@
     function runde(r, hinweisText) {
       return frag(werkAuftrag(wunsch) + (hinweisText ? "\n\nDEIN LETZTER VERSUCH GING NICHT: " + hinweisText + " Schreib es anders." : "") + (anders === true ? "\nGeh diesmal anders an die Sache heran als beim letzten Mal." : ""), null, 0, false, 0.4).then(function (a) {
         var j = G.json(a.text); if (!j || !j.code) { if (r < 2) { return runde(r + 1, "Die Antwort war kein gültiges JSON."); } throw new Error("Die KI hat nichts Brauchbares geliefert. Versuch es noch einmal oder sag es einfacher."); }
-        var e = { name: kurz(String(j.name || "Neues Werkzeug"), 40), was: kurz(String(j.was || ""), 200), code: String(j.code), probe: String(j.probe || "Ich bin der Boss\nund zahl mit Pfandbon").slice(0, 600), von: a.von || "" };
+        var e = { name: kurz(String(j.name || "Neues Werkzeug"), 40), was: kurz(String(j.was || ""), 200), code: String(j.code), probe: String(j.probe || "Ich bin der Boss\nund zahl mit Pfandbon").replace(/\\n/g, "\n").slice(0, 600), von: a.von || "" };
         return werkLauf(e.code, e.probe).then(function (erg) { e.erg = erg; WK.entwurf = e; }, function (x) { if (r < 2) { return runde(r + 1, x.message); } throw x; });
       });
     }
