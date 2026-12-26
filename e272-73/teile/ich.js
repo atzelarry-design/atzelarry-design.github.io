@@ -27,7 +27,7 @@
   I.name = function (D) { return d(D).antworten.name || "Dein Rap-Ich"; };
   /* Was es über ihn weiß, als Sätze (er …). Nur Gesagtes und Bestätigtes. */
   I.saetze = function (D) { var x = d(D), aus = []; I.FRAGEN.forEach(function (q) { if (q.s && x.antworten[q.id]) { aus.push("Er " + q.s + " " + x.antworten[q.id] + "."); } }); return aus.concat(x.zuege.map(function (z) { return z.t; })); };
-  I.kurz = function (D, n) { return I.saetze(D).slice(-(n || 24)).join(" ").slice(0, 2200); };
+  I.kurz = function (D, n) { return I.saetze(D).slice(-(n || 40)).join(" ").slice(0, 5000); };
   /* Reife: Wie viel Stoff ist da? Kein Zauber, nur gezählt. */
   I.reife = function (D) { var x = d(D), n = Object.keys(x.antworten).length * 2 + x.zuege.length * 3 + (D.kommentare || []).length * 2 + (D.favoriten || []).length + (D.kleinGut || []).length * 2; (D.vorbilder || []).forEach(function (v) { n += (v.u || []).length; }); var S = [[0, "Neugeboren"], [10, "Lehrling"], [40, "Kennt dich"], [100, "Kumpel"], [220, "Zwilling"]], i = 0; while (i < S.length - 1 && n >= S[i + 1][0]) { i++; } return { punkte: n, name: S[i][1], bis: S[i + 1] ? S[i + 1][0] : 0, weiter: S[i + 1] ? S[i + 1][1] : "" }; };
   /* Nachdenken: aus dem Erlebten Schlüsse ziehen. o: { fakten: [Sätze], favoriten: [Texte], feedback: [Sätze] } */

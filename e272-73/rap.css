@@ -88,3 +88,6 @@ button.verweis{display:inline-flex;align-items:center;min-height:40px;width:auto
 /* Abkürzung auf der Startseite: Kopiertes einfügen */
 .start-rein { text-align: center; margin: 14px 0 0; }
 .leise-link { background: none; border: 0; color: var(--leise); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 12px; cursor: pointer; }
+
+/* Feld, das mitwächst */
+textarea.feld-wachs { min-height: 48px; resize: none; overflow-y: auto; line-height: 1.4; box-sizing: border-box; }
