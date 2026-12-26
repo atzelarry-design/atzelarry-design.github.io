@@ -68,7 +68,10 @@
   ];
   var IDX = {}; W.LEXIKON.forEach(function (x) { IDX[x.id] = x; });
   /* Alles, was die App weiß: Eingebautes plus Eingefügtes (D.lexikon) */
-  W.alle = function (D) { return W.LEXIKON.concat(((D && D.lexikon) || []).map(function (x, i) { return { id: "e" + i, b: x.b, name: x.name, auch: x.auch || [], kurz: x.kurz, bsp: x.bsp || "", e: x.e || "t", fehler: x.fehler || "", quelle: x.quelle || "", eigen: true }; })); };
+  /* Zusatzwissen aus einer Recherche (teile/daten/fach.json): { lexikon: [...], wissen: [...] }. Wird beim Start geladen, steht nicht im Speicher des Nutzers. */
+  W.EXTRA = { lexikon: [], wissen: [] };
+  function fremd(x, id, eigen) { return { id: id, b: x.b, name: x.name, auch: x.auch || [], kurz: x.kurz, bsp: x.bsp || "", e: x.e || "t", fehler: x.fehler || "", quelle: x.quelle || "", eigen: !!eigen, recherche: !eigen }; }
+  W.alle = function (D) { return W.LEXIKON.concat((W.EXTRA.lexikon || []).filter(function (x) { return !IDX[String(x.name).toLowerCase()]; }).map(function (x, i) { return fremd(x, "x" + i, false); }), ((D && D.lexikon) || []).map(function (x, i) { return { id: "e" + i, b: x.b, name: x.name, auch: x.auch || [], kurz: x.kurz, bsp: x.bsp || "", e: x.e || "t", fehler: x.fehler || "", quelle: x.quelle || "", eigen: true }; })); };
   W.eintrag = function (D, id) { return IDX[id] || W.alle(D).filter(function (x) { return x.id === id; })[0] || null; };
   /* Welche Fachwörter kommen in einem Satz vor? Längste Namen zuerst, damit „Halber Kreuzreim“ vor „Kreuzreim“ gefunden wird. */
   W.finde = function (D, text) {
@@ -80,9 +83,9 @@
   W.satz = function (x) { return x.name + (x.auch.length ? " (auch: " + x.auch.join(", ") + ")" : "") + ": " + x.kurz + (x.bsp ? " Beispiel: " + x.bsp + "." : "") + (x.fehler ? " Typischer Fehler: " + x.fehler : ""); };
   /* Für das Gespräch: Sie ist die Expertin. Alle Namen als Liste, dazu die Einträge, um die es gerade geht, und passende eigene Notizen. */
   W.auftrag = function (D, text) {
-    var hit = W.finde(D, text).slice(0, 5), not = W.passend(D, text, 3);
-    return "DEIN FACHWISSEN (du bist auch die Expertin für Rap-Technik):\nDu kennst diese Fachwörter: " + W.alle(D).map(function (x) { return x.name; }).join(", ") + ".\nEr kennt sie nicht. Benutzt du eins, erklär es beim ersten Mal in einem einfachen Satz. Erfinde keine Fachwörter und keine Regeln." +
-      (hit.length ? "\n\nDARUM GEHT ES GERADE (so stimmt es):\n" + hit.map(W.satz).join("\n") : "") + (not.length ? "\n\nAUS SEINEN EINGEFÜGTEN NOTIZEN:\n" + not.join("\n") : "");
+    var hit = W.finde(D, text).slice(0, 5), not = W.passend(D, text, 3), reg = W.passend({ wissen: W.EXTRA.wissen }, text, 2).map(function (x) { return x.slice(0, 320); });
+    return "DEIN FACHWISSEN (du bist auch die Expertin für Rap-Technik):\nDu kennst diese Fachwörter: " + W.alle(D).filter(function (x) { return !x.recherche; }).map(function (x) { return x.name; }).join(", ") + ".\nEr kennt sie nicht. Benutzt du eins, erklär es beim ersten Mal in einem einfachen Satz. Erfinde keine Fachwörter und keine Regeln." +
+      (hit.length ? "\n\nDARUM GEHT ES GERADE (so stimmt es):\n" + hit.map(W.satz).join("\n") : "") + (not.length ? "\n\nAUS SEINEN EINGEFÜGTEN NOTIZEN:\n" + not.join("\n") : "") + (reg.length ? "\n\nREGELN AUS DER RECHERCHE (nicht nachgeprüft, als Hinweis):\n" + reg.join("\n") : "");
   };
   /* Antwort ohne KI auf „Was ist ein …?“ */
   W.antwort = function (D, text) { var h = W.finde(D, text); if (!h.length || !/was (?:ist|hei[sß]t|bedeutet|sind)|erkl[äa]r|unterschied|wie geht|wozu|\?/i.test(text)) { return ""; } return h.slice(0, 2).map(function (x) { return W.satz(x) + (x.e === "o" ? " Das hört man nur mit Beat, am Text allein sehe ich es nicht." : ""); }).join("\n"); };
@@ -95,12 +98,12 @@
   W.lies = function (D, text) {
     var neuE = 0, neuN = 0; D.lexikon = D.lexikon || []; D.wissen = D.wissen || [];
     String(text || "").replace(/\r/g, "").split(/\n+/).forEach(function (l) {
-      l = l.replace(/^[\s*\-•\d.)]+/, "").replace(/\*\*/g, "").trim(); l = l.replace(/^\|+\s*|\s*\|+$/g, ""); if (l.length < 12) { return; } var f = l.split("|").map(function (x) { return x.trim(); });
+      l = l.replace(/\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, "$1").replace(/\\+/g, "").replace(/^[\s*\-•\d.)#]+/, "").replace(/\*+/g, "").trim(); l = l.replace(/^[|\s]+|[|\s]+$/g, ""); if (l.length < 12 || !/[A-Za-zÄÖÜäöü]{3}/.test(l)) { return; } var f = l.split("|").map(function (x) { return x.trim(); });
       if (f.length >= 6 && (/^BEGRIFF$/i.test(f[0]) || /^[-: ]+$/.test(f[0]))) { return; }   /* Kopfzeile und Trennlinie einer Tabelle */
-      if (f.length >= 6 && f[0].length <= 60) {
+      if (f.length >= 6 && f[0].length >= 2 && f[0].length <= 60 && f[3] && f[3].length >= 8) {
         var b = W.BEREICHE.filter(function (x) { return f[2].toLowerCase().indexOf(x.toLowerCase()) >= 0; })[0] || "Reim", name = f[0].replace(/^["„]|["“]$/g, ""); if (IDX[name.toLowerCase()] || W.alle(D).some(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })) { return; }
-        D.lexikon.push({ name: name, auch: f[1] && !/^(?:-|–|keine?)$/i.test(f[1]) ? f[1].split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5) : [], b: b, kurz: f[3].slice(0, 300), e: /ton|beat|h[öo]r/i.test(f[4] || "") && !/text/i.test(f[4] || "") ? "o" : "t", bsp: (f[5] || "").slice(0, 160), fehler: (f[6] || "").slice(0, 200), quelle: (f[7] || "").slice(0, 200) }); neuE++;
-      } else if (D.wissen.indexOf(l.slice(0, 600)) < 0) { D.wissen.push(l.slice(0, 600)); neuN++; }
+        D.lexikon.push({ name: name, auch: f[1] && !/^(?:-|–|keine?)$/i.test(f[1]) ? f[1].split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5) : [], b: b, kurz: f[3].slice(0, 300), e: /(?:^|[^a-zäöüß])(?:ton|beat|h[öo]r[a-zäöü]*)(?![a-zäöüß])/i.test(f[4] || "") && !/text/i.test(f[4] || "") ? "o" : "t", bsp: (f[5] || "").slice(0, 160), fehler: (f[6] || "").slice(0, 200), quelle: (f[7] || "").slice(0, 200) }); neuE++;
+      } else { l = l.replace(/\s*\|\s*/g, " · "); if (D.wissen.indexOf(l.slice(0, 600)) < 0) { D.wissen.push(l.slice(0, 600)); neuN++; } }
     });
     if (D.lexikon.length > 300) { D.lexikon.length = 300; } if (D.wissen.length > 400) { D.wissen = D.wissen.slice(-400); } return { eintraege: neuE, notizen: neuN };
   };
