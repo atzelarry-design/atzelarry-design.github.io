@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 46, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 48, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -2293,7 +2293,7 @@
       team: !beste ? "Dafür muss eine KI verbunden sein. Bis dahin antwortet TARAMAX selbst." : "Ein Team aus Rollen arbeitet nacheinander: " + (datenbank() ? "Recherche in der Datenbank, " : "") + "Entwurf, Kritik" + (kand.length >= 2 ? " durch eine zweite KI" : "") +
         (datenbank() ? ", Belegprüfung durch TARAMAX" : "") + ", Schlussfassung. Gründlicher als „Schnell“, dauert aber länger." };
     if (!brain && mitKI) { out.push(el("p", { "class": "leise klein-text", text: erkl[F.modus] })); }
-    if (!brain && mitKI && F.modus === "rat") { out.push(el("a", { "class": "klein-text", href: "#rat", text: "Auch ChatGPT, Claude, Gemini und andere dazuholen: Großer Rat" })); }
+    if (!brain && mitKI) { var ratLink = el("a", { "class": "klein-text", id: "f-rat-link", href: "#rat", text: F.modus === "rat" ? "Auch ChatGPT, Claude, Gemini und andere dazuholen: Großer Rat" : "Abkürzung: dieselbe Frage an ChatGPT, Gemini, Perplexity und andere geben" }); ratLink.addEventListener("click", function () { var letzte = F.verlauf.filter(function (x) { return x.role === "user"; }).pop(); if (trim(F.entwurf || "")) { R.frage = trim(F.entwurf); } else if (letzte && !trim(R.frage)) { R.frage = String(letzte.content || "").slice(0, 2000); } }); out.push(ratLink); }
     if (pr && !brain && mitKI) { out.push(schalter("f-projekt", "Mein Projekt einbeziehen", "„" + pr.titel + "“", F.mitProjekt, function (an) { F.mitProjekt = an; })); }
 
     var log = el("div", { "class": "chat", id: "chat" });
@@ -3070,7 +3070,18 @@
     return el("div", { "class": "verbindung" }, zeile);
   }
   // ============================================================ Grosser Rat: mehrere Top-KIs ueber ihre eigenen Apps, von Hand
-  var APPS = [["ChatGPT", "https://chatgpt.com/"], ["Claude", "https://claude.ai/"], ["Gemini", "https://gemini.google.com/"], ["Grok", "https://grok.com/"], ["Copilot", "https://copilot.microsoft.com/"], ["Mistral", "https://chat.mistral.ai/"]];
+  /* Abkürzung: Ein Tipp auf die App kopiert den Auftrag. Wo die App es erlaubt (drittes Feld), steht er dort schon im Eingabefeld. */
+  var APPS = [["ChatGPT", "https://chatgpt.com/", "?q="], ["Claude", "https://claude.ai/new", ""], ["Gemini", "https://gemini.google.com/app", ""], ["Perplexity", "https://www.perplexity.ai/search", "?q="], ["Grok", "https://grok.com/", "?q="], ["Copilot", "https://copilot.microsoft.com/", ""], ["Mistral", "https://chat.mistral.ai/", ""]];
+  function ratAppLink(a) {
+    var l = el("a", { "class": "app-link", href: a[1], target: "_blank", rel: "noopener noreferrer", text: a[0] });
+    l.addEventListener("click", function () { var auf = ratAuftragText(), enc = encodeURIComponent(auf); R.letzteApp = a[0]; l.href = a[1] + (a[2] && trim(R.frage) && enc.length < 6000 ? a[2] + enc : ""); try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(auf).then(function () { hinweis("Auftrag kopiert. " + (a[2] && trim(R.frage) && enc.length < 6000 ? "Bei " + a[0] + " steht er schon im Feld." : "Setz ihn bei " + a[0] + " ein.")); }, function () {}); } } catch (e) {} });
+    return l;
+  }
+  function ratEinfuegen() {
+    navigator.clipboard.readText().then(function (x) { x = trim(x); if (x.length < 20) { hinweis("In der Zwischenablage ist keine Antwort. Kopier sie erst in der KI-App."); return; } if (R.antworten.some(function (y) { return trim(y.text) === x; })) { hinweis("Diese Antwort ist schon eingefügt."); return; }
+      var frei = R.antworten.filter(function (y) { return !trim(y.text); })[0]; if (!frei) { if (R.antworten.length >= 6) { hinweis("Es sind schon sechs Antworten da."); return; } frei = { name: "", text: "" }; R.antworten.push(frei); }
+      frei.text = x; if (!trim(frei.name) && R.letzteApp) { frei.name = R.letzteApp; } R.letzteApp = ""; zeichne(true); hinweis("Antwort eingefügt" + (frei.name ? " (" + frei.name + ")" : "") + "."); }, function () { hinweis("Ich darf die Zwischenablage nicht lesen. Setz die Antwort von Hand ins Feld."); });
+  }
   function ratKontext() { var pr = R.mitProjekt ? laufendesProjekt() : null; return pr ? HW.kontext(daten(), pr, { sparsam: true, maxGedanken: 0 }) : ""; }
   function ratAuftragText() { return HWK.handAuftrag(trim(R.frage) || "(hier steht deine Frage)", ratKontext()); }
   function ratBenannt() { return HWK.handGut(R.antworten).map(function (x, i) { return { name: trim(x.name) || "KI " + (i + 1), text: x.text }; }); }
@@ -3127,11 +3138,12 @@
       feld("r-frage", "Frage", "", { type: "textarea", wert: R.frage, merke: function (v) { R.frage = v; } }),
       pr ? schalter("r-projekt", "Mein Projekt mitgeben", "„" + pr.titel + "“ – ohne deinen Namen", R.mitProjekt, function (an) { R.mitProjekt = an; }) : null]));
     out.push(el("div", { "class": "karte" }, [el("h3", { text: "2 · An die KIs geben" }),
-      el("p", { "class": "leise klein-text", text: "Kopiere den Auftrag und füge ihn in zwei bis vier verschiedene KI-Apps ein. Verschiedene KIs bringen mehr als dieselbe mehrfach." }),
+      el("p", { "class": "leise klein-text", text: "Tipp auf zwei bis vier verschiedene KI-Apps. Der Auftrag wird dabei kopiert. Bei ChatGPT, Perplexity und Grok steht er dort schon im Feld. Verschiedene KIs bringen mehr als dieselbe mehrfach." }),
       el("div", { "class": "zeile" }, [kopierKnopf("Auftrag kopieren", ratAuftragText, "haupt")]),
-      el("div", { "class": "zeile", id: "r-apps" }, APPS.map(function (a) { return el("a", { "class": "app-link", href: a[1], target: "_blank", rel: "noopener noreferrer", text: a[0] }); })),
-      el("p", { "class": "leise klein-text", text: "Die Links öffnen die Seiten der Anbieter. Schreib nichts Vertrauliches in den Auftrag." })]));
+      el("div", { "class": "zeile", id: "r-apps" }, APPS.map(ratAppLink)),
+      el("p", { "class": "leise klein-text", text: "Die Links öffnen die Seiten der Anbieter. Steht der Auftrag schon im Feld, ging er in der Adresse dorthin. Schreib nichts Vertrauliches in den Auftrag." })]));
     var antw = [el("h3", { text: "3 · Antworten einfügen" })];
+    if (navigator.clipboard && navigator.clipboard.readText) { antw.push(el("div", { "class": "zeile" }, [knopf("Kopierte Antwort einfügen", ratEinfuegen, "haupt klein")])); antw.push(el("p", { "class": "leise klein-text", text: "Kopier in der KI-App die Antwort, komm zurück und tipp hier. Ich setze sie ins nächste freie Feld." })); }
     for (i = 0; i < R.antworten.length; i++) {
       (function (nr) {
         antw.push(el("div", { "class": "verbindung" }, [
@@ -3371,7 +3383,8 @@
   if (!Z) { anfangHolen(); } var gz = GOOGLE_CLIENT_ID ? googleZurueck() : null; if (gz) { setTimeout(function () { googleDa(gz); }, 0); } googleVor();
   if (DR.an && driveMoeglich()) { driveBereitGemacht = true; driveGis().then(function () { zeichne(true); }, function () {}); }      // Online-Sicherung war eingeschaltet: Google-Teil vorab laden, damit Weitersichern ein Tipp ist
   ST = selbsttest(); farbeSetzen(); setTimeout(function () { try { UR.nachsehen(); } catch (e) {} try { if (Z) { GR.beimStart(); } } catch (e2) {} }, 4000);
-  window.addEventListener("hashchange", function () { if (WG.schonDa()) { return; } if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
+  function rein() { var m = /^#rein=([\s\S]+)$/.exec(location.hash || ""); if (!m) { return false; } var tx = m[1]; try { tx = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {} F.entwurf = String(tx).slice(0, 8000); F.offen = true; try { history.replaceState(null, "", location.pathname + location.search + "#fragen"); } catch (e2) { location.hash = "#fragen"; } setTimeout(function () { if (Z) { oeffneChat(); } }, 80); return true; }
+  window.addEventListener("hashchange", function () { if (rein()) { zeichne(); return; } if (WG.schonDa()) { return; } if (Z) { var hs = (location.hash || "").slice(1); if (/^(lernen|werkstatt|schreibtisch|quellen|pruefer|knoepfe|uni|werkzeuge|projekte)$/.test(hs)) { HWP.merke(Z, hs, Date.now()); sichern(); } } KA.neu = null; ZP.gemerkt = false; if (location.hash === "#fragen") { F.offen = true; } else if (F.offen && !F.laeuft) { F.offen = false; } zeichne(); });
   if (location.hash === "#fragen") { F.offen = true; }
   document.addEventListener("click", function (e) {         // alle alten Wege zur Fragen-Seite oeffnen jetzt den Chat
     var a = e.target; while (a && a.nodeName !== "A") { a = a.parentNode; }
@@ -3379,6 +3392,7 @@
   }, true);
   (function () { var k = document.getElementById("chat-knopf"); k.appendChild(zeichen("fragen", 30)); k.addEventListener("click", function () { oeffneChat(); }); })();
   (function () { var fab = document.getElementById("fab"); fab.appendChild(zeichen("plus")); fab.appendChild(document.createTextNode("Neu")); })();
+  rein();
   zeichne();
   /* Lief beim Schliessen noch eine Aufgabe? Dann hier weitermachen. Gelesen wird sofort, damit ein neuer Auftrag nie doppelt erscheint. */
   (function () { var o = Z ? AB.offen() : null; if (!o) { return; } setTimeout(function () { if (!Z || AB.laeuft()) { return; } var a = zeigeAblauf(o.art, o.thema, "Ich mache hier weiter:"); if (o.frist) { a.frist = o.frist; a.offen = false; } if (!a.offen) { AB.starte(a); } }, 500); })();

@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 47, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 48, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt

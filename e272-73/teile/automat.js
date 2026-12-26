@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 13, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 14, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1505,8 +1505,11 @@
     out.push(el("div", { "class": "start-drei", id: "s-drei" }, kacheln.map(function (k) { return el("button", { type: "button", "class": "start-wahl" + (k[5] ? " haupt" : ""), id: "s-" + k[0], klick: k[4] }, [zeichen(k[1], 24), el("span", { "class": "wachse" }, [el("strong", { "class": "block", text: k[2] }), el("span", { "class": "block klein-text", text: k[3] })])]); })));
     var ein = el("textarea", { id: "s-eingabe", rows: "1", placeholder: "Wort, Zeile oder einfach reden", "aria-label": "Reimwort, Zeile, Einfall oder Frage" }), los = el("button", { type: "button", "class": "start-senden leer", "aria-label": "Senden", klick: function () { var t = trim(ein.value); ENTWURF = ""; if (t) { ein.value = ""; sende(t); } else { neuerReim(); } } }, [zeichen("hoch", 20)]);
     if (ENTWURF) { ein.value = ENTWURF; los.className = "start-senden"; }
+    /* Abkürzung fürs iPhone: Link oder Text in einer anderen App kopieren, hier einmal tippen. Die Tür sortiert es selbst ein. */
+    var rein1 = navigator.clipboard && navigator.clipboard.readText ? el("button", { type: "button", "class": "leise-link", id: "s-einfuegen", text: "Kopiertes einfügen", klick: function () { navigator.clipboard.readText().then(function (t) { t = trim(t); if (!t) { hinweis("In der Zwischenablage ist kein Text."); return; } if (!tuer(t)) { ein.value = t; ENTWURF = t; los.className = "start-senden"; ein.dispatchEvent(new Event("input")); ein.focus(); } }, function () { hinweis("Ich darf die Zwischenablage nicht lesen. Tipp lang ins Feld und wähl „Einsetzen“."); }); } }) : null;
     ein.addEventListener("input", function () { ENTWURF = ein.value; los.className = "start-senden" + (trim(ein.value) ? "" : " leer"); ein.style.height = "auto"; ein.style.height = Math.min(150, ein.scrollHeight) + "px"; });
     ein.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.keyCode === 13) && !e.shiftKey && ein.value.indexOf("\n") < 0) { e.preventDefault(); los.click(); } });
+    if (rein1) { out.push(el("p", { "class": "start-rein" }, [rein1])); }
     out.push(el("div", { "class": "start-feld pille", id: "s-neu" }, [el("button", { type: "button", "class": "feld-rund ohne-rand", id: "s-plus", "aria-label": "Alle Funktionen", klick: funktionen }, [zeichen("plus", 24)]), ein, los]));
     out.push(el("p", { "class": "klein-text leise netz-zeile", id: "netz-zeile", role: "status", text: netzSatz() }));
     if (OHNE_SPEICHER) { out.push(el("p", { "class": "klein-text warn-text", text: "Achtung: Dieser Browser speichert hier nichts. Was du lernst und schreibst, ist nach dem Schließen weg." })); }

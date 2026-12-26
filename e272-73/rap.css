@@ -84,3 +84,7 @@ button.verweis{display:inline-flex;align-items:center;min-height:40px;width:auto
 /* Zuhören: Dateiwahl ist da, aber unsichtbar (der Knopf daneben öffnet sie) */
 .versteckt { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 #nb-hoer .zeile { flex-wrap: wrap; }
+
+/* Abkürzung auf der Startseite: Kopiertes einfügen */
+.start-rein { text-align: center; margin: 14px 0 0; }
+.leise-link { background: none; border: 0; color: var(--leise); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 12px; cursor: pointer; }
