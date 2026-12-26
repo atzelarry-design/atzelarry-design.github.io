@@ -75,3 +75,4 @@ button.verweis{display:inline-flex;align-items:center;min-height:40px;width:auto
 #f-reiter{margin-bottom:12px}#f-reiter button{min-height:46px}
 #sg-art{margin-bottom:14px}#t-titel{font-weight:600;font-size:18px;margin-bottom:8px}
 .spanne button .block{display:block}
+.wk-probe,.wk-erg{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 8px}.wk-erg{font-weight:600}.wk-code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--hoch);padding:10px;border-radius:10px;max-height:240px;overflow:auto}

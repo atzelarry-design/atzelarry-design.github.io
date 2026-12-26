@@ -320,6 +320,9 @@
   M.befehl = function (text) {
     var t = String(text || "").trim(), m, zeilen = t.split(/\n/).filter(function (x) { return x.trim(); });
     if (!t) { return null; }
+    if ((m = /^(?:hey[,!]?\s+)?(?:bitte\s+)?(?:such\w*|mach\w*|hol\w*|zieh\w*)?\s*(?:mal\s+)?(?:dir\s+)?(?:ein\s+|nach\s+(?:einem\s+)?)?(?:updates?|aktualisier\w*)(?:\s+dich)?(?:\s+(?:mal|bitte|selbst|durch))*[.!]*$/i.exec(t)) || /^(?:update|aktualisier\w*) dich\b/i.test(t)) { return { art: "update" }; }
+    if ((m = /^(?:bitte\s+)?(?:andere w[öo]rter|synonyme?|anderes wort|was (?:hei[sß]t|sagt man) noch)\s+(?:f[üu]r|zu|von)\s+(.{2,60}?)[.!?]*$/i.exec(t))) { return { art: "syn", wort: m[1].replace(/^[„"»]|[“"«]$/g, "").trim() }; }
+    if ((m = /^(?:bitte\s+)?(?:verbesser\w* dich|programmier\w* dich|bring dir (?:selbst |selber )?bei|bau\w* dir (?:ein(?:e|en)? )?(?:werkzeug|funktion|tool)|schreib\w* dir (?:ein(?:e|en)? )?(?:werkzeug|funktion|tool)|lern\w* (?:selbst|selber))\b[\s,:]*(.*)$/i.exec(t))) { return { art: "werk", wunsch: m[1].replace(/^(?:das|die|der|mit dem|womit|um|dass|wie man)\s+/i, "").trim() }; }
     var ef = M.einfall(t); if (ef) { return { art: "einfall", einfall: ef }; }
     if (zeilen.length >= 3) { return { art: "pruefen", text: t }; }
     if ((m = /^(?:bitte\s+)?(?:pr[üu]f\w*|check\w*|analysier\w*)\b[^:\n]{0,40}[:\n]\s*([\s\S]{20,})$/i.exec(t))) { return { art: "pruefen", text: m[1].trim() }; }
