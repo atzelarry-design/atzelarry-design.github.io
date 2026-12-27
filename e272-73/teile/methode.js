@@ -382,6 +382,8 @@
     if (zl.length >= 6) { return { a: "text", text: t }; }
     if (zl.length === 1 && w <= 14) {
       if (/^(?:ey |hey |jo |komm[, ]+|bitte )?(?:brabbel\w*|zeig\w*(?: mir| mal)*,? was du (?:selbst|selber|allein\w*) kannst|schreib\w* (?:mal )?(?:was )?(?:selbst|selber|ohne ki|ganz allein\w*)|duell ohne ki|rapp\w* (?:mal )?(?:selbst|selber|ohne ki))\W*$/i.test(t)) { return { a: "selbst" }; }
+      if (/^(?:ey |hey |jo |komm[, ]+|bitte |ab |los[, ]+)?(?:geh\w* (?:mal )?(?:zur|in die) schule|(?:ab )?(?:zur|in die) schule(?: mit dir)?|lern\w* (?:mal )?(?:lesen|buchstaben|schreiben)|werd\w* (?:mal )?(?:ä|ae)lter|schul(?:e|tag)|lerntag|mach\w* (?:mal )?(?:einen |nen )?lerntag)\W*$/i.test(t)) { return { a: "schule" }; }
+      if ((m = /^(?:du hei(?:ß|ss)t(?: jetzt| ab jetzt)?|ich nenn(?:e)? dich(?: jetzt| ab jetzt)?|dein name ist(?: jetzt)?|ich taufe dich(?: auf)?)\s+(?:auf\s+)?([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9 .\-]{1,19})\W*$/i.exec(t))) { return { a: "taufe", name: m[1].trim() }; }
       if (/pers(?:ö|oe)nlichkeit|wie bist du (?:so )?drauf|wie tickst du|was hast du (?:schon |bisher |von mir )*gelernt|was magst du|wer bist du geworden|dein(?:en)? geschmack/.test(k)) { return { a: "wesen" }; }
       if ((m = /^(?:ey |hey |jo |komm[, ]+|bitte |lass uns |ich will |ich m(?:ö|oe)chte )?(?:dich )?(?:(?:ein |noch ein |n(?:ä|ae)chstes )?duell|erzieh\w*(?: mich| dich)?|trainier\w*(?: mich| dich)?|training|lern\w* von mir|bring\w* dir was bei)(?: mal| jetzt| bitte| weiter)*(?:\s+(?:zu|zum thema|über|ueber|mit)\s+(.{2,80}))?\W*$/i.exec(t))) { return { a: "duell", thema: (m[1] || "").replace(/[.!?]+$/, "").trim() }; }
     }
