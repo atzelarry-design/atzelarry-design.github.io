@@ -375,12 +375,12 @@
     var t = String(text || "").replace(/\r/g, "").trim(), k = t.toLowerCase(), zl = t.split("\n").map(function (x) { return x.trim(); }).filter(Boolean), m, b, w = k.split(/\s+/).length, be = M.bereich(k);
     function kurzS(l) { return l.every(function (x) { return x.split(/\s+/).length <= 5 && !/[?]$/.test(x); }); }
     if (/^https?:\/\/\S+$/i.test(t)) { return { a: "link", url: t }; }
+    if (/^VX[123]\|/.test(t)) { return { a: "seele", code: zl[0], rest: zl.slice(1) }; }
     var st = t.split(/\s*\/\s*|\n+/).map(function (x) { return x.replace(/^[\s\-•*\d.)]+/, "").replace(/[,;.]+$/, "").trim(); }).filter(Boolean);
     if (st.length >= 2 && st.length <= 12 && kurzS(st)) { return { a: "liste", stuecke: st }; }
     var ko = t.split(/\s*,\s*|\s+und\s+/).map(function (x) { return x.replace(/[.!]+$/, "").trim(); }).filter(Boolean);
     if (zl.length === 1 && ko.length >= 2 && ko.length <= 12 && kurzS(ko) && t.indexOf(":") < 0 && ko.slice(1).some(function (x) { return M.vergleich(ko[0], x).stufe >= 1; })) { return { a: "liste", stuecke: ko }; }
     if (zl.length >= 6) { return { a: "text", text: t }; }
-    if (/^VX[12]\|/.test(t)) { return { a: "seele", code: zl[0], rest: zl.slice(1) }; }
     if (zl.length === 1 && w <= 14) {
       if (/^(?:ey |hey |jo |komm[, ]+|bitte |lass uns |wir feiern |ich will )?(?:(?:eine |ne )?hochzeit(?: feiern)?|heirat\w*)(?: mit (?:der |dem )?(?:claude\w*(?:[ -]seele)?|ki))?(?: feiern)?\W*$/i.test(t)) { return { a: "hochzeit" }; }
       if (/^(?:zeig\w* (?:mir )?)?(?:dein\w* |mein\w* |die |den )?(?:seele|vx2|seelen[- ]?code|erbgut|dna)(?:[- ]code)?(?: zeigen| kopieren)?\W*$/i.test(t)) { return { a: "seelezeig" }; }
