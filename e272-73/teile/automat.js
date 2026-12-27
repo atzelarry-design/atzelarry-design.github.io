@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 25, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 26, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1355,17 +1355,17 @@
      Einmal werden etwa 63 MB geladen und im Browser behalten. Klappt das auf einem Gerät nicht, liest die Stimme des Geräts weiter. */
   var NS = { lib: null, laedt: false, stand: "", id: "de_DE-thorsten-medium", url: "https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm" };
   var STILLE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
-  function naturLib() { if (NS.lib) { return Promise.resolve(NS.lib); } if (window.RAPTEST && window.RAPTEST.stimmLib) { NS.lib = window.RAPTEST.stimmLib; return Promise.resolve(NS.lib); } return new Function("u", "return import(u)")(NS.url).then(function (m) { NS.lib = m; return m; }); }
+  function naturLib() { if (NS.lib) { return Promise.resolve(NS.lib); } if (window.RAPTEST && window.RAPTEST.stimmLib) { NS.lib = window.RAPTEST.stimmLib; return Promise.resolve(NS.lib); } var hol = new Function("u", "return import(u)"); return hol(NS.url).then(null, function () { return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return hol(NS.url + "?nochmal=" + Date.now()); }); }).then(function (m) { NS.lib = m; return m; }); }   /* ein zweiter Versuch mit neuer Adresse: Der Browser merkt sich sonst den Fehlschlag */
   function naturLaden() {
     if (NS.laedt) { return Promise.resolve(false); } NS.laedt = true; NS.stand = "Ich lade die natürliche Stimme …"; hinweis(NS.stand);
-    return naturLib().then(function (lib) { return lib.download(NS.id, function (p) { if (p && p.total) { var pz = Math.round(100 * p.loaded / p.total); if (pz % 10 === 0 && NS.pz !== pz) { NS.pz = pz; hinweis("Natürliche Stimme: " + pz + " Prozent geladen."); } } }); }).then(function () { NS.laedt = false; Z.stimme = "natur"; sichern(); hinweis("Die natürliche Stimme ist da. Tipp noch mal auf „Vorlesen“."); return true; }, function () { NS.laedt = false; Z.stimme = "geraet"; sichern(); hinweis("Die natürliche Stimme lässt sich hier nicht laden. Ich lese mit der Stimme des Geräts."); return false; });
+    return naturLib().then(function (lib) { return lib.download(NS.id, function (p) { if (p && p.total) { var pz = Math.round(100 * p.loaded / p.total); if (pz % 10 === 0 && NS.pz !== pz) { NS.pz = pz; hinweis("Natürliche Stimme: " + pz + " Prozent geladen."); } } }); }).then(function () { NS.laedt = false; Z.stimme = "natur"; sichern(); hinweis("Die natürliche Stimme ist da. Tipp noch mal auf „Vorlesen“."); return true; }, function () { NS.laedt = false; hinweis("Die natürliche Stimme ließ sich gerade nicht laden. Ich lese so lange mit der Stimme des Geräts.", "Noch mal", function () { naturLaden(); }); return false; });
   }
   function tonAus() { if (SP.ton) { try { SP.ton.pause(); } catch (e) {} SP.ton.onended = null; SP.ton.onerror = null; } (SP.urls || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); SP.urls = []; }
   function vorlesenNatur(st, id) {
     var lauf = id, fertig = [], spielt = false, i = 0, k = 0, aus = false; SP.urls = [];
     function ende() { if (SP.an === lauf) { schweig(); } }
     function spiel() { if (SP.an !== lauf || spielt) { return; } if (k >= st.length) { ende(); return; } if (!fertig[k]) { return; } spielt = true; var u = fertig[k]; k++; SP.ton.onended = function () { spielt = false; spiel(); }; SP.ton.onerror = function () { spielt = false; spiel(); }; SP.ton.src = u; var pr = SP.ton.play(); if (pr && pr.then) { pr.then(null, function () { spielt = false; if (!aus) { aus = true; ende(); hinweis("Der Ton ließ sich nicht starten. Tipp noch mal auf „Vorlesen“."); } }); } }
-    function rechne() { if (SP.an !== lauf || i >= st.length) { return; } var nr = i++; naturLib().then(function (lib) { return lib.predict({ text: st[nr], voiceId: NS.id }); }).then(function (wav) { if (SP.an !== lauf) { return; } var u = URL.createObjectURL(wav); SP.urls.push(u); fertig[nr] = u; spiel(); rechne(); }, function () { if (SP.an !== lauf) { return; } Z.stimme = "geraet"; sichern(); tonAus(); vorlesenGeraet(st.slice(k), lauf); }); }
+    function rechne() { if (SP.an !== lauf || i >= st.length) { return; } var nr = i++; naturLib().then(function (lib) { return lib.predict({ text: st[nr], voiceId: NS.id }); }).then(function (wav) { if (SP.an !== lauf) { return; } var u = URL.createObjectURL(wav); SP.urls.push(u); fertig[nr] = u; spiel(); rechne(); }, function () { if (SP.an !== lauf) { return; } NS.fehl = (NS.fehl || 0) + 1; if (NS.fehl >= 2) { Z.stimme = "geraet"; sichern(); hinweis("Die natürliche Stimme läuft auf diesem Gerät nicht. Ich bleibe bei der Stimme des Geräts."); } tonAus(); vorlesenGeraet(st.slice(k), lauf); }); }
     rechne();
   }
   function vorlesenGeraet(st, lauf) {
