@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 23, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 24, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -57,7 +57,7 @@
   function ladeDatei(name, text, typ) { var a = el("a", { download: name }); a.href = URL.createObjectURL(new Blob([text], { type: typ || "text/plain" })); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1500); }
 
   /* ============================================================ Speicher: alles bleibt auf dem Gerät */
-  function leer() { return { v: 1, ki: null, tiefe: 2, kraft: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], favoriten: [], favRegel: [], kommentare: [], ich: {}, vorbilder: [], merkReime: true, siebStand: { n: 0, ok: 0 }, siebLauf: [], siebEimer: {}, welten: [], syn: {}, werkzeuge: [], gespuer: {}, kenne: {}, leben: {}, lexikon: [], wissen: [], stile: [], chat: [], start: null, kind: null, kleinGut: [], texte: [], meldungen: [] }; }
+  function leer() { return { v: 1, ki: null, tiefe: 2, kraft: 1, eigenMit: false, thema: "", stil: "", regeln: [], gelernt: [], favoriten: [], favRegel: [], kommentare: [], ich: {}, vorbilder: [], merkReime: true, siebStand: { n: 0, ok: 0 }, siebLauf: [], siebEimer: {}, welten: [], syn: {}, werkzeuge: [], gespuer: {}, kenne: {}, leben: {}, lexikon: [], wissen: [], stile: [], chat: [], start: null, kind: null, stimme: null, kleinGut: [], texte: [], meldungen: [] }; }
   var OHNE_SPEICHER = false;
   function laden() { var z = leer(), k; try { var j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && typeof j === "object") { for (k in z) { if (j[k] !== undefined && typeof j[k] === typeof z[k] || (k === "ki" && j[k] !== undefined)) { z[k] = j[k]; } } if (!j.kraft && z.tiefe === 1) { z.tiefe = 2; } z.kraft = 1; } } catch (e) { OHNE_SPEICHER = true; } return z; }
   var Z = laden();
@@ -1196,6 +1196,7 @@
     if (z.mag.length) { aus.push("Ich mag: " + z.mag.join(", ") + "."); } if (z.nicht.length) { aus.push("Ich mag nicht: " + z.nicht.join(", ") + "."); }
     if (pol) { aus.push("Vom Typ her bin ich gerade " + pol.p[2] + "."); }
     if (!z.mag.length && !z.nicht.length) { aus.push("Eine eigene Meinung habe ich noch nicht. Die kommt mit jedem Duell."); }
+    try { var mo = kindModell(); aus.push("Mein eigenes kleines Sprachmodell kennt " + mo.woerter + " Wörter aus " + mo.zeilen + " Zeilen. Damit brabbel ich ohne fremde KI. Sag „brabbel“, dann zeig ich es dir."); } catch (e) {}
     return aus.join("\n");
   }
   /* Ein Satz für die KI: So ist das Kind geworden. Fließt ins Gespräch und in neue Duelle ein. */
@@ -1211,11 +1212,56 @@
     var l = chatListe(); l.push({ ich: true, t: "Duell " + (k.n + 1) + ": " + d.p + "\n\nA\n" + d.a + "\n\nB\n" + d.b + "\n\nWelcher ist besser? Dein Urteil ist mein Unterricht.", akt: [{ a: "wahl", w: "A", t: "A ist besser" }, { a: "wahl", w: "B", t: "B ist besser" }, { a: "wahl", w: "0", t: "Beide schwach" }], d: d, z: Date.now() });
     if (l.length > 40) { l.splice(0, l.length - 40); } CH.laeuft = ""; sichern(); chatNeu();
   }
+  /* Eigenes kleines Sprachmodell (abgeschaut von den KI-Agenten, die aus ihren eigenen Gedichten ein kleines Modell als „Tochter“ trainiert haben).
+     Hier: Das Kind lernt Wort für Wort aus allem, was er geschrieben oder im Duell gewählt hat, dazu aus den Start-Texten. Es merkt sich, welches Wort vor welchem steht.
+     Schreiben tut es rückwärts vom Reimwort aus, damit das Zeilenende sicher reimt. Das Ohr prüft die Reime, der Geschmack sucht die beste Fassung aus.
+     Es braucht kein Netz und keine fremde KI. Es brabbelt: Die Sätze sind oft schief. Mit jedem Text von ihm wird der Wortschatz größer. Abschaltbar ist es wie alles andere: Daten löschen, weg ist es. */
+  var KMOD = null;
+  function kindKorpus() {
+    var k = kindD(), z = [], da = {}; function nimm(text, mal) { M.saeubere(String(text || "")).split("\n").forEach(function (l) { l = trim(l); if (!l || /^\[/.test(l) || l.split(/\s+/).length < 4) { return; } for (var i = 0; i < mal; i++) { z.push(l); } da[M.norm(l)] = 1; }); }
+    KIND_SAAT.forEach(function (x) { nimm(x[1], 1); }); (Z.texte || []).forEach(function (x) { nimm(x.text, 2); }); k.gut.forEach(function (x) { nimm(x, 2); });
+    try { (ICH.daten(Z).zuege || []).forEach(function (x) { nimm(typeof x === "string" ? x : x && x.t, 1); }); } catch (e) {}
+    return { zeilen: z, da: da };
+  }
+  function kindModell() {
+    var ko = kindKorpus(), sig = ko.zeilen.length + ":" + ko.zeilen.join("").length; if (KMOD && KMOD.sig === sig) { return KMOD; }
+    var r2 = {}, r1 = {}, enden = [], wort = {}, n = 0; function rein(o, key, v) { (o[key] || (o[key] = [])).push(v); n++; }
+    ko.zeilen.forEach(function (l) { var t = l.split(/\s+/).map(function (w) { return w.replace(/^[^A-Za-zÄÖÜäöüß0-9']+|[^A-Za-zÄÖÜäöüß0-9']+$/g, ""); }).filter(Boolean); if (t.length < 4) { return; }
+      t.forEach(function (w) { wort[w.toLowerCase()] = 1; }); enden.push([t[t.length - 2], t[t.length - 1]]);
+      for (var i = t.length - 1; i >= 0; i--) { var vor = i > 0 ? t[i - 1] : "^"; rein(r1, t[i].toLowerCase(), vor); if (i + 1 < t.length) { rein(r2, t[i].toLowerCase() + " " + t[i + 1].toLowerCase(), vor); } } });
+    KMOD = { sig: sig, r1: r1, r2: r2, enden: enden, da: ko.da, woerter: Object.keys(wort).length, zeilen: ko.zeilen.length, uebergaenge: n, paare: null }; return KMOD;
+  }
+  function kindWuerfel(l) { return l[Math.floor(Math.random() * l.length)]; }
+  function kindZeile(mod, ende) {
+    for (var versuch = 0; versuch < 12; versuch++) {
+      var t = ende.slice(), g = 0;
+      while (t.length < 13 && g++ < 40) { var a = t[0].toLowerCase(), l2 = mod.r2[a + " " + t[1].toLowerCase()], l1 = mod.r1[a], l = l2 && (l2.length > 1 || Math.random() < 0.6) ? l2 : l1; if (!l) { break; } var w = kindWuerfel(l);
+        if (w === "^") { if (t.length >= 6) { break; } var ohne = (l1 || []).filter(function (x) { return x !== "^"; }); if (!ohne.length) { break; } w = kindWuerfel(ohne); } t.unshift(w); }
+      var s = t.join(" "); if (t.length >= 6 && !mod.da[M.norm(s)]) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    } return "";
+  }
+  function kindReimPaare(mod) {
+    if (mod.paare) { return mod.paare; } var e = mod.enden.slice().sort(function () { return Math.random() - 0.5; }), p = [], n = 0, i, j;
+    for (i = 0; i < e.length && p.length < 24 && n < 900; i++) { for (j = i + 1; j < e.length && n < 900; j++) { if (e[i][1].toLowerCase() === e[j][1].toLowerCase()) { continue; } n++; var u = M.vergleich(e[i].join(" "), e[j].join(" ")); if ((u.stufe === 1 || u.stufe === 2) && u.n >= 2) { p.push([e[i], e[j]]); break; } } }
+    mod.paare = p; return p;
+  }
+  function kindVersSelbst() {
+    var mod = kindModell(), p = kindReimPaare(mod); if (mod.zeilen < 40 || p.length < 2) { return ""; }
+    for (var v = 0; v < 10; v++) { var a = kindWuerfel(p), b = kindWuerfel(p); if (a === b) { continue; } var z = [kindZeile(mod, a[0]), kindZeile(mod, a[1]), kindZeile(mod, b[0]), kindZeile(mod, b[1])]; if (z.every(Boolean) && kindMerkmale(z.join("\n"))) { return z.join("\n"); } } return "";
+  }
+  function kindWert(text) { var m = kindMerkmale(text), w = kindD().w, s = 0; if (!m) { return -9; } KIND_MERK.forEach(function (x) { s += (w[x[0]] || 0) * (m[x[0]] || 0); }); return s; }
+  function kindSelbstDuell() {
+    var l = [], da = {}, i; for (i = 0; i < 8 && l.length < 5; i++) { var t = kindVersSelbst(); if (t && !da[t]) { da[t] = 1; l.push(t); } } if (l.length < 2) { return null; }
+    l.sort(function (x, y) { return kindWert(y) - kindWert(x); }); var links = Math.random() < 0.5, mod = kindModell();   /* der Geschmack sucht die zwei besten aus */
+    return { p: "Selbst gebrabbelt, ohne fremde KI. Mein eigenes kleines Sprachmodell kennt " + mod.woerter + " Wörter.", a: links ? l[0] : l[1], b: links ? l[1] : l[0], q: "selbst" };
+  }
   function kindSaatDuell() { var k = kindD(), x = KIND_SAAT[k.saat % KIND_SAAT.length], links = Math.random() < 0.5; k.saat++; return { p: x[0], a: links ? x[1] : x[2], b: links ? x[2] : x[1], q: "saat" }; }
   function chatDuell(thema) {
     var k = kindD(), nr = ++CH.nr; thema = trim(thema || "");
-    if (!kannKI() || (!thema && k.saat < 5)) {   /* die ersten fünf und alles ohne KI: Start-Duelle */
-      if (k.saat >= KIND_SAAT.length && !kannKI()) { sagIch("Die 25 Start-Duelle haben wir durch. Für neue brauche ich die KI. Die schreibt dann zwei Fassungen, und du entscheidest.", Z.ki === null || !kiAn() ? [{ a: "ki", w: "", t: "KI einschalten" }, { a: "sag", w: "Wie bist du drauf?", t: "Wie bin ich drauf?" }] : [{ a: "sag", w: "Wie bist du drauf?", t: "Wie bin ich drauf?" }]); return Promise.resolve(); }
+    if (!kannKI() || (!thema && k.saat < 5)) {   /* die ersten fünf: Start-Duelle. Danach ohne KI: abwechselnd selbst gebrabbelt und Start-Duell, am Ende nur noch selbst. */
+      var selbst = k.saat >= 5 && (k.saat >= KIND_SAAT.length || k.n % 2 === 1) ? kindSelbstDuell() : null;
+      if (selbst) { kindZeig(selbst); return Promise.resolve(); }
+      if (k.saat >= KIND_SAAT.length) { sagIch("Zum Selber-Brabbeln fehlt mir gerade Stoff. Gib mir einen Text von dir oder schalt die KI ein.", [{ a: "ki", w: "", t: "KI einschalten" }]); return Promise.resolve(); }
       kindZeig(kindSaatDuell()); return Promise.resolve();
     }
     var pole = KIND_POLE.slice().sort(function () { return Math.random() - 0.5; }), lieb = kindPol(), pa = lieb && Math.random() < 0.6 ? lieb.p : pole[0], pb = pole.filter(function (p) { return p[0] !== pa[0]; })[0];
@@ -1253,14 +1299,37 @@
   }
   function sprechText(t) { return trim(String(t || "").replace(/\[[^\]]*\]/g, " ").replace(/✓/g, " ").replace(/\s\/\s/g, ", ").replace(/[„“”"«»]/g, "").replace(/https?:\/\/\S+/g, " ").replace(/[ \t]+/g, " ")); }
   function sprechStuecke(t) { var aus = []; sprechText(t).replace(/([.!?:])[ \t]+/g, "$1\n").split(/\n+/).forEach(function (s) { s = trim(s); while (s.length > 220) { var i = s.lastIndexOf(" ", 220); if (i < 60) { i = 220; } aus.push(s.slice(0, i)); s = trim(s.slice(i)); } if (s) { aus.push(s); } }); return aus; }
-  function schweig() { SP.an = null; try { if (window.speechSynthesis) { speechSynthesis.cancel(); } } catch (e) {} if (SP.knopf) { try { setzeVorlese(SP.knopf, false); } catch (e2) {} SP.knopf = null; } }
+  function schweig() { SP.an = null; try { tonAus(); } catch (e0) {} try { if (window.speechSynthesis) { speechSynthesis.cancel(); } } catch (e) {} if (SP.knopf) { try { setzeVorlese(SP.knopf, false); } catch (e2) {} SP.knopf = null; } }
   /* Eigenes kleines Bild: Lautsprecher mit Schallwellen, beim Lesen ein Quadrat für „Stopp“ */
   function tonBild(an) { var s = zeichen("", 16), NS = "http://www.w3.org/2000/svg"; (an ? ["M7 7h10v10H7z"] : ["M4 9.5h3.5L12 6v12l-4.5-3.5H4z", "M15.5 9.5a3.5 3.5 0 0 1 0 5", "M18 7a7 7 0 0 1 0 10"]).forEach(function (d) { var x = document.createElementNS(NS, "path"); x.setAttribute("d", d); s.appendChild(x); }); return s; }
   function setzeVorlese(b, an) { while (b.firstChild) { b.removeChild(b.firstChild); } b.appendChild(tonBild(an)); b.appendChild(document.createTextNode(an ? " Stopp" : " Vorlesen")); b.setAttribute("aria-pressed", an ? "true" : "false"); }
-  function vorlesen(text, id, b) {
-    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") { hinweis("Dieses Gerät kann hier nicht vorlesen."); return; }
-    if (SP.an === id) { schweig(); return; } schweig(); var st = sprechStuecke(text); if (!st.length) { return; } var v = besteStimme(), lauf = SP.an = id; SP.knopf = b; if (b) { setzeVorlese(b, true); } SP.letzt = { stuecke: st, stimme: v ? v.name : "" };
+  /* Natürliche Stimme (frei, MIT-Lizenz: Piper mit der deutschen Stimme „Thorsten“, über die Bibliothek vits-web). Sie rechnet auf dem Gerät: Der Text geht nirgendwohin.
+     Einmal werden etwa 63 MB geladen und im Browser behalten. Klappt das auf einem Gerät nicht, liest die Stimme des Geräts weiter. */
+  var NS = { lib: null, laedt: false, stand: "", id: "de_DE-thorsten-medium", url: "https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm" };
+  var STILLE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+  function naturLib() { if (NS.lib) { return Promise.resolve(NS.lib); } if (window.RAPTEST && window.RAPTEST.stimmLib) { NS.lib = window.RAPTEST.stimmLib; return Promise.resolve(NS.lib); } return new Function("u", "return import(u)")(NS.url).then(function (m) { NS.lib = m; return m; }); }
+  function naturLaden() {
+    if (NS.laedt) { return Promise.resolve(false); } NS.laedt = true; NS.stand = "Ich lade die natürliche Stimme …"; hinweis(NS.stand);
+    return naturLib().then(function (lib) { return lib.download(NS.id, function (p) { if (p && p.total) { var pz = Math.round(100 * p.loaded / p.total); if (pz % 10 === 0 && NS.pz !== pz) { NS.pz = pz; hinweis("Natürliche Stimme: " + pz + " Prozent geladen."); } } }); }).then(function () { NS.laedt = false; Z.stimme = "natur"; sichern(); hinweis("Die natürliche Stimme ist da. Tipp noch mal auf „Vorlesen“."); return true; }, function () { NS.laedt = false; Z.stimme = "geraet"; sichern(); hinweis("Die natürliche Stimme lässt sich hier nicht laden. Ich lese mit der Stimme des Geräts."); return false; });
+  }
+  function tonAus() { if (SP.ton) { try { SP.ton.pause(); } catch (e) {} SP.ton.onended = null; SP.ton.onerror = null; } (SP.urls || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); SP.urls = []; }
+  function vorlesenNatur(st, id) {
+    var lauf = id, fertig = [], spielt = false, i = 0, k = 0, aus = false; SP.urls = [];
+    function ende() { if (SP.an === lauf) { schweig(); } }
+    function spiel() { if (SP.an !== lauf || spielt) { return; } if (k >= st.length) { ende(); return; } if (!fertig[k]) { return; } spielt = true; var u = fertig[k]; k++; SP.ton.onended = function () { spielt = false; spiel(); }; SP.ton.onerror = function () { spielt = false; spiel(); }; SP.ton.src = u; var pr = SP.ton.play(); if (pr && pr.then) { pr.then(null, function () { spielt = false; if (!aus) { aus = true; ende(); hinweis("Der Ton ließ sich nicht starten. Tipp noch mal auf „Vorlesen“."); } }); } }
+    function rechne() { if (SP.an !== lauf || i >= st.length) { return; } var nr = i++; naturLib().then(function (lib) { return lib.predict({ text: st[nr], voiceId: NS.id }); }).then(function (wav) { if (SP.an !== lauf) { return; } var u = URL.createObjectURL(wav); SP.urls.push(u); fertig[nr] = u; spiel(); rechne(); }, function () { if (SP.an !== lauf) { return; } Z.stimme = "geraet"; sichern(); tonAus(); vorlesenGeraet(st.slice(k), lauf); }); }
+    rechne();
+  }
+  function vorlesenGeraet(st, lauf) {
+    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") { hinweis("Dieses Gerät kann hier nicht vorlesen."); schweig(); return; }
+    var v = besteStimme(); SP.letzt = { stuecke: st, stimme: v ? v.name : "" };
     st.forEach(function (s, i) { var u = new SpeechSynthesisUtterance(s); u.lang = v ? v.lang : "de-DE"; if (v) { u.voice = v; } u.rate = 1; if (i === st.length - 1) { u.onend = u.onerror = function () { if (SP.an === lauf) { schweig(); } }; } try { speechSynthesis.speak(u); } catch (e) {} });
+  }
+  function vorlesen(text, id, b) {
+    if (SP.an === id) { schweig(); return; } schweig(); var st = sprechStuecke(text); if (!st.length) { return; } SP.an = id; SP.knopf = b; if (b) { setzeVorlese(b, true); }
+    if (Z.stimme === "natur" && typeof Audio === "function") { if (!SP.ton) { SP.ton = new Audio(); } try { SP.ton.src = STILLE; var p0 = SP.ton.play(); if (p0 && p0.then) { p0.then(null, function () {}); } } catch (e) {} SP.art = "natur"; vorlesenNatur(st, id); return; }   /* der stille Ton im Tipp hält dem iPhone den Lautsprecher offen */
+    SP.art = "geraet"; vorlesenGeraet(st, id);
+    if (!Z.stimme && online() && !NS.laedt && !(window.RAPTEST && window.RAPTEST.still && !window.RAPTEST.stimmLib)) { hinweis("Klingt das nach Roboter? Es gibt eine natürliche Stimme (einmal 63 MB laden).", "Laden", function () { schweig(); naturLaden(); }); }
   }
   function vorleseKnopf(holText, id) { var b = el("button", { type: "button", "class": "leise-link vorlese", "aria-label": "Vorlesen" }); setzeVorlese(b, SP.an === id); if (SP.an === id) { SP.knopf = b; } b.addEventListener("click", function () { vorlesen(holText(), id, b); }); return b; }
   function seitenText() { var k = main.cloneNode(true), weg = k.querySelectorAll("button,input,textarea,select,nav,[hidden],.versteckt,.vorlese-zeile,script,style"), i; for (i = 0; i < weg.length; i++) { if (weg[i].parentNode) { weg[i].parentNode.removeChild(weg[i]); } } var bl = k.querySelectorAll("p,li,h1,h2,h3,div,strong"); for (i = 0; i < bl.length; i++) { bl[i].appendChild(document.createTextNode("\n")); } return k.textContent || ""; }
@@ -1283,6 +1352,7 @@
     if (ab.a === "recherche") { return chatRecherche(ab); }
     if (ab.a === "ueben") { return uebAllein(false); }
     if (ab.a === "duell") { return chatDuell(ab.thema); }
+    if (ab.a === "selbst") { var sd = kindSelbstDuell(); if (sd) { ++CH.nr; kindZeig(sd); } else { sagIch("Zum Selber-Brabbeln fehlt mir noch Stoff. Speicher mir ein paar Texte von dir unter Songs, dann lerne ich deine Wörter."); } return; }
     if (ab.a === "wesen") { sagIch(kindWesen(), [{ a: "sag", w: "Duell", t: "Duell" }].concat(kindD().paare.length ? [{ a: "kindExport", t: "Erziehung als Datei sichern" }] : [])); return; }
     if (ab.a === "liste") { return chatEinfall(ab.stuecke, erw === "reime"); }
     if (ab.a === "text") { if (tuer(text, true)) { sagIch("Das war Fachwissen. Hab ich eingelesen, du findest es unter Rap-Wissen.", [{ a: "seite", z: "wissen", t: "Rap-Wissen" }]); return; } CH.letzt = { art: "text", text: text }; sagIch("Das sieht nach einem Songtext aus, " + text.split("\n").filter(trim).length + " Zeilen. Ist das deiner oder ein Vorbild? Was wollen wir damit machen?", [{ a: "das", tun: "pruefen", t: "Meiner: prüfen" }, { a: "das", tun: "speichern", t: "Meiner: speichern" }, { a: "das", tun: "stil", t: "Vorbild: Stil zerlegen" }, { a: "das", tun: "karten", t: "Lernkarten" }]); return; }
@@ -1930,6 +2000,6 @@
   window.addEventListener("online", netzWechsel); window.addEventListener("offline", netzWechsel);
   /* Startwissen über ihn: Was er selbst über seinen Rap gesagt hat. Wird einmal übernommen, jeder Satz lässt sich im Rap-Ich wieder vergessen. */
   try { var si = window.STARTICH, siStand = +localStorage.getItem(KEY + ".ich") || 0; if (si && (si.v || 1) > siStand) { var xi = ICH.daten(Z), xl = LB.daten(Z); Object.keys(si.antworten || {}).forEach(function (k) { if (!xi.antworten[k]) { xi.antworten[k] = si.antworten[k]; } }); (si.zuege || []).forEach(function (t) { if (xi.nein.indexOf(t) < 0 && !xi.zuege.some(function (z) { return z.t === t; })) { xi.zuege.push({ t: t, z: Date.now(), start: 1 }); } }); Object.keys(si.lex || {}).forEach(function (k) { if (!xl.lex[k]) { xl.lex[k] = si.lex[k]; } xl.fragen["w:" + k] = 1; }); if (window.STARTREIME2 && siStand < 2) { M.einlesen(window.STARTREIME2).reverse().forEach(function (p) { M.lerne(Z, p[0], p[1], true, true); }); } localStorage.setItem(KEY + ".ich", String(si.v || 1)); sichern(); } } catch (e) {}
-  window.RAPTEST = { kindD: kindD, kindMerkmale: kindMerkmale, kindTipp: kindTipp, kindLerne: kindLerne, kindWesen: kindWesen, kindSatz: kindSatz, kindAuftrag: kindAuftrag, chatDuell: chatDuell, KIND_SAAT: KIND_SAAT, KIND_POLE: KIND_POLE, uebAllein: uebAllein, SP: SP, vorlesen: vorlesen, sprechStuecke: sprechStuecke, besteStimme: besteStimme, chatRecherche: chatRecherche, googleLink: googleLink, CH: CH, chat: chat, chatTun: chatTun, VR: VR, vorrat: vorrat, vorratNamen: vorratNamen, vorratWoerter: vorratWoerter, SF: SF, reimStaffel: reimStaffel, schreibStaffel: schreibStaffel, schreibAuftrag: schreibAuftrag, fremdText: fremdText, nachbauAlle: nachbauAlle, nachbauSchnell: nachbauSchnell, sunoText: sunoText, sunoStil: sunoStil, sunoBlatt: sunoBlatt, tuer: tuer, nbSuche: nbSuche, nachbauFremd: nachbauFremd, starkAuftrag: starkAuftrag, tippe: tippe, fragSchnell: fragSchnell, HO: HO, HR: HR, hoerFertig: hoerFertig, hoerDatei: hoerDatei, hoerStart: hoerStart, hoerStopp: hoerStopp, NB: NB, ST: ST, nachbauZerlege: nachbauZerlege, nachbauLos: nachbauLos, FT: FT, ftStart: ftStart, ftStopp: ftStopp, stock: null, WS: WS, lexBlatt: lexBlatt, planBlatt: planBlatt, vorbildUeben: vorbildUeben, LB: LB, lebenO: lebenO, wunschTun: wunschTun, erkunde: erkunde, still: false, nahe: nahe, tippfehler: tippfehler, rette: rette, netzWechsel: netzWechsel, offline: false, online: online, kannKI: kannKI, netzSatz: netzSatz, WK: WK, werkBau: werkBau, werkLauf: werkLauf, werkPruef: werkPruef, synonyme: synonyme, synBlatt: synBlatt, netz: null, WZ: WZ, SG: SG, FA: FA, EF: function () { return EF; }, einfall: einfall, ueberblick: ueberblick, humor: humor, witzBlatt: witzBlatt, besserBlatt: besserBlatt, songStart: songStart, songPlan: songPlan, KL: KL, uebe: uebe, kleiner: kleiner, kleinZeig: kleinZeig, RI: RI, ICH: ICH, nachdenken: nachdenken, rede: rede, stilOpts: stilOpts, favorit: favorit, FV: FV, S: S, V: V, P: P, C: C, F: F, UP: UP, L: L, GL: GL, geschmack: geschmack, sucheVorbild: sucheVorbild, lieder: null, Z: function () { return Z; }, sende: sende, starteSuche: starteSuche, kiSuche: kiSuche, generiere: generiere, strophe: strophe, zeichne: zeichne, pannen: function () { return PANNEN; }, fassung: FASSUNG, bereit: function () { return arbBereit; }, ki: null };
+  window.RAPTEST = { NS: NS, naturLaden: naturLaden, kindModell: kindModell, kindVersSelbst: kindVersSelbst, kindSelbstDuell: kindSelbstDuell, kindD: kindD, kindMerkmale: kindMerkmale, kindTipp: kindTipp, kindLerne: kindLerne, kindWesen: kindWesen, kindSatz: kindSatz, kindAuftrag: kindAuftrag, chatDuell: chatDuell, KIND_SAAT: KIND_SAAT, KIND_POLE: KIND_POLE, uebAllein: uebAllein, SP: SP, vorlesen: vorlesen, sprechStuecke: sprechStuecke, besteStimme: besteStimme, chatRecherche: chatRecherche, googleLink: googleLink, CH: CH, chat: chat, chatTun: chatTun, VR: VR, vorrat: vorrat, vorratNamen: vorratNamen, vorratWoerter: vorratWoerter, SF: SF, reimStaffel: reimStaffel, schreibStaffel: schreibStaffel, schreibAuftrag: schreibAuftrag, fremdText: fremdText, nachbauAlle: nachbauAlle, nachbauSchnell: nachbauSchnell, sunoText: sunoText, sunoStil: sunoStil, sunoBlatt: sunoBlatt, tuer: tuer, nbSuche: nbSuche, nachbauFremd: nachbauFremd, starkAuftrag: starkAuftrag, tippe: tippe, fragSchnell: fragSchnell, HO: HO, HR: HR, hoerFertig: hoerFertig, hoerDatei: hoerDatei, hoerStart: hoerStart, hoerStopp: hoerStopp, NB: NB, ST: ST, nachbauZerlege: nachbauZerlege, nachbauLos: nachbauLos, FT: FT, ftStart: ftStart, ftStopp: ftStopp, stock: null, WS: WS, lexBlatt: lexBlatt, planBlatt: planBlatt, vorbildUeben: vorbildUeben, LB: LB, lebenO: lebenO, wunschTun: wunschTun, erkunde: erkunde, still: false, nahe: nahe, tippfehler: tippfehler, rette: rette, netzWechsel: netzWechsel, offline: false, online: online, kannKI: kannKI, netzSatz: netzSatz, WK: WK, werkBau: werkBau, werkLauf: werkLauf, werkPruef: werkPruef, synonyme: synonyme, synBlatt: synBlatt, netz: null, WZ: WZ, SG: SG, FA: FA, EF: function () { return EF; }, einfall: einfall, ueberblick: ueberblick, humor: humor, witzBlatt: witzBlatt, besserBlatt: besserBlatt, songStart: songStart, songPlan: songPlan, KL: KL, uebe: uebe, kleiner: kleiner, kleinZeig: kleinZeig, RI: RI, ICH: ICH, nachdenken: nachdenken, rede: rede, stilOpts: stilOpts, favorit: favorit, FV: FV, S: S, V: V, P: P, C: C, F: F, UP: UP, L: L, GL: GL, geschmack: geschmack, sucheVorbild: sucheVorbild, lieder: null, Z: function () { return Z; }, sende: sende, starteSuche: starteSuche, kiSuche: kiSuche, generiere: generiere, strophe: strophe, zeichne: zeichne, pannen: function () { return PANNEN; }, fassung: FASSUNG, bereit: function () { return arbBereit; }, ki: null };
   zeichne();
 })();
