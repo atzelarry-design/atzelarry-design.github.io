@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>REIMWERK v3.1 · RHYMETIME Rapper-Kind</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="REIMWERK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141413">
+<style>
+:root{
+  --bg:#141413; --k:#1e1d1b; --k2:#282623; --r:#383531;
+  --t:#f5f2eb; --m:#a39e93; --a:#d97757; --a-soft:rgba(217,119,87,.16);
+  --ok:#5e9c76; --ok-soft:rgba(94,156,118,.16);
+  --warn:#d4a054; --err:#d9665e;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--t);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  border-bottom:1px solid var(--r); background:var(--bg); flex-shrink:0;
+}
+.brand{display:flex; align-items:center; gap:9px}
+.brand h1{margin:0; font-size:16px; font-weight:600; letter-spacing:.35px}
+.brand h1 b{color:var(--a)}
+.pill-tag{
+  font-size:11px; color:var(--m); background:var(--k); border:1px solid var(--r);
+  border-radius:999px; padding:3px 9px; white-space:nowrap;
+}
+.pill-tag.live{color:var(--ok); border-color:rgba(94,156,118,.5); background:var(--ok-soft)}
+main{
+  flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:14px 14px 28px; max-width:880px; width:100%; margin:0 auto;
+}
+section.tab{display:none; animation:fadeIn .22s var(--ease)}
+section.tab.an{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+h2{margin:4px 0 6px; font-size:18px; font-weight:600}
+h3{margin:14px 0 6px; font-size:12.5px; font-weight:600; color:var(--m); text-transform:uppercase; letter-spacing:.06em}
+p.sub{margin:0 0 12px; font-size:13.5px; color:var(--m)}
+
+.card{
+  background:var(--k); border:1px solid var(--r); border-radius:16px;
+  padding:14px; margin:0 0 12px;
+}
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.row > *{flex:1}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+
+label{display:block; font-size:12.5px; font-weight:600; color:var(--m); margin:10px 0 4px}
+textarea,input[type=text],input[type=number],input[type=password],select{
+  width:100%; background:var(--bg); color:var(--t);
+  border:1px solid var(--r); border-radius:12px;
+  padding:10px 12px; font:15px/1.45 inherit; outline:none;
+  transition:border-color .18s var(--ease);
+}
+textarea:focus,input:focus,select:focus{border-color:var(--a)}
+textarea{min-height:130px; resize:vertical}
+
+button{
+  font:inherit; cursor:pointer; border-radius:12px; border:1px solid var(--r);
+  background:var(--k2); color:var(--t); padding:10px 14px; font-size:14px; font-weight:500;
+  transition:transform .12s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+}
+button:active{transform:scale(.97)}
+button.primary{background:var(--a); color:#fff; border-color:var(--a); font-weight:600}
+button.ok{background:var(--ok); color:#0e1912; border-color:var(--ok); font-weight:600}
+button.ghost{background:transparent; border-color:var(--r); color:var(--m)}
+button.sm{padding:6px 10px; font-size:12.5px; border-radius:9px}
+button.danger{color:var(--err); border-color:rgba(217,102,94,.4)}
+button:disabled{opacity:.45; pointer-events:none}
+
+.seg{
+  display:inline-flex; background:var(--bg); border:1px solid var(--r);
+  border-radius:12px; padding:3px; gap:3px; margin-bottom:10px;
+}
+.seg button{border:0; background:transparent; color:var(--m); padding:7px 12px; font-size:13px; border-radius:9px}
+.seg button.an{background:var(--k2); color:var(--t)}
+
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--bg); border:1px solid var(--r); border-radius:12px; padding:10px}
+.stat .v{font-size:19px; font-weight:700; color:var(--t)}
+.stat .l{font-size:11.5px; color:var(--m); margin-top:2px}
+
+.prog-wrap{background:var(--bg); border:1px solid var(--r); border-radius:999px; height:10px; overflow:hidden; margin:8px 0}
+.prog-bar{height:100%; background:var(--a); width:0%; transition:width .35s var(--ease)}
+.prog-bar.ok{background:var(--ok)}
+
+.log-box{
+  background:var(--bg); border:1px solid var(--r); border-radius:12px;
+  padding:10px; max-height:210px; overflow-y:auto; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12px; line-height:1.45; color:var(--m);
+}
+.log-box .ok{color:var(--ok)}
+.log-box .warn{color:var(--warn)}
+.log-box .err{color:var(--err)}
+
+.line-box{background:var(--bg); border:1px solid var(--r); border-radius:12px; padding:10px 12px; margin-top:10px}
+.line-row{
+  display:flex; gap:10px; align-items:baseline; padding:5px 0;
+  border-bottom:1px solid rgba(255,255,255,.04); font-size:14.5px;
+}
+.line-row:last-child{border-bottom:0}
+.lnum{width:24px; flex-shrink:0; font-size:11.5px; color:var(--m); text-align:right}
+.lsyl{
+  width:36px; flex-shrink:0; font-size:11.5px; color:var(--m);
+  background:var(--k); border:1px solid var(--r); border-radius:6px;
+  text-align:center; padding:1px 4px;
+}
+.lsyl.warn{color:var(--warn); border-color:rgba(212,160,84,.5)}
+.lsyl.err{color:var(--err); border-color:rgba(217,102,94,.5)}
+.ltxt{flex:1; word-break:break-word}
+.ltag{font-size:11px; padding:2px 7px; border-radius:999px; font-weight:600; flex-shrink:0}
+
+.rh-0{background:rgba(217,119,87,.22); color:#f2a68a; border-bottom:2px solid #d97757; border-radius:4px; padding:0 3px}
+.rh-1{background:rgba(94,156,118,.22); color:#8fd1a8; border-bottom:2px solid #5e9c76; border-radius:4px; padding:0 3px}
+.rh-2{background:rgba(104,148,214,.22); color:#9cc0f2; border-bottom:2px solid #6894d6; border-radius:4px; padding:0 3px}
+.rh-3{background:rgba(186,136,214,.22); color:#d8b2f0; border-bottom:2px solid #ba88d6; border-radius:4px; padding:0 3px}
+.rh-4{background:rgba(212,160,84,.22); color:#ebd098; border-bottom:2px solid #d4a054; border-radius:4px; padding:0 3px}
+.rh-5{background:rgba(92,178,186,.22); color:#99dee6; border-bottom:2px solid #5cb2ba; border-radius:4px; padding:0 3px}
+
+.rule-item{
+  padding:9px 11px; border-radius:11px; margin:6px 0; font-size:13.5px;
+  background:var(--bg); border-left:3px solid var(--warn);
+}
+.rule-item.ok{border-left-color:var(--ok)}
+.rule-item.err{border-left-color:var(--err)}
+.rule-item.info{border-left-color:var(--m)}
+.rule-item b{display:block; margin-bottom:2px; font-size:13px}
+
+.dropzone{
+  border:1.5px dashed var(--r); border-radius:16px; padding:24px 16px;
+  text-align:center; background:var(--bg); cursor:pointer;
+  transition:border-color .2s var(--ease), background .2s var(--ease);
+}
+.dropzone.over{border-color:var(--a); background:var(--a-soft)}
+.dropzone svg{color:var(--a); margin-bottom:8px}
+.dropzone strong{display:block; font-size:15px; margin-bottom:4px}
+.dropzone span{font-size:13px; color:var(--m)}
+
+.item-box{
+  background:var(--bg); border:1px solid var(--r); border-radius:13px;
+  padding:11px 12px; margin:8px 0;
+}
+.item-head{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px}
+.badge{
+  display:inline-block; font-size:11.5px; padding:2px 8px; border-radius:999px;
+  background:var(--k2); border:1px solid var(--r); color:var(--m); white-space:nowrap;
+}
+.badge.ok{color:var(--ok); border-color:rgba(94,156,118,.4)}
+.badge.warn{color:var(--warn); border-color:rgba(212,160,84,.4)}
+.badge.acc{color:var(--a); border-color:rgba(217,119,87,.4)}
+
+.dpo-col{
+  background:var(--bg); border:1px solid var(--r); border-radius:14px; padding:12px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.dpo-col.win{border-color:var(--ok); box-shadow:0 0 0 1px var(--ok)}
+
+.check-grid{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.chip{
+  font-size:12px; padding:5px 10px; border-radius:999px;
+  background:var(--bg); border:1px solid var(--r); color:var(--m); cursor:pointer;
+}
+.chip.an{color:var(--t); border-color:var(--a); background:var(--a-soft)}
+
+nav{
+  display:flex; border-top:1px solid var(--r); background:var(--bg);
+  padding:6px 4px calc(env(safe-area-inset-bottom) + 6px); flex-shrink:0;
+}
+nav button{
+  flex:1; background:transparent; border:0; color:var(--m);
+  flex-direction:column; gap:3px; padding:6px 2px; font-size:11px; border-radius:10px;
+}
+nav button.an{color:var(--a)}
+nav button svg{width:20px; height:20px}
+
+.toast{
+  position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 74px);
+  transform:translateX(-50%) translateY(16px); opacity:0; pointer-events:none;
+  background:var(--k2); color:var(--t); border:1px solid var(--a);
+  padding:9px 16px; border-radius:999px; font-size:13.5px; z-index:50;
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97757" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+      <line x1="12" y1="22" x2="12" y2="12"/>
+      <polyline points="21 7 12 12 3 7"/>
+    </svg>
+    <h1><b>REIM</b>WERK · v3.1</h1>
+  </div>
+  <span class="pill-tag" id="hdrStatus">Bereit · 0 €</span>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: GEBURTSHILFE / PULT (AUTONOMER DAUERLAUF) ==================== -->
+  <section id="tab_pult" class="tab an">
+    <h2>Geburtshilfe-Pult (Autonomes Training)</h2>
+    <p class="sub">1-Knopf-Schichtmotor nach dem FLINK-BOT-Prinzip: Das Rapper-Kind arbeitet das 60-Drills-Lernpaket ab, prüft jede Zeile mit der Vokalketten-Engine, wirft Müll weg und legt Gold-Bars sowie Top-Duelle für dich bereit.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="stDone">0/60</div><div class="l">Drills erledigt</div></div>
+      <div class="stat"><div class="v" id="stGold">0</div><div class="l">Gold-Bars</div></div>
+      <div class="stat"><div class="v" id="stQueue">0</div><div class="l">Offene Duelle</div></div>
+      <div class="stat"><div class="v" id="stDpo">0/50</div><div class="l">DPO-Ziel</div></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b style="font-size:14px">Lernpaket-Fortschritt</b>
+        <span class="badge" id="pultInfo">Bereit</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="pultBar"></div></div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="btnPultStart" onclick="togglePult()">Dauerlauf starten</button>
+        <button onclick="runSingleDrill()">1 Drill testen</button>
+        <button class="ghost sm" style="flex:0 0 auto" onclick="resetPultCursor()">Von vorn</button>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div>
+          <label style="margin-top:0" for="pultPause">Pause zwischen Drills (Sek.)</label>
+          <input type="number" id="pultPause" value="6" min="2" max="60">
+        </div>
+        <div>
+          <label style="margin-top:0" for="pultMinScore">Gold-Hürde (Score)</label>
+          <input type="number" id="pultMinScore" value="72" min="50" max="95">
+        </div>
+        <div>
+          <label style="margin-top:0" for="pultKeep">iPhone-Wachhalter</label>
+          <select id="pultKeep">
+            <option value="an">An (WakeLock + leiser Ton)</option>
+            <option value="aus">Aus (nur offen)</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="customDrills">Eigene Drills / Themen anhängen (1 pro Zeile)</label>
+      <div class="row">
+        <input type="text" id="customDrills" placeholder="z. B. 8 Bars über Regen in Hannover, 90 BPM, Schach-Scheme">
+        <button class="sm" style="flex:0 0 auto" onclick="addCustomDrill()">Hinzufügen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px">
+        <h3 style="margin:0">Schicht-Protokoll</h3>
+        <button class="sm ghost" style="flex:0 0 auto" onclick="$('pultLog').innerHTML=''">Leeren</button>
+      </div>
+      <div class="log-box" id="pultLog"><div>Wartet auf Start. Tipp: Im Reiter „Export“ mindestens einen 0-€-Schlüssel (Gemini, Groq oder OpenRouter) hinterlegen.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px">
+        <h3 style="margin:0">Neueste Gold-Bars (Score ab Hürde)</h3>
+        <button class="sm primary" style="flex:0 0 auto" onclick="exportGoldJsonl()">gold_bars.jsonl</button>
+      </div>
+      <div id="goldPreview"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: TEXT- & REIM-PRÜFER ==================== -->
+  <section id="tab_analyse" class="tab">
+    <h2>Text- &amp; Reim-Prüfer</h2>
+    <p class="sub">Prüft gesprochene Vokalketten, Mosaikreime über Wortgrenzen, Silben-Stabilität und Deutschrap-Regeln komplett offline.</p>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px">
+        <div class="seg" id="modusSeg">
+          <button class="an" onclick="setModus('song',this)">Song-Modus</button>
+          <button onclick="setModus('battle',this)">Battle-Modus</button>
+        </div>
+        <button class="sm ghost" onclick="beispielLaden()">Beispiel laden</button>
+      </div>
+      <textarea id="txtAnalyse" placeholder="Füge hier deinen Part (z. B. 8 oder 16 Bars) ein …"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="runAnalyse()">Text prüfen</button>
+        <button onclick="schuettelTest()">Schüttelreim-Check</button>
+        <button class="ghost" onclick="$('txtAnalyse').value=''; $('analyseOut').innerHTML=''">Leeren</button>
+      </div>
+    </div>
+
+    <div id="analyseOut"></div>
+  </section>
+
+  <!-- ==================== TAB 3: SONGS & STEMS (NUR DATEI-IMPORT) ==================== -->
+  <section id="tab_songs" class="tab">
+    <h2>Songs &amp; Stems importieren</h2>
+    <p class="sub">Reiner Datei-Import ohne Mikrofon: Ziehe Audio-Dateien (.wav, .mp3, .m4a) und Songtexte (.txt) hier rein. Gleiche Namen werden automatisch gekoppelt.</p>
+
+    <div class="card">
+      <div class="dropzone" id="dropzone" onclick="$('fileInput').click()">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <strong>Dateien antippen oder hier reinziehen</strong>
+        <span>Audio (.wav, .mp3, .m4a, .flac), Songtexte (.txt) oder `offene_duelle.json` aus der Cloud</span>
+      </div>
+      <input type="file" id="fileInput" hidden multiple accept=".wav,.mp3,.m4a,.flac,.aac,.ogg,.txt,.lrc,.json,audio/*,text/plain,application/json">
+
+      <div class="row" style="margin-top:12px">
+        <button class="primary" onclick="exportSongsMeta()">songs_metadaten.json</button>
+        <button onclick="exportSftJsonl()">rapper_training_basis.jsonl</button>
+      </div>
+    </div>
+
+    <div id="songsList"></div>
+  </section>
+
+  <!-- ==================== TAB 4: ERZIEHEN (A vs. B · DPO) ==================== -->
+  <section id="tab_dpo" class="tab">
+    <h2>Erziehen (A vs. B · 50-Paare-Ziel)</h2>
+    <p class="sub">Dein 2-Minuten-Kompass: Tippe den Sieger an und markiere kurz den Grund. Jede Wahl schärft automatisch die Stil-DNA und das DPO-Training.</p>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b style="font-size:14px">Erziehungs-Fortschritt (Ziel: 50 starke Paare)</b>
+        <span class="badge ok" id="dpoCountBadge">0 / 50</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar ok" id="dpoBar"></div></div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="sm ok" id="btnNextQueue" onclick="loadNextDuel()">Nächstes Duell aus Pult/Cloud laden (0)</button>
+        <button class="sm" id="btnGenAB" onclick="generiereAB()">2 neue Varianten erstellen</button>
+        <button class="sm" id="btnCloud" onclick="cloudDuelleAbrufen()">Cloud-Duelle abrufen</button>
+      </div>
+      <p class="sub" id="cloudStand" style="margin:6px 0 0"></p>
+
+      <label for="dpoPrompt">Thema / Vorgabe (Prompt)</label>
+      <input type="text" id="dpoPrompt" placeholder="z. B. 8 Bars Battle-Part, 92 BPM, mehrsilbige Reime">
+
+      <div class="grid2" style="margin-top:10px">
+        <div class="dpo-col" id="colA">
+          <div class="row" style="justify-content:space-between">
+            <b>Variante A</b>
+            <span class="badge" id="scoreA">–</span>
+          </div>
+          <textarea id="dpoA" style="min-height:130px" placeholder="Strophe A …" oninput="bewerteAB()"></textarea>
+          <button class="primary" onclick="waehleSieger('A')">Variante A gewinnt</button>
+        </div>
+
+        <div class="dpo-col" id="colB">
+          <div class="row" style="justify-content:space-between">
+            <b>Variante B</b>
+            <span class="badge" id="scoreB">–</span>
+          </div>
+          <textarea id="dpoB" style="min-height:130px" placeholder="Strophe B …" oninput="bewerteAB()"></textarea>
+          <button class="primary" onclick="waehleSieger('B')">Variante B gewinnt</button>
+        </div>
+      </div>
+
+      <label>Schnell-Grund (fließt direkt in die Stil-DNA ein)</label>
+      <div class="check-grid" id="grundChips">
+        <span class="chip" onclick="toggleChip(this)">Bessere Mehrsilber</span>
+        <span class="chip" onclick="toggleChip(this)">Härtere Pointe</span>
+        <span class="chip" onclick="toggleChip(this)">Kein Zweckreim</span>
+        <span class="chip" onclick="toggleChip(this)">Runderer Flow/Takt</span>
+        <span class="chip" onclick="toggleChip(this)">Konkrete Bilder</span>
+        <span class="chip" onclick="toggleChip(this)">Besserer Spit/Wortspiel</span>
+      </div>
+      <input type="text" id="dpoNotiz" style="margin-top:8px" placeholder="Optional: eigene Regel (z. B. weniger englische Wörter, düsterer Ton)">
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px">
+        <h3 style="margin:0">Gelernte Stil-DNA (ACE-Playbook)</h3>
+        <button class="sm" style="flex:0 0 auto" onclick="exportPlaybook()">stil_playbook.json</button>
+      </div>
+      <div id="playbookBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px">
+        <h3 style="margin:0">Gespeicherte DPO-Paare</h3>
+        <button class="sm primary" style="flex:0 0 auto" onclick="exportDpoJsonl()">dpo_erziehung.jsonl</button>
+      </div>
+      <div id="dpoHistory"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: WISSEN, SCHWARM & EXPORT ==================== -->
+  <section id="tab_export" class="tab">
+    <h2>Schwarm, Wissen &amp; Export</h2>
+    <p class="sub">Verbinde 1–3 kostenlose 0-€-Gehirne für das Pult (Staffel-Umschaltung bei Rate-Limit) und exportiere die Seele deines Rapper-Kinds ins Google Drive oder GitHub.</p>
+
+    <div class="card">
+      <h3>0-€-Schwarm-Schlüssel (bleiben nur lokal im Gerät)</h3>
+      <label for="keyGemini">Google AI Studio Key (Gemini 3.5 Flash-Lite / Gemma 4)</label>
+      <input type="password" id="keyGemini" autocomplete="off" placeholder="AIza...">
+      <label for="keyGroq">Groq Key (Llama 3.1 8B · 14.400/Tag, Non-Training)</label>
+      <input type="password" id="keyGroq" autocomplete="off" placeholder="gsk_...">
+      <label for="keyOR">OpenRouter Key (:free Modelle, Backup)</label>
+      <input type="password" id="keyOR" autocomplete="off" placeholder="sk-or-...">
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="saveKeys()">Schlüssel speichern</button>
+        <button class="ghost" onclick="clearKeys()">Alle Schlüssel löschen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Seele exportieren (für Google Drive: RHYMETIME_Stick/Training)</h3>
+      <div class="row" style="margin-top:6px">
+        <button class="primary" onclick="exportDpoJsonl()">dpo_erziehung.jsonl</button>
+        <button onclick="exportGoldJsonl()">gold_bars.jsonl</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button onclick="exportPlaybook()">stil_playbook.json</button>
+        <button onclick="exportSftJsonl()">rapper_training_basis.jsonl</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button onclick="exportBackup()">Komplett-Sicherung (.json)</button>
+        <button onclick="$('backupInput').click()">Sicherung / Duelle laden</button>
+        <input type="file" id="backupInput" hidden accept=".json,application/json" onchange="importJsonAny(this)">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Deutschrap-Fachwissen (Schnellsuche)</h3>
+      <input type="text" id="lexSearch" placeholder="Begriff suchen (Spit, Mosaikreim, Doubletime, JBB, DLTLLY) …" oninput="renderLexikon()">
+      <div id="lexOut" style="margin-top:8px"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav_pult" class="an" onclick="openTab('pult')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Pult
+  </button>
+  <button id="nav_analyse" onclick="openTab('analyse')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    Prüfer
+  </button>
+  <button id="nav_songs" onclick="openTab('songs')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Stems
+  </button>
+  <button id="nav_dpo" onclick="openTab('dpo')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    Erziehen
+  </button>
+  <button id="nav_export" onclick="openTab('export')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Export
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function loadLS(k, def){ try{ var v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }catch(e){ return def; } }
+function saveLS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+function openTab(name){
+  document.querySelectorAll("section.tab").forEach(function(s){ s.classList.remove("an"); });
+  document.querySelectorAll("nav button").forEach(function(b){ b.classList.remove("an"); });
+  $("tab_" + name).classList.add("an");
+  $("nav_" + name).classList.add("an");
+  if(name === "pult") renderPultUI();
+  if(name === "songs") renderSongs();
+  if(name === "dpo"){ renderDpoUI(); bewerteAB(); }
+  if(name === "export") renderLexikon();
+}
+
+/* ============================================================================
+   1. DETERMINISTISCHE DEUTSCHRAP-PRÜF-ENGINE (G030 + WENN-DANN-REGELN)
+   ============================================================================ */
+var RapEngine = (function(){
+  /* ---- Deutschrap-Aussprache (REIMWERK 3.1): dieselbe Tabelle und dieselben Regeln wie in reimwerk_trainer.py ----
+     Wort für Wort: erst das Aussprache-Lexikon (Anglizismen, Slang, Sonderfälle), sonst die Regeln.
+     "@" = unbetontes e (Liebe, laufen, Bruder). Es zählt als Silbe, aber allein nicht als Reim. */
+  var AUSSPRACHE_LEXIKON = [
+    "AI: night light fight right tight flight high fly sky guy time crime rhyme prime life knife wife vibe vibes hype type style styles smile mile while file line lines shine fine nine sign ride side wide pride slide guide nice price dice ice twice bike like likes mike mic strike drive live five hi bye cry try why dry eye eyes fire",
+    "AI,AI: highlight skyline lifestyle",
+    "AI,@: fighter fighters writer lighter cypher cyphers",
+    "AI,O: iphone",
+    "AI,E: highway nightmare",
+    "AI,I: nike",
+    "A,AI: punchline punchlines",
+    "O,AI: online offline spotlight",
+    "E,AI: deadline",
+    "I,AI: midnight design",
+    "U,AI: tonight",
+    "I,E,AI: freestyle",
+    "I,AI,E: beside",
+    "O: flow flows show shows slow low glow blow snow know go no pro bro bros hoe hoes toe dough though ghost most boat coat goat road code phone stone stoned clone tone bone drone throne home dome chrome roll soul goal hole whole old cold bold hold told sold smoke joke broke woke coke spoke hope dope rope nope close those chose call small talk walk more score door floor store core four your law raw draw saw jaw cross loss sauce cause",
+    "O,I: homie homies",
+    "A,O: alone hardcore upload",
+    "O,O: control",
+    "O,@: over rover",
+    "I,O: because roadtrip",
+    "E,O: airport",
+    "AU,O: outlaw download",
+    "AI,O,@: highscore",
+    "I: beat beats street streets sweet feet meet heat seat cheat treat team teams dream dreams stream streams scream cream beam steam mean clean queen queens green screen seen teen jeans weed speed need feed lead read seed deal deals real feel steal steel wheel heal meal peace piece beef chief thief leaf week weak freak freaks speak leak peak sneak geek cheap deep sleep keep creep jeep sheep beach teach reach speech peach each east beast least feast please cheese breeze freeze tweet sheesh gym bridge",
+    "I,I: release easy city pretty busy lyrics image whiskey",
+    "E,I: crazy lazy baby babys lady ladies fancy happy daddy handy jacky training trainiert playlist",
+    "A,I: money honey funny sunny bunny buddy lucky ugly fucking",
+    "U,I: movie movies groupie cookie rookie hoodie hoodies juicy",
+    "I,@: sneaker sneakers dealer dealen feature features",
+    "I,E: mixtape display email business",
+    "E,I,I: family",
+    "U: crew crews true blue new few you do who two too shoe shoes boo mood food good hood wood cool school pool tool fool rule rules move moves groove prove smooth booth truth youth juice loose goose boom room zoom doom soon moon spoon tune tunes loop loops hoop group soup troop blues news cruise lose dude hook hooks sure pure tour flous",
+    "U,@: loser user booster route",
+    "U,U: tourbus",
+    "U,O: rooftop",
+    "O,U,@: producer",
+    "AU: sound sounds round ground found pound bound down town crown brown clown now how wow cow loud proud crowd cloud clouds out shout doubt house mouse mouth south couch",
+    "AU,@: power tower flower shower",
+    "A,AU: around about uptown",
+    "AU,AU: downtown",
+    "E,AU: background penthouse",
+    "A,@,AU: underground",
+    "A: cut but nut shut gun guns fun run sun son one done none punk funk junk skunk club clubs pub tough rough stuff bluff love dove glove trust must dust just bust rush crush brush flush blood flood mud bud come some up cup pump jump dump bump punch blunt thug fuck",
+    "I,A: enough",
+    "A,A: above",
+    "A,@: hustle hustler struggle trouble double bubble uncle number under thunder hunter runner summer drummer rubber brother mother other cover lover",
+    "A,A,@: another",
+    "A,E: comeback update upgrade",
+    "A,@,A: uppercut",
+    "A,@,A,@: motherfucker",
+    "E: rap raps rappt track tracks back black snack hack crack cash flash trash crash smash clash splash stash fan fans gang gangs mad sad dad bag swag flag drag jam slam scam spam damn scan dance catch match scratch patch batch snatch champ snap chat wack whack thanks game fame lane chain rain pain brain train babe face place race space stage safe hate fake cake lake snake shake wave rave slave date late gate mate tape lame haze mail jay hey ey yeah air fair hair chair care share rare scare square stare where there bear wear swear",
+    "E,@: rapper rappers rappen battle battlen gangster player players hater haters maker faker gamer trainer label session action fashion passion random",
+    "E,A: gangsta",
+    "E,E: gerappt",
+    "A,E: attack",
+    "E,@,E: battlerap",
+    "U,E: unfair",
+    "E,O: dancefloor",
+    "E,O,@: gameover",
+    "O,E: okay ok",
+    "OE: girl girls world word words work bird nerd nerds burn turn learn earn first worst thirst shirt skirt dirt hurt flirt",
+    "OE,I: dirty",
+    "OE,E: birthday",
+    "OE,@: burner burger surfer server murder circle purple",
+    "OI: boy boys toy toys joy choice voice noise joint coin",
+    "E,OI: enjoy",
+    "I,OI: destroy",
+    "A,I,I,@: familie",
+    "I,I,@: linie",
+    "E,I,@: serie prämie",
+    "U,I,@: studie",
+    "A,I,@: aktie",
+    "O,I,@: folie",
+    "O,OE,I,@: komödie",
+    "A,OE,I,@: tragödie",
+    "O,E: hotel motel modern extern konzern",
+    "A,E: kamel athen",
+    "U,E: juwel",
+    "A,A,E: parallel",
+    "O,E: problem extrem bequem poem",
+    "UE,E: system",
+    "I,E: intern immens",
+    "E,E: pervers",
+    "I,E: divers",
+    "E,O,E: phänomen"
+  ];
+  var LEX = (function(){
+    var lex = {};
+    AUSSPRACHE_LEXIKON.forEach(function(z){
+      var p = z.indexOf(":"); if(p < 0) return;
+      var tk = z.slice(0, p).trim().split(",").filter(Boolean);
+      z.slice(p + 1).trim().split(/\s+/).forEach(function(w){ if(w) lex[w] = tk; });
+    });
+    return lex;
+  })();
+  var DI = {ei:"AI", ai:"AI", ay:"AI", ey:"AI", eu:"OI", "äu":"OI", au:"AU", ie:"I", aa:"A", ah:"A", ee:"E", eh:"E", "äh":"E", oo:"O", oh:"O", uh:"U", "öh":"OE", "üh":"UE", ih:"I"};
+  var EIN = {a:"A", e:"E", "ä":"E", i:"I", o:"O", u:"U", "ö":"OE", "ü":"UE"};
+  var VOK = "aeiouäöüy";
+  var SCHWA_REST = {"":1, n:1, m:1, l:1, r:1, s:1, rn:1, ln:1, ns:1, rs:1, ls:1, nd:1};
+
+  function wortVokale(w){
+    if(Object.prototype.hasOwnProperty.call(LEX, w)) return LEX[w].slice();
+    var tk = [], i = 0, n = w.length, letztE = -1;
+    while(i < n){
+      var c = w[i], c2 = w.slice(i, i + 2), c3 = w.slice(i, i + 3);
+      if(c3 === "eau"){ tk.push("O"); i += 3; continue; }
+      if(c2 === "qu"){ i += 2; continue; }
+      if(c2.length === 2 && Object.prototype.hasOwnProperty.call(DI, c2)){ tk.push(DI[c2]); i += 2; continue; }
+      if(c === "y"){
+        var vor = i > 0 ? w[i - 1] : "", nach = i + 1 < n ? w[i + 1] : "";
+        if(i === 0 && nach && VOK.indexOf(nach) >= 0){ i++; continue; }
+        tk.push(nach && VOK.indexOf(nach) < 0 && (vor === "" || VOK.indexOf(vor) < 0) ? "UE" : "I");
+        i++; continue;
+      }
+      if(Object.prototype.hasOwnProperty.call(EIN, c)){
+        if(c === "e") letztE = tk.length;
+        tk.push(EIN[c]);
+      }
+      i++;
+    }
+    if(tk.length >= 2 && letztE === tk.length - 1){
+      var pos = w.lastIndexOf("e"), rest = w.slice(pos + 1);
+      if(SCHWA_REST[rest] === 1 && !(rest === "s" && pos > 0 && w[pos - 1] === "s") && !(pos > 0 && "eiaouäöü".indexOf(w[pos - 1]) >= 0)) tk[tk.length - 1] = "@";
+    }
+    return tk;
+  }
+
+  function extractVowels(text){
+    var s = String(text || "").toLowerCase().replace(/ß/g, "ss").replace(/é/g, "ee").replace(/è/g, "e").replace(/[^a-zäöü']/g, " ");
+    s = s.replace(/([a-zäöü])'([a-zäöü])/g, "$1$2").replace(/'/g, " ");
+    var out = [];
+    s.split(/\s+/).forEach(function(w){ if(w) Array.prototype.push.apply(out, wortVokale(w)); });
+    return out;
+  }
+
+  /* Tabus (3.1): Floskeln und KI-Klischees. Kommen aus dem Stil-Playbook (Cloud-Abruf), sonst gilt die eingebaute Liste. Wie im Trainer. */
+  var STANDARD_TABUS = ["\\b(ich bin der beste|niemand hält mich auf|ihr wisst bescheid|es ist mal wieder zeit|real talk)\\b"];
+  var tabuStand = null, tabuRe = [];
+  function tabuListe(){
+    var roh = (typeof PLAYBOOK !== "undefined" && PLAYBOOK && Array.isArray(PLAYBOOK.tabus) && PLAYBOOK.tabus.length) ? PLAYBOOK.tabus.map(function(t){ return t && t.muster; }).filter(Boolean) : STANDARD_TABUS;
+    var stand = roh.join("\n");
+    if(stand !== tabuStand){
+      tabuStand = stand; tabuRe = [];
+      roh.forEach(function(m){ try{ tabuRe.push(new RegExp(m, "i")); }catch(e){} });
+    }
+    return tabuRe;
+  }
+  function tabuTreffer(zeile){ return tabuListe().filter(function(r){ return r.test(zeile); }).length; }
+
+  function lastWords(line, count){
+    var w = String(line || "").trim().replace(/[.,!?;:"„“()[\]—–-]+/g, " ").trim().split(/\s+/).filter(Boolean);
+    return w.slice(-count);
+  }
+
+  /* Reimtiefe von hinten. E und @ gelten als gleich, zählen dann aber wie ein unbetontes e.
+     Passen nur unbetonte e (laufen/machen, Hose/Liebe), ist die Tiefe 0 und nurSchwa wahr. */
+  function rhymeInfo(vA, vB){
+    var n = 0, voll = 0, i = vA.length - 1, j = vB.length - 1;
+    while(i >= 0 && j >= 0){
+      var a = vA[i], b = vB[j];
+      if(a === b){ if(a !== "@") voll++; }
+      else if(!((a === "E" && b === "@") || (a === "@" && b === "E"))) break;
+      n++; i--; j--;
+    }
+    return voll ? {depth:n, nurSchwa:false} : {depth:0, nurSchwa:n > 0};
+  }
+  function rhymeDepth(vA, vB){ return rhymeInfo(vA, vB).depth; }
+
+  function isWeakEnding(lineA, lineB, depth){
+    if(depth !== 1) return false;
+    var wA = (lastWords(lineA, 1)[0] || "").toLowerCase();
+    var wB = (lastWords(lineB, 1)[0] || "").toLowerCase();
+    return /(en|er|el|es|et|ung)$/.test(wA) && /(en|er|el|es|et|ung)$/.test(wB);
+  }
+
+  function checkSchuettel(lineA, lineB){
+    var a = lastWords(lineA, 2).map(function(x){ return x.toLowerCase(); });
+    var b = lastWords(lineB, 2).map(function(x){ return x.toLowerCase(); });
+    if(a.length < 2 || b.length < 2) return null;
+    function splitOnset(w){
+      var m = w.match(/^(sch|ch|st|sp|pf|qu|br|dr|fr|gr|kr|pr|tr|bl|fl|gl|kl|pl|sl|zw|kn|gn|[bcdfghjklmnpqrstvwxz]?)(.*)$/);
+      return m ? [m[1], m[2]] : ["", w];
+    }
+    var a1 = splitOnset(a[0]), a2 = splitOnset(a[1]), b1 = splitOnset(b[0]), b2 = splitOnset(b[1]);
+    if(a1[0] && a2[0] && a1[0] !== a2[0] && a1[0] === b2[0] && a2[0] === b1[0]){
+      if(extractVowels(a1[1] + " " + a2[1]).join("-") === extractVowels(b1[1] + " " + b2[1]).join("-")){
+        return a.join(" ") + " <-> " + b.join(" ");
+      }
+    }
+    return null;
+  }
+
+  function analyze(rawText, modus){
+    modus = modus || "song";
+    var lines = String(rawText || "").split(/\r?\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l && !/^\[.*\]$/.test(l); });
+    if(!lines.length) return null;
+
+    var info = lines.map(function(l, idx){
+      var v = extractVowels(l);
+      return {
+        idx: idx, text: l, vowels: v, syllables: v.length || 1,
+        lastWord: (lastWords(l, 1)[0] || "").toLowerCase(),
+        cluster: -1, depth: 0, identical: false, weakEnd: false, binnen: 0
+      };
+    });
+
+    info.forEach(function(item){
+      var pairs = {};
+      for(var i = 0; i < item.vowels.length - 1; i++){
+        var p = item.vowels[i] + "-" + item.vowels[i + 1];
+        if(pairs[p] !== undefined && i - pairs[p] >= 2) item.binnen++;
+        else pairs[p] = i;
+      }
+    });
+
+    var nextCluster = 0;
+    for(var i = 0; i < info.length; i++){
+      for(var j = i + 1; j < Math.min(info.length, i + 4); j++){
+        var ri = rhymeInfo(info[i].vowels, info[j].vowels), d = ri.depth;
+        var weak = ri.nurSchwa || isWeakEnding(info[i].text, info[j].text, d);
+        if(d >= 1 && !weak){
+          if(info[i].lastWord && info[i].lastWord === info[j].lastWord){
+            info[i].identical = true; info[j].identical = true;
+          }
+          var cid = info[i].cluster >= 0 ? info[i].cluster : (info[j].cluster >= 0 ? info[j].cluster : nextCluster++);
+          info[i].cluster = cid; info[j].cluster = cid;
+          if(d > info[i].depth) info[i].depth = d;
+          if(d > info[j].depth) info[j].depth = d;
+        } else if(weak){
+          info[i].weakEnd = true; info[j].weakEnd = true;
+        }
+      }
+    }
+
+    var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", schemaMap = {}, sNext = 0;
+    var schema = info.map(function(x){
+      if(x.cluster < 0) return "X";
+      if(!schemaMap[x.cluster]) schemaMap[x.cluster] = letters[(sNext++) % letters.length];
+      return schemaMap[x.cluster];
+    });
+
+    var totalSyl = info.reduce(function(a, b){ return a + b.syllables; }, 0);
+    var avgSyl = +(totalSyl / info.length).toFixed(1);
+    var multiCount = info.filter(function(x){ return x.depth >= 2 && !x.identical; }).length;
+    var multiPct = Math.round((multiCount / info.length) * 100);
+    var avgDepth = +(info.reduce(function(a, b){ return a + b.depth; }, 0) / info.length).toFixed(2);
+    var binnenSum = info.reduce(function(a, b){ return a + b.binnen; }, 0);
+
+    var rules = [];
+    if(info.length % 4 !== 0) rules.push({lvl:"warn", title:"Takt-Struktur", msg:info.length + " Zeilen sind nicht durch 4 teilbar."});
+    else rules.push({lvl:"ok", title:"Sauberes 4er-Raster", msg:info.length + " Zeilen passen ins 4/4-Takt-Raster."});
+
+    var jumps = [];
+    for(var k = 0; k < info.length - 1; k += 2){
+      if(Math.abs(info[k].syllables - info[k + 1].syllables) >= 4) jumps.push((k + 1) + "/" + (k + 2));
+    }
+    if(jumps.length) rules.push({lvl:"warn", title:"Silbensprung", msg:"Zeilenpaar(e) " + jumps.join(", ") + " weichen um 4+ Silben ab."});
+
+    var weakLines = info.filter(function(x){ return x.weakEnd && x.depth === 0; });   // schwach zählt nur, wenn die Zeile sonst keinen echten Reim hat
+    if(weakLines.length) rules.push({lvl:"err", title:"Endsilbenreim (-en/-er)", msg:"Zeile(n) " + weakLines.map(function(x){ return x.idx + 1; }).join(", ") + " teilen nur schwache Endungen."});
+
+    var floskelLines = info.filter(function(x){ return tabuTreffer(x.text) > 0; });
+    if(floskelLines.length) rules.push({lvl:"warn", title:"Floskel-Signal", msg:"Konkrete Bilder statt Behauptungen in Zeile(n) " + floskelLines.map(function(x){ return x.idx + 1; }).join(", ") + "."});
+
+    var idLines = info.filter(function(x){ return x.identical; });
+    if(idLines.length) rules.push({lvl:"warn", title:"Identisches Endwort", msg:"Spit-Prüfung nötig in Zeile(n) " + idLines.map(function(x){ return x.idx + 1; }).join(", ") + "."});
+
+    if(multiPct >= 60) rules.push({lvl:"ok", title:"Starke Mehrsilben-Technik", msg:multiPct + " % mehrsilbige Reime (Ø " + avgDepth + " Silben)."});
+    else if(info.length >= 4 && multiPct < 35) rules.push({lvl:"warn", title:"Wenig Mehrsilber", msg:"Nur " + multiPct + " % mehrsilbige Reime."});
+
+    rules.push({lvl:"info", title:"Ehrliche Grenze", msg:"Echter Audio-Flow und Delivery sind erst mit Ton prüfbar."});
+
+    var score = Math.min(100, Math.max(10,
+      Math.round(34 + Math.min(36, avgDepth * 14) + Math.min(14, binnenSum * 3.5) + (info.length % 4 === 0 ? 10 : 0) + (multiPct >= 50 ? 6 : 0) - jumps.length * 4 - weakLines.length * 7 - floskelLines.length * 5)
+    ));
+
+    return {modus:modus, lines:info, schema:schema.join(""), avgSyl:avgSyl, multiPct:multiPct, avgDepth:avgDepth, binnenSum:binnenSum, rules:rules, score:score};
+  }
+
+  return {extractVowels:extractVowels, rhymeInfo:rhymeInfo, tabuTreffer:tabuTreffer, checkSchuettel:checkSchuettel, analyze:analyze};
+})();
+
+/* ============================================================================
+   2. STARTER-LERNPAKET (60 KURATIERTE DEUTSCHRAP-DRILLS) & SPEICHER
+   ============================================================================ */
+var BASE_DRILLS = [
+  "8 Bars Battle (92 BPM): Schach-Wortfeld (Scheme), mehrsilbige Reime, Pointe auf Zeile 4 und 8",
+  "8 Bars Storytelling (88 BPM): Nachtschicht im Regen, konkrete Orte und Uhrzeiten statt Floskeln",
+  "4 Bars Spit-Technik (90 BPM): 2 echte Teekesselchen-Reime (gleiches Wort, andere Bedeutung)",
+  "8 Bars Mosaikreime (94 BPM): Jede zweite Zeile reimt ein langes Wort auf zwei kurze über Wortgrenzen",
+  "8 Bars Boom Bap (86 BPM): Asphalt, Neonlicht, leerer Bahnhof – ruhige 10-Silben-Zeilen",
+  "8 Bars Battle-Konter (95 BPM): Gegen jemanden, der nur mit gekauften Klicks prahlt",
+  "8 Bars Doubletime-Switch (90 BPM): Zeilen 1-4 ruhig (~10 Silben), Zeilen 5-8 dicht (~18 Silben)",
+  "4 Bars Binnenreim-Ketten (92 BPM): Mindestens 2 Binnenreime pro Zeile ohne Sinnverlust",
+  "8 Bars Callback-Aufbau (88 BPM): Zeile 8 greift das Bild aus Zeile 1 mit neuer Bedeutung auf",
+  "8 Bars Boxkampf-Scheme (94 BPM): Deckung, Gong, Ringrichter, K.O. doppeldeutig auf Rap bezogen",
+  "8 Bars Druckaufbau (90 BPM): Von leiser Beobachtung (Zeile 1) bis maximaler Eskalation (Zeile 8)",
+  "8 Bars Alltagspoesie (85 BPM): Erster Bus um 5 Uhr morgens, kalte Scheiben, Kopfhörer",
+  "8 Bars Battle-Angle (92 BPM): Über Gegner, die nur KI-Floskeln statt eigener Erfahrung rappen",
+  "4 Bars Kreuzreim-Präzision (88 BPM): ABAB mit jeweils mindestens 3-silbigen Vokalketten",
+  "8 Bars Film-Noir-Atmosphäre (84 BPM): Schatten, Regenmantel, Straßenlaterne, Krimi-Wortfeld",
+  "8 Bars Technik-Showcase (96 BPM): Durchgehende 4er-Reimkette AAAA + BBBB, kein Zweckreim",
+  "8 Bars Selbstreflexion (86 BPM): Zweifel vs. Disziplin, konkrete Szene am Schreibtisch",
+  "8 Bars Architektur-Scheme (90 BPM): Fundament, Gerüst, Fassade, Einsturz auf Karriere bezogen",
+  "4 Bars Schüttelreim-Versuch (88 BPM): Sauberer Wortwitz am Zeilenende",
+  "8 Bars Live-Acapella-Style (DLTLLY): Direkte Ansprache, scharfer Humor, klare Zäsuren",
+  "8 Bars Wetter-Kontrast (92 BPM): Gewitter draußen, eiskalte Ruhe drinnen",
+  "8 Bars Küchen-/Koch-Scheme (94 BPM): Rezept, Herdplatte, abgeschmeckt, verbrannt auf Beats bezogen",
+  "8 Bars Minimalismus (82 BPM): Kurze 7-Silben-Zeilen mit maximalem Raum für Laid-Back-Flow",
+  "8 Bars Zeitdruck-Story (96 BPM): Letzte Bahn verpasst, Lauf durch die Innenstadt",
+  "8 Bars JBB-Punchline-Fokus (92 BPM): Setup auf Zeile 1-3 und 5-7, knallharte Pointe auf 4 und 8",
+  "8 Bars Seefahrt-Scheme (88 BPM): Kompass, Tiefgang, Anker, Schiffbruch als Metapher",
+  "8 Bars Straßen-Reportage (90 BPM): Späti-Licht, Sirene in der Ferne, zwei Freunde auf der Bank",
+  "4 Bars Antithese (92 BPM): Jede Zeile enthält einen harten inhaltlichen Gegensatz",
+  "8 Bars Medizin-Scheme (94 BPM): Puls, Diagnose, Rezept, Nebenwirkung auf Deutschrap bezogen",
+  "8 Bars Winter-Bildsprache (85 BPM): Atemwolken, Streusalz, vereiste Windschutzscheibe",
+  "8 Bars Konter gegen Angeberei (92 BPM): Entlarvt Fake-Luxus mit trockenem Realismus",
+  "8 Bars Gerichts-Scheme (90 BPM): Zeuge, Urteil, Beweislast, Berufung im Battle-Kontext",
+  "8 Bars Oldschool-Vibe (88 BPM): Kassette, MPC, staubige Vinyl-Samples, saubere Doppelreime",
+  "8 Bars Perspektivwechsel (86 BPM): Zeilen 1-4 aus Sicht eines Kritikers, Zeilen 5-8 Antwort",
+  "8 Bars Mechanik-Scheme (94 BPM): Zahnrad, Getriebe, Leerlauf, Vollgas",
+  "8 Bars Sommerhitze in der Platte (89 BPM): Flimmernder Asphalt, Ventilator, offenes Fenster",
+  "4 Bars Endreim-Kettenbrecher (92 BPM): Überraschender Reimwechsel in Zeile 4",
+  "8 Bars Kartenspiel-Scheme (90 BPM): Bluff, Trumpf, gezinktes Deck, All-In",
+  "8 Bars RBA-Audio-Fokus (94 BPM): Extrem gut sprechbare Konsonanten, klare Atempausen",
+  "8 Bars Rückblick auf alte Fehler (85 BPM): Ehrlich, ungeschönt, ohne Kitsch",
+  "8 Bars Kino-Scheme (92 BPM): Drehbuch, Statisten, Abspann, Schnitt",
+  "8 Bars Nachtfahrt auf der Autobahn (90 BPM): Leitplanken, Fernlicht, leere Raststätte",
+  "8 Bars Ironisches Lob (93 BPM): Gegner scheinbar loben, in Zeile 4 und 8 komplett zerlegen",
+  "8 Bars Finanz-Scheme (91 BPM): Dispo, Zinsen, Insolvenz, Rendite im Battle",
+  "4 Bars Alliteration + Mehrsilber (90 BPM): Starker Klangfluss ohne Zungenbrecher",
+  "8 Bars Baustellen-Atmosphäre (88 BPM): Presslufthammer, Kaffee aus dem Pappbecher, Frühschicht",
+  "8 Bars Wissenschafts-Scheme (92 BPM): Hypothese, Labor, Messfehler, Beweis",
+  "8 Bars Hook + 4er-Bridge-Test (90 BPM): 4 Zeilen eingängige Hook (max. 7 Silben) + 4 Zeilen Part",
+  "8 Bars Strom-/Netz-Scheme (94 BPM): Kurzschluss, Hochspannung, Sicherung, Blackout",
+  "8 Bars Kleinstadt-Realität (86 BPM): Letzter Zug, leere Hauptstraße, große Pläne",
+  "8 Bars Rebuttal-Übung (93 BPM): Dreh den Vorwurf 'Du bist unbekannt' in eine Stärke um",
+  "8 Bars Sport-Scheme (95 BPM): Verlängerung, Abseits, Freistoß, Platzverweis",
+  "8 Bars Ruhige Ansage (84 BPM): Keine Kraftausdrücke, nur eiskalte Präzision",
+  "8 Bars Uhren-/Zeit-Scheme (90 BPM): Zeiger, Rückstand, Sekundenkleber, abgelaufen",
+  "4 Bars Drei-Wort-Spit-Challenge (92 BPM): Mehrere Silben identisch, komplett neuer Sinn",
+  "8 Bars Studio-Nacht (89 BPM): Rote Aufnahmelampe, kalter Tee, der letzte Take sitzt",
+  "8 Bars Naturgewalt-Scheme (92 BPM): Erdbeben, Lawine, Gegenwind, Stille vor dem Sturm",
+  "8 Bars Gegen-Trends-Part (91 BPM): Warum Handwerk länger hält als ein 15-Sekunden-Hype",
+  "8 Bars Finale-16er-Hälfte (94 BPM): Höchste Technikdichte, kein Füllwort, perfektes Outro-Bild",
+  "8 Bars Meisterprüfung (92 BPM): Verbinde Mosaikreime, 1 Spit, 1 Callback und 4er-Takt-Präzision"
+];
+
+var CUSTOM_DRILLS = loadLS("rw_custom_drills", []);
+var PULT_IDX = loadLS("rw_pult_idx", 0);
+var GOLD = loadLS("rw_gold", []);
+var QUEUE = loadLS("rw_queue", []);
+var SONGS = loadLS("rw_songs", []);
+var DPO = loadLS("rw_dpo", []);
+var PLAYBOOK = loadLS("rw_playbook", {
+  regeln: [
+    "Reime immer nach gesprochenen Vokalketten (Assonanz/Mehrsilber), niemals bloß Endsilben (-en/-er).",
+    "Konkrete Bilder und Szenen statt abstrakter Floskeln.",
+    "Sauberes 4er-Takt-Raster ohne abrupte Silbensprünge."
+  ],
+  gruende: {}
+});
+
+function allDrills(){ return BASE_DRILLS.concat(CUSTOM_DRILLS); }
+
+/* ============================================================================
+   3. 0-€-SCHWARM-CLIENT (STAFFEL: GEMINI -> GROQ -> OPENROUTER)
+   ============================================================================ */
+function getKeys(){
+  return {
+    gemini: loadLS("rw_key_gemini", ""),
+    groq: loadLS("rw_key_groq", ""),
+    or: loadLS("rw_key_or", "")
+  };
+}
+
+function buildSystemPrompt(){
+  var regeln = (PLAYBOOK.regeln || []).slice(-8).map(function(r, i){ return (i + 1) + ". " + r; }).join("\n");
+  return "Du bist REIMWERK, ein deutschsprachiger Meister-Rapper. Halte dich strikt an diese Regeln:\n"
+    + regeln + "\n"
+    + "Antworte AUSSCHLIESSLICH mit den Rap-Zeilen (kein Intro, keine Erklärung, keine Nummerierung, keine Markdown-Sternchen).";
+}
+
+function callProvider(prov, key, prompt, temp){
+  var sys = buildSystemPrompt();
+  if(prov === "gemini"){
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", {
+      method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body: JSON.stringify({system_instruction:{parts:[{text:sys}]}, contents:[{role:"user",parts:[{text:prompt}]}], generationConfig:{temperature:temp, maxOutputTokens:420}})
+    }).then(function(r){
+      if(r.status === 429) throw new Error("429:Gemini Limit");
+      if(!r.ok) throw new Error("HTTP " + r.status + " Gemini");
+      return r.json();
+    }).then(function(j){
+      var parts = ((((j.candidates||[])[0]||{}).content||{}).parts) || [];
+      return parts.map(function(p){ return p.text || ""; }).join("").trim();
+    });
+  }
+  var url = prov === "groq" ? "https://api.groq.com/openai/v1/chat/completions" : "https://openrouter.ai/api/v1/chat/completions";
+  var mod = prov === "groq" ? "llama-3.1-8b-instant" : "google/gemma-4-31b-it:free";
+  return fetch(url, {
+    method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer " + key},
+    body: JSON.stringify({model:mod, messages:[{role:"system",content:sys},{role:"user",content:prompt}], temperature:temp, max_tokens:420})
+  }).then(function(r){
+    if(r.status === 429) throw new Error("429:" + prov + " Limit");
+    if(!r.ok) throw new Error("HTTP " + r.status + " " + prov);
+    return r.json();
+  }).then(function(j){
+    return ((((j.choices||[])[0]||{}).message||{}).content || "").trim();
+  });
+}
+
+/* Staffel-Aufruf: probiert verfügbare 0-€-Provider der Reihe nach (kein Endlos-Retry auf 429!) */
+function callSwarm(prompt, temp){
+  var k = getKeys();
+  var order = [];
+  if(k.groq) order.push(["groq", k.groq]);
+  if(k.gemini) order.push(["gemini", k.gemini]);
+  if(k.or) order.push(["or", k.or]);
+  if(!order.length) return Promise.reject(new Error("Kein 0-€-Schlüssel im Reiter Export hinterlegt."));
+
+  var idx = 0;
+  function next(lastErr){
+    if(idx >= order.length) return Promise.reject(lastErr || new Error("Alle Provider im Limit"));
+    var pair = order[idx++];
+    return callProvider(pair[0], pair[1], prompt, temp)
+      .then(function(txt){ return {provider:pair[0], text:txt}; })
+      .catch(function(e){ return next(e); });
+  }
+  return next(null);
+}
+
+/* ============================================================================
+   4. GEBURTSHILFE-PULT (1-KNOPF-DAUERLAUF + WACHHALTER)
+   ============================================================================ */
+var PULT_RUNNING = false, PULT_TIMER = null, WAKE_LOCK = null, AUDIO_CTX = null, AUDIO_OSC = null;
+
+function pultLog(msg, cls){
+  var box = $("pultLog");
+  var t = new Date().toTimeString().slice(0, 8);
+  var div = document.createElement("div");
+  if(cls) div.className = cls;
+  div.textContent = "[" + t + "] " + msg;
+  box.insertBefore(div, box.firstChild);
+  while(box.children.length > 80) box.removeChild(box.lastChild);
+}
+
+function startKeepAlive(){
+  if($("pultKeep").value !== "an") return;
+  try{
+    if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){ WAKE_LOCK = l; }).catch(function(){});
+  }catch(e){}
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(AC && !AUDIO_CTX){
+      AUDIO_CTX = new AC();
+      AUDIO_OSC = AUDIO_CTX.createOscillator();
+      var g = AUDIO_CTX.createGain();
+      g.gain.value = 0.0001;
+      AUDIO_OSC.frequency.value = 40;
+      AUDIO_OSC.connect(g); g.connect(AUDIO_CTX.destination);
+      AUDIO_OSC.start();
+    }
+  }catch(e){}
+}
+function stopKeepAlive(){
+  try{ if(WAKE_LOCK){ WAKE_LOCK.release(); WAKE_LOCK = null; } }catch(e){}
+  try{ if(AUDIO_OSC){ AUDIO_OSC.stop(); AUDIO_OSC = null; } if(AUDIO_CTX){ AUDIO_CTX.close(); AUDIO_CTX = null; } }catch(e){}
+}
+
+function runOneDrillInternal(){
+  var drills = allDrills();
+  if(PULT_IDX >= drills.length){
+    stopPult("Alle " + drills.length + " Drills im Lernpaket abgeschlossen!");
+    return Promise.resolve(false);
+  }
+  var drill = drills[PULT_IDX];
+  var minScore = Math.max(50, Math.min(95, +$("pultMinScore").value || 72));
+  $("pultInfo").textContent = "Drill " + (PULT_IDX + 1) + "/" + drills.length + " läuft …";
+  pultLog("Starte Drill #" + (PULT_IDX + 1) + ": " + drill.slice(0, 62) + "…");
+
+  return Promise.all([
+    callSwarm(drill, 0.65),
+    callSwarm(drill, 1.0)
+  ]).then(function(res){
+    var a = res[0], b = res[1];
+    var anA = RapEngine.analyze(a.text, "battle");
+    var anB = RapEngine.analyze(b.text, "battle");
+    var sA = anA ? anA.score : 0, sB = anB ? anB.score : 0;
+    var best = sA >= sB ? {txt:a.text, an:anA, prov:a.provider} : {txt:b.text, an:anB, prov:b.provider};
+
+    if(best.an && best.an.score >= minScore){
+      GOLD.unshift({
+        id: "g_" + Date.now(),
+        zeit: new Date().toISOString(),
+        drill: drill,
+        text: best.txt,
+        score: best.an.score,
+        avgDepth: best.an.avgDepth,
+        multiPct: best.an.multiPct,
+        provider: best.prov
+      });
+      saveLS("rw_gold", GOLD);
+      pultLog("GOLD gespeichert (Score " + best.an.score + ", Ø " + best.an.avgDepth + "S, " + best.prov + ")", "ok");
+    } else {
+      pultLog("Verworfen (bester Score nur " + (best.an ? best.an.score : 0) + " < " + minScore + ") – Schutz gegen Model Collapse.", "warn");
+    }
+
+    if(anA && anB && Math.max(sA, sB) >= minScore - 6){
+      QUEUE.push({
+        id: "q_" + Date.now(),
+        prompt: drill,
+        a: a.text, b: b.text,
+        scoreA: sA, scoreB: sB
+      });
+      if(QUEUE.length > 60) QUEUE = QUEUE.slice(-60);
+      saveLS("rw_queue", QUEUE);
+    }
+
+    PULT_IDX++;
+    saveLS("rw_pult_idx", PULT_IDX);
+    renderPultUI();
+    return true;
+  }).catch(function(err){
+    var msg = String(err && err.message || err);
+    pultLog("Stopp: " + msg, "err");
+    stopPult("Pausiert (" + msg + ")");
+    return false;
+  });
+}
+
+function pultLoop(){
+  if(!PULT_RUNNING) return;
+  runOneDrillInternal().then(function(ok){
+    if(!ok || !PULT_RUNNING) return;
+    var waitMs = Math.max(2, +$("pultPause").value || 6) * 1000;
+    PULT_TIMER = setTimeout(pultLoop, waitMs);
+  });
+}
+
+function togglePult(){
+  if(PULT_RUNNING){ stopPult("Manuell pausiert"); return; }
+  var k = getKeys();
+  if(!k.gemini && !k.groq && !k.or){
+    openTab("export");
+    toast("Bitte erst mindestens einen 0-€-Schlüssel hinterlegen.");
+    return;
+  }
+  PULT_RUNNING = true;
+  startKeepAlive();
+  $("btnPultStart").textContent = "Dauerlauf pausieren";
+  $("hdrStatus").textContent = "Schicht aktiv";
+  $("hdrStatus").classList.add("live");
+  pultLoop();
+}
+
+function stopPult(reason){
+  PULT_RUNNING = false;
+  clearTimeout(PULT_TIMER);
+  stopKeepAlive();
+  $("btnPultStart").textContent = "Dauerlauf starten";
+  $("hdrStatus").textContent = "Bereit · 0 €";
+  $("hdrStatus").classList.remove("live");
+  $("pultInfo").textContent = reason || "Pausiert";
+  renderPultUI();
+}
+
+function runSingleDrill(){
+  if(PULT_RUNNING) return;
+  runOneDrillInternal();
+}
+
+function resetPultCursor(){
+  PULT_IDX = 0; saveLS("rw_pult_idx", 0);
+  renderPultUI(); toast("Lernpaket auf Drill 1 zurückgesetzt.");
+}
+
+function addCustomDrill(){
+  var v = $("customDrills").value.trim();
+  if(!v) return;
+  CUSTOM_DRILLS.push(v);
+  saveLS("rw_custom_drills", CUSTOM_DRILLS);
+  $("customDrills").value = "";
+  renderPultUI();
+  toast("Eigenen Drill ans Lernpaket angehängt.");
+}
+
+function renderPultUI(){
+  var total = allDrills().length;
+  $("stDone").textContent = Math.min(PULT_IDX, total) + "/" + total;
+  $("stGold").textContent = String(GOLD.length);
+  $("stQueue").textContent = String(QUEUE.length);
+  $("stDpo").textContent = DPO.length + "/50";
+  $("pultBar").style.width = Math.min(100, Math.round((PULT_IDX / Math.max(1, total)) * 100)) + "%";
+
+  var gp = $("goldPreview");
+  if(!GOLD.length){
+    gp.innerHTML = '<p class="sub" style="margin:0">Noch keine Gold-Bars. Starte das Pult für den ersten Durchlauf.</p>';
+  } else {
+    gp.innerHTML = GOLD.slice(0, 6).map(function(g){
+      return '<div class="item-box">'
+        + '<div class="item-head"><b style="font-size:13px">' + esc(g.drill.slice(0, 58)) + '…</b><span class="badge ok">Score ' + g.score + ' · Ø ' + g.avgDepth + 'S</span></div>'
+        + '<div style="white-space:pre-line;font-size:13.5px;margin-top:4px">' + esc(g.text) + '</div>'
+        + '</div>';
+    }).join("");
+  }
+}
+
+/* ============================================================================
+   5. ANALYSE-TAB
+   ============================================================================ */
+var AKT_MODUS = "song";
+function setModus(m, btn){
+  AKT_MODUS = m;
+  $("modusSeg").querySelectorAll("button").forEach(function(b){ b.classList.remove("an"); });
+  btn.classList.add("an");
+  if($("txtAnalyse").value.trim()) runAnalyse();
+}
+function beispielLaden(){
+  $("txtAnalyse").value = [
+    "Ich komm aus der Nachtschicht,",
+    "der Regen, er macht nichts,",
+    "der Pförtner, er lacht nicht,",
+    "nur Nebel, kaum Stadtsicht.",
+    "Dein ganzer Plan ist nur ein Kartenhaus,",
+    "wir bleiben ruhig und warten drauf,",
+    "ich steig hinab die Kellerstufen",
+    "und hör von oben schneller rufen."
+  ].join("\n");
+  runAnalyse();
+}
+function highlightEnd(text, cluster, depth){
+  if(cluster < 0 || depth < 1) return esc(text);
+  var words = text.split(/(\s+)/), take = depth >= 3 ? 3 : (depth >= 2 ? 2 : 1), seen = 0, splitIdx = words.length;
+  for(var i = words.length - 1; i >= 0; i--){
+    if(words[i].trim()){ seen++; if(seen >= take){ splitIdx = i; break; } }
+  }
+  return esc(words.slice(0, splitIdx).join("")) + '<span class="rh-' + (cluster % 6) + '">' + esc(words.slice(splitIdx).join("")) + '</span>';
+}
+function runAnalyse(){
+  var r = RapEngine.analyze($("txtAnalyse").value, AKT_MODUS);
+  if(!r){ toast("Bitte zuerst einen Text eingeben."); return; }
+  var h = '<div class="stats">'
+    + '<div class="stat"><div class="v">' + r.score + '/100</div><div class="l">Technik-Score</div></div>'
+    + '<div class="stat"><div class="v">' + r.avgDepth + '</div><div class="l">Ø Reim-Silben</div></div>'
+    + '<div class="stat"><div class="v">' + r.multiPct + ' %</div><div class="l">Mehrsilber</div></div>'
+    + '<div class="stat"><div class="v">' + r.avgSyl + '</div><div class="l">Ø Silben</div></div>'
+    + '</div><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px">'
+    + '<h3 style="margin:0">Zeilen-Röntgen</h3><span class="badge">Schema: ' + esc(r.schema.slice(0, 16)) + ' · Binnenreime: ' + r.binnenSum + '</span></div><div class="line-box">';
+  r.lines.forEach(function(l){
+    var sylCls = l.syllables > 16 ? "err" : (l.syllables < 6 ? "warn" : "");
+    var badge = l.cluster >= 0 ? '<span class="ltag rh-' + (l.cluster % 6) + '">' + l.depth + 'S</span>' : '<span class="ltag" style="color:var(--m)">–</span>';
+    h += '<div class="line-row"><span class="lnum">' + (l.idx + 1) + '</span><span class="lsyl ' + sylCls + '">' + l.syllables + '</span><span class="ltxt">' + highlightEnd(l.text, l.cluster, l.depth) + '</span>' + badge + '</div>';
+  });
+  h += '</div></div><div class="card"><h3 style="margin-top:0">Diagnose</h3>';
+  r.rules.forEach(function(ru){ h += '<div class="rule-item ' + ru.lvl + '"><b>' + esc(ru.title) + '</b>' + esc(ru.msg) + '</div>'; });
+  h += '</div>';
+  $("analyseOut").innerHTML = h;
+}
+function schuettelTest(){
+  var lines = $("txtAnalyse").value.split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+  for(var i = 0; i < lines.length - 1; i++){
+    var hit = RapEngine.checkSchuettel(lines[i], lines[i + 1]);
+    if(hit){ toast("Schüttelreim: " + hit); return; }
+  }
+  toast("Kein klassischer Schüttelreim am Zeilenende erkannt.");
+}
+
+/* ============================================================================
+   6. STEMS & DATEI-IMPORT (STRIKT OHNE MIKROFON!)
+   ============================================================================ */
+function normalizeBaseName(fn){
+  return String(fn || "").replace(/\.[^.]+$/, "").replace(/[_\-\s]+(vocals?|stem|acapella|vox|lyrics?|text|master|mix|beat)$/i, "").trim().toLowerCase();
+}
+function handleFiles(fileList){
+  var files = Array.prototype.slice.call(fileList || []);
+  if(!files.length) return;
+  var pending = 0;
+  files.forEach(function(f){
+    var ext = (f.name.split(".").pop() || "").toLowerCase();
+    if(ext === "json"){
+      pending++;
+      var rj = new FileReader();
+      rj.onload = function(){
+        try{
+          var data = JSON.parse(String(rj.result));
+          if(Array.isArray(data)){
+            data.forEach(function(d){ if(d.a && d.b) QUEUE.push(d); });
+            saveLS("rw_queue", QUEUE); renderPultUI(); renderDpoUI();
+            toast(data.length + " Cloud-Duelle geladen.");
+          }
+        }catch(e){}
+        pending--;
+      };
+      rj.readAsText(f, "utf-8");
+      return;
+    }
+    var base = normalizeBaseName(f.name);
+    var entry = SONGS.filter(function(s){ return s.base === base; })[0];
+    if(!entry){
+      entry = {id:"s_"+Date.now()+"_"+Math.random().toString(36).slice(2,6), base:base, title:f.name.replace(/\.[^.]+$/,""), audioFile:"", audioSizeMB:0, audioTyp:/vocal|stem|acapella|vox/i.test(f.name)?"stem":"full", textFile:"", lyrics:"", bpm:92, stil:"Battle", stats:null};
+      SONGS.unshift(entry);
+    }
+    if(/^(wav|mp3|m4a|flac|aac|ogg)$/.test(ext) || (f.type && f.type.indexOf("audio/") === 0)){
+      entry.audioFile = f.name; entry.audioSizeMB = +(f.size / (1024 * 1024)).toFixed(2);
+    } else if(/^(txt|lrc)$/.test(ext) || (f.type && f.type.indexOf("text/") === 0)){
+      pending++;
+      var rt = new FileReader();
+      rt.onload = function(){
+        entry.textFile = f.name;
+        entry.lyrics = String(rt.result || "").replace(/\r\n/g, "\n").trim();
+        var an = RapEngine.analyze(entry.lyrics, "song");
+        entry.stats = an ? {lines:an.lines.length, avgSyl:an.avgSyl, multiPct:an.multiPct, avgDepth:an.avgDepth, score:an.score} : null;
+        pending--; if(pending === 0){ saveLS("rw_songs", SONGS); renderSongs(); toast("Import abgeschlossen."); }
+      };
+      rt.readAsText(f, "utf-8");
+    }
+  });
+  if(pending === 0){ saveLS("rw_songs", SONGS); renderSongs(); toast(files.length + " Datei(en) hinzugefügt."); }
+}
+(function initDZ(){
+  var dz = $("dropzone"), fi = $("fileInput");
+  fi.addEventListener("change", function(){ handleFiles(this.files); this.value = ""; });
+  ["dragenter","dragover"].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add("over"); }); });
+  ["dragleave","drop"].forEach(function(ev){ dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove("over"); }); });
+  dz.addEventListener("drop", function(e){ handleFiles(e.dataTransfer.files); });
+})();
+function updateSong(id, field, val){
+  var s = SONGS.filter(function(x){ return x.id === id; })[0];
+  if(s){ s[field] = val; saveLS("rw_songs", SONGS); }
+}
+function delSong(id){ SONGS = SONGS.filter(function(x){ return x.id !== id; }); saveLS("rw_songs", SONGS); renderSongs(); }
+function openSongInPruefer(id){
+  var s = SONGS.filter(function(x){ return x.id === id; })[0];
+  if(!s || !s.lyrics){ toast("Kein Text vorhanden."); return; }
+  $("txtAnalyse").value = s.lyrics; openTab("analyse"); runAnalyse();
+}
+function renderSongs(){
+  var box = $("songsList");
+  if(!SONGS.length){ box.innerHTML = '<div class="card"><p class="sub" style="margin:0">Noch keine Dateien importiert.</p></div>'; return; }
+  box.innerHTML = SONGS.map(function(s){
+    var b = (s.audioFile && s.lyrics) ? '<span class="badge ok">Audio + Text gekoppelt</span>' : (s.audioFile ? '<span class="badge warn">Nur Audio</span>' : '<span class="badge acc">Nur Text</span>');
+    return '<div class="item-box"><div class="item-head"><b>' + esc(s.title) + '</b>' + b + '</div>'
+      + '<div style="font-size:12.5px;color:var(--m)">Audio: ' + esc(s.audioFile || "–") + ' · Text: ' + esc(s.textFile || "–") + (s.stats ? ' · Score ' + s.stats.score : '') + '</div>'
+      + '<div class="row" style="margin-top:8px">'
+      + '<div><label style="margin-top:0">BPM</label><input type="number" value="' + esc(s.bpm) + '" onchange="updateSong(\'' + s.id + '\',\'bpm\',+this.value)"></div>'
+      + '<div><label style="margin-top:0">Audio-Art</label><select onchange="updateSong(\'' + s.id + '\',\'audioTyp\',this.value)"><option value="stem"' + (s.audioTyp==="stem"?' selected':'') + '>Vocal-Stem</option><option value="full"' + (s.audioTyp==="full"?' selected':'') + '>Ganzer Song</option></select></div>'
+      + '</div><div class="row" style="margin-top:8px"><button class="sm" onclick="openSongInPruefer(\'' + s.id + '\')">Prüfen</button><button class="sm danger" onclick="delSong(\'' + s.id + '\')">Entfernen</button></div></div>';
+  }).join("");
+}
+
+/* ============================================================================
+   7. ERZIEHEN (A vs. B · DPO + ACE-STIL-DNA)
+   ============================================================================ */
+function toggleChip(el){ el.classList.toggle("an"); }
+function bewerteAB(){
+  var a = RapEngine.analyze($("dpoA").value, "battle"), b = RapEngine.analyze($("dpoB").value, "battle");
+  $("scoreA").textContent = a ? ("Score " + a.score + " · Ø " + a.avgDepth + "S") : "–";
+  $("scoreB").textContent = b ? ("Score " + b.score + " · Ø " + b.avgDepth + "S") : "–";
+}
+/* Cloud-Abruf (3.1): holt offene Duelle und die Stil-Regeln direkt von der eigenen GitHub-Seite. Kein Herunterladen, kein Reinziehen.
+   Jedes Duell kommt nur einmal in die Liste, auch wenn man mehrmals abruft. */
+var CLOUD_BASIS = "https://atzelarry-design.github.io/reimwerk_daten/";
+var CLOUD_GESEHEN = loadLS("rw_cloud_gesehen", []);
+function duellSchluessel(d){ return String(d.id || "") || (String(d.prompt || "") + "|" + String(d.a || "").slice(0, 60)); }
+function nimmCloudDuelle(liste){
+  var neu = 0, da = {};
+  CLOUD_GESEHEN.forEach(function(k){ da[k] = 1; });
+  QUEUE.forEach(function(d){ da[duellSchluessel(d)] = 1; });
+  (Array.isArray(liste) ? liste : []).forEach(function(d){
+    if(!d || typeof d.a !== "string" || typeof d.b !== "string" || !d.a.trim() || !d.b.trim()) return;
+    var k = duellSchluessel(d); if(da[k]) return;
+    da[k] = 1; CLOUD_GESEHEN.push(k);
+    QUEUE.push({id:String(d.id || ""), prompt:String(d.prompt || "").slice(0, 300), a:d.a.slice(0, 4000), b:d.b.slice(0, 4000), scoreA:+d.scoreA || 0, scoreB:+d.scoreB || 0});
+    neu++;
+  });
+  if(CLOUD_GESEHEN.length > 600) CLOUD_GESEHEN = CLOUD_GESEHEN.slice(-600);
+  saveLS("rw_cloud_gesehen", CLOUD_GESEHEN); saveLS("rw_queue", QUEUE);
+  return neu;
+}
+function nimmCloudRegeln(pb){
+  var neu = 0;
+  if(!pb || !Array.isArray(pb.regeln)) return 0;
+  pb.regeln.forEach(function(r){
+    r = String(r || "").trim();
+    if(r && r.length <= 240 && PLAYBOOK.regeln.indexOf(r) < 0){ PLAYBOOK.regeln.push(r); neu++; }
+  });
+  if(PLAYBOOK.regeln.length > 15) PLAYBOOK.regeln = PLAYBOOK.regeln.slice(-15);
+  var tabus = (Array.isArray(pb.tabus) ? pb.tabus : []).filter(function(t){
+    if(!t || typeof t.muster !== "string" || t.muster.length > 600) return false;
+    try{ new RegExp(t.muster, "i"); return true; }catch(e){ return false; }
+  }).slice(0, 40).map(function(t){ return {name:String(t.name || "").slice(0, 60), muster:t.muster}; });
+  var tabuNeu = tabus.length && JSON.stringify(tabus) !== JSON.stringify(PLAYBOOK.tabus || []);
+  if(tabuNeu) PLAYBOOK.tabus = tabus;
+  if(typeof pb.charakter === "string" && pb.charakter && !PLAYBOOK.charakter) PLAYBOOK.charakter = pb.charakter.slice(0, 400);
+  if(neu || tabuNeu) saveLS("rw_playbook", PLAYBOOK);
+  return neu;
+}
+function cloudDuelleAbrufen(){
+  var knopf = $("btnCloud"), stand = $("cloudStand");
+  if(knopf.disabled) return;
+  knopf.disabled = true; stand.textContent = "Ich hole die Duelle aus der Cloud …";
+  function holJson(datei){
+    return fetch(CLOUD_BASIS + datei + "?t=" + Date.now(), {cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("Antwort " + r.status);
+      return r.json();
+    });
+  }
+  holJson("offene_duelle.json").then(function(liste){
+    var neu = nimmCloudDuelle(liste);
+    return holJson("stil_playbook.json").then(function(pb){ return {neu:neu, regeln:nimmCloudRegeln(pb)}; }, function(){ return {neu:neu, regeln:0}; });
+  }).then(function(e){
+    knopf.disabled = false;
+    var satz = e.neu ? (e.neu + (e.neu === 1 ? " neues Duell" : " neue Duelle") + " geladen.") : "Keine neuen Duelle in der Cloud.";
+    if(e.regeln) satz += " Dazu " + e.regeln + (e.regeln === 1 ? " neue Stil-Regel." : " neue Stil-Regeln.");
+    stand.textContent = satz; toast(satz);
+    renderPultUI(); renderDpoUI();
+  }, function(){
+    knopf.disabled = false;
+    stand.textContent = navigator.onLine === false ? "Dafür brauche ich Internet." : "Die Cloud antwortet gerade nicht. Versuch es gleich noch einmal.";
+    toast(stand.textContent);
+  });
+}
+function loadNextDuel(){
+  if(!QUEUE.length){ toast("Keine offenen Duelle – starte das Pult oder klicke auf 2 neue Varianten."); return; }
+  var d = QUEUE.shift();
+  saveLS("rw_queue", QUEUE);
+  $("dpoPrompt").value = d.prompt || "";
+  $("dpoA").value = d.a || "";
+  $("dpoB").value = d.b || "";
+  bewerteAB(); renderPultUI(); renderDpoUI();
+}
+function generiereAB(){
+  var p = $("dpoPrompt").value.trim() || BASE_DRILLS[Math.floor(Math.random() * BASE_DRILLS.length)];
+  $("dpoPrompt").value = p;
+  var btn = $("btnGenAB"); btn.disabled = true; btn.textContent = "Läuft …";
+  Promise.all([callSwarm(p, 0.65), callSwarm(p, 1.0)]).then(function(res){
+    $("dpoA").value = res[0].text; $("dpoB").value = res[1].text; bewerteAB(); toast("Zwei Varianten bereit.");
+  }).catch(function(e){ toast(String(e.message || e)); }).finally(function(){
+    btn.disabled = false; btn.textContent = "2 neue Varianten erstellen";
+  });
+}
+function waehleSieger(w){
+  var a = $("dpoA").value.trim(), b = $("dpoB").value.trim();
+  if(!a || !b){ toast("Erst beide Varianten füllen."); return; }
+  var chips = Array.prototype.slice.call($("grundChips").querySelectorAll(".chip.an")).map(function(c){ return c.textContent; });
+  var notiz = $("dpoNotiz").value.trim();
+  var chosen = w === "A" ? a : b, rejected = w === "A" ? b : a;
+  var anC = RapEngine.analyze(chosen, "battle"), anR = RapEngine.analyze(rejected, "battle");
+
+  DPO.unshift({
+    id:"d_"+Date.now(), zeit:new Date().toISOString(),
+    prompt:$("dpoPrompt").value.trim() || "Deutschrap Part",
+    chosen:chosen, rejected:rejected,
+    gruende:chips, notiz:notiz,
+    meta:{chosen_score:anC?anC.score:0, rejected_score:anR?anR.score:0}
+  });
+  saveLS("rw_dpo", DPO);
+
+  /* ACE-Playbook deterministisch aktualisieren */
+  chips.forEach(function(g){ PLAYBOOK.gruende[g] = (PLAYBOOK.gruende[g] || 0) + 1; });
+  if(notiz && PLAYBOOK.regeln.indexOf(notiz) < 0){
+    PLAYBOOK.regeln.push(notiz);
+    if(PLAYBOOK.regeln.length > 15) PLAYBOOK.regeln = PLAYBOOK.regeln.slice(-15);
+  }
+  saveLS("rw_playbook", PLAYBOOK);
+
+  $("col" + w).classList.add("win");
+  setTimeout(function(){ $("colA").classList.remove("win"); $("colB").classList.remove("win"); }, 550);
+  $("dpoA").value = ""; $("dpoB").value = ""; $("dpoNotiz").value = "";
+  $("grundChips").querySelectorAll(".chip.an").forEach(function(c){ c.classList.remove("an"); });
+  renderPultUI(); renderDpoUI(); bewerteAB();
+  toast("Gespeichert (" + DPO.length + "/50 DPO-Paare).");
+  if(QUEUE.length) loadNextDuel();
+}
+function renderDpoUI(){
+  $("dpoCountBadge").textContent = DPO.length + " / 50";
+  $("dpoBar").style.width = Math.min(100, Math.round((DPO.length / 50) * 100)) + "%";
+  $("btnNextQueue").textContent = "Nächstes Duell aus Pult/Cloud laden (" + QUEUE.length + ")";
+
+  var pb = $("playbookBox");
+  var topG = Object.keys(PLAYBOOK.gruende || {}).sort(function(x, y){ return PLAYBOOK.gruende[y] - PLAYBOOK.gruende[x]; });
+  pb.innerHTML = '<div style="margin-bottom:6px">' + (topG.map(function(g){ return '<span class="badge acc" style="margin:2px">' + esc(g) + ' (' + PLAYBOOK.gruende[g] + '×)</span>'; }).join("") || '<span class="sub">Noch keine Schnell-Gründe gewählt.</span>') + '</div>'
+    + (PLAYBOOK.regeln || []).map(function(r){ return '<div class="rule-item ok">' + esc(r) + '</div>'; }).join("");
+
+  var hist = $("dpoHistory");
+  hist.innerHTML = DPO.length ? DPO.slice(0, 12).map(function(d){
+    return '<div class="item-box"><div class="item-head"><b style="font-size:13px">' + esc(d.prompt.slice(0, 65)) + '</b><span class="badge ok">Score ' + (d.meta ? d.meta.chosen_score : "–") + '</span></div>'
+      + '<div style="font-size:12.5px;color:var(--m)">' + esc((d.chosen.split("\n")[0] || "")) + ' …</div></div>';
+  }).join("") : '<p class="sub" style="margin:0">Noch keine Paare gespeichert.</p>';
+}
+
+/* ============================================================================
+   8. SCHLÜSSEL, LEXIKON & EXPORTE
+   ============================================================================ */
+var LEX = [
+  {n:"Assonanz (Vokalreim)", t:"Betonte Vokale stimmen überein, Konsonanten sind frei. Grundlage moderner Mehrsilber."},
+  {n:"Mosaikreim (Gespaltener Reim)", t:"Ein langes Wort reimt sich über Wortgrenzen auf mehrere kurze Wörter (Kartenhaus / warten drauf)."},
+  {n:"Spit (Rerun)", t:"Gleich klingende Endwörter mit komplett anderer Bedeutung (Bank / Bank)."},
+  {n:"Binnenreim", t:"Reime mitten in der Zeile für mehr Druck und Dichte."},
+  {n:"Zweckreim (Tabu)", t:"Ein Wort steht nur wegen des Reims da und macht den Satz unnatürlich."},
+  {n:"4/4-Takt & Silbendichte", t:"Standard-Flow 8–12 Silben pro Zeile; über 16 Silben erfordert bewusstes Doubletime."},
+  {n:"Callback & Scheme", t:"Callback greift das Anfangsbild am Ende neu auf; Scheme zieht ein Wortfeld doppeldeutig durch."},
+  {n:"JBB / RBA / DLTLLY", t:"JBB gewichtet Punchlines am höchsten; RBA bewertet reinen Audio-Flow & Konter; DLTLLY setzt auf Angles & Delivery."}
+];
+function renderLexikon(){
+  var q = ($("lexSearch").value || "").toLowerCase().trim();
+  $("lexOut").innerHTML = LEX.filter(function(x){ return !q || (x.n + " " + x.t).toLowerCase().indexOf(q) >= 0; }).map(function(x){
+    return '<div class="item-box"><b>' + esc(x.n) + '</b><div style="font-size:13px;color:var(--m);margin-top:3px">' + esc(x.t) + '</div></div>';
+  }).join("");
+}
+
+function saveKeys(){
+  saveLS("rw_key_gemini", $("keyGemini").value.trim());
+  saveLS("rw_key_groq", $("keyGroq").value.trim());
+  saveLS("rw_key_or", $("keyOR").value.trim());
+  toast("0-€-Schlüssel lokal gespeichert.");
+}
+function clearKeys(){
+  ["rw_key_gemini","rw_key_groq","rw_key_or"].forEach(function(k){ localStorage.removeItem(k); });
+  $("keyGemini").value = ""; $("keyGroq").value = ""; $("keyOR").value = "";
+  toast("Schlüssel gelöscht.");
+}
+
+function dl(name, content, mime){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type:mime||"application/octet-stream"}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function exportDpoJsonl(){
+  if(!DPO.length){ toast("Noch keine DPO-Paare."); return; }
+  dl("dpo_erziehung.jsonl", DPO.map(function(d){ return JSON.stringify({prompt:d.prompt, chosen:d.chosen, rejected:d.rejected, gruende:d.gruende||[], notiz:d.notiz||""}); }).join("\n") + "\n", "application/jsonl");
+  toast("dpo_erziehung.jsonl geladen.");
+}
+function exportGoldJsonl(){
+  if(!GOLD.length){ toast("Noch keine Gold-Bars."); return; }
+  dl("gold_bars.jsonl", GOLD.map(function(g){
+    return JSON.stringify({messages:[{role:"system",content:buildSystemPrompt()},{role:"user",content:g.drill},{role:"assistant",content:g.text}], meta:{score:g.score, avgDepth:g.avgDepth, provider:g.provider}});
+  }).join("\n") + "\n", "application/jsonl");
+  toast("gold_bars.jsonl geladen.");
+}
+function exportPlaybook(){
+  dl("stil_playbook.json", JSON.stringify(PLAYBOOK, null, 2), "application/json");
+  toast("stil_playbook.json geladen.");
+}
+function exportSongsMeta(){
+  if(!SONGS.length){ toast("Keine Songs importiert."); return; }
+  dl("songs_metadaten.json", JSON.stringify({version:"3.0", songs:SONGS}, null, 2), "application/json");
+  toast("songs_metadaten.json geladen.");
+}
+function exportSftJsonl(){
+  var ready = SONGS.filter(function(s){ return s.lyrics && s.lyrics.length > 20; });
+  if(!ready.length){ toast("Keine Songtexte vorhanden."); return; }
+  dl("rapper_training_basis.jsonl", ready.map(function(s){
+    return JSON.stringify({messages:[{role:"system",content:buildSystemPrompt()},{role:"user",content:"Schreibe einen " + s.stil + "-Part (" + (s.stats?s.stats.lines:8) + " Zeilen, " + s.bpm + " BPM) im Stil von '" + s.title + "'."},{role:"assistant",content:s.lyrics}]});
+  }).join("\n") + "\n", "application/jsonl");
+  toast("rapper_training_basis.jsonl geladen.");
+}
+function exportBackup(){
+  dl("REIMWERK_Backup_" + new Date().toISOString().slice(0,10) + ".json", JSON.stringify({version:"3.0", pultIdx:PULT_IDX, customDrills:CUSTOM_DRILLS, gold:GOLD, queue:QUEUE, songs:SONGS, dpo:DPO, playbook:PLAYBOOK}, null, 2), "application/json");
+  toast("Komplett-Sicherung geladen (ohne Schlüssel).");
+}
+function importJsonAny(input){
+  var f = input.files[0]; input.value = ""; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var j = JSON.parse(String(r.result));
+      if(Array.isArray(j)){
+        j.forEach(function(d){ if(d.a && d.b) QUEUE.push(d); });
+        saveLS("rw_queue", QUEUE); toast(j.length + " Cloud-Duelle importiert.");
+      } else {
+        if(Array.isArray(j.gold)) GOLD = j.gold;
+        if(Array.isArray(j.queue)) QUEUE = j.queue;
+        if(Array.isArray(j.songs)) SONGS = j.songs;
+        if(Array.isArray(j.dpo)) DPO = j.dpo;
+        if(j.playbook) PLAYBOOK = j.playbook;
+        if(typeof j.pultIdx === "number") PULT_IDX = j.pultIdx;
+        saveLS("rw_gold", GOLD); saveLS("rw_queue", QUEUE); saveLS("rw_songs", SONGS);
+        saveLS("rw_dpo", DPO); saveLS("rw_playbook", PLAYBOOK); saveLS("rw_pult_idx", PULT_IDX);
+        toast("Sicherung wiederhergestellt.");
+      }
+      renderPultUI(); renderSongs(); renderDpoUI();
+    }catch(e){ toast("Datei konnte nicht gelesen werden."); }
+  };
+  r.readAsText(f, "utf-8");
+}
+
+$("keyGemini").value = loadLS("rw_key_gemini", "");
+$("keyGroq").value = loadLS("rw_key_groq", "");
+$("keyOR").value = loadLS("rw_key_or", "");
+renderPultUI(); renderSongs(); renderDpoUI(); renderLexikon();
+</script>
+</body>
+</html>

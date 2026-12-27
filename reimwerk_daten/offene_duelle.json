@@ -1,0 +1,202 @@
+[
+  {
+    "id": "saat_01",
+    "prompt": "4 Bars Battle (92 BPM): Schach-Wortfeld, mehrsilbige Reime, Pointe auf Zeile 4",
+    "a": "Ich bin der König auf dem Brett, ich bin so krass\ndu bist nur ein Bauer und ich mach dich nass\nSchachmatt für dich, das ist mein Spiel\nich bin der Beste, denn ich habe Stil",
+    "b": "Du schiebst den Bauern vor und nennst das einen Schlachtenplan\nich seh zwölf Züge weiter, als dein Kopf beachten kann\nDein König steht im Eck und zählt die Risse in der Wand\nich biet Remis und halt den Sieg dabei schon in der Hand",
+    "scoreA": 58,
+    "scoreB": 100
+  },
+  {
+    "id": "saat_02",
+    "prompt": "4 Bars Storytelling (88 BPM): Nachtschicht im Regen, konkrete Orte und Uhrzeiten",
+    "a": "Ich arbeite in der Nacht, es regnet sehr\ndas Leben ist so hart und schwer\nDoch ich gebe niemals auf\nich nehme alles in Kauf",
+    "b": "Halb vier, Laderampe, und der Regen fällt in Schnüren\nich wärm mir meine Finger an den Lieferwagentüren\nDer Chef schreibt in die Gruppe: Morgen bitte alle früher\nich schreib zurück: Na klar. Und meine das wie alle Lügner",
+    "scoreA": 53,
+    "scoreB": 96
+  },
+  {
+    "id": "saat_03",
+    "prompt": "4 Bars Spit-Technik (90 BPM): zwei Teekesselchen (gleiches Wort, andere Bedeutung)",
+    "a": "Ich habe ein Schloss und du hast keins\nmein Leben ist so viel besser als deins\nIch sitze auf der Bank und habe Geld\nich bin der reichste Mann der Welt",
+    "b": "Dein Schloss ist eins fürs Fahrrad, meins hat Türme und nen Graben\ndu hängst an deiner Kette, ich lass meine Kette tragen\nDu schläfst auf deiner Bank im Park mit Zeitung im Gesicht\nich schlaf bei meiner Bank im Meeting, und der Chef merkt es nicht",
+    "scoreA": 88,
+    "scoreB": 99
+  },
+  {
+    "id": "saat_04",
+    "prompt": "4 Bars Mosaikreime (94 BPM): langes Wort reimt auf zwei kurze über Wortgrenzen",
+    "a": "Du nennst dich Unternehmer, ich seh dich nur unten, eher\nam Pfandautomat mit Tüten, nenn dich lieber Flaschendreher\nIm Kleingartenverein bist du seit März der Kassenwart\nseit Mai fehlt die Kasse, das erklärt den falschen Bart",
+    "b": "Ich mache Geld, ich bin ein Unternehmer\ndu bist nur ein kleiner Nehmer\nIch bin der Boss in diesem Spiel\nund ich erreiche jedes Ziel",
+    "scoreA": 100,
+    "scoreB": 88
+  },
+  {
+    "id": "saat_05",
+    "prompt": "4 Bars Boom Bap (86 BPM): leerer Bahnhof bei Nacht, Neonlicht, ruhige Zeilen",
+    "a": "Gleis drei, halb eins, die Anzeige verspricht mir zwanzig Minuten\nder Snackautomat frisst meinen Zehner und wünscht noch nen Guten\nIm Neonlicht sieht jeder aus wie nach drei Wochen Grippe\nich seh mein Spiegelbild im Fenster und denk: noch 'ne Kippe",
+    "b": "Ich stehe am Bahnhof in der Nacht\ndie Lichter haben mich angelacht\nDer Asphalt ist kalt wie Eis\ndas ist der Preis, den ich weiß",
+    "scoreA": 100,
+    "scoreB": 80
+  },
+  {
+    "id": "saat_06",
+    "prompt": "4 Bars Battle-Konter (95 BPM): gegen jemanden, der mit gekauften Klicks prahlt",
+    "a": "Du kaufst dir Klicks, das ist nicht real\nich bin echt, das ist doch klar\nMeine Fans sind alle treu\nund mein Sound ist immer neu",
+    "b": "Zehntausend Klicks in einer Nacht, und alle aus Bangladesch\ndein treuster Fan heißt User null-null-sieben-drei, ganz echt\nDu feierst Gold, ich hab mal nachgezählt bei deiner Tour\nvier Leute da, und einer fragt den Wirt nur nach der Uhr",
+    "scoreA": 66,
+    "scoreB": 85
+  },
+  {
+    "id": "saat_07",
+    "prompt": "4 Bars Alltagspoesie (85 BPM): erster Bus um fünf Uhr morgens, kalte Scheibe, Kopfhörer",
+    "a": "Fünf Uhr drei, der erste Bus, die Scheibe kalt an meiner Stirn\nund irgendwo dahinter wohnt angeblich mein Gehirn\nMein Kopfhörer hat einen Wackler, links nur Bass und rechts nur Rauschen\ndie Frau vor mir erzählt vom Enkel, ich würd trotzdem nicht tauschen",
+    "b": "Ich fahre mit dem Bus am Morgen früh\ndas Leben kostet mich viel Müh\nDoch ich gebe niemals auf\nich nehm das alles in Kauf",
+    "scoreA": 99,
+    "scoreB": 53
+  },
+  {
+    "id": "saat_08",
+    "prompt": "4 Bars Boxkampf-Scheme (94 BPM): Deckung, Jab, Ringrichter, Handtuch auf Rap bezogen",
+    "a": "Du tänzelst durch die erste Runde, Deckung wie ein Scheunentor\nich brauch nur einen Jab, dann zählt der Ringrichter dir Zahlen vor\nDein Trainer wirft das Handtuch, und es trifft dich im Gesicht\nder erste Treffer heute, nur von dir kam er eben nicht",
+    "b": "Ich bin ein Boxer, stark wie ein Tier\ndu gehst K.O., das sag ich dir\nIch schlage zu mit meiner Faust\nbis du dann nach Hause laufst",
+    "scoreA": 92,
+    "scoreB": 64
+  },
+  {
+    "id": "saat_09",
+    "prompt": "4 Bars Architektur-Scheme (90 BPM): Fassade, Fundament, Einsturz im Battle",
+    "a": "Ich baue mein Haus auf festem Stein\nund du wirst niemals so wie ich sein\nMein Fundament ist stark und groß\nund deins ist einfach bodenlos",
+    "b": "Du steckst dein ganzes Geld in Stuck und Gold an der Fassade\nnur hinten fehlt die Wand, man sieht ins Bad, ich find's fast schade\nDein Fundament: ein Ghostwriter und zwei gekaufte Gäste\ndas trägt genau ein Album, und danach verkaufst du Reste",
+    "scoreA": 65,
+    "scoreB": 99
+  },
+  {
+    "id": "saat_10",
+    "prompt": "4 Bars Gerichts-Scheme (90 BPM): Zeuge, Verhör, Urteil im Battle",
+    "a": "Du bist dein eigner Zeuge und verstrickst dich im Verhör\nich muss dich gar nicht dissen, du kriegst einfach mein Gehör\nDas Urteil lautet schuldig, aber minder schweren Falls\ndu wolltest rappen, und es wurde, na ja, jedenfalls",
+    "b": "Ich bin der Richter, du bist angeklagt\nich hab dir schon so oft gesagt\nMeine Reime sind so krass\nund du bist nur ein Spaß",
+    "scoreA": 92,
+    "scoreB": 70
+  },
+  {
+    "id": "saat_11",
+    "prompt": "4 Bars Seefahrt-Scheme (88 BPM): Tiefgang, Steuermann, SOS, Leuchtturm",
+    "a": "Ich segle über das weite Meer\nmein Schiff ist stark und fährt so sehr\nDer Anker hält mich fest im Sturm\nich bin so stark wie ein Turm",
+    "b": "Du redest groß von Tiefgang, doch dein Kahn liegt auf dem Trocknen\ndein Steuermann schläft, und die Matrosen sind am Zocken\nDu funkst seit Tagen SOS, ich sitz im Leuchtturm bei nem Tee\nund funk zurück: Ich seh dich gut. Bleib ruhig noch etwas auf der See",
+    "scoreA": 56,
+    "scoreB": 92
+  },
+  {
+    "id": "saat_12",
+    "prompt": "4 Bars Punchline-Fokus (92 BPM): Setup auf Zeile 1 und 3, harte Pointe auf 2 und 4",
+    "a": "Du sagst, du kommst von unten. Stimmt, du wohnst im Erdgeschoss\nbei Mama, und dein härtester Konflikt war um den Wäschekorb\nDein Label ist ein Ordner auf dem Laptop deiner Schwester\ndein Plattenvertrag ein Post-it: Lösch das bitte mal, mein Bester",
+    "b": "Du bist ein Opfer, ich bin der Boss\nich mach dich fertig wie ein Schloss\nDeine Mutter weint zu Haus\ndenn mit dir ist es jetzt aus",
+    "scoreA": 99,
+    "scoreB": 58
+  },
+  {
+    "id": "saat_13",
+    "prompt": "4 Bars Battle-Angle (92 BPM): gegen Rapper, die nur Floskeln statt eigener Erfahrung bringen",
+    "a": "Dein Text klingt wie ein Chatbot, der zum ersten Mal ein Bier trinkt\ndu reimst auf Liebe Triebe und wunderst dich, dass keiner mitsingt\nDu schreibst vom Leben auf der Straße, und ich glaub dir das Detail\nnur wohnst du in der Sackgasse am Golfplatz. Mann, verzeih",
+    "b": "Du rappst wie ein Roboter ohne Sinn\nich bin der Mensch, der ich bin\nMeine Worte sind wie Waffen scharf\nweil ich alles sagen darf",
+    "scoreA": 99,
+    "scoreB": 82
+  },
+  {
+    "id": "saat_14",
+    "prompt": "4 Bars Selbstironie (88 BPM): Kiosk, wenig Geld, trockener Humor",
+    "a": "Ich habe kein Geld, doch ich bin froh\ndas Leben ist nun einmal so\nIch trinke mein Bier und denke nach\nüber jeden neuen Tag",
+    "b": "Ich hab drei Euro zwanzig und nen Plan fürs ganze Jahr\nein Bier, ein Rubbellos, der Rest geht in die Altersvorsorge, ja\nMein Nachbar grillt im Treppenhaus, ich find das nicht mal schlimm\nich bring den Feuerlöscher mit und Würstchen, wo ich schon mal bin",
+    "scoreA": 71,
+    "scoreB": 92
+  },
+  {
+    "id": "saat_15",
+    "prompt": "4 Bars Callback-Aufbau (88 BPM): Zeile 4 greift das Bild aus Zeile 1 mit neuer Bedeutung auf",
+    "a": "Früher war ich arm und klein\nheute will ich größer sein\nIch habe hart dafür gekämpft\nund mir wurde nichts geschenkt",
+    "b": "Mit zwölf hab ich mein Fahrrad vor dem Freibad angekettet\nmit dreizehn war es weg, da hab ich auf mich selbst gewettet\nHeut parkt da ein SUV, so breit wie früher unser Haus\nich häng mein altes Schloss dran. Fahr mal los. Ich warte drauf",
+    "scoreA": 71,
+    "scoreB": 99
+  },
+  {
+    "id": "saat_16",
+    "prompt": "4 Bars Druckaufbau (90 BPM): von leiser Beobachtung in Zeile 1 bis Eskalation in Zeile 4",
+    "a": "Erst tropft der Wasserhahn, ich zähl die Tropfen bis halb vier\ndann tropft es durch die Decke, und der Typ von unten ist halt hier\nUm fünf steht mein Regal im Flur und schwimmt in Richtung Küche\num sechs macht mir die Feuerwehr im Hausflur dumme Sprüche",
+    "b": "Es fängt ganz langsam an und dann\ngeht es richtig los, oh Mann\nDie Spannung steigt, das Feuer brennt\njeder der mich wirklich kennt",
+    "scoreA": 100,
+    "scoreB": 53
+  },
+  {
+    "id": "saat_17",
+    "prompt": "4 Bars Binnenreim-Ketten (92 BPM): mindestens zwei Binnenreime pro Zeile ohne Sinnverlust",
+    "a": "Ich reime hier, ich reime da\nmeine Reime sind so wunderbar\nIch mach das gut, ich mach das schnell\nich bin der hellste Stern, so hell",
+    "b": "Der Kühlschrank summt, der Hund verstummt, ich brumm in Jogginghose\nder Postmann bringt drei Mahnungen, ich bring ihm eine Dose\nEr trinkt, er winkt, er sinkt aufs Sofa, sagt: Bei dir ist's schöner\njetzt kommt er jeden Tag um zehn und bringt statt Briefen Döner",
+    "scoreA": 80,
+    "scoreB": 92
+  },
+  {
+    "id": "saat_18",
+    "prompt": "4 Bars Storytelling (88 BPM): alter Lehrer, Jahre später wiedergetroffen",
+    "a": "Mein Lehrer hat mich nie gemocht\nich hab trotzdem immer gekocht\nHeute bin ich groß und stark\nund er ist nur noch im Park",
+    "b": "Herr Brandt hat mir in Mathe eine Fünf gegeben, glatt\ner sagte: Aus dir wird doch nichts. Ich dachte: Abgemacht\nHeut seh ich ihn im Baumarkt, er berät mich bei den Schrauben\nich frag: drei Achtel oder halb? Er zählt's an seinem Daumen",
+    "scoreA": 71,
+    "scoreB": 100
+  },
+  {
+    "id": "saat_19",
+    "prompt": "4 Bars Beziehung (86 BPM): trocken erzählt, kein Kitsch",
+    "a": "Ich liebe dich so sehr, mein Schatz\nin meinem Herzen ist dein Platz\nDu bist mein Licht in dunkler Nacht\ndu hast mich glücklich gemacht",
+    "b": "Sie sagt, ich hör nie zu, ich glaub, es ging um ihren Vater\nich sag: Genau. Sie fragt: Genau was? Ich so: Ja, der Kater\nZum Jahrestag schenk ich ihr Blumen von der Tanke, noch mit Preis\nsie fragt, was ich mir dabei denk. Im Angebot. Ich weiß",
+    "scoreA": 76,
+    "scoreB": 100
+  },
+  {
+    "id": "saat_20",
+    "prompt": "4 Bars Dorf-Großmaul (90 BPM): Kneipe, Traktor, Feuerwehr, Untertreibung",
+    "a": "Ich komme vom Dorf und bin so cool\nich saß schon immer auf dem Stuhl\nAlle kennen meinen Namen hier\nich bin der König im Revier",
+    "b": "Im Dorfkrug bin ich Legende seit dem Ding mit dem Traktor\nder Wirt sagt: Hausverbot. Ich sag: Das war ein Wirtschaftsfaktor\nDie Feuerwehr hat nachts gelöscht, was ich am Abend grillte\nim Protokoll steht Brandstiftung, ich nenn es Nachbarschaftshilfe",
+    "scoreA": 80,
+    "scoreB": 92
+  },
+  {
+    "id": "saat_21",
+    "prompt": "4 Bars Büro-Alltag (88 BPM): Chef, Meeting, trockene Pointe",
+    "a": "Ich arbeite hart jeden Tag\nweil ich meine Arbeit mag\nDer Chef ist streng, doch ich bin gut\nich habe immer neuen Mut",
+    "b": "Mein Chef sagt: Wir sind hier Familie. Ich so: Erb ich dann auch?\ner sagt: So war das nicht gemeint. Ich sag: Bei Papa damals auch\nIm Meeting sagt er Synergie, ich mal ein Haus mit Garten\ner fragt nach meiner Meinung. Ich sag: Südseite, wegen Tomaten",
+    "scoreA": 62,
+    "scoreB": 92
+  },
+  {
+    "id": "saat_22",
+    "prompt": "4 Bars Battle (94 BPM): Gegner mit geliehenem Luxus im Video",
+    "a": "Du zahlst für den Benz in deinem Video Kaution\ndie Jungs im Hintergrund sind gemietet und kriegen Provision\nDu nennst dich selfmade. Stimmt, den Lebenslauf hast du erfunden\ndie Rolex auch: Sie zeigt seit Mai halb acht zu allen Stunden",
+    "b": "Dein Auto ist nur geliehen, Mann\nweil ich mir alles leisten kann\nMeine Kette glänzt wie ein Diamant\nich bin der Beste hier im Land",
+    "scoreA": 99,
+    "scoreB": 68
+  },
+  {
+    "id": "saat_23",
+    "prompt": "4 Bars Alltagsbild (86 BPM): kaputte Heizung im Winter, Vermieter",
+    "a": "Es ist so kalt in meinem Haus\ndie Heizung fällt schon wieder aus\nDoch ich bleibe stark und warm\ndenn ich habe meinen Charme",
+    "b": "Die Heizung gluckert, klopft und pfeift, doch warm wird's nur dem Zähler\nich zahl für ein Konzert, und im Programmheft steht ein Fehler\nMein Vermieter schreibt: Lüften Sie mal richtig, dann wird's besser\nich lüfte. Draußen ist's jetzt wärmer, drinnen nur noch nässer",
+    "scoreA": 68,
+    "scoreB": 92
+  },
+  {
+    "id": "saat_24",
+    "prompt": "4 Bars Selbstironie (90 BPM): Fitnessstudio und gute Vorsätze",
+    "a": "Ich gehe ins Gym und werde stark\nich trainiere hart an jedem Tag\nMeine Muskeln sind so groß\nund mein Ehrgeiz grenzenlos",
+    "b": "Ich zahl seit Januar fürs Gym und war nur einmal auf dem Laufband\nnach vier Minuten hat mein Kreislauf angemeldet: Aufstand\nDer Trainer fragt nach meinem Ziel, ich sag: Die Treppe schaffen\ner fragt: Wie hoch? Ich sag: Zwei Stufen. Vor dem Laden mit den Waffeln",
+    "scoreA": 88,
+    "scoreB": 100
+  },
+  {
+    "id": "saat_25",
+    "prompt": "4 Bars über das Schreiben (86 BPM): konkret und selbstironisch statt Rap über Rap",
+    "a": "Ich schreib seit vier Uhr früh an einer Zeile über Tauben\ndie Zeile ist jetzt fertig. Sie ist schlecht. Du musst mir glauben\nMein Notizbuch hat drei gute Seiten, und die sind noch leer\nder Rest sind Reime auf mein Konto: Dispo, Minus, nix kommt mehr",
+    "b": "Ich schreibe meine Texte in der Nacht\nweil mir das so viel Freude macht\nMeine Worte fließen wie ein Fluss\nweil ich immer schreiben muss",
+    "scoreA": 99,
+    "scoreB": 73
+  }
+]

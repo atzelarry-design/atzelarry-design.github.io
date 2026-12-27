@@ -380,6 +380,10 @@
     var ko = t.split(/\s*,\s*|\s+und\s+/).map(function (x) { return x.replace(/[.!]+$/, "").trim(); }).filter(Boolean);
     if (zl.length === 1 && ko.length >= 2 && ko.length <= 12 && kurzS(ko) && t.indexOf(":") < 0 && ko.slice(1).some(function (x) { return M.vergleich(ko[0], x).stufe >= 1; })) { return { a: "liste", stuecke: ko }; }
     if (zl.length >= 6) { return { a: "text", text: t }; }
+    if (zl.length === 1 && w <= 14) {
+      if (/pers(?:ö|oe)nlichkeit|wie bist du (?:so )?drauf|wie tickst du|was hast du (?:schon |bisher |von mir )*gelernt|was magst du|wer bist du geworden|dein(?:en)? geschmack/.test(k)) { return { a: "wesen" }; }
+      if ((m = /^(?:ey |hey |jo |komm[, ]+|bitte |lass uns |ich will |ich m(?:ö|oe)chte )?(?:dich )?(?:(?:ein |noch ein |n(?:ä|ae)chstes )?duell|erzieh\w*(?: mich| dich)?|trainier\w*(?: mich| dich)?|training|lern\w* von mir|bring\w* dir was bei)(?: mal| jetzt| bitte| weiter)*(?:\s+(?:zu|zum thema|über|ueber|mit)\s+(.{2,80}))?\W*$/i.exec(t))) { return { a: "duell", thema: (m[1] || "").replace(/[.!?]+$/, "").trim() }; }
+    }
     if (zl.length === 1 && w <= 24) { var re = M.recherche(t); if (re) { return re; } }
     if (zl.length === 1 && /^(?:ey |hey |jo |komm[, ]+|bitte )?(?:(?:ü|ue)b\w*(?: mal| bitte| jetzt| ein bisschen| was)*(?: allein\w*| selbst| selber| f(?:ü|ue)r dich)?|mach\w* (?:mal )?deine hausaufgaben|geh (?:mal )?(?:ü|ue)ben|lern\w* (?:mal )?(?:allein\w*|selbst|selber|f(?:ü|ue)r dich))\W*$/i.test(t)) { return { a: "ueben" }; }
     var frage = /\?\s*$/.test(t) && /^(was|wie|warum|wieso|findest|ist|sind|taugt|geht|kann|soll|meinst|glaubst)\b/.test(k);   /* eine echte Frage ist kein Auftrag */

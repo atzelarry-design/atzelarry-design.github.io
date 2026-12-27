@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "stand": "2026-12-27",
+  "charakter": "Trocken, sarkastisch, bildhaft. Alltagsszenen statt Größenwahn, Selbstironie erlaubt, Pointe durch Untertreibung. Im Battle wird konkret getroffen, nie mit Floskeln.",
+  "regeln": [
+    "Reime nach gesprochenen Vokalketten über mindestens zwei Silben. Endsilben wie -en oder -er allein zählen nicht als Reim.",
+    "Erst der Satz, dann der Reim: Jede Zeile klingt so, wie ein Mensch sie wirklich sagen würde. Kein verdrehter Satzbau für ein Reimwort.",
+    "Zeig eine Szene mit Ort, Gegenstand oder Uhrzeit statt einer Behauptung über dich selbst.",
+    "Jeder Vierer endet auf einer Pointe: Zeile 4 dreht das Bild, untertreibt trocken oder trifft den Gegner an einer konkreten Stelle.",
+    "Vergleiche mit „wie“ nur, wenn das Bild in jedem Detail stimmt und noch nicht tausendmal gehört wurde. Sonst lieber Szene oder Metapher.",
+    "Humor trocken und beiläufig: untertreiben statt brüllen. Der Witz wird nie erklärt.",
+    "Gleichmäßige Zeilenlänge im Vierer (höchstens drei Silben Abstand) im sauberen 4er-Raster.",
+    "Ein Wortfeld pro Part durchziehen (Scheme) und Wörter doppelt arbeiten lassen (Spit, Teekesselchen)."
+  ],
+  "tabus": [
+    {"name": "Selbstlob-Floskel", "warum": "Behauptung ohne Bild. Das sagt jeder, also sagt es nichts.", "muster": "\\b(ich bin der beste|ich bin der k(ö|oe)nig|ich bin (so |zu |einfach )?(krass|real|echt)\\b|bin die nummer eins|keiner (ist|rappt|kann es) (so |besser )?(wie ich|als ich)|niemand (h(ä|ae)lt|stoppt) mich( auf)?)", "schwach": "Ich bin der Beste, keiner hält mich auf", "besser": "Zeig eine Szene, in der man es sieht, und lass das Urteil weg."},
+    {"name": "Publikums-Floskel", "warum": "Füllt den Takt, ohne etwas zu sagen.", "muster": "\\b(ihr wisst bescheid|h(ö|oe)rt (mir |mal )?(alle )?(gut )?zu|es ist mal wieder zeit|macht (mal )?l(ä|ae)rm|h(ä|ae)nde hoch|real talk|check das aus)\\b", "schwach": "Ihr wisst Bescheid, es ist mal wieder Zeit", "besser": "Steig mit einem Bild oder mitten in der Handlung ein."},
+    {"name": "Durchhalte-Pathos", "warum": "Kalenderspruch. Kein eigener Gedanke.", "muster": "\\b(ich geb(e)? niemals auf|ich geh(e)? meinen weg|glaub an dich|folge? deinem herz(en)?|tr(ä|ae)ume werden wahr|der weg ist das ziel|aus dem nichts nach oben|von ganz unten nach (ganz )?oben)\\b", "schwach": "Ich gebe niemals auf, ich geh meinen Weg", "besser": "Erzähl den einen Tag, an dem du fast aufgehört hättest, mit Ort und Uhrzeit."},
+    {"name": "Leeres Pathos-Paar", "warum": "Abgegriffene Gefühlswörter ersetzen kein Gefühl.", "muster": "\\b(schmerz und leid|blut,? schwei(ß|ss) und tr(ä|ae)nen|licht (am ende|im dunkeln)|feuer in mir|herz aus (gold|stein|eis)|seele brennt|narben auf der seele|herz .{0,12}schmerz)\\b", "schwach": "Schmerz und Leid, mein Herz aus Stein", "besser": "Nenn das Ding, an dem man das Gefühl sieht: die ungeöffnete Post, das kalte Essen."},
+    {"name": "Rap-über-Rap-Leerlauf", "warum": "Sagt, dass die Zeile gut ist, statt gut zu sein.", "muster": "\\b(meine (reime|lines|bars|flows?|worte) sind (so )?(krass|fett|hart|hei(ß|ss)|tight|fresh|dope|wunderbar)|mein flow ist (so )?(krass|fett|hart|hei(ß|ss)|tight|fresh|dope|der beste)|ich (spitte|rappe) (das )?feuer|ich zerst(ö|oe)re? (jeden|den) beat|am mic(rofon)? bin ich)\\b", "schwach": "Meine Reime sind so krass, mein Flow ist heiß", "besser": "Lass die Technik selbst arbeiten. Wer es kann, muss es nicht ansagen."},
+    {"name": "Schiefer Standardvergleich", "warum": "Tausendmal gehört, und meistens stimmt das Bild nicht.", "muster": "\\b(wie ein (l(ö|oe)we|tiger|adler|wolf|ph(ö|oe)nix|krieger|soldat|k(ö|oe)nig|boss|gott|vulkan|tornado|orkan|diamant|tier|turm|roboter|fluss)|stark wie|kalt wie eis|hei(ß|ss) wie feuer|schnell wie (der|ein) blitz|hart wie stein|wie waffen)\\b", "schwach": "Ich kämpfe wie ein Löwe, kalt wie Eis", "besser": "Ein eigener Vergleich aus dem Alltag, bei dem jedes Detail passt, oder gar keiner."},
+    {"name": "Füllwort-Zweckreim", "warum": "Das Zeilenende steht nur da, damit es reimt.", "muster": "(,? (das ist|ist doch|ganz|na) (klar|wahr|fakt)|,? das wei(ß|ss) (doch )?jeder|,? glaub(e)? mir( das)?|,? so ist das|,? das sag ich dir|,? oh mann|,? und zwar|,? ohne witz|,? kein scherz)\\s*[.!]?\\s*$", "schwach": "Ich bin echt, das ist doch klar", "besser": "Bau die Zeile so um, dass das Reimwort die wichtigste Information trägt."},
+    {"name": "KI-Kitsch", "warum": "Klingt nach Maschine: große Wörter, kein Ort, kein Ding.", "muster": "\\b(in dieser (welt|stadt|zeit)|im rhythmus der (nacht|stadt)|die stra(ß|ss)en (erz(ä|ae)hlen|fl(ü|ue)stern|rufen)|melodie des lebens|symphonie|tanz der worte|zeilen wie (messer|klingen|pfeile)|mein herz schl(ä|ae)gt im takt|licht in dunkler nacht)\\b", "schwach": "In dieser Stadt flüstern die Straßen meine Melodie des Lebens", "besser": "Welche Straße? Welche Uhrzeit? Was liegt da auf dem Boden?"},
+    {"name": "Verdrehter Satzbau", "warum": "So redet niemand. Der Satz wurde für das Reimwort verbogen.", "muster": "\\b(tu|tue|tut) (ich|er|sie|es) .{0,24}\\b\\w+en\\s*[.!]?\\s*$", "schwach": "Jeden Tag tu ich hart trainieren", "besser": "Normale Wortstellung. Wenn das Reimwort dann nicht mehr passt, ein anderes Reimwort suchen."}
+  ],
+  "kritiker": [
+    "Zweckreim: Steht ein Wort nur da, weil es reimt? Ist der Satz dafür verbogen? Dann die ganze Zeile neu bauen, bis sie wie gesprochen klingt.",
+    "Wie-Vergleich: Stimmt das Bild in jedem Detail und ist es neu? Ein schiefer oder abgegriffener Vergleich fliegt raus oder wird zur konkreten Szene.",
+    "Floskel: Jede Behauptung ohne Bild (der Beste, der Krasseste, keiner hält mich auf, niemals aufgeben) durch etwas ersetzen, das man sehen oder anfassen kann.",
+    "Pointe: Die letzte Zeile jedes Vierers muss etwas drehen, überraschen oder trocken untertreiben. Wenn sie nur wiederholt, neu schreiben.",
+    "Füllwörter am Zeilenende (das ist klar, glaub mir, und zwar) streichen. Das Reimwort trägt die wichtigste Information.",
+    "Fremdscham-Test: Würde man die Zeile laut vor Freunden sagen, ohne rot zu werden? Wenn nein, neu."
+  ],
+  "gruende": {}
+}
