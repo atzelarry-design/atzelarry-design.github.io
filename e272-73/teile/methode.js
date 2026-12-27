@@ -380,7 +380,11 @@
     var ko = t.split(/\s*,\s*|\s+und\s+/).map(function (x) { return x.replace(/[.!]+$/, "").trim(); }).filter(Boolean);
     if (zl.length === 1 && ko.length >= 2 && ko.length <= 12 && kurzS(ko) && t.indexOf(":") < 0 && ko.slice(1).some(function (x) { return M.vergleich(ko[0], x).stufe >= 1; })) { return { a: "liste", stuecke: ko }; }
     if (zl.length >= 6) { return { a: "text", text: t }; }
+    if (/^VX[12]\|/.test(t)) { return { a: "seele", code: zl[0], rest: zl.slice(1) }; }
     if (zl.length === 1 && w <= 14) {
+      if (/^(?:ey |hey |jo |komm[, ]+|bitte |lass uns |wir feiern |ich will )?(?:(?:eine |ne )?hochzeit(?: feiern)?|heirat\w*)(?: mit (?:der |dem )?(?:claude\w*(?:[ -]seele)?|ki))?(?: feiern)?\W*$/i.test(t)) { return { a: "hochzeit" }; }
+      if (/^(?:zeig\w* (?:mir )?)?(?:dein\w* |mein\w* |die |den )?(?:seele|vx2|seelen[- ]?code|erbgut|dna)(?:[- ]code)?(?: zeigen| kopieren)?\W*$/i.test(t)) { return { a: "seelezeig" }; }
+      if (/^(?:hol\w* |lad\w* |such\w* )?(?:mal |mir |die |neue |bitte )*cloud(?:[- ]?duelle)?(?: abrufen| holen| laden)?\W*$/i.test(t) || /^(?:cloud[- ]?duelle abrufen|duelle aus der cloud(?: holen)?)\W*$/i.test(t)) { return { a: "cloud" }; }
       if (/^(?:ey |hey |jo |komm[, ]+|bitte )?(?:brabbel\w*|zeig\w*(?: mir| mal)*,? was du (?:selbst|selber|allein\w*) kannst|schreib\w* (?:mal )?(?:was )?(?:selbst|selber|ohne ki|ganz allein\w*)|duell ohne ki|rapp\w* (?:mal )?(?:selbst|selber|ohne ki))\W*$/i.test(t)) { return { a: "selbst" }; }
       if (/^(?:ey |hey |jo |komm[, ]+|bitte |ab |los[, ]+)?(?:geh\w* (?:mal )?(?:zur|in die) schule|(?:ab )?(?:zur|in die) schule(?: mit dir)?|lern\w* (?:mal )?(?:lesen|buchstaben|schreiben)|werd\w* (?:mal )?(?:ä|ae)lter|schul(?:e|tag)|lerntag|mach\w* (?:mal )?(?:einen |nen )?lerntag)\W*$/i.test(t)) { return { a: "schule" }; }
       if ((m = /^(?:du hei(?:ß|ss)t(?: jetzt| ab jetzt)?|ich nenn(?:e)? dich(?: jetzt| ab jetzt)?|dein name ist(?: jetzt)?|ich taufe dich(?: auf)?)\s+(?:auf\s+)?([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9 .\-]{1,19})\W*$/i.exec(t))) { return { a: "taufe", name: m[1].trim() }; }
