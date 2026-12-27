@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GENESIS Elternduell</title>
+<meta name="claude:search" content="Ein Blindtest für kurze deutsche Rap-Strophen. Drei KI-Modelle schreiben zum selben Auftrag je vier Zeilen, man fügt die Antworten ein und wählt in anonymen Duellen die bessere Fassung. Aus den Stimmen entsteht eine Datei genesis_dna.json mit Vorlieben, Streichzeilen und Trainingsbeispielen. Dreiteilige Seite mit Auftrag, Duellen und Auswertung.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* Plan: Prüfstand. Kühles Papier, ein Signalrot wie am Löschzug. Schmale Überschriften, eine Spalte, alles mit dem Daumen erreichbar. */
+:root{--grund:#f1f3f1;--flaeche:#ffffff;--tinte:#15191b;--leise:#586166;--linie:#d3d8d5;--signal:#c42d20;--gut:#1c7448;--schrift:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--kopf:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--grund:#121516;--flaeche:#1b2022;--tinte:#eceeed;--leise:#9aa5a9;--linie:#30383b;--signal:#ff6a57;--gut:#58c08c}}
+:root[data-theme="dark"]{color-scheme:dark;--grund:#121516;--flaeche:#1b2022;--tinte:#eceeed;--leise:#9aa5a9;--linie:#30383b;--signal:#ff6a57;--gut:#58c08c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--grund);color:var(--tinte);font:16px/1.5 var(--schrift);-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--kopf);font-weight:700;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:30px;line-height:1.05;text-transform:uppercase}
+h2{font-size:23px;line-height:1.15}
+h3{font-size:18px}
+p{margin:0}
+.leise{color:var(--leise);font-size:14px}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.karte{background:var(--flaeche);border:1px solid var(--linie);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.knopf{border:1px solid var(--tinte);background:var(--tinte);color:var(--grund);border-radius:8px;padding:12px 14px;font-weight:600;min-height:48px}
+.knopf.zwei{background:transparent;color:var(--tinte)}
+.knopf.rot{background:var(--signal);border-color:var(--signal);color:#fff}
+.knopf:disabled{opacity:.45;cursor:default}
+.reihe{display:flex;gap:8px;flex-wrap:wrap}
+.reihe>.knopf{flex:1 1 140px}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;flex-direction:column;gap:4px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{font-family:var(--kopf);font-size:18px;font-weight:600;border:1px solid var(--linie);background:var(--flaeche);border-radius:8px;padding:10px 4px;min-height:48px}
+nav button[aria-current="true"]{background:var(--tinte);color:var(--grund);border-color:var(--tinte)}
+nav small{display:block;font:12px var(--schrift);opacity:.8}
+</style>
+<header>
+<h1>GENESIS Elternduell</h1>
+<p class="leise">Drei KIs schreiben zum selben Auftrag. Du wählst blind. Daraus entsteht die DNA für das Rap-Kind.</p>
+</header>
+<nav aria-label="Schritte">
+<button type="button" id="tab-auftrag" data-tab="auftrag">1 Auftrag<small id="z-auftrag"></small></button>
+<button type="button" id="tab-duelle" data-tab="duelle">2 Duelle<small id="z-duelle"></small></button>
+<button type="button" id="tab-dna" data-tab="dna">3 DNA<small id="z-dna"></small></button>
+</nav>
+
+<style>
+#auftrag-text{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--grund);border:1px solid var(--linie);border-radius:8px;padding:10px;margin:0;max-height:220px;overflow:auto}
+textarea{width:100%;min-height:130px;border:1px solid var(--linie);border-radius:8px;padding:10px;background:var(--grund);font-size:16px;resize:vertical}
+.stand{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stand li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--linie);padding-bottom:6px}
+.stand li:last-child{border:0;padding:0}
+.pille{font-size:13px;border:1px solid var(--linie);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.pille.voll{border-color:var(--gut);color:var(--gut)}
+.meldung{border-left:4px solid var(--signal);padding:6px 10px;background:var(--grund);border-radius:0 6px 6px 0}
+.meldung:empty{display:none}
+</style>
+<section id="seite-auftrag" hidden>
+<div class="karte">
+<h2>Schritt 1: Auftrag verschicken</h2>
+<p>Kopier den Auftrag. Schick ihn an ChatGPT und an Gemini.</p>
+<pre id="auftrag-text"></pre>
+<button type="button" class="knopf" id="kopier-auftrag">Auftrag kopieren</button>
+<p class="meldung" id="m-kopie" role="status"></p>
+</div>
+<div class="karte">
+<h2>Schritt 2: Antwort einfügen</h2>
+<p>Füg hier eine ganze Antwort ein. Am besten, ohne sie zu lesen. Dann bleibt der Test blind.</p>
+<textarea id="einfuegen" aria-label="Antwort von ChatGPT oder Gemini" placeholder="ELTERN|GPT|R1 …"></textarea>
+<button type="button" class="knopf" id="uebernehmen">Antwort übernehmen</button>
+<div class="reihe" id="wer" hidden>
+<button type="button" class="knopf zwei" data-wer="GPT">Das ist von ChatGPT</button>
+<button type="button" class="knopf zwei" data-wer="GEMINI">Das ist von Gemini</button>
+</div>
+<p class="meldung" id="m-einfuegen" role="status"></p>
+</div>
+<div class="karte">
+<h3>Was schon da ist</h3>
+<ul class="stand" id="stand"></ul>
+<p class="leise">Die Zeilen von Claude sind eingebaut. Du siehst sie erst im Duell.</p>
+</div>
+</section>
+
+<style>
+.thema{font-size:14px;color:var(--leise)}
+.fassung{border:1px solid var(--linie);border-radius:10px;overflow:hidden}
+.fassung h3{background:var(--tinte);color:var(--grund);padding:4px 12px}
+.zeile{display:flex;align-items:stretch;border-top:1px solid var(--linie)}
+.zeile:first-of-type{border-top:0}
+.zeile .text{flex:1;text-align:left;background:none;border:0;border-left:5px solid transparent;padding:10px 8px 10px 10px;min-height:48px}
+.zeile .text small{display:block;font-size:12px;font-weight:600}
+.zeile.lieb .text{border-left-color:var(--gut)}
+.zeile.lieb small{color:var(--gut)}
+.zeile.streich .text{border-left-color:var(--signal);text-decoration:line-through;text-decoration-color:var(--signal)}
+.zeile.streich small{color:var(--signal);text-decoration:none;display:inline-block}
+.zeile .stift{flex:0 0 46px;background:none;border:0;border-left:1px solid var(--linie);color:var(--leise);display:grid;place-items:center}
+.zeile.korr .stift{color:var(--gut)}
+.aendern{display:flex;flex-direction:column;gap:8px;padding:10px;border-top:1px solid var(--linie);background:var(--grund)}
+.aendern input{width:100%;border:1px solid var(--linie);border-radius:8px;padding:10px;background:var(--flaeche);font-size:16px}
+.krit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.wahl{display:inline-grid;grid-template-columns:repeat(3,auto);border:1px solid var(--tinte);border-radius:8px;overflow:hidden}
+.wahl button{border:0;background:transparent;padding:8px 12px;min-width:48px;min-height:40px}
+.wahl button[aria-pressed="true"]{background:var(--tinte);color:var(--grund)}
+.balken{height:6px;background:var(--linie);border-radius:99px;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--signal);width:0}
+</style>
+<section id="seite-duelle" hidden>
+<div class="karte" id="duell-leer" hidden>
+<h2 id="leer-titel"></h2>
+<p id="leer-text"></p>
+<button type="button" class="knopf" id="leer-knopf"></button>
+</div>
+<div class="karte" id="duell" hidden>
+<div class="balken" aria-hidden="true"><i id="fort"></i></div>
+<h2 id="duell-titel"></h2>
+<p class="thema" id="duell-thema"></p>
+<p class="leise">Tipp auf eine Zeile: einmal für Lieblingszeile, zweimal für Streichen. Der Stift ändert eine Zeile.</p>
+<div class="fassung" id="fassung-a"></div>
+<div class="fassung" id="fassung-b"></div>
+<div class="reihe" id="wahl-knoepfe">
+<button type="button" class="knopf" id="waehl-a">A ist besser</button>
+<button type="button" class="knopf" id="waehl-b">B ist besser</button>
+<button type="button" class="knopf zwei" id="waehl-0">Beide schwach</button>
+</div>
+<div id="feiner" hidden>
+<h3>Genauer: Wer war wo besser?</h3>
+<p class="leise">Steht schon auf deinem Sieger. Ändere nur, was nicht stimmt.</p>
+<div id="kriterien" style="display:flex;flex-direction:column;gap:8px;margin:8px 0"></div>
+<button type="button" class="knopf rot" id="weiter" style="width:100%">Fertig, nächstes Duell</button>
+</div>
+</div>
+</section>
+
+<style>
+.kacheln{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kachel{background:var(--grund);border:1px solid var(--linie);border-radius:8px;padding:8px 10px}
+.kachel b{font:700 28px/1 var(--kopf);font-variant-numeric:tabular-nums;display:block}
+.liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.liste li{border-bottom:1px solid var(--linie);padding-bottom:8px}
+.liste li:last-child{border:0;padding:0}
+.bsp{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.bsp button{border:1px solid var(--tinte);background:transparent;border-radius:8px;padding:8px 10px;min-height:40px}
+.bsp button[aria-pressed="true"]{background:var(--gut);border-color:var(--gut);color:#fff}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--linie);font-size:14px}
+</style>
+<section id="seite-dna" hidden>
+<div class="karte">
+<h2>Deine DNA bis jetzt</h2>
+<div class="kacheln">
+<div class="kachel"><b id="k-stimmen">0</b>Stimmen</div>
+<div class="kachel"><b id="k-lieb">0</b>Lieblingszeilen</div>
+<div class="kachel"><b id="k-korr">0</b>eigene Änderungen</div>
+<div class="kachel"><b id="k-frei">0</b>Beispiele freigegeben</div>
+</div>
+<p class="leise" id="speicher-stand"></p>
+</div>
+<div class="karte">
+<h3>Was du magst</h3>
+<ul class="liste" id="magst"></ul>
+<h3>Was du nicht willst</h3>
+<ul class="liste" id="nicht"></ul>
+</div>
+<div class="karte">
+<h3>Trainingsbeispiele</h3>
+<p class="leise">Nur freigegebene Beispiele kommen in die DNA. Der Sieger steht oben.</p>
+<button type="button" class="knopf zwei" id="alle-frei">Alle freigeben</button>
+<ul class="liste" id="beispiele"></ul>
+</div>
+<div class="karte">
+<h3>Wer hat gewonnen?</h3>
+<p id="aufloesen-text" class="leise"></p>
+<button type="button" class="knopf zwei" id="aufloesen">Auflösen</button>
+<div id="ergebnis" hidden style="overflow-x:auto"></div>
+</div>
+<div class="karte">
+<h3>genesis_dna.json</h3>
+<p class="leise" id="dna-groesse"></p>
+<button type="button" class="knopf" id="kopier-dna">DNA kopieren</button>
+<textarea id="dna-not" aria-label="DNA zum Kopieren" readonly hidden></textarea>
+<p class="meldung" id="m-dna" role="status"></p>
+</div>
+<div class="karte">
+<h3>Neu anfangen</h3>
+<p class="leise">Löscht alle eingefügten Antworten und alle Stimmen.</p>
+<button type="button" class="knopf zwei" id="loeschen">Alles löschen</button>
+</div>
+</section>
+</main>
+
+<script>
+"use strict";
+var RUNDEN = [
+  {id: "R1", thema: "Der Brandmeister steht nachts um drei am Pfandautomaten.", kann: "Straßenhumor mit Selbstironie"},
+  {id: "R2", thema: "Nachtschicht an der Laderampe.", kann: "lange Reimkette und ein Wort mit zwei Bedeutungen"},
+  {id: "R3", thema: "Eigentümerversammlung im Mietshaus.", kann: "Satire gegen die Mächtigen, dazu sauber gebauter Quatsch"}
+];
+var ELTERN = {CLAUDE: "Claude", GPT: "ChatGPT", GEMINI: "Gemini"};
+var CLAUDE_ZEILEN = {
+  R1: ["Um drei am Pfandautomat, die Jacke noch voller Ruß", "er nimmt die Flasche, überlegt und spuckt sie mir vor den Fuß", "Acht Cent. Ich funk die Wache an und hol den Einsatzleiter", "der sagt: Die schaffst du nicht allein. Und danach kein Satz weiter"],
+  R2: ["Zehn Jahre an der Rampe und das Rampenlicht verpasst", "den Lohn in einer Nacht mit meiner ganzen Schicht verprasst", "Der Chef sagt: Du musst aufsteigen. Ich hab ihn falsch verstanden", "jetzt steh ich auf dem Hallendach und kann nicht wieder landen"],
+  R3: ["Beschluss im Haus: Ab sofort zahlt auch die Taube Miete", "ihr Nest hat Südbalkon, das bringt die beste Rendite", "Wer atmet, zahlt ab März im Treppenhaus die Atemsteuer", "der Vorstand nickt beim Hummer ernst: Auch wir, wir haben's teuer"]
+};
+var VORAB = {GPT: {"R1": ["Brandmeister, nachts um drei, noch in der Einsatzjacke.", "Üb Mund-zu-Mund-Beatmung an der Weinbrandflasche.", "Pfandautomat. FLASCHE DREHEN blinkt in rotem Licht.", "Ich dreh mich um, bloß die Pulle in der Pfote nicht."], "R2": ["Nachtschicht an der Laderampe, Schnee im Lampenschein.", "Erst friert dem Anhänger, dann friert mir die Klappe ein.", "Mit zwei Fingern wink ich Laster in die Halle rein.", "Das mit Filter winkt mich raus. Ich steck die Schachtel ein."], "R3": ["Die Eigentümer tagen auf den Waschmaschinen.", "Uns Mieter überstimmt ganz knapp ein Schwarm Sardinen.", "Die Miete steigt, verkündet schnorchelnd der Kassenwart.", "Der Rohrbruch gilt rückwirkend ab Mai als Hallenbad."]}};   /* schon eingegangene Antworten, damit niemand sie noch einmal einfügen muss */
+var KRITERIEN = [["flow", "Flow"], ["reim", "Reimtechnik"], ["witz", "Wortwitz"], ["punch", "Punchlines"], ["eigen", "Originalität"]];
+var TABUS = [["Selbstlob", /\b(ich bin der beste|der beste|nummer eins|keiner kann|niemand kann|king|legende)\b/i], ["Durchhalte-Spruch", /\b(niemals aufgeben|immer weiter|mein weg|gib niemals auf|bleib stark)\b/i], ["Floskel", /\b(real talk|ihr wisst bescheid|kein plan|auf jeden fall|wie auch immer)\b/i], ["Füllwort am Zeilenende", /\b(yeah|ey|digga|halt|eben|und so)\W*$/i], ["abgegriffener Vergleich", /\bwie (ein|der) (löwe|tiger|könig|king|boss|feuer|blitz)\b/i]];
+var AUFTRAG = "RAP-AUFTRAG FÜR GENESIS (Elternduell, Runde 1 bis 3)\nDu bist einer von drei Eltern. Alle bekommen denselben Auftrag. Ein Mensch bewertet blind.\nSchreib für jede Runde genau 4 Zeilen Deutschrap.\n\nRegeln für alle Runden:\n- Paarreim: Zeile 1 reimt mit 2, Zeile 3 mit 4. Der Reim trägt über mindestens 3 Silben. Es zählen die gesprochenen Vokale, nicht die Schreibweise.\n- Jede Zeile hat 10 bis 15 Silben.\n- Konkrete Bilder und Szenen. Trockener Ton. Keine Floskeln, kein Selbstlob, keine Füllwörter am Zeilenende.\n- Eigene Zeilen. Keine Zitate, keine Künstlernamen.\n\n" + RUNDEN.map(function (r) { return r.id + ": Thema: " + r.thema + " Fähigkeit: " + r.kann + "."; }).join("\n") + "\n\nAntworte nur in diesem Format, ohne Erklärung und ohne Titel:\nELTERN|DEIN_NAME|R1\n(4 Zeilen)\nELTERN|DEIN_NAME|R2\n(4 Zeilen)\nELTERN|DEIN_NAME|R3\n(4 Zeilen)\n\nFür DEIN_NAME schreib GPT oder GEMINI.";
+var FACH = "genesis.elternduell.v1";
+var S = leer(), db = null, dbBereit = false, dbLaeuft = false, dbOffen = false, dbText = "Gespeichert auf diesem Gerät.";
+var offen = null, wartet = null, aendert = null;
+function $(id) { return document.getElementById(id); }
+function leer() { return {v: 1, epoche: 0, texte: {}, stimmen: {}, seiten: {}, reihen: [], marken: {}, korr: {}, frei: {}, aufgeloest: false}; }
+function jetzt() { return Date.now(); }
+function el(tag, attr, kinder) {
+  var e = document.createElement(tag), k;
+  for (k in (attr || {})) { if (k === "text") e.textContent = attr[k]; else e.setAttribute(k, attr[k]); }
+  (kinder || []).forEach(function (c) { e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return e;
+}
+
+/* ---------- Speichern: erst das Gerät, dazu der feste Speicher der Seite, wenn es ihn gibt ---------- */
+function ladeLokal() { try { var j = JSON.parse(localStorage.getItem(FACH) || "null"); if (j && j.v === 1) S = Object.assign(leer(), j); } catch (e) {} }
+function sichere() {
+  try { localStorage.setItem(FACH, JSON.stringify(S)); } catch (e) {}
+  if (dbBereit) schreibDb();
+}
+function neuer(a, b) { return !a ? b : (!b ? a : ((a.ts || 0) >= (b.ts || 0) ? a : b)); }
+function mische(a, b) {
+  if ((b.epoche || 0) > (a.epoche || 0)) return Object.assign(leer(), b);
+  if ((a.epoche || 0) > (b.epoche || 0)) return a;
+  var m = Object.assign(leer(), a), k;
+  for (k in b.texte) if (!m.texte[k]) m.texte[k] = b.texte[k];
+  for (k in b.stimmen) if (!m.stimmen[k] || (b.stimmen[k].ts || 0) < (m.stimmen[k].ts || 0)) m.stimmen[k] = b.stimmen[k];   /* die erste Stimme gilt */
+  for (k in b.seiten) if (!m.seiten[k]) m.seiten[k] = b.seiten[k];
+  (b.reihen || []).forEach(function (id) { if (m.reihen.indexOf(id) < 0) m.reihen.push(id); });
+  ["marken", "korr", "frei"].forEach(function (f) { for (var x in (b[f] || {})) m[f][x] = neuer(m[f][x], b[f][x]); });
+  m.aufgeloest = !!(a.aufgeloest || b.aufgeloest);
+  return m;
+}
+function schreibDb() {
+  if (!db || !dbBereit) return;
+  if (dbLaeuft) { dbOffen = true; return; }
+  dbLaeuft = true; dbOffen = false;
+  db.doc("genesis/stand").set({stand: JSON.parse(JSON.stringify(S)), updated: new Date().toISOString()}).then(function () {
+    dbText = "Gespeichert, auch für später und für Claude.";
+  }, function () { dbText = "Gespeichert auf diesem Gerät. Der feste Speicher hat gerade nicht geantwortet."; }).then(function () {
+    dbLaeuft = false; zeigSpeicher(); if (dbOffen) schreibDb();
+  });
+}
+function verbindeDb() {
+  if (!(window.claude && typeof window.claude.use === "function")) return;
+  Promise.resolve(window.claude.use("db")).then(function (d) {
+    if (!d) return;
+    db = d;
+    var zeit = setTimeout(function () { if (!dbBereit) { dbText = "Gespeichert auf diesem Gerät. Der feste Speicher ist noch nicht erreichbar."; zeigSpeicher(); } }, 10000);
+    return db.doc("genesis/stand").get().then(function (snap) {
+      if (snap && snap.metadata && snap.metadata.fromCache && !snap.exists) return;   /* unbestätigt: nichts schreiben */
+      clearTimeout(zeit);
+      var fern = snap && snap.exists ? (snap.data() || {}).stand : null, vorher = JSON.stringify(S);
+      if (fern && fern.v === 1) S = mische(S, JSON.parse(JSON.stringify(fern)));
+      legAn();                                                    /* Antworten, die von außen in den Speicher kamen, werden hier zu Duellen */
+      dbBereit = true; dbText = "Gespeichert, auch für später und für Claude.";
+      try { localStorage.setItem(FACH, JSON.stringify(S)); } catch (e) {}
+      if (JSON.stringify(S) !== vorher) zeichne();
+      if (!fern || JSON.stringify(fern) !== JSON.stringify(S)) { if (Object.keys(S.texte).length || Object.keys(S.stimmen).length || S.epoche) schreibDb(); }
+      zeigSpeicher();
+    });
+  }).catch(function () {});
+}
+function zeigSpeicher() { $("speicher-stand").textContent = dbText; }
+
+/* ---------- Einfügen ---------- */
+function werIst(n) { n = String(n || "").toUpperCase(); return /GPT|OPENAI/.test(n) ? "GPT" : (/GEMINI|GOOGLE|BARD/.test(n) ? "GEMINI" : (/CLAUDE|ANTHROPIC/.test(n) ? "CLAUDE" : "")); }
+function putz(z) { return z.replace(/^\s*(?:\d+[.):]|[-*•>])\s*/, "").replace(/^["„“»]+|["“”«]+$/g, "").trim(); }
+function norm(z) { return String(z).toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim(); }
+function lies(text) {
+  var bloecke = [], akt = null, frei = [];
+  String(text || "").replace(/\r/g, "").split("\n").forEach(function (roh) {
+    var z = roh.trim(), m = z.match(/^\W*ELTERN\s*[|:\/]\s*([A-Za-z_ ]+?)\s*[|:\/]\s*R(?:unde)?\s*(\d)\W*$/i);
+    if (m) { akt = {wer: werIst(m[1]), r: "R" + m[2], z: []}; bloecke.push(akt); return; }
+    if (!z || /^```/.test(z) || /^\(?4 zeilen\)?$/i.test(z)) return;
+    z = putz(z); if (!z) return;
+    if (akt) { if (akt.z.length < 4) akt.z.push(z); } else frei.push(z);
+  });
+  return {bloecke: bloecke, frei: frei};
+}
+function duellId(r, a, b) { return r + "|" + [a, b].sort().join("~"); }
+function zeilenVon(r, e) { return e === "CLAUDE" ? CLAUDE_ZEILEN[r] : (S.texte[r + "|" + e] ? S.texte[r + "|" + e].z : null); }
+function legAn() {
+  /* neue Duelle entstehen, sobald zwei Fassungen einer Runde da sind; die Seite A/B wird einmal ausgelost */
+  var neu = [];
+  RUNDEN.forEach(function (r) {
+    var da = Object.keys(ELTERN).filter(function (e) { return zeilenVon(r.id, e); });
+    for (var i = 0; i < da.length; i++) for (var j = i + 1; j < da.length; j++) {
+      var id = duellId(r.id, da[i], da[j]);
+      if (S.reihen.indexOf(id) < 0) { neu.push(id); S.seiten[id] = Math.random() < 0.5 ? da[i] : da[j]; }
+    }
+  });
+  for (var k = neu.length - 1; k > 0; k--) { var x = Math.floor(Math.random() * (k + 1)), t = neu[k]; neu[k] = neu[x]; neu[x] = t; }
+  S.reihen = S.reihen.concat(neu);
+  return neu.length;
+}
+function nimm(bloecke) {
+  var neu = 0, gleich = 0, fest = 0, kurz = 0, claude = 0;
+  bloecke.forEach(function (b) {
+    if (b.wer === "CLAUDE") { claude++; return; }
+    if (!b.wer || !CLAUDE_ZEILEN[b.r]) return;
+    if (b.z.length < 4) { kurz++; return; }
+    var key = b.r + "|" + b.wer, alt = S.texte[key];
+    if (alt && alt.z.map(norm).join("|") === b.z.map(norm).join("|")) { gleich++; return; }
+    if (alt && Object.keys(S.stimmen).some(function (id) { return id.indexOf(b.r + "|") === 0 && id.indexOf(b.wer) > 0; })) { fest++; return; }
+    S.texte[key] = {r: b.r, e: b.wer, z: b.z.slice(0, 4), ts: jetzt()}; neu++;
+  });
+  var d = legAn(); sichere();
+  var t = [];
+  if (neu) t.push(neu + (neu === 1 ? " Runde" : " Runden") + " übernommen. " + (d ? d + (d === 1 ? " neues Duell wartet." : " neue Duelle warten.") : ""));
+  if (gleich) t.push(gleich + " waren schon da. Nichts doppelt.");
+  if (fest) t.push(fest + " bleiben, wie sie sind: Dazu hast du schon abgestimmt.");
+  if (kurz) t.push(kurz + " hatten weniger als 4 Zeilen und fehlen noch.");
+  if (claude) t.push("Claude ist schon eingebaut.");
+  return t.join(" ") || "Ich finde darin keine Runde. Die Antwort muss mit ELTERN|GPT|R1 oder ELTERN|GEMINI|R1 beginnen.";
+}
+function uebernimm(wer) {
+  var e = lies($("einfuegen").value), b = e.bloecke;
+  if (wer && wartet) { b = wartet.map(function (z, i) { return {wer: wer, r: "R" + (i + 1), z: z}; }); wartet = null; }
+  else if (!b.length && e.frei.length >= 4) {
+    wartet = []; for (var i = 0; i + 4 <= e.frei.length && wartet.length < RUNDEN.length; i += 4) wartet.push(e.frei.slice(i, i + 4));
+    $("wer").hidden = false; $("m-einfuegen").textContent = "Ich sehe " + wartet.length * 4 + " Zeilen, aber keinen Namen. Von wem ist der Text?"; return;
+  }
+  $("wer").hidden = true;
+  if (!$("einfuegen").value.trim()) { $("m-einfuegen").textContent = "Das Feld ist leer. Füg erst eine Antwort ein."; return; }
+  $("m-einfuegen").textContent = nimm(b);
+  if (/übernommen/.test($("m-einfuegen").textContent)) $("einfuegen").value = "";
+  zeichne();
+}
+
+/* ---------- Duelle ---------- */
+function offeneDuelle() { return S.reihen.filter(function (id) { return !S.stimmen[id] || !S.stimmen[id].fertig; }); }
+function teile(id) { var p = id.split("|"), e = p[1].split("~"), a = S.seiten[id] === e[1] ? e[1] : e[0]; return {r: p[0], a: a, b: a === e[0] ? e[1] : e[0]}; }
+function stift() { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "20"); s.setAttribute("height", "20"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true"); var p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"); s.appendChild(p); return s; }
+function zeigFassung(wurzel, buchstabe, r, e) {
+  wurzel.textContent = ""; wurzel.appendChild(el("h3", {text: "Fassung " + buchstabe}));
+  zeilenVon(r, e).forEach(function (z, i) {
+    var key = r + "|" + e + "|" + i, art = (S.marken[key] || {}).a || "", k = S.korr[key] && S.korr[key].nachher;
+    var reihe = el("div", {"class": "zeile" + (art ? " " + art : "") + (k ? " korr" : "")});
+    var t = el("button", {type: "button", "class": "text", "data-key": key}, [z]);
+    if (art) t.appendChild(el("small", {text: art === "lieb" ? "Lieblingszeile" : "Streichen"}));
+    if (k) t.appendChild(el("small", {text: "Deine Fassung: " + k}));
+    var s = el("button", {type: "button", "class": "stift", "data-stift": key, "aria-label": "Zeile " + (i + 1) + " von Fassung " + buchstabe + " ändern"}); s.appendChild(stift());
+    reihe.appendChild(t); reihe.appendChild(s); wurzel.appendChild(reihe);
+    if (aendert === key) {
+      var f = el("div", {"class": "aendern"}), inp = el("input", {type: "text", id: "eigene-zeile", "aria-label": "Deine Fassung der Zeile", value: k || z});
+      f.appendChild(inp); var rr = el("div", {"class": "reihe"});
+      rr.appendChild(el("button", {type: "button", "class": "knopf", "data-speicher": key, text: "Meine Fassung speichern"}));
+      rr.appendChild(el("button", {type: "button", "class": "knopf zwei", "data-abbruch": "1", text: "Abbrechen"}));
+      f.appendChild(rr); wurzel.appendChild(f);
+    }
+  });
+}
+function zeigDuell() {
+  var off = offeneDuelle(), fertig = S.reihen.length - off.length, fehlt = [];
+  ["GPT", "GEMINI"].forEach(function (e) { var n = RUNDEN.filter(function (r) { return zeilenVon(r.id, e); }).length; if (n < RUNDEN.length) fehlt.push(ELTERN[e]); });
+  if (!off.length) {
+    offen = null; $("duell").hidden = true; $("duell-leer").hidden = false;
+    if (!S.reihen.length) { $("leer-titel").textContent = "Noch kein Duell"; $("leer-text").textContent = "Füg zuerst eine Antwort von ChatGPT oder Gemini ein."; $("leer-knopf").textContent = "Zum Auftrag"; $("leer-knopf").setAttribute("data-tab", "auftrag"); }
+    else if (fehlt.length) { $("leer-titel").textContent = "Alle Duelle bis hier bewertet"; $("leer-text").textContent = "Es fehlen noch Antworten von " + fehlt.join(" und ") + "."; $("leer-knopf").textContent = "Antwort einfügen"; $("leer-knopf").setAttribute("data-tab", "auftrag"); }
+    else { $("leer-titel").textContent = "Alle " + S.reihen.length + " Duelle bewertet"; $("leer-text").textContent = "Schau dir an, was daraus geworden ist."; $("leer-knopf").textContent = "Zur DNA"; $("leer-knopf").setAttribute("data-tab", "dna"); }
+    return;
+  }
+  if (!offen || off.indexOf(offen) < 0) offen = off[0];
+  var t = teile(offen), st = S.stimmen[offen], runde = RUNDEN.filter(function (r) { return r.id === t.r; })[0];
+  $("duell-leer").hidden = true; $("duell").hidden = false;
+  $("duell-titel").textContent = "Duell " + (fertig + 1) + " von " + S.reihen.length;
+  $("duell-thema").textContent = runde.thema + " Gefragt: " + runde.kann + ".";
+  $("fort").style.width = Math.round(100 * fertig / S.reihen.length) + "%";
+  zeigFassung($("fassung-a"), "A", t.r, t.a); zeigFassung($("fassung-b"), "B", t.r, t.b);
+  $("wahl-knoepfe").hidden = !!st; $("feiner").hidden = !st;
+  if (st) {
+    var k = $("kriterien"); k.textContent = "";
+    KRITERIEN.forEach(function (c) {
+      var w = st.krit[c[0]], reihe = el("div", {"class": "krit"}, [el("span", {text: c[1]})]), wahl = el("div", {"class": "wahl", role: "group", "aria-label": c[1]});
+      [["A", t.a], ["gleich", ""], ["B", t.b]].forEach(function (o) { wahl.appendChild(el("button", {type: "button", "data-krit": c[0], "data-wert": o[1], "aria-pressed": String(w === o[1]), text: o[0]})); });
+      reihe.appendChild(wahl); k.appendChild(reihe);
+    });
+  }
+}
+function waehl(seite) {
+  if (!offen || S.stimmen[offen]) return;                        /* jede Stimme zählt einmal */
+  var t = teile(offen), sieger = seite === "A" ? t.a : (seite === "B" ? t.b : ""), krit = {};
+  KRITERIEN.forEach(function (c) { krit[c[0]] = sieger; });
+  S.stimmen[offen] = {sieger: sieger, krit: krit, ts: jetzt(), fertig: !sieger};
+  if (sieger) S.frei[offen] = S.frei[offen] || {an: false, ts: jetzt()};
+  sichere(); zeichne();
+}
+
+/* ---------- Messen: ein einfaches Ohr für gesprochene Vokale ---------- */
+function vokale(zeile) {
+  var s = " " + String(zeile).toLowerCase().replace(/[^a-zäöüß' ]/g, " ") + " ";
+  s = s.replace(/qu/g, "kw").replace(/(eu|äu)/g, "Y").replace(/(ei|ai|ey|ay)/g, "I").replace(/au/g, "U").replace(/ie/g, "i").replace(/([aeiouäöü])h/g, "$1").replace(/aa/g, "a").replace(/ee/g, "e").replace(/oo/g, "o").replace(/y/g, "ü");
+  return (s.match(/[aeiouäöüIYU]/g) || []);
+}
+function reimtiefe(a, b) { var x = vokale(a), y = vokale(b), n = 0; while (n < x.length && n < y.length && x[x.length - 1 - n] === y[y.length - 1 - n]) n++; return n; }
+function miss(z) {
+  var sil = z.map(function (l) { return vokale(l).length; }), mittel = sil.reduce(function (a, b) { return a + b; }, 0) / sil.length;
+  var streu = Math.sqrt(sil.reduce(function (a, b) { return a + (b - mittel) * (b - mittel); }, 0) / sil.length);
+  var haupt = 0, rede = 0, wie = 0, tabu = 0;
+  z.forEach(function (l) {
+    haupt += (l.trim().replace(/^\S+/, "").match(/(?:^|[\s(„"])[A-ZÄÖÜ][a-zäöüß]{2,}/g) || []).length;
+    if (/[:„“"]/.test(l)) rede++;
+    wie += (l.match(/\bwie\b/gi) || []).length;
+    TABUS.forEach(function (t) { if (t[1].test(l)) tabu++; });
+  });
+  return {reim: (reimtiefe(z[0], z[1]) + reimtiefe(z[2], z[3])) / 2, gleichmass: -streu, laenge: mittel, dinge: haupt, rede: rede, wie: wie, tabu: tabu};
+}
+var MERKMALE = [["reim", "Reime über mehr Silben", "kürzere Reime"], ["gleichmass", "gleich lange Zeilen", "unruhige Zeilenlängen"], ["laenge", "längere Zeilen", "kürzere Zeilen"], ["dinge", "mehr Dinge, die man sehen kann", "weniger Hauptwörter"], ["rede", "wörtliche Rede", "keine wörtliche Rede"], ["wie", "Wie-Vergleiche", "keine Wie-Vergleiche"]];
+
+/* ---------- DNA ---------- */
+function entschieden() { return S.reihen.filter(function (id) { return S.stimmen[id] && S.stimmen[id].fertig && S.stimmen[id].sieger; }); }
+function mitKorr(r, e) { return zeilenVon(r, e).map(function (z, i) { var k = S.korr[r + "|" + e + "|" + i]; return k && k.nachher ? k.nachher : z; }); }
+function baueDna() {
+  var ent = entschieden(), alle = S.reihen.filter(function (id) { return S.stimmen[id] && S.stimmen[id].fertig; });
+  var stat = MERKMALE.map(function (m) { return {merkmal: m[0], sieger_hoeher: 0, sieger_tiefer: 0, gleich: 0}; }), tabuV = {}, eltern = {};
+  Object.keys(ELTERN).forEach(function (e) { eltern[e] = {duelle: 0, siege: 0, kriterien: {}}; KRITERIEN.forEach(function (c) { eltern[e].kriterien[c[0]] = 0; }); });
+  var beispiele = [];
+  alle.forEach(function (id) {
+    var t = teile(id), st = S.stimmen[id];
+    [t.a, t.b].forEach(function (e) { eltern[e].duelle++; });
+    if (!st.sieger) return;
+    var verlierer = st.sieger === t.a ? t.b : t.a, ms = miss(zeilenVon(t.r, st.sieger)), mv = miss(zeilenVon(t.r, verlierer));
+    eltern[st.sieger].siege++;
+    KRITERIEN.forEach(function (c) { if (st.krit[c[0]]) eltern[st.krit[c[0]]].kriterien[c[0]]++; });
+    stat.forEach(function (x) { var d = ms[x.merkmal] - mv[x.merkmal]; if (Math.abs(d) < 1e-9) x.gleich++; else if (d > 0) x.sieger_hoeher++; else x.sieger_tiefer++; });
+    zeilenVon(t.r, verlierer).forEach(function (l) { TABUS.forEach(function (tb) { if (tb[1].test(l)) tabuV[tb[0]] = (tabuV[tb[0]] || 0) + 1; }); });
+    var runde = RUNDEN.filter(function (r) { return r.id === t.r; })[0];
+    beispiele.push({id: id, prompt: "Thema: " + runde.thema + " Fähigkeit: " + runde.kann + ".", chosen: mitKorr(t.r, st.sieger).join("\n"), rejected: zeilenVon(t.r, verlierer).join("\n"), quelle_chosen: st.sieger, quelle_rejected: verlierer, kriterien: st.krit, freigegeben: !!(S.frei[id] && S.frei[id].an)});
+  });
+  var bevorzugt = [];
+  stat.forEach(function (x, i) {
+    var n = x.sieger_hoeher + x.sieger_tiefer; x.vergleiche = n;
+    if (ent.length >= 6 && n >= 5) { var q = x.sieger_hoeher / n; if (q >= 0.7) bevorzugt.push({merkmal: x.merkmal, text: MERKMALE[i][1], belege: x.sieger_hoeher, vergleiche: n}); else if (q <= 0.3) bevorzugt.push({merkmal: x.merkmal, text: MERKMALE[i][2], belege: x.sieger_tiefer, vergleiche: n}); }
+  });
+  var lieb = [], streich = [], korr = [], k, p;
+  for (k in S.marken) { p = k.split("|"); var z = zeilenVon(p[0], p[1]); if (!z || !S.marken[k].a) continue; (S.marken[k].a === "lieb" ? lieb : streich).push({zeile: z[+p[2]], quelle: p[1], runde: p[0]}); }
+  for (k in S.korr) { p = k.split("|"); var zz = zeilenVon(p[0], p[1]); if (zz && S.korr[k].nachher) korr.push({vorher: zz[+p[2]], nachher: S.korr[k].nachher, quelle: p[1], runde: p[0]}); }
+  var frei = beispiele.filter(function (b) { return b.freigegeben; });
+  return {version: "1.0", updated: new Date().toISOString(), runden: RUNDEN, stimmen: alle.length, entschieden: ent.length, eltern: eltern,
+    bevorzugte_techniken: bevorzugt, merkmale: stat,
+    unerwuenschte_muster: {streichzeilen: streich, tabu_bei_verlierern: Object.keys(tabuV).map(function (m) { return {muster: m, treffer: tabuV[m]}; })},
+    lieblingszeilen: lieb, korrekturen: korr, trainingsbeispiele: frei, dpo: frei.map(function (b) { return {prompt: b.prompt, chosen: b.chosen, rejected: b.rejected}; }),
+    hinweis: "Bevorzugte Techniken werden erst ab 6 entschiedenen Duellen genannt und nur, wenn der Sieger in mindestens 7 von 10 Vergleichen vorn lag. Gemessen werden Reim und Bau, nicht Witz.",
+    _alle_beispiele: beispiele};
+}
+function zeigDna() {
+  var d = baueDna(), alle = d._alle_beispiele; delete d._alle_beispiele;
+  $("k-stimmen").textContent = d.stimmen; $("k-lieb").textContent = d.lieblingszeilen.length; $("k-korr").textContent = d.korrekturen.length; $("k-frei").textContent = d.trainingsbeispiele.length;
+  var m = $("magst"); m.textContent = "";
+  if (d.entschieden < 6) m.appendChild(el("li", {"class": "leise", text: "Noch zu wenig Stimmen für ein Muster: " + d.entschieden + " von 6 entschiedenen Duellen."}));
+  else if (!d.bevorzugte_techniken.length) m.appendChild(el("li", {"class": "leise", text: "Noch kein klares Muster in dem, was ich messen kann."}));
+  d.bevorzugte_techniken.forEach(function (b) { m.appendChild(el("li", {text: b.text + " (in " + b.belege + " von " + b.vergleiche + " Duellen beim Sieger)"})); });
+  d.lieblingszeilen.forEach(function (l) { m.appendChild(el("li", {text: "Lieblingszeile: " + l.zeile})); });
+  var n = $("nicht"); n.textContent = "";
+  d.unerwuenschte_muster.streichzeilen.forEach(function (l) { n.appendChild(el("li", {text: "Gestrichen: " + l.zeile})); });
+  d.unerwuenschte_muster.tabu_bei_verlierern.forEach(function (t) { n.appendChild(el("li", {text: t.muster + " bei Verlierern: " + t.treffer + " mal"})); });
+  if (!n.children.length) n.appendChild(el("li", {"class": "leise", text: "Noch nichts. Tipp im Duell zweimal auf eine Zeile, die du nicht willst."}));
+  var b = $("beispiele"); b.textContent = ""; $("alle-frei").hidden = !alle.length;
+  if (!alle.length) b.appendChild(el("li", {"class": "leise", text: "Noch kein entschiedenes Duell."}));
+  alle.forEach(function (x) {
+    var li = el("li", {"class": "bsp"}), txt = el("div", {}, [el("div", {text: x.chosen.split("\n")[0] + " …"}), el("div", {"class": "leise", text: "statt: " + x.rejected.split("\n")[0] + " …"})]);
+    li.appendChild(txt); li.appendChild(el("button", {type: "button", "data-frei": x.id, "aria-pressed": String(x.freigegeben), text: x.freigegeben ? "freigegeben" : "freigeben"})); b.appendChild(li);
+  });
+  var off = offeneDuelle().length, kann = d.stimmen > 0 && !off;
+  $("aufloesen").hidden = S.aufgeloest; $("aufloesen").disabled = !kann; $("ergebnis").hidden = !S.aufgeloest;
+  $("aufloesen-text").textContent = S.aufgeloest ? "Aufgelöst. Neue Runden sind ab jetzt nicht mehr ganz blind." : (kann ? "Lös erst auf, wenn du keine Runde mehr blind bewerten willst." : (d.stimmen ? "Erst wenn alle offenen Duelle bewertet sind. Offen: " + off + "." : "Noch keine Stimme."));
+  if (S.aufgeloest) {
+    var tab = el("table", {}, [el("tr", {}, [el("th", {text: "Wer"}), el("th", {text: "Siege"})].concat(KRITERIEN.map(function (c) { return el("th", {text: c[1]}); })))]);
+    Object.keys(ELTERN).forEach(function (e) { tab.appendChild(el("tr", {}, [el("td", {text: ELTERN[e]}), el("td", {text: d.eltern[e].siege + " von " + d.eltern[e].duelle})].concat(KRITERIEN.map(function (c) { return el("td", {text: String(d.eltern[e].kriterien[c[0]])}); })))); });
+    $("ergebnis").textContent = ""; $("ergebnis").appendChild(tab);
+  }
+  $("dna-groesse").textContent = "Die Datei hält fest, was du gewählt, markiert und geändert hast. Im Moment " + JSON.stringify(d).length + " Zeichen. Wer welche Zeilen schrieb, steht nur in der Datei.";
+  zeigSpeicher();
+  return d;
+}
+
+/* ---------- Seite ---------- */
+var aktTab = "";
+function tab() {
+  var h = (location.hash || "").replace("#", "");
+  if (["auftrag", "duelle", "dna"].indexOf(h) >= 0) aktTab = h;
+  if (!aktTab) aktTab = S.reihen.length && offeneDuelle().length ? "duelle" : (S.reihen.length ? "dna" : "auftrag");   /* nur beim Start: dort weitermachen, wo Arbeit wartet */
+  return aktTab;
+}
+function geh(t) { aktTab = t; if (location.hash !== "#" + t) location.hash = t; else zeichne(); }
+function zeichne() {
+  var t = tab();
+  ["auftrag", "duelle", "dna"].forEach(function (x) { $("seite-" + x).hidden = x !== t; $("tab-" + x).setAttribute("aria-current", String(x === t)); });
+  var st = $("stand"); st.textContent = "";
+  Object.keys(ELTERN).forEach(function (e) { var n = RUNDEN.filter(function (r) { return zeilenVon(r.id, e); }).length; st.appendChild(el("li", {}, [el("span", {text: ELTERN[e]}), el("span", {"class": "pille" + (n === RUNDEN.length ? " voll" : ""), text: n + " von " + RUNDEN.length + " Runden"})])); });
+  var off = offeneDuelle().length;
+  $("z-auftrag").textContent = Object.keys(S.texte).length + " eingefügt"; $("z-duelle").textContent = off ? off + " offen" : (S.reihen.length ? "alle bewertet" : "noch keins"); $("z-dna").textContent = entschieden().length + " entschieden";
+  if (t === "duelle") zeigDuell();
+  if (t === "dna") zeigDna();
+}
+function kopier(text, meldung, ok) {
+  var fertig = function (gut) {
+    meldung.textContent = gut ? ok : "Kopieren ging nicht von selbst. Halt den Text gedrückt und wähl Kopieren.";
+    if (!gut && meldung.id === "m-dna") { $("dna-not").hidden = false; $("dna-not").value = text; $("dna-not").focus(); $("dna-not").select(); }
+  };
+  try { navigator.clipboard.writeText(text).then(function () { fertig(true); }, function () { fertig(false); }); } catch (e) { fertig(false); }
+}
+document.addEventListener("click", function (ev) {
+  var z = ev.target.closest("button"); if (!z) return;
+  if (z.hasAttribute("data-tab")) return geh(z.getAttribute("data-tab"));
+  if (z.id === "kopier-auftrag") return kopier(AUFTRAG, $("m-kopie"), "Kopiert. Jetzt bei ChatGPT und bei Gemini einfügen.");
+  if (z.id === "uebernehmen") return uebernimm("");
+  if (z.hasAttribute("data-wer")) return uebernimm(z.getAttribute("data-wer"));
+  if (z.id === "waehl-a") return waehl("A");
+  if (z.id === "waehl-b") return waehl("B");
+  if (z.id === "waehl-0") return waehl("0");
+  if (z.hasAttribute("data-krit")) { var st = S.stimmen[offen]; if (st && !st.fertig) { st.krit[z.getAttribute("data-krit")] = z.getAttribute("data-wert"); sichere(); zeigDuell(); } return; }
+  if (z.id === "weiter") { if (S.stimmen[offen]) { S.stimmen[offen].fertig = true; offen = null; aendert = null; sichere(); zeichne(); window.scrollTo(0, 0); } return; }
+  if (z.hasAttribute("data-key")) { var k = z.getAttribute("data-key"), a = (S.marken[k] || {}).a || ""; S.marken[k] = {a: a === "" ? "lieb" : (a === "lieb" ? "streich" : ""), ts: jetzt()}; sichere(); zeigDuell(); return; }
+  if (z.hasAttribute("data-stift")) { aendert = aendert === z.getAttribute("data-stift") ? null : z.getAttribute("data-stift"); zeigDuell(); var f = $("eigene-zeile"); if (f) f.focus(); return; }
+  if (z.hasAttribute("data-abbruch")) { aendert = null; zeigDuell(); return; }
+  if (z.hasAttribute("data-speicher")) { var key = z.getAttribute("data-speicher"), p = key.split("|"), neu = $("eigene-zeile").value.trim(), alt = zeilenVon(p[0], p[1])[+p[2]]; S.korr[key] = {nachher: neu && norm(neu) !== norm(alt) ? neu : "", ts: jetzt()}; aendert = null; sichere(); zeigDuell(); return; }
+  if (z.hasAttribute("data-frei")) { var id = z.getAttribute("data-frei"); S.frei[id] = {an: !(S.frei[id] && S.frei[id].an), ts: jetzt()}; sichere(); zeigDna(); return; }
+  if (z.id === "alle-frei") { entschieden().forEach(function (id) { S.frei[id] = {an: true, ts: jetzt()}; }); sichere(); zeigDna(); return; }
+  if (z.id === "aufloesen") { S.aufgeloest = true; sichere(); zeigDna(); return; }
+  if (z.id === "kopier-dna") { var d = baueDna(); delete d._alle_beispiele; return kopier(JSON.stringify(d, null, 1), $("m-dna"), "Kopiert. Du kannst die DNA jetzt in den Chat mit Claude einfügen."); }
+  if (z.id === "loeschen") {
+    if (z.getAttribute("data-sicher") !== "1") { z.setAttribute("data-sicher", "1"); z.textContent = "Wirklich alles löschen? Noch einmal tippen."; return; }
+    var e = (S.epoche || 0) + 1; S = leer(); S.epoche = e; offen = null; z.removeAttribute("data-sicher"); z.textContent = "Alles löschen"; sichere(); geh("auftrag"); return;
+  }
+});
+window.addEventListener("hashchange", zeichne);
+function start(alt) {
+  $("auftrag-text").textContent = AUFTRAG;
+  ladeLokal();
+  if (!window.OHNE_VORAB && !S.epoche) Object.keys(VORAB).forEach(function (e) { Object.keys(VORAB[e]).forEach(function (r) { if (!S.texte[r + "|" + e]) S.texte[r + "|" + e] = {r: r, e: e, z: VORAB[e][r], ts: 1}; }); });
+  if (legAn()) sichere();
+  if (alt && typeof alt.entwurf === "string" && !$("einfuegen").value) $("einfuegen").value = alt.entwurf;
+  zeichne(); verbindeDb();
+}
+window.__genesis = {stand: function () { return S; }, dna: function () { var d = baueDna(); delete d._alle_beispiele; return d; }, lies: lies, reimtiefe: reimtiefe, miss: miss, mische: mische, bereit: function () { return dbBereit; }};
+var hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(function () { return {entwurf: $("einfuegen").value}; });
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
