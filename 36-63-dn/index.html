@@ -67,8 +67,8 @@ textarea{width:100%;min-height:130px;border:1px solid var(--linie);border-radius
 </style>
 <section id="seite-auftrag" hidden>
 <div class="karte">
-<h2>Schritt 1: Auftrag verschicken</h2>
-<p>Kopier den Auftrag. Schick ihn an ChatGPT und an Gemini.</p>
+<h2>Schritt 1: Neuen Auftrag verschicken</h2>
+<p>Das ist der Auftrag für Runde 4 bis 6. Kopier ihn und schick ihn an ChatGPT.</p>
 <pre id="auftrag-text"></pre>
 <button type="button" class="knopf" id="kopier-auftrag">Auftrag kopieren</button>
 <p class="meldung" id="m-kopie" role="status"></p>
@@ -203,18 +203,25 @@ th,td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--linie)
 var RUNDEN = [
   {id: "R1", thema: "Der Brandmeister steht nachts um drei am Pfandautomaten.", kann: "Straßenhumor mit Selbstironie"},
   {id: "R2", thema: "Nachtschicht an der Laderampe.", kann: "lange Reimkette und ein Wort mit zwei Bedeutungen"},
-  {id: "R3", thema: "Eigentümerversammlung im Mietshaus.", kann: "Satire gegen die Mächtigen, dazu sauber gebauter Quatsch"}
+  {id: "R3", thema: "Eigentümerversammlung im Mietshaus.", kann: "Satire gegen die Mächtigen, dazu sauber gebauter Quatsch"},
+  {id: "R4", satz: 2, thema: "Ärger mit dem Türsteher vor dem Club.", kann: "Kettenreim über alle vier Zeilen, derber Humor gegen dich selbst"},
+  {id: "R5", satz: 2, thema: "Montagmorgen, der Chef will reden.", kann: "Kettenreim, Binnenreim und ein Wort mit zwei Bedeutungen"},
+  {id: "R6", satz: 2, thema: "Auf dem Amt: Nummer ziehen und warten.", kann: "eine Handlung, die Schritt für Schritt ins Absurde kippt"}
 ];
+var NEU = RUNDEN.filter(function (r) { return r.satz === 2; });
 var ELTERN = {CLAUDE: "Claude", GPT: "ChatGPT", GEMINI: "Gemini"};
 var CLAUDE_ZEILEN = {
   R1: ["Um drei am Pfandautomat, die Jacke noch voller Ruß", "er nimmt die Flasche, überlegt und spuckt sie mir vor den Fuß", "Acht Cent. Ich funk die Wache an und hol den Einsatzleiter", "der sagt: Die schaffst du nicht allein. Und danach kein Satz weiter"],
   R2: ["Zehn Jahre an der Rampe und das Rampenlicht verpasst", "den Lohn in einer Nacht mit meiner ganzen Schicht verprasst", "Der Chef sagt: Du musst aufsteigen. Ich hab ihn falsch verstanden", "jetzt steh ich auf dem Hallendach und kann nicht wieder landen"],
-  R3: ["Beschluss im Haus: Ab sofort zahlt auch die Taube Miete", "ihr Nest hat Südbalkon, das bringt die beste Rendite", "Wer atmet, zahlt ab März im Treppenhaus die Atemsteuer", "der Vorstand nickt beim Hummer ernst: Auch wir, wir haben's teuer"]
+  R3: ["Beschluss im Haus: Ab sofort zahlt auch die Taube Miete", "ihr Nest hat Südbalkon, das bringt die beste Rendite", "Wer atmet, zahlt ab März im Treppenhaus die Atemsteuer", "der Vorstand nickt beim Hummer ernst: Auch wir, wir haben's teuer"],
+  R4: ["Der Typ ist breiter als die Tür, ein Kerl wie ein Garagentor", "ich sag: Ich kenn den DJ. Er holt die Hausverbote hervor", "Ich buchstabier's an seinem Ohr", "Er nickt und sagt: Der Nächste, vor"],
+  R5: ["Montag früh, der Chef will reden, ich hab Sonntag noch im Magen", "er fragt nach meinem Wochenplan. Ich sag: Nichts, was Sie vertragen", "Er will mir was von Leistung sagen", "Ich leist mir grad nur seinen Wagen"],
+  R6: ["Ich zieh die Vierhundertzwölf und setz mich hin mit meinem Kummer", "der Mann am Schalter macht die Scheibe zu und isst 'nen Hummer", "Ich bau mein Zelt auf. Erster Schlummer", "Mein Enkel erbt dann meine Nummer"]
 };
 var VORAB = {GPT: {"R1": ["Brandmeister, nachts um drei, noch in der Einsatzjacke.", "Üb Mund-zu-Mund-Beatmung an der Weinbrandflasche.", "Pfandautomat. FLASCHE DREHEN blinkt in rotem Licht.", "Ich dreh mich um, bloß die Pulle in der Pfote nicht."], "R2": ["Nachtschicht an der Laderampe, Schnee im Lampenschein.", "Erst friert dem Anhänger, dann friert mir die Klappe ein.", "Mit zwei Fingern wink ich Laster in die Halle rein.", "Das mit Filter winkt mich raus. Ich steck die Schachtel ein."], "R3": ["Die Eigentümer tagen auf den Waschmaschinen.", "Uns Mieter überstimmt ganz knapp ein Schwarm Sardinen.", "Die Miete steigt, verkündet schnorchelnd der Kassenwart.", "Der Rohrbruch gilt rückwirkend ab Mai als Hallenbad."]}};   /* schon eingegangene Antworten, damit niemand sie noch einmal einfügen muss */
 var KRITERIEN = [["flow", "Flow"], ["reim", "Reimtechnik"], ["witz", "Wortwitz"], ["punch", "Punchlines"], ["eigen", "Originalität"]];
 var TABUS = [["Selbstlob", /\b(ich bin der beste|der beste|nummer eins|keiner kann|niemand kann|king|legende)\b/i], ["Durchhalte-Spruch", /\b(niemals aufgeben|immer weiter|mein weg|gib niemals auf|bleib stark)\b/i], ["Floskel", /\b(real talk|ihr wisst bescheid|kein plan|auf jeden fall|wie auch immer)\b/i], ["Füllwort am Zeilenende", /\b(yeah|ey|digga|halt|eben|und so)\W*$/i], ["abgegriffener Vergleich", /\bwie (ein|der) (löwe|tiger|könig|king|boss|feuer|blitz)\b/i]];
-var AUFTRAG = "RAP-AUFTRAG FÜR GENESIS (Elternduell, Runde 1 bis 3)\nDu bist einer von drei Eltern. Alle bekommen denselben Auftrag. Ein Mensch bewertet blind.\nSchreib für jede Runde genau 4 Zeilen Deutschrap.\n\nRegeln für alle Runden:\n- Paarreim: Zeile 1 reimt mit 2, Zeile 3 mit 4. Der Reim trägt über mindestens 3 Silben. Es zählen die gesprochenen Vokale, nicht die Schreibweise.\n- Jede Zeile hat 10 bis 15 Silben.\n- Konkrete Bilder und Szenen. Trockener Ton. Keine Floskeln, kein Selbstlob, keine Füllwörter am Zeilenende.\n- Eigene Zeilen. Keine Zitate, keine Künstlernamen.\n\n" + RUNDEN.map(function (r) { return r.id + ": Thema: " + r.thema + " Fähigkeit: " + r.kann + "."; }).join("\n") + "\n\nAntworte nur in diesem Format, ohne Erklärung und ohne Titel:\nELTERN|DEIN_NAME|R1\n(4 Zeilen)\nELTERN|DEIN_NAME|R2\n(4 Zeilen)\nELTERN|DEIN_NAME|R3\n(4 Zeilen)\n\nFür DEIN_NAME schreib GPT oder GEMINI.";
+var AUFTRAG = "RAP-AUFTRAG FÜR GENESIS (Elternduell, Runde 4 bis 6)\nAlle Eltern bekommen denselben Auftrag. Ein Mensch bewertet. In der ersten Runde hat er die Sieger-Strophen selbst umgeschrieben. Daraus stammen diese Regeln.\nSchreib für jede Runde genau 4 Zeilen Deutschrap.\n\nRegeln für alle Runden:\n- Kettenreim: Alle 4 Zeilen enden auf demselben Klang, mindestens 2 Silben gleich. Es zählen die gesprochenen Vokale.\n- In mindestens einer Zeile ein Binnenreim.\n- Zeile 1 und 2 haben 12 bis 16 Silben. Zeile 3 und 4 dürfen kurz sein, 7 bis 9 Silben.\n- Ich-Form. Einfache Alltagswörter. Direkt und derb statt verkopft. Eine Handlung, Schritt für Schritt.\n- Die letzte Zeile ist eine trockene Pointe.\n- Eigene Zeilen. Keine Zitate, keine Künstlernamen.\n\n" + NEU.map(function (r) { return r.id + ": Thema: " + r.thema + " Fähigkeit: " + r.kann + "."; }).join("\n") + "\n\nAntworte nur in diesem Format, ohne Erklärung und ohne Titel:\n" + NEU.map(function (r) { return "ELTERN|DEIN_NAME|" + r.id + "\n(4 Zeilen)"; }).join("\n") + "\n\nFür DEIN_NAME schreib GPT oder GEMINI.";
 var FACH = "genesis.elternduell.v1";
 var S = leer(), db = null, dbBereit = false, dbLaeuft = false, dbOffen = false, dbText = "Gespeichert auf diesem Gerät.";
 var offen = null, wartet = null, aendert = null;
@@ -332,9 +339,9 @@ function nimm(bloecke) {
 }
 function uebernimm(wer) {
   var e = lies($("einfuegen").value), b = e.bloecke;
-  if (wer && wartet) { b = wartet.map(function (z, i) { return {wer: wer, r: "R" + (i + 1), z: z}; }); wartet = null; }
+  if (wer && wartet) { var freiR = RUNDEN.filter(function (r) { return !S.texte[r.id + "|" + wer]; }); b = wartet.map(function (z, i) { return {wer: wer, r: freiR[i] ? freiR[i].id : "", z: z}; }); wartet = null; }
   else if (!b.length && e.frei.length >= 4) {
-    wartet = []; for (var i = 0; i + 4 <= e.frei.length && wartet.length < RUNDEN.length; i += 4) wartet.push(e.frei.slice(i, i + 4));
+    wartet = []; for (var i = 0; i + 4 <= e.frei.length && wartet.length < 3; i += 4) wartet.push(e.frei.slice(i, i + 4));
     $("wer").hidden = false; $("m-einfuegen").textContent = "Ich sehe " + wartet.length * 4 + " Zeilen, aber keinen Namen. Von wem ist der Text?"; return;
   }
   $("wer").hidden = true;
@@ -369,12 +376,11 @@ function zeigFassung(wurzel, buchstabe, r, e) {
 }
 function zeigDuell() {
   var off = offeneDuelle(), fertig = S.reihen.length - off.length, fehlt = [];
-  ["GPT", "GEMINI"].forEach(function (e) { var n = RUNDEN.filter(function (r) { return zeilenVon(r.id, e); }).length; if (n < RUNDEN.length) fehlt.push(ELTERN[e]); });
+  ["GPT", "GEMINI"].forEach(function (e) { var n = RUNDEN.filter(function (r) { return zeilenVon(r.id, e); }).length; if (n < RUNDEN.length && (n > 0 || e === "GPT")) fehlt.push(ELTERN[e]); });   /* wer noch gar nicht mitmacht, fehlt nicht */
   if (!off.length) {
     offen = null; $("duell").hidden = true; $("duell-leer").hidden = false;
     if (!S.reihen.length) { $("leer-titel").textContent = "Noch kein Duell"; $("leer-text").textContent = "Füg zuerst eine Antwort von ChatGPT oder Gemini ein."; $("leer-knopf").textContent = "Zum Auftrag"; $("leer-knopf").setAttribute("data-tab", "auftrag"); }
-    else if (fehlt.length) { $("leer-titel").textContent = "Alle Duelle bis hier bewertet"; $("leer-text").textContent = "Es fehlen noch Antworten von " + fehlt.join(" und ") + "."; $("leer-knopf").textContent = "Antwort einfügen"; $("leer-knopf").setAttribute("data-tab", "auftrag"); }
-    else { $("leer-titel").textContent = "Alle " + S.reihen.length + " Duelle bewertet"; $("leer-text").textContent = "Schau dir an, was daraus geworden ist."; $("leer-knopf").textContent = "Zur DNA"; $("leer-knopf").setAttribute("data-tab", "dna"); }
+    else { $("leer-titel").textContent = "Alles bewertet (" + S.reihen.length + (S.reihen.length === 1 ? " Duell)" : " Duelle)"); $("leer-text").textContent = fehlt.length ? "Für neue Duelle fehlt die Antwort von " + fehlt.join(" und ") + " auf den neuen Auftrag." : "Schau dir an, was daraus geworden ist."; $("leer-knopf").textContent = fehlt.length ? "Zum neuen Auftrag" : "Zur DNA"; $("leer-knopf").setAttribute("data-tab", fehlt.length ? "auftrag" : "dna"); }
     return;
   }
   if (!offen || off.indexOf(offen) < 0) offen = off[0];
@@ -450,7 +456,8 @@ function baueDna() {
     if (ent.length >= 6 && n >= 5) { var q = x.sieger_hoeher / n; if (q >= 0.7) bevorzugt.push({merkmal: x.merkmal, text: MERKMALE[i][1], belege: x.sieger_hoeher, vergleiche: n}); else if (q <= 0.3) bevorzugt.push({merkmal: x.merkmal, text: MERKMALE[i][2], belege: x.sieger_tiefer, vergleiche: n}); }
   });
   var lieb = [], streich = [], korr = [], k, p;
-  for (k in S.marken) { p = k.split("|"); var z = zeilenVon(p[0], p[1]); if (!z || !S.marken[k].a) continue; (S.marken[k].a === "lieb" ? lieb : streich).push({zeile: z[+p[2]], quelle: p[1], runde: p[0]}); }
+  for (k in S.marken) { p = k.split("|"); var z = zeilenVon(p[0], p[1]); if (!z || !S.marken[k].a) continue; if (S.marken[k].a === "lieb" && S.korr[k] && S.korr[k].nachher) continue;   /* umgeschrieben heißt: nicht mehr Lieblingszeile */
+    (S.marken[k].a === "lieb" ? lieb : streich).push({zeile: z[+p[2]], quelle: p[1], runde: p[0]}); }
   for (k in S.korr) { p = k.split("|"); var zz = zeilenVon(p[0], p[1]); if (zz && S.korr[k].nachher) korr.push({vorher: zz[+p[2]], nachher: S.korr[k].nachher, quelle: p[1], runde: p[0]}); }
   var frei = beispiele.filter(function (b) { return b.freigegeben; });
   return {version: "1.0", updated: new Date().toISOString(), runden: RUNDEN, stimmen: alle.length, entschieden: ent.length, eltern: eltern,
@@ -531,7 +538,7 @@ document.addEventListener("click", function (ev) {
   if (z.hasAttribute("data-key")) { var k = z.getAttribute("data-key"), a = (S.marken[k] || {}).a || ""; S.marken[k] = {a: a === "" ? "lieb" : (a === "lieb" ? "streich" : ""), ts: jetzt()}; sichere(); zeigDuell(); return; }
   if (z.hasAttribute("data-stift")) { aendert = aendert === z.getAttribute("data-stift") ? null : z.getAttribute("data-stift"); zeigDuell(); var f = $("eigene-zeile"); if (f) f.focus(); return; }
   if (z.hasAttribute("data-abbruch")) { aendert = null; zeigDuell(); return; }
-  if (z.hasAttribute("data-speicher")) { var key = z.getAttribute("data-speicher"), p = key.split("|"), neu = $("eigene-zeile").value.trim(), alt = zeilenVon(p[0], p[1])[+p[2]]; S.korr[key] = {nachher: neu && norm(neu) !== norm(alt) ? neu : "", ts: jetzt()}; aendert = null; sichere(); zeigDuell(); return; }
+  if (z.hasAttribute("data-speicher")) { var key = z.getAttribute("data-speicher"), p = key.split("|"), neu = $("eigene-zeile").value.trim(), alt = zeilenVon(p[0], p[1])[+p[2]]; S.korr[key] = {nachher: neu && norm(neu) !== norm(alt) ? neu : "", ts: jetzt()}; if (S.korr[key].nachher && (S.marken[key] || {}).a === "lieb") S.marken[key] = {a: "", ts: jetzt()}; aendert = null; sichere(); zeigDuell(); return; }
   if (z.hasAttribute("data-frei")) { var id = z.getAttribute("data-frei"); S.frei[id] = {an: !(S.frei[id] && S.frei[id].an), ts: jetzt()}; sichere(); zeigDna(); return; }
   if (z.id === "alle-frei") { entschieden().forEach(function (id) { S.frei[id] = {an: true, ts: jetzt()}; }); sichere(); zeigDna(); return; }
   if (z.id === "aufloesen") { S.aufgeloest = true; sichere(); zeigDna(); return; }
