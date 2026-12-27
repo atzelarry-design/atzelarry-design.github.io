@@ -100,3 +100,8 @@ textarea.feld-wachs { min-height: 48px; resize: none; overflow-y: auto; line-hei
 .start-heft { margin: 14px 0 150px; justify-content: center; }
 #chat .rede-blase.von-mir { margin-left: auto; width: -webkit-fit-content; width: fit-content; max-width: 86%; }
 #chat .rede-blase.frage { max-width: 94%; }
+/* 21: Vorlesen unter jeder Antwort und unter jeder Seite */
+.vorlese-zeile { margin-top: 8px; display: flex; }
+.vorlese-zeile.unten { justify-content: center; margin: 18px 0 6px; }
+button.vorlese { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 6px 10px; background: transparent; border: 0; font-size: 15px; color: var(--leise); text-decoration: none; }
+button.vorlese[aria-pressed="true"] { color: var(--tinte); font-weight: 600; }

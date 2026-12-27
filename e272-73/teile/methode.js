@@ -352,6 +352,25 @@
   M.BEREICHE = [[/song basteln|basteln/, "song", "Song basteln"], [/reimkette|favorit|ketten/, "favoriten", "Reimketten", "ketten"], [/\bsongs?\b|meine texte/, "favoriten", "Songs", "songs"], [/flow|takt|beat/, "takt", "Flow-Trainer"], [/fachw|rap-?wissen|lexikon/, "wissen", "Rap-Wissen"], [/stil nachbau|nachbau|zerleg/, "nachbau", "Stil nachbauen"], [/text pr(?:ü|ue)f|pr(?:ü|ue)fen/, "pruefen", "Text prüfen"], [/reim-?check/, "check", "Reim-Check"], [/vorbild|lernkarten|karten/, "vorbild", "Von Vorbildern lernen"], [/mein kopf|rap-?ich|tagebuch|w(?:ü|ue)nsche/, "ich", "Mein Rap-Ich"], [/update|r(?:ü|ue)ckmeldung/, "update", "Update"], [/werkstatt|selbst verbessern/, "werkstatt", "Selbst verbessern"], [/gelernt|meine reime/, "gelernt", "Meine Reime"], [/sichern|backup/, "sichern", "Daten sichern"], [/feedback|kommentare/, "feedback", "Mein Feedback"], [/strophe schreiben/, "schreiben", "Strophe schreiben"], [/reime finden|reimsuche/, "reime", "Reime finden"], [/einstellung|\bki\b/, "ki", "KI"], [/alle tools|alles|funktionen|was du kannst|tools/, "tools", "Alle Tools"]];
   M.bereich = function (text) { var k = String(text || "").toLowerCase(), i; for (i = 0; i < M.BEREICHE.length; i++) { if (M.BEREICHE[i][0].test(k)) { return { z: M.BEREICHE[i][1], name: M.BEREICHE[i][2], r: M.BEREICHE[i][3] || "" }; } } return null; };
   /* Was will er im Gespräch? Reine Logik, ohne KI. { a: link | liste | text | zeilen | heften | abheften | seite | das | schreib | ankuendigung | befehl | reime | reden | unklar } */
+  /* „Recherchier mal nach den besten Texten von X“, „google X“, „Lyrics von X“: Das ist ein Suchauftrag fürs Netz, kein Reimwunsch und kein Geplauder.
+     Starke Wörter (recherchier, google, deep search) zählen immer. Schwache (such, find, zeig, hol, gib) nur, wenn es um Songs oder Texte von jemand anderem geht. */
+  M.recherche = function (text) {
+    var t = String(text || "").trim().replace(/[.!?]+$/, ""), k = t.toLowerCase(), m, q, lied = /\b(?:songtexte?n?|texte?n?|songs?|lieder?n?|lied|lyrics|tracks?|lines|parts?)\b/i;
+    var stark = /^(?:ey |hey |jo |bitte |kannst du |k(?:ö|oe)nntest du )?(?:mach\w*(?: mir| mal| bitte)* (?:eine? )?)?(?:deep[ -]?search|deep[ -]?research|tiefensuche|recherche|recherchier\w*|google\w*)\b/i,
+      schwach = /^(?:ey |hey |jo |bitte |kannst du |k(?:ö|oe)nntest du )?(?:such\w*|find\w*|durchsuch\w*|hol\w*|zeig\w*|gib\w*)\b/i, kopf = stark.exec(t), st = !!kopf;
+    if (!kopf && (m = /^(?:lyrics|songtexte?)\s+(?:von\s+|zu\s+)?(.{2,120})$/i.exec(t) || /^(.{2,120}?)[\s-]+(?:lyrics|songtexte?)$/i.exec(t)) && !/^(?:schreib|mach|bau|pr(?:ü|ue)f|speicher|mein)/i.test(m[1].trim())) { return { a: "recherche", q: m[1].trim(), lieder: true, beste: false }; }
+    if (!kopf) { kopf = schwach.exec(t); if (!kopf || !lied.test(k) || /\breim|\bmein(?:e|en|er|em)?\b|\bunser|\bfavorit|\bkette/.test(k)) { return null; } }
+    var rest = t.slice(kopf[0].length).replace(/^(?:\s+(?:mir|mal|bitte|dir|uns|kurz|schnell|im netz|im internet|im web|bei google|online|alles|was))*\s*(?:(?:nach|zu|zum|zur|über|ueber)\s+)?/i, "").trim();
+    var beste = /\b(?:best\w*|st(?:ä|ae)rkst\w*|krassest\w*|geilst\w*|bekanntest\w*|top)\b/i.test(rest);
+    rest = rest.replace(/^(?:(?:den|die|das|der|dem|ein paar|paar|alle|allen)\s+)?(?:(?:\d+\s+)?(?:best\w*|st(?:ä|ae)rkst\w*|krassest\w*|geilst\w*|bekanntest\w*|top(?:\s+\d+)?)\s+)?/i, "").trim();
+    if ((m = /\b(?:songtexte?n?|texte?n?|songs?|lieder?n?|lied|lyrics|tracks?|lines|parts?)\s+(?:von|vom|zu|zum)\s+(.+)$/i.exec(rest))) { q = m[1]; }
+    else if ((m = /^(.+?)[\s-]+(?:songtexte?n?|texte?n?|songs?|lieder?n?|lyrics|tracks?|lines|parts?)$/i.exec(rest))) { q = m[1]; }
+    else if ((m = /^(?:songtexte?n?|texte?n?|lyrics)\s+(.+)$/i.exec(rest))) { q = m[1]; }
+    else if (st) { q = rest; return q.length >= 2 ? { a: "recherche", q: q.slice(0, 120), lieder: false, beste: beste } : null; }
+    else { return null; }
+    q = q.replace(/^(?:von|vom)\s+/i, "").replace(/\s+(?:raus|heraus|bitte|mal)$/i, "").trim();
+    return q.length >= 2 ? { a: "recherche", q: q.slice(0, 120), lieder: true, beste: beste } : null;
+  };
   M.absicht = function (text) {
     var t = String(text || "").replace(/\r/g, "").trim(), k = t.toLowerCase(), zl = t.split("\n").map(function (x) { return x.trim(); }).filter(Boolean), m, b, w = k.split(/\s+/).length, be = M.bereich(k);
     function kurzS(l) { return l.every(function (x) { return x.split(/\s+/).length <= 5 && !/[?]$/.test(x); }); }
@@ -361,6 +380,8 @@
     var ko = t.split(/\s*,\s*|\s+und\s+/).map(function (x) { return x.replace(/[.!]+$/, "").trim(); }).filter(Boolean);
     if (zl.length === 1 && ko.length >= 2 && ko.length <= 12 && kurzS(ko) && t.indexOf(":") < 0 && ko.slice(1).some(function (x) { return M.vergleich(ko[0], x).stufe >= 1; })) { return { a: "liste", stuecke: ko }; }
     if (zl.length >= 6) { return { a: "text", text: t }; }
+    if (zl.length === 1 && w <= 24) { var re = M.recherche(t); if (re) { return re; } }
+    if (zl.length === 1 && /^(?:ey |hey |jo |komm[, ]+|bitte )?(?:(?:ü|ue)b\w*(?: mal| bitte| jetzt| ein bisschen| was)*(?: allein\w*| selbst| selber| f(?:ü|ue)r dich)?|mach\w* (?:mal )?deine hausaufgaben|geh (?:mal )?(?:ü|ue)ben|lern\w* (?:mal )?(?:allein\w*|selbst|selber|f(?:ü|ue)r dich))\W*$/i.test(t)) { return { a: "ueben" }; }
     var frage = /\?\s*$/.test(t) && /^(was|wie|warum|wieso|findest|ist|sind|taugt|geht|kann|soll|meinst|glaubst)\b/.test(k);   /* eine echte Frage ist kein Auftrag */
     if (zl.length === 1 && w <= 12) {
       if (be && /(hefte|pinn|leg|pack|setz|zeig|will|h(?:ä|ae)tte|mach|tu).{0,50}(auf (?:den|die|der|meinen|meine) start|ins? men(?:ü|ue)|im men(?:ü|ue)|anheften|\ban\W*$|startseite|oben hin|immer sehen)/.test(k)) { return { a: "heften", z: be.z, name: be.name, r: be.r }; }
