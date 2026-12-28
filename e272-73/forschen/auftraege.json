@@ -1,12 +1,54 @@
-{"v": 1, "g": "gross", "liste": [
-{"k": "Wie Deutsch wirklich gesprochen wird", "t": "Gesprochenes Deutsch in schneller Umgangssprache: Welche Laute werden abgeschwächt, verschluckt oder angeglichen? Untersuche: Schwa und unbetonte Vokale, r nach Vokal wird zum Vokal, schwache Formen von kleinen Wörtern, Wegfall von Silben, i vor Vokal wird zu j, Unterschiede Norddeutsch und Hochdeutsch. Nenne Regeln, die ein Programm anwenden kann, mit Beispielen aus der Sprachwissenschaft."},
-{"k": "Freie Aussprache-Daten für Deutsch", "t": "Frei nutzbare Aussprache-Wörterbücher und Lautschrift-Daten für Deutsch: Wiktionary, WikiPron, ipa-dict, CELEX-Alternativen, espeak-ng. Untersuche Umfang, Qualität, Lizenz, Dateigröße und wie man daraus eine kleine Tabelle baut, die im Browser auf einem Handy ohne Server läuft."},
-{"k": "Reime erkennen wie ein Mensch", "t": "Wie erkennt man Reime rechnerisch so, wie Menschen sie hören? Untersuche: unreine Reime, mehrsilbige Reime, Assonanz, Binnenreime, Kettenreime; Forschung zu Reim-Erkennung in Rap (Hirjee und Brown, RapViz und Nachfolger); Ähnlichkeit von Lauten nach Merkmalen; welche Messwerte gute von schwachen Reimen trennen."},
-{"k": "Flow, Takt und Betonung", "t": "Flow im Rap messbar machen: Betonung von Silben, Lage der Silben auf dem Takt, Auftakt, Pausen, Silbendichte, Synkopen. Untersuche Forschung und offene Werkzeuge (zum Beispiel DeepRapper, MCFlow, Arbeiten zur Rhythmik in Rap) und welche einfachen Regeln ein kleines Programm nutzen kann, damit eine Zeile gut auf einen Beat passt."},
-{"k": "Warum eine Pointe zündet", "t": "Humor und Pointen aus Sicht der Forschung: Inkongruenz, gutartiger Regelbruch (benign violation), Überraschung, Timing, Übertreibung, Selbstironie, schwarzer Humor. Untersuche, wie eine Pointe aufgebaut ist, was sie stärker oder schwächer macht und welche Verfahren es gibt, Witz in Texten zu bewerten oder zu erzeugen."},
-{"k": "Wortspiele und erfundene Wörter", "t": "Wortspiele rechnerisch: Doppeldeutigkeit, Gleichklang, Kofferwörter, Wortneubildung im Deutschen, Vergleiche und Bilder. Untersuche Forschung zur Erkennung und Erzeugung von Wortspielen (pun generation), zur Wortbildung im Deutschen und welche Regeln sich für ein kleines Programm eignen."},
-{"k": "Zeilen, die man mitgrölt", "t": "Was macht eine Zeile eingängig und leicht mitzusingen? Untersuche Forschung zu Ohrwürmern, Wiederholung, Rhythmus, einfacher Wortwahl, Ruf und Antwort, Refrain-Bau und Gedächtnis für Sprache. Nenne messbare Merkmale für Zeilen, die eine Gruppe sofort mitruft."},
-{"k": "Stilmittel im deutschen Battle- und Party-Rap", "t": "Stilmittel im deutschsprachigen Battle-Rap und Party-Rap aus Sicht von Sprach- und Literaturwissenschaft: Übertreibung, Rollenprosa und unzuverlässiger Erzähler, Satire, Tabubruch, Vergleich, Punchline. Untersuche wissenschaftliche Arbeiten und Analysen zur Technik. Keine Liedtexte sammeln, nur die Verfahren beschreiben."},
-{"k": "Kleine Sprachmodelle auf dem Handy", "t": "Kleine Sprachmodelle, die kostenlos im Browser oder auf einem iPhone laufen (WebGPU, WebLLM, transformers.js, kleine Modelle unter 1 GB): Was können sie auf Deutsch, wie schnell sind sie, was brauchen sie an Speicher? Untersuche auch, wie man ein Modell mit wenigen eigenen Beispielen auf einen Stil bringt, ohne Geld auszugeben."},
-{"k": "Kreative Texte fair bewerten", "t": "Wie bewertet man kreative Texte verlässlich mit wenigen Urteilen? Untersuche Blindvergleiche, Paarvergleiche, Elo und Bradley-Terry, nötige Anzahl an Urteilen, typische Fehler (Reihenfolge, Länge, Bekanntheit) und einfache Verfahren, die eine einzelne Person am Handy durchführen kann."}
-]}
+{
+"v": 1,
+"g": "gross",
+"liste": [
+{
+"k": "Wie Deutsch wirklich gesprochen wird",
+"t": "Gesprochenes Deutsch in schneller Umgangssprache: Welche Laute werden abgeschwächt, verschluckt oder angeglichen? Untersuche: Schwa und unbetonte Vokale, r nach Vokal wird zum Vokal, schwache Formen von kleinen Wörtern, Wegfall von Silben, i vor Vokal wird zu j, Unterschiede Norddeutsch und Hochdeutsch. Nenne Regeln, die ein Programm anwenden kann, mit Beispielen aus der Sprachwissenschaft."
+},
+{
+"k": "Freie Aussprache-Daten für Deutsch",
+"t": "Frei nutzbare Aussprache-Wörterbücher und Lautschrift-Daten für Deutsch: Wiktionary, WikiPron, ipa-dict, CELEX-Alternativen, espeak-ng. Untersuche Umfang, Qualität, Lizenz, Dateigröße und wie man daraus eine kleine Tabelle baut, die im Browser auf einem Handy ohne Server läuft."
+},
+{
+"k": "Reime erkennen wie ein Mensch",
+"t": "Wie erkennt man Reime rechnerisch so, wie Menschen sie hören? Untersuche: unreine Reime, mehrsilbige Reime, Assonanz, Binnenreime, Kettenreime; Forschung zu Reim-Erkennung in Rap (Hirjee und Brown, RapViz und Nachfolger); Ähnlichkeit von Lauten nach Merkmalen; welche Messwerte gute von schwachen Reimen trennen."
+},
+{
+"k": "Flow, Takt und Betonung",
+"t": "Flow im Rap messbar machen: Betonung von Silben, Lage der Silben auf dem Takt, Auftakt, Pausen, Silbendichte, Synkopen. Untersuche Forschung und offene Werkzeuge (zum Beispiel DeepRapper, MCFlow, Arbeiten zur Rhythmik in Rap) und welche einfachen Regeln ein kleines Programm nutzen kann, damit eine Zeile gut auf einen Beat passt."
+},
+{
+"k": "Warum eine Pointe zündet",
+"t": "Humor und Pointen aus Sicht der Forschung: Inkongruenz, gutartiger Regelbruch (benign violation), Überraschung, Timing, Übertreibung, Selbstironie, schwarzer Humor. Untersuche, wie eine Pointe aufgebaut ist, was sie stärker oder schwächer macht und welche Verfahren es gibt, Witz in Texten zu bewerten oder zu erzeugen."
+},
+{
+"k": "Wortspiele und erfundene Wörter",
+"t": "Wortspiele rechnerisch: Doppeldeutigkeit, Gleichklang, Kofferwörter, Wortneubildung im Deutschen, Vergleiche und Bilder. Untersuche Forschung zur Erkennung und Erzeugung von Wortspielen (pun generation), zur Wortbildung im Deutschen und welche Regeln sich für ein kleines Programm eignen."
+},
+{
+"k": "Zeilen, die man mitgrölt",
+"t": "Was macht eine Zeile eingängig und leicht mitzusingen? Untersuche Forschung zu Ohrwürmern, Wiederholung, Rhythmus, einfacher Wortwahl, Ruf und Antwort, Refrain-Bau und Gedächtnis für Sprache. Nenne messbare Merkmale für Zeilen, die eine Gruppe sofort mitruft."
+},
+{
+"k": "Stilmittel im deutschen Battle- und Party-Rap",
+"t": "Stilmittel im deutschsprachigen Battle-Rap und Party-Rap aus Sicht von Sprach- und Literaturwissenschaft: Übertreibung, Rollenprosa und unzuverlässiger Erzähler, Satire, Tabubruch, Vergleich, Punchline. Untersuche wissenschaftliche Arbeiten und Analysen zur Technik. Keine Liedtexte sammeln, nur die Verfahren beschreiben."
+},
+{
+"k": "Kleine Sprachmodelle auf dem Handy",
+"t": "Kleine Sprachmodelle, die kostenlos im Browser oder auf einem iPhone laufen (WebGPU, WebLLM, transformers.js, kleine Modelle unter 1 GB): Was können sie auf Deutsch, wie schnell sind sie, was brauchen sie an Speicher? Untersuche auch, wie man ein Modell mit wenigen eigenen Beispielen auf einen Stil bringt, ohne Geld auszugeben."
+},
+{
+"k": "Kreative Texte fair bewerten",
+"t": "Wie bewertet man kreative Texte verlässlich mit wenigen Urteilen? Untersuche Blindvergleiche, Paarvergleiche, Elo und Bradley-Terry, nötige Anzahl an Urteilen, typische Fehler (Reihenfolge, Länge, Bekanntheit) und einfache Verfahren, die eine einzelne Person am Handy durchführen kann."
+},
+{
+"k": "Wie man fremde Sprachen entziffert",
+"t": "Wie wurden unbekannte Schriften und Sprachen entziffert (Hieroglyphen, Linear B) und wie arbeiten Kryptolinguisten und Feldlinguisten ohne Wörterbuch? Untersuche die Verfahren: Ankerwörter und Eigennamen, Häufigkeit von Zeichen und Lauten, wiederkehrende Muster, Vergleich mit bekannten Texten, Prüfen von Vermutungen. Nenne die Schritte so, dass ein kleines Programm sie auf Laute anwenden kann."
+},
+{
+"k": "Sprachmuster ohne Vorwissen lernen",
+"t": "Wie lernt ein Programm die Lautmuster einer Sprache ohne Wörterbuch und ohne Regeln, nur aus Beispielen? Untersuche unüberwachtes Lernen in der Lautlehre: Lautklassen aus Verteilung finden, Ähnlichkeit von Lauten aus Beispielpaaren lernen, Reim und Wiederholung in unbekannten Sprachen erkennen, Wortgrenzen finden. Welche einfachen Verfahren laufen mit wenigen hundert Beispielen?"
+}
+]
+}
