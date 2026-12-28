@@ -376,6 +376,7 @@
     function kurzS(l) { return l.every(function (x) { return x.split(/\s+/).length <= 5 && !/[?]$/.test(x); }); }
     if (/^https?:\/\/\S+$/i.test(t)) { return { a: "link", url: t }; }
     if (/^VX[123]\|/.test(t)) { return { a: "seele", code: zl[0], rest: zl.slice(1) }; }
+    if (/(?:^|\n)[\s*`>-]*GOLD\s*\|\s*[A-Z]+\d+\s*\|/.test(t)) { return { a: "goldhoer", text: t }; }
     if (zl.length > 40 && /Tiefenprofile und kuratierte/.test(t)) { return { a: "goldbericht", text: t }; }
     if (zl.length === 1 && /^(?:geh\w* |mach\w* |zeig\w* (?:mir )?|was hast du )?(?:mal |die |den |deine |zum |zur )?(?:(?:er)?forsch\w*|recherche\w*|deep research)(?: gehen| starten| öffnen| zeigen| abholen| holen)?\W*$/i.test(t)) { return { a: "forschen" }; }
     if (zl.length === 1 && /^(?:zeig\w* (?:mir )?|mach\w* )?(?:die |das )?gold(?:[- ]?zeilen)?(?: sichten| sichtung| weiter| zeigen)?\W*$/i.test(t)) { return { a: "gold" }; }

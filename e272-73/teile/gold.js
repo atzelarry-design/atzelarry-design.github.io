@@ -38,7 +38,12 @@ var Gold = (function () {
   function marken(S, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}, L = S.zeilen[i].zitat.split("\n"), M = MARKEN[a.id];
     if (w.marken && w.marken.length === L.length) { return w.marken; }
     if (S.zeilen.length === ANALYSE.length && M && M.p.length === L.length && L.every(function (l, n) { return pz(l) === M.p[n]; })) { return M.m; }
+    if (typeof Ohr2 !== "undefined") { try { return Ohr2.marken(L).m; } catch (e) {} }
     return L.map(function () { return []; }); }
+  /* Eine eigene Fassung: live gemessen, mit Farben */
+  function eigenBild(text) { var L = String(text).split("\n"), box = el("div", { "class": "g-meins" }), r = null; if (typeof Ohr2 !== "undefined") { try { r = Ohr2.marken(L); } catch (e) { r = null; } }
+    L.forEach(function (l, n) { var z = el("div"), c = 0; ((r && r.m[n]) || []).forEach(function (q) { if (q[0] > c) { z.appendChild(document.createTextNode(l.slice(c, q[0]))); } z.appendChild(el("mark", { "class": "g-m" + q[2], text: l.slice(q[0], q[1]) })); c = q[1]; }); if (c < l.length) { z.appendChild(document.createTextNode(l.slice(c))); } box.appendChild(z); });
+    return { bild: box, satz: r ? "Silben je Zeile: " + r.silben.join(" / ") + ". " + (L.length < 2 ? "" : r.tiefe ? "Endreim \u00fcber " + r.tiefe + (r.tiefe === 1 ? " Silbe." : " Silben.") : "Am Ende reimt nach meinem Ohr nichts.") + (r.geraten ? " " + r.geraten + (r.geraten === 1 ? " Wort kenne ich nicht, da sch\u00e4tze ich." : " W\u00f6rter kenne ich nicht, da sch\u00e4tze ich.") : "") : "" }; }
   function zitatBild(S, i) { var id = kennt(S, i).id, m = marken(S, i), box = el("div", { "class": "g-zitat" });
     S.zeilen[i].zitat.split("\n").forEach(function (l, n) { var z = el("div"), re = /[A-Za-z\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df'\u2019\u2018]+/g, x, pos = 0, sp = m[n] || [];
       while ((x = re.exec(l))) { if (x.index > pos) { z.appendChild(document.createTextNode(l.slice(pos, x.index))); }
@@ -51,14 +56,17 @@ var Gold = (function () {
   function tippWort(S, i, n, a, b) { var id = kennt(S, i).id, w = S.wahl[id] || {}, m = marken(S, i).map(function (z) { return z.map(function (q) { return q.slice(); }); }), z = m[n] || (m[n] = []), drin = z.filter(function (q) { return q[1] > a && q[0] < b; }), g;
     if (!drin.length) { g = 1; } else if (drin.length === 1 && drin[0][0] <= a && drin[0][1] >= b) { g = drin[0][2] >= 4 ? 0 : drin[0][2] + 1; } else { g = drin[0][2]; }
     z = z.filter(function (q) { return !(q[1] > a && q[0] < b); }); if (g) { z.push([a, b, g]); } z.sort(function (p, q) { return p[0] - q[0]; }); m[n] = z; w.marken = m; S.wahl[id] = w; }
-  function kennt(S, i) { return S.zeilen.length === ANALYSE.length ? ANALYSE[i] : { id: "G" + (i + 1), act: "", track: S.zeilen[i].titel, ohr: "F\u00fcr diesen Bericht habe ich noch keine Messwerte." }; }
+  function kennt(S, i) { return S.zeilen.length === ANALYSE.length ? ANALYSE[i] : { id: "G" + (i + 1), act: "", track: S.zeilen[i].titel, ohr: live(S.zeilen[i].zitat) }; }
+  function live(zitat) { if (typeof Ohr2 === "undefined") { return "F\u00fcr diesen Bericht habe ich noch keine Messwerte."; } try { var L = zitat.split("\n"), r = Ohr2.marken(L); return (L.length < 2 ? "Einzeiler mit " + r.silben[0] + " Silben." : "Silben je Zeile: " + r.silben.join(" / ") + ". " + (r.tiefe ? "Endreim \u00fcber " + r.tiefe + (r.tiefe === 1 ? " Silbe" : " Silben") + ", so wie man es spricht." : "Am Ende reimt nach meinem Ohr nichts.")) + " Gemessen auf deinem Ger\u00e4t."; } catch (e) { return "Diese Zeile konnte ich nicht messen."; } }
+  /* Was der Mensch selbst markiert hat, zeigt, welche Kl\u00e4nge er als gleich h\u00f6rt */
+  function gelernt(S) { var z = {}; if (typeof Ohr2 === "undefined") { return z; } S.zeilen.forEach(function (x, i) { var w = S.wahl[kennt(S, i).id]; if (!w || !w.marken) { return; } try { var p = Ohr2.paare(x.zitat.split("\n"), w.marken), k; for (k in p) { z[k] = (z[k] || 0) + p[k]; } } catch (e) {} }); return z; }
   function engl(z) { return typeof Englisch !== "undefined" ? Englisch.finde(z.zitat) : []; }
   function zaehl(S) { var n = { behalten: 0, raus: 0, geaendert: 0, offen: 0, englisch: 0 }; S.zeilen.forEach(function (z, i) { var s = (S.wahl[kennt(S, i).id] || {}).s || (engl(z).length ? "englisch" : "offen"); n[s]++; }); return n; }
-  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || (engl(z).length ? "raus_englisch" : "offen"), meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null, link: w.link || "", ton: w.ton || null, zeit: w.zeit || null }; }) }; }
+  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || (engl(z).length ? "raus_englisch" : "offen"), meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null, link: w.link || "", ton: w.ton || null, zeit: w.zeit || null, gemini: w.gemini || null }; }) }; }
   function offen(S, sichere, fertig) {
     var alt = document.getElementById("gold-blatt"); if (alt) { alt.parentNode.removeChild(alt); }
     if (!document.getElementById("gold-css")) { var st = el("style", { id: "gold-css" }); st.textContent = CSS; document.head.appendChild(st); }
-    S.wahl = S.wahl || {}; S.filter = S.filter || ""; var auf = "", ton = "", los = "", losText = "", wurzel = el("div", { id: "gold-blatt", role: "dialog", "aria-label": "Gold sichten" }); document.body.appendChild(wurzel);
+    S.wahl = S.wahl || {}; S.filter = S.filter || ""; var auf = "", ton = "", los = "", losText = "", gem = "", wurzel = el("div", { id: "gold-blatt", role: "dialog", "aria-label": "Gold sichten" }); document.body.appendChild(wurzel);
     function zeichne() {
       var inn = el("div", { "class": "g-in" }), n = zaehl(S), acts = [], oben = wurzel.scrollTop; wurzel.textContent = "";
       S.zeilen.forEach(function (z, i) { var a = kennt(S, i).act; if (a && acts.indexOf(a) < 0) { acts.push(a); } });
@@ -73,7 +81,7 @@ var Gold = (function () {
         var k = el("div", { "class": "g-karte " + s, id: "g-" + a.id });
         k.appendChild(el("div", { "class": "g-kopf" }, [el("span", { text: a.id + (a.act ? " \u00b7 " + a.act : "") }), el("span", { text: a.track })]));
         k.appendChild(zitatBild(S, i));
-        if (w.neu) { k.appendChild(el("div", { "class": "g-meins", text: w.neu })); }
+        if (w.neu) { var eb = eigenBild(w.neu); k.appendChild(eb.bild); if (eb.satz) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Mein Ohr zu deiner Fassung" }), el("span", { "class": "g-eigensatz", text: eb.satz })])); } }
         k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Aus dem Bericht" }), el("span", { text: z.technik + " Urteil: " + z.urteil })]));
         k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Mein Ohr" }), el("span", { text: a.ohr })]));
         if (en.length) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Englisch" }), el("span", { text: en.join(", ") + ". Solche Zeilen lernt das Kind nicht, au\u00dfer du beh\u00e4ltst sie." })])); }
@@ -83,6 +91,9 @@ var Gold = (function () {
         if (w.zeit) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Stelle im Lied gefunden" }), el("span", { "class": "g-zeitsatz", text: zeitSatz(w.zeit, a.ohr) })])); }
         k.appendChild(el("button", { type: "button", "class": "g-voll g-go", "data-id": a.id, "data-go": String(i), text: w.zeit ? "Go: noch mal suchen" : "Go: Stelle im Lied finden" }));
         if (los === a.id) { k.appendChild(el("p", { "class": "g-leise", id: "g-gomeld", text: losText })); }
+        if (w.gemini) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Gemini hat das Lied geh\u00f6rt" }), el("span", { "class": "g-gemsatz", text: gemSatz(w.gemini, a.ohr) })])); }
+        k.appendChild(el("button", { type: "button", "class": "g-tonauf", "data-id": a.id, "data-gem": String(i), text: "Gemini h\u00f6ren lassen (Auftrag kopieren)" }));
+        if (gem === a.id) { k.appendChild(el("p", { "class": "g-leise", id: "g-gemmeld", text: "Der Auftrag ist kopiert. F\u00fcg ihn in Gemini ein. Die Antwort kopierst du ganz und f\u00fcgst sie hier im Rap-Automaten unten ins Feld ein." })); k.appendChild(el("a", { "class": "g-hoer", target: "_blank", rel: "noopener noreferrer", href: "https://gemini.google.com/app", text: "Gemini \u00f6ffnen" })); }
         if (w.ton) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "In deiner Aufnahme gemessen" }), el("span", { "class": "g-tonsatz", text: tonSatz(w.ton, a.ohr) })])); }
         k.appendChild(el("button", { type: "button", "class": "g-tonauf", "data-id": a.id, "data-ton": "1", "aria-expanded": String(ton === a.id), text: "Ton zur Stelle" }));
         if (ton === a.id) {
@@ -108,6 +119,7 @@ var Gold = (function () {
       var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) { return; } var id = b.getAttribute("data-id"), w;
       if (b.hasAttribute("data-go")) { var gi = +b.getAttribute("data-go"), ga = kennt(S, gi), gz = S.zeilen[gi]; los = id; losText = "Ich suche das Lied und die Stelle \u2026"; zeichne();
         sucheZeit((ga.act ? ga.act + " " : "") + putzTitel(gz.titel || ga.track), gz.zitat).then(function (r) { var gw = S.wahl[ga.id] || {}; gw.zeit = r; S.wahl[ga.id] = gw; los = ""; sichere(); zeichne(); }, function (e) { losText = String((e && e.message) || "Das hat nicht geklappt."); zeichne(); }); return; }
+      if (b.hasAttribute("data-gem")) { var mi = +b.getAttribute("data-gem"); gem = id; kopier(gemAuftrag(S, mi)); zeichne(); return; }
       if (b.hasAttribute("data-ton")) { ton = ton === id ? "" : id; zeichne(); return; }
       if (b.hasAttribute("data-filter")) { S.filter = b.getAttribute("data-filter"); sichere(); zeichne(); return; }
       if (b.hasAttribute("data-s")) { w = S.wahl[id] || {}; w.s = w.s === b.getAttribute("data-s") ? "" : b.getAttribute("data-s"); if (w.s === "behalten") { w.neu = ""; } S.wahl[id] = w; auf = ""; sichere(); zeichne(); return; }
@@ -150,9 +162,27 @@ var Gold = (function () {
   function mitZeit(link, zeit) { if (!link) { return ""; } if (!zeit || /[?&#]t=/.test(link)) { return link; } return link + (link.indexOf("?") >= 0 ? "&" : "?") + "t=" + Math.max(0, Math.floor(zeit.t) - 2) + "s"; }
   function zeitSatz(z, ohr) { var m = /Silben je Zeile: ([\d \/]+)\./.exec(ohr || "") || /Einzeiler mit (\d+) Silben/.exec(ohr || ""), sil = m ? m[1].split("/").map(function (x) { return +x || 0; }) : [], k = function (x) { return String(Math.round(x * 10) / 10).replace(".", ","); };
     return "Bei " + uhr(z.t) + ". " + z.zeilen.map(function (x, i) { return "Zeile " + (i + 1) + ": " + (!x ? "nicht gefunden" : !x.d ? "ab " + uhr(x.t) : k(x.d) + " Sekunden" + (sil[i] ? ", " + k(sil[i] / x.d) + " Silben je Sekunde" : "")); }).join(". ") + ". Die Zeiten kommen aus der freien Sammlung LRCLIB und gelten je Textzeile dort, also ungef\u00e4hr."; }
+  /* Gemini h\u00f6rt das Lied (das kann es mit einem YouTube-Link) und antwortet in einer festen Kurzform. Die f\u00fcgt der Mensch im Gespr\u00e4ch ein. Gespeichert werden nur Zahlen und einzelne W\u00f6rter. */
+  function kopier(t) { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(function () {}); return; } } catch (e) {} try { var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.parentNode.removeChild(a); } catch (e2) {} }
+  function gemAuftrag(S, i) { var a = kennt(S, i), z = S.zeilen[i], w = S.wahl[a.id] || {}, L = z.zitat.split("\n");
+    return "H\u00f6r dir dieses Lied an und achte nur auf die Stelle unten." + "\nLied: " + (a.act ? a.act + " \u2013 " : "") + putzTitel(z.titel || a.track) + (w.link ? "\nLink: " + mitZeit(w.link, w.zeit) : "\nSuch das Lied bei YouTube.") + (w.zeit ? "\nDie Stelle beginnt ungef\u00e4hr bei " + uhr(w.zeit.t) + "." : "") +
+      "\n\nDie Stelle:\n" + L.map(function (l, n) { return (n + 1) + ": " + l; }).join("\n") +
+      "\n\nBeschreib, wie die Zeilen wirklich gesprochen werden. Antworte NUR in dieser Kurzform, ohne Einleitung, ohne den Liedtext zu wiederholen. Je Zeile genau eine Zeile:\nGOLD|" + a.id + "|Nummer der Zeile|silben=Anzahl gesprochener Silben|betont=Nummern der betonten Silben mit Komma|reim=Vokale der Reimsilben am Zeilenende, so wie gesprochen, mit Bindestrich|pause=Nummer der Silbe, nach der eine Pause ist, oder 0|tempo=langsam, mittel oder schnell" +
+      "\nDanach f\u00fcr h\u00f6chstens f\u00fcnf W\u00f6rter, die anders gesprochen werden als geschrieben, je eine Zeile:\nGOLD|" + a.id + "|wort|geschrieben=gesprochen" +
+      "\nKannst du das Lied nicht h\u00f6ren, antworte nur: GOLD|" + a.id + "|fehler|nicht geh\u00f6rt. Rate nichts."; }
+  /* Liest die Kurzform. Ergebnis: je Karte Zeilen mit Zahlen und W\u00f6rter mit Aussprache. */
+  function gemLies(text) { var out = {}, n = 0; String(text || "").split("\n").forEach(function (l) { var p = l.replace(/^[\s*`>-]+|[\s*`]+$/g, "").split("|"), id, e; if (p.length < 4 || p[0].replace(/\s/g, "").toUpperCase() !== "GOLD") { return; } id = p[1].replace(/\s/g, ""); e = out[id] = out[id] || { zeilen: [], woerter: [], fehler: "" };
+      if (/^wort$/i.test(p[2].replace(/\s/g, ""))) { var w = p.slice(3).join("|").split("="); if (w.length === 2 && w[0].length < 40 && w[1].length < 40 && e.woerter.length < 5) { e.woerter.push([w[0].replace(/^\s+|\s+$/g, ""), w[1].replace(/^\s+|\s+$/g, "")]); n++; } return; }
+      if (/^fehler$/i.test(p[2].replace(/\s/g, ""))) { e.fehler = "nicht geh\u00f6rt"; n++; return; }
+      var z = { n: parseInt(p[2], 10) || 0 }, f = {}; p.slice(3).forEach(function (x) { var i = x.indexOf("="); if (i > 0) { f[x.slice(0, i).replace(/\s/g, "").toLowerCase()] = x.slice(i + 1).replace(/^\s+|\s+$/g, ""); } }); if (!z.n) { return; }
+      z.silben = Math.min(60, parseInt(f.silben, 10) || 0); z.betont = (f.betont || "").split(/[,; ]+/).map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x > 0 && x < 61; }).slice(0, 30); z.reim = (f.reim || "").toLowerCase().replace(/[^a-z\u00e4\u00f6\u00fc@-]/g, "").slice(0, 40); z.pause = Math.min(60, parseInt(f.pause, 10) || 0); z.tempo = /langsam|mittel|schnell/.exec((f.tempo || "").toLowerCase()) ? /langsam|mittel|schnell/.exec(f.tempo.toLowerCase())[0] : ""; if (e.zeilen.length < 12) { e.zeilen.push(z); n++; } });
+    return n ? out : null; }
+  function gemNimm(S, daten) { var da = {}, n = 0, id; S.zeilen.forEach(function (z, i) { da[kennt(S, i).id] = 1; }); for (id in daten) { if (da[id]) { var w = S.wahl[id] || {}; w.gemini = daten[id]; S.wahl[id] = w; n++; } } return n; }
+  function gemSatz(g, ohr) { if (g.fehler && !g.zeilen.length) { return "Gemini konnte das Lied nicht h\u00f6ren."; } var m = /Silben je Zeile: ([\d \/]+)\./.exec(ohr || "") || /Einzeiler mit (\d+) Silben/.exec(ohr || ""), sil = m ? m[1].split("/").map(function (x) { return +x || 0; }) : [];
+    return g.zeilen.map(function (z) { var mein = sil[z.n - 1]; return "Zeile " + z.n + ": " + z.silben + " Silben" + (mein && mein !== z.silben ? " (mein Ohr z\u00e4hlt " + mein + ")" : "") + (z.betont.length ? ", betont " + z.betont.join(", ") : "") + (z.reim ? ", Reim " + z.reim : "") + (z.pause ? ", Pause nach " + z.pause : "") + (z.tempo ? ", " + z.tempo : ""); }).join(". ") + "." + (g.woerter.length ? " Gesprochen: " + g.woerter.map(function (x) { return x[0] + " wie " + x[1]; }).join(", ") + "." : "") + " Das stammt von Gemini und ist nicht nachgepr\u00fcft."; }
   function tonSatz(t, ohr) { var m = /Silben je Zeile: ([\d \/]+)\./.exec(ohr || "") || /Einzeiler mit (\d+) Silben/.exec(ohr || ""), text = m ? m[1].split("/").reduce(function (s, x) { return s + (+x || 0); }, 0) : 0, k = function (x) { return String(Math.round(x * 10) / 10).replace(".", ","); };
     return k(t.dauer) + " Sekunden" + (t.bpm ? ", Tempo etwa " + t.bpm : "") + ", " + t.silben + " Silben-Anschl\u00e4ge (" + k(t.proSek) + " je Sekunde), " + t.pausen + " % Pause." + (text ? " Mein Ohr z\u00e4hlt im Text " + text + " Silben." : "") + (t.beat ? " Mit Beat sind die Anschl\u00e4ge nur ungef\u00e4hr." : ""); }
-  return { findeZeit: findeZeit, lies: lies, offen: offen, zaehl: zaehl, material: material, bekannt: ANALYSE.length };
+  return { gemLies: gemLies, gemNimm: gemNimm, gemAuftrag: gemAuftrag, gelernt: gelernt, findeZeit: findeZeit, lies: lies, offen: offen, zaehl: zaehl, material: material, bekannt: ANALYSE.length };
 }());
 if (typeof window !== "undefined") { window.Gold = Gold; }
 if (typeof module !== "undefined") { module.exports = Gold; }
