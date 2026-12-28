@@ -118,7 +118,9 @@ textarea{width:100%;min-height:130px;border:1px solid var(--linie);border-radius
 <div class="karte" id="duell-leer" hidden>
 <h2 id="leer-titel"></h2>
 <p id="leer-text"></p>
-<button type="button" class="knopf" id="leer-knopf"></button>
+<button type="button" class="knopf rot" id="leer-kopie" hidden>Sieger freigeben und DNA kopieren</button>
+<p class="meldung" id="m-leer" role="status"></p>
+<button type="button" class="knopf zwei" id="leer-knopf"></button>
 </div>
 <div class="karte" id="duell" hidden>
 <div class="balken" aria-hidden="true"><i id="fort"></i></div>
@@ -381,6 +383,7 @@ function zeigDuell() {
   ["GPT", "GEMINI"].forEach(function (e) { if (NEU.some(function (r) { return !zeilenVon(r.id, e); })) fehlt.push(ELTERN[e]); });   /* es zählt nur die neueste Runde */
   if (!off.length) {
     offen = null; $("duell").hidden = true; $("duell-leer").hidden = false;
+    $("leer-kopie").hidden = !entschieden().length;
     if (!S.reihen.length) { $("leer-titel").textContent = "Noch kein Duell"; $("leer-text").textContent = "Füg zuerst eine Antwort von ChatGPT oder Gemini ein."; $("leer-knopf").textContent = "Zum Auftrag"; $("leer-knopf").setAttribute("data-tab", "auftrag"); }
     else { $("leer-titel").textContent = "Alles bewertet (" + S.reihen.length + (S.reihen.length === 1 ? " Duell)" : " Duelle)"); $("leer-text").textContent = fehlt.length ? "Für neue Duelle fehlt die Antwort von " + fehlt.join(" und ") + " auf den neuen Auftrag." : "Schau dir an, was daraus geworden ist."; $("leer-knopf").textContent = fehlt.length ? "Zum neuen Auftrag" : "Zur DNA"; $("leer-knopf").setAttribute("data-tab", fehlt.length ? "auftrag" : "dna"); }
     return;
@@ -429,9 +432,9 @@ function miss(z) {
     TABUS.forEach(function (t) { if (t[1].test(l)) tabu++; });
   });
   var rt = 0, rn = 0; for (var q = 0; q + 1 < z.length; q += 2) { rt += reimtiefe(z[q], z[q + 1]); rn++; }
-  return {reim: rn ? rt / rn : 0, gleichmass: -streu, laenge: mittel, dinge: haupt, rede: rede, wie: wie, tabu: tabu};
+  return {reim: rn ? rt / rn : 0, gleichmass: -streu, laenge: mittel, dinge: haupt / z.length, rede: rede / z.length, wie: wie / z.length, tabu: tabu, zeilen: z.length};   /* je Zeile gerechnet, damit lange Strophen nicht von selbst mehr haben */
 }
-var MERKMALE = [["reim", "Reime über mehr Silben", "kürzere Reime"], ["gleichmass", "gleich lange Zeilen", "unruhige Zeilenlängen"], ["laenge", "längere Zeilen", "kürzere Zeilen"], ["dinge", "mehr Dinge, die man sehen kann", "weniger Hauptwörter"], ["rede", "wörtliche Rede", "keine wörtliche Rede"], ["wie", "Wie-Vergleiche", "keine Wie-Vergleiche"]];
+var MERKMALE = [["zeilen", "längere Strophen", "kurze Strophen"], ["reim", "Reime über mehr Silben", "kürzere Reime"], ["gleichmass", "gleich lange Zeilen", "unruhige Zeilenlängen"], ["laenge", "längere Zeilen", "kürzere Zeilen"], ["dinge", "mehr Dinge, die man sehen kann", "weniger Hauptwörter"], ["rede", "wörtliche Rede", "keine wörtliche Rede"], ["wie", "Wie-Vergleiche", "keine Wie-Vergleiche"]];
 
 /* ---------- DNA ---------- */
 function entschieden() { return S.reihen.filter(function (id) { return S.stimmen[id] && S.stimmen[id].fertig && S.stimmen[id].sieger; }); }
@@ -440,9 +443,10 @@ function baueDna() {
   var ent = entschieden(), alle = S.reihen.filter(function (id) { return S.stimmen[id] && S.stimmen[id].fertig; });
   var stat = MERKMALE.map(function (m) { return {merkmal: m[0], sieger_hoeher: 0, sieger_tiefer: 0, gleich: 0}; }), tabuV = {}, eltern = {};
   Object.keys(ELTERN).forEach(function (e) { eltern[e] = {duelle: 0, siege: 0, kriterien: {}}; KRITERIEN.forEach(function (c) { eltern[e].kriterien[c[0]] = 0; }); });
-  var beispiele = [];
+  var beispiele = [], ergebnisse = [];
   alle.forEach(function (id) {
     var t = teile(id), st = S.stimmen[id];
+    ergebnisse.push({id: id, runde: t.r, sieger: st.sieger || "", verlierer: st.sieger ? (st.sieger === t.a ? t.b : t.a) : "", beide_schwach: !st.sieger});
     [t.a, t.b].forEach(function (e) { eltern[e].duelle++; });
     if (!st.sieger) return;
     var verlierer = st.sieger === t.a ? t.b : t.a, ms = miss(zeilenVon(t.r, st.sieger)), mv = miss(zeilenVon(t.r, verlierer));
@@ -463,7 +467,7 @@ function baueDna() {
     (S.marken[k].a === "lieb" ? lieb : streich).push({zeile: z[+p[2]], quelle: p[1], runde: p[0]}); }
   for (k in S.korr) { p = k.split("|"); var zz = zeilenVon(p[0], p[1]); if (zz && S.korr[k].nachher) korr.push({vorher: zz[+p[2]], nachher: S.korr[k].nachher, quelle: p[1], runde: p[0]}); }
   var frei = beispiele.filter(function (b) { return b.freigegeben; });
-  return {version: "1.0", updated: new Date().toISOString(), runden: RUNDEN, stimmen: alle.length, entschieden: ent.length, eltern: eltern,
+  return {version: "1.1", updated: new Date().toISOString(), runden: RUNDEN, stimmen: alle.length, entschieden: ent.length, eltern: eltern, ergebnisse: ergebnisse,
     bevorzugte_techniken: bevorzugt, merkmale: stat,
     unerwuenschte_muster: {streichzeilen: streich, tabu_bei_verlierern: Object.keys(tabuV).map(function (m) { return {muster: m, treffer: tabuV[m]}; })},
     lieblingszeilen: lieb, korrekturen: korr, trainingsbeispiele: frei, dpo: frei.map(function (b) { return {prompt: b.prompt, chosen: b.chosen, rejected: b.rejected}; }),
@@ -523,6 +527,7 @@ function zeichne() {
 function kopier(text, meldung, ok) {
   var fertig = function (gut) {
     meldung.textContent = gut ? ok : "Kopieren ging nicht von selbst. Halt den Text gedrückt und wähl Kopieren.";
+    if (!gut && meldung.id === "m-leer") { geh("dna"); meldung = $("m-dna"); meldung.textContent = "Kopieren ging nicht von selbst. Halt den Text gedrückt und wähl Kopieren."; }
     if (!gut && meldung.id === "m-dna") { $("dna-not").hidden = false; $("dna-not").value = text; $("dna-not").focus(); $("dna-not").select(); }
   };
   try { navigator.clipboard.writeText(text).then(function () { fertig(true); }, function () { fertig(false); }); } catch (e) { fertig(false); }
@@ -545,6 +550,7 @@ document.addEventListener("click", function (ev) {
   if (z.hasAttribute("data-frei")) { var id = z.getAttribute("data-frei"); S.frei[id] = {an: !(S.frei[id] && S.frei[id].an), ts: jetzt()}; sichere(); zeigDna(); return; }
   if (z.id === "alle-frei") { entschieden().forEach(function (id) { S.frei[id] = {an: true, ts: jetzt()}; }); sichere(); zeigDna(); return; }
   if (z.id === "aufloesen") { S.aufgeloest = true; sichere(); zeigDna(); return; }
+  if (z.id === "leer-kopie") { entschieden().forEach(function (id) { S.frei[id] = {an: true, ts: jetzt()}; }); sichere(); var dd = baueDna(); delete dd._alle_beispiele; return kopier(JSON.stringify(dd, null, 1), $("m-leer"), "Kopiert, mit " + dd.trainingsbeispiele.length + " freigegebenen Beispielen. Jetzt bei Claude einfügen."); }
   if (z.id === "kopier-dna") { var d = baueDna(); delete d._alle_beispiele; return kopier(JSON.stringify(d, null, 1), $("m-dna"), "Kopiert. Du kannst die DNA jetzt in den Chat mit Claude einfügen."); }
   if (z.id === "loeschen") {
     if (z.getAttribute("data-sicher") !== "1") { z.setAttribute("data-sicher", "1"); z.textContent = "Wirklich alles löschen? Noch einmal tippen."; return; }
