@@ -376,6 +376,8 @@
     function kurzS(l) { return l.every(function (x) { return x.split(/\s+/).length <= 5 && !/[?]$/.test(x); }); }
     if (/^https?:\/\/\S+$/i.test(t)) { return { a: "link", url: t }; }
     if (/^VX[123]\|/.test(t)) { return { a: "seele", code: zl[0], rest: zl.slice(1) }; }
+    if (zl.length > 40 && /Tiefenprofile und kuratierte/.test(t)) { return { a: "goldbericht", text: t }; }
+    if (zl.length === 1 && /^(?:zeig\w* (?:mir )?|mach\w* )?(?:die |das )?gold(?:[- ]?zeilen)?(?: sichten| sichtung| weiter| zeigen)?\W*$/i.test(t)) { return { a: "gold" }; }
     var st = t.split(/\s*\/\s*|\n+/).map(function (x) { return x.replace(/^[\s\-•*\d.)]+/, "").replace(/[,;.]+$/, "").trim(); }).filter(Boolean);
     if (st.length >= 2 && st.length <= 12 && kurzS(st)) { return { a: "liste", stuecke: st }; }
     var ko = t.split(/\s*,\s*|\s+und\s+/).map(function (x) { return x.replace(/[.!]+$/, "").trim(); }).filter(Boolean);
