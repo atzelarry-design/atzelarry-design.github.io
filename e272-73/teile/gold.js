@@ -13,6 +13,7 @@ var Gold = (function () {
     "#gold-blatt .g-kopf{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#586166}#gold-blatt .g-zitat,#gold-blatt .g-meins{font-size:17px;line-height:1.4;white-space:pre-line;font-weight:600}#gold-blatt .g-meins{color:#c42d20}" +
     "#gold-blatt .g-w{cursor:pointer}#gold-blatt mark{color:inherit;border-radius:3px;padding:0 1px;background:rgba(40,120,255,.28);box-shadow:inset 0 -2px 0 #2878ff}#gold-blatt mark.g-m2{background:rgba(255,140,0,.28);box-shadow:inset 0 -2px 0 #ff8c00}#gold-blatt mark.g-m3{background:rgba(30,170,90,.28);box-shadow:inset 0 -2px 0 #1eaa5a}#gold-blatt mark.g-m4{background:rgba(190,70,220,.28);box-shadow:inset 0 -2px 0 #be46dc}" +
     "#gold-blatt .g-hoer{display:block;text-align:center;font-size:14px;padding:10px;min-height:44px;color:inherit;border:1px dashed #9aa5a9;border-radius:8px;text-decoration:none}" +
+    "#gold-blatt .g-tonauf{font-weight:400;font-size:14px;border-style:dashed;border-color:#9aa5a9}#gold-blatt input[type=file]{padding:8px;font-size:14px}" +
     "#gold-blatt .g-text{font-size:14px;border-top:1px solid #d3d8d5;padding-top:6px}#gold-blatt .g-text b{display:block;font-size:12px;color:#586166}" +
     "#gold-blatt .g-reihe{display:flex;gap:6px;flex-wrap:wrap}#gold-blatt button{font:inherit;color:inherit;cursor:pointer;border:1px solid #15191b;background:transparent;border-radius:8px;padding:9px 12px;min-height:44px;font-weight:600}" +
     "#gold-blatt .g-reihe button{flex:1 1 90px}#gold-blatt button[aria-pressed=true],#gold-blatt button.g-voll{background:#15191b;color:#f1f3f1}" +
@@ -53,11 +54,11 @@ var Gold = (function () {
   function kennt(S, i) { return S.zeilen.length === ANALYSE.length ? ANALYSE[i] : { id: "G" + (i + 1), act: "", track: S.zeilen[i].titel, ohr: "F\u00fcr diesen Bericht habe ich noch keine Messwerte." }; }
   function engl(z) { return typeof Englisch !== "undefined" ? Englisch.finde(z.zitat) : []; }
   function zaehl(S) { var n = { behalten: 0, raus: 0, geaendert: 0, offen: 0, englisch: 0 }; S.zeilen.forEach(function (z, i) { var s = (S.wahl[kennt(S, i).id] || {}).s || (engl(z).length ? "englisch" : "offen"); n[s]++; }); return n; }
-  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || (engl(z).length ? "raus_englisch" : "offen"), meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null }; }) }; }
+  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || (engl(z).length ? "raus_englisch" : "offen"), meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null, link: w.link || "", ton: w.ton || null }; }) }; }
   function offen(S, sichere, fertig) {
     var alt = document.getElementById("gold-blatt"); if (alt) { alt.parentNode.removeChild(alt); }
     if (!document.getElementById("gold-css")) { var st = el("style", { id: "gold-css" }); st.textContent = CSS; document.head.appendChild(st); }
-    S.wahl = S.wahl || {}; S.filter = S.filter || ""; var auf = "", wurzel = el("div", { id: "gold-blatt", role: "dialog", "aria-label": "Gold sichten" }); document.body.appendChild(wurzel);
+    S.wahl = S.wahl || {}; S.filter = S.filter || ""; var auf = "", ton = "", wurzel = el("div", { id: "gold-blatt", role: "dialog", "aria-label": "Gold sichten" }); document.body.appendChild(wurzel);
     function zeichne() {
       var inn = el("div", { "class": "g-in" }), n = zaehl(S), acts = [], oben = wurzel.scrollTop; wurzel.textContent = "";
       S.zeilen.forEach(function (z, i) { var a = kennt(S, i).act; if (a && acts.indexOf(a) < 0) { acts.push(a); } });
@@ -78,7 +79,17 @@ var Gold = (function () {
         if (en.length) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Englisch" }), el("span", { text: en.join(", ") + ". Solche Zeilen lernt das Kind nicht, au\u00dfer du beh\u00e4ltst sie." })])); }
         if (w.notiz) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Deine Notiz" }), el("span", { text: w.notiz })])); }
         k.appendChild(el("div", { "class": "g-reihe" }, [el("button", { type: "button", "data-id": a.id, "data-s": "behalten", "aria-pressed": String(s === "behalten"), text: "Behalten" }), el("button", { type: "button", "data-id": a.id, "data-auf": "1", "aria-pressed": String(s === "geaendert"), text: "\u00c4ndern" }), el("button", { type: "button", "data-id": a.id, "data-s": "raus", "aria-pressed": String(s === "raus"), text: "Raus" })]));
-        k.appendChild(el("a", { "class": "g-hoer", target: "_blank", rel: "noopener noreferrer", href: "https://www.youtube.com/results?search_query=" + encodeURIComponent(((a.act ? a.act + " " : "") + String(z.titel || a.track).replace(/\([^)]*\)/g, " ")).replace(/[\u2013\u2014-]/g, " ").replace(/\s+/g, " ").trim()), text: "Lied anh\u00f6ren (YouTube-Suche)" }));
+        k.appendChild(el("a", { "class": "g-hoer", target: "_blank", rel: "noopener noreferrer", href: w.link || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(((a.act ? a.act + " " : "") + String(z.titel || a.track).replace(/\([^)]*\)/g, " ")).replace(/[\u2013\u2014-]/g, " ").replace(/\s+/g, " ").trim())), text: w.link ? "Stelle anh\u00f6ren (dein Link)" : "Lied anh\u00f6ren (YouTube-Suche)" }));
+        if (w.ton) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "In deiner Aufnahme gemessen" }), el("span", { "class": "g-tonsatz", text: tonSatz(w.ton, a.ohr) })])); }
+        k.appendChild(el("button", { type: "button", "class": "g-tonauf", "data-id": a.id, "data-ton": "1", "aria-expanded": String(ton === a.id), text: "Ton zur Stelle" }));
+        if (ton === a.id) {
+          var li = el("input", { type: "url", id: "g-link", inputmode: "url", placeholder: "YouTube-Link zur Stelle, am besten mit Zeit", "aria-label": "Link zur Stelle", "data-k": String(i) }); li.value = w.link || "";
+          var vo = el("input", { type: "number", id: "g-von", min: "0", step: "1", inputmode: "numeric", placeholder: "ab Sekunde", "aria-label": "ab Sekunde" }), bi = el("input", { type: "number", id: "g-bis", min: "0", step: "1", inputmode: "numeric", placeholder: "bis Sekunde", "aria-label": "bis Sekunde" });
+          var da = el("input", { type: "file", id: "g-datei", accept: "audio/*,video/*", "aria-label": "Aufnahme w\u00e4hlen", "data-k": String(i) });
+          k.appendChild(el("p", { "class": "g-leise", text: "1. Link einf\u00fcgen, dann f\u00fchrt der Knopf oben direkt zur Stelle." })); k.appendChild(li);
+          k.appendChild(el("p", { "class": "g-leise", text: "2. Hast du eine eigene Aufnahme der Stelle auf dem Ger\u00e4t (Ton oder Video, am besten unter einer Minute)? Dann messe ich Tempo, Silben-Anschl\u00e4ge und Pausen. Die Aufnahme bleibt auf dem Ger\u00e4t, gespeichert werden nur Zahlen." }));
+          k.appendChild(el("div", { "class": "g-reihe" }, [vo, bi])); k.appendChild(da); k.appendChild(el("p", { "class": "g-leise", id: "g-tonmeld", text: "" }));
+        }
         if (auf === a.id) {
           var t = el("textarea", { id: "g-neu", "aria-label": "Deine Fassung" }); t.value = w.neu || z.zitat; var no = el("input", { type: "text", id: "g-notiz", placeholder: "Notiz, kann leer bleiben", "aria-label": "Deine Notiz" }); no.value = w.notiz || "";
           k.appendChild(t); k.appendChild(no); k.appendChild(el("div", { "class": "g-reihe" }, [el("button", { type: "button", "class": "g-voll", "data-speichern": String(i), text: "Speichern" }), el("button", { type: "button", "data-zu": "1", text: "Abbrechen" })]));
@@ -92,6 +103,7 @@ var Gold = (function () {
     wurzel.addEventListener("click", function (ev) {
       var wo = ev.target.closest ? ev.target.closest(".g-w") : null; if (wo) { tippWort(S, +wo.getAttribute("data-k"), +wo.getAttribute("data-l"), +wo.getAttribute("data-a"), +wo.getAttribute("data-b")); sichere(); zeichne(); return; }
       var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) { return; } var id = b.getAttribute("data-id"), w;
+      if (b.hasAttribute("data-ton")) { ton = ton === id ? "" : id; zeichne(); return; }
       if (b.hasAttribute("data-filter")) { S.filter = b.getAttribute("data-filter"); sichere(); zeichne(); return; }
       if (b.hasAttribute("data-s")) { w = S.wahl[id] || {}; w.s = w.s === b.getAttribute("data-s") ? "" : b.getAttribute("data-s"); if (w.s === "behalten") { w.neu = ""; } S.wahl[id] = w; auf = ""; sichere(); zeichne(); return; }
       if (b.hasAttribute("data-auf")) { auf = auf === id ? "" : id; zeichne(); var t = document.getElementById("g-neu"); if (t) { t.focus(); } return; }
@@ -99,8 +111,24 @@ var Gold = (function () {
       if (b.hasAttribute("data-speichern")) { var i = +b.getAttribute("data-speichern"), a = kennt(S, i), neu = document.getElementById("g-neu").value.replace(/^\s+|\s+$/g, ""); w = S.wahl[a.id] || {}; w.notiz = document.getElementById("g-notiz").value.replace(/^\s+|\s+$/g, ""); if (neu && neu !== S.zeilen[i].zitat) { w.neu = neu; w.s = "geaendert"; } else { w.neu = ""; if (w.s === "geaendert") { w.s = ""; } if (!w.s && w.notiz) { w.s = "behalten"; } } S.wahl[a.id] = w; auf = ""; sichere(); zeichne(); return; }
       if (b.id === "g-fertig") { wurzel.parentNode.removeChild(wurzel); fertig(zaehl(S)); }
     });
+    wurzel.addEventListener("change", function (ev) { var t = ev.target, i, a, w;
+      if (t.id === "g-link") { i = +t.getAttribute("data-k"); a = kennt(S, i); w = S.wahl[a.id] || {}; var u = String(t.value || "").replace(/^\s+|\s+$/g, ""); w.link = /^https:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\//i.test(u) ? u.slice(0, 300) : ""; S.wahl[a.id] = w; sichere(); if (u && !w.link) { document.getElementById("g-tonmeld").textContent = "Das ist kein YouTube-Link. Kopier ihn bei YouTube \u00fcber \u201eTeilen\u201c."; } else { zeichne(); } return; }
+      if (t.id === "g-datei" && t.files && t.files[0]) { i = +t.getAttribute("data-k"); a = kennt(S, i); var meld = document.getElementById("g-tonmeld"), von = +document.getElementById("g-von").value || 0, bis = +document.getElementById("g-bis").value || 0; meld.textContent = "Ich messe \u2026";
+        vermiss(t.files[0], von, bis).then(function (h) { w = S.wahl[a.id] || {}; w.ton = { dauer: h.dauer, bpm: h.bpm, beat: !!h.beat, silben: h.silben, proSek: h.proSek, pausen: h.pausenAnteil, von: von, bis: bis }; S.wahl[a.id] = w; sichere(); zeichne(); }, function (e) { meld.textContent = String((e && e.message) || "Diese Datei kann ich nicht lesen."); }); } });
     zeichne();
   }
+  /* Eine eigene Aufnahme vermessen: nur Zahlen (Tempo, Silben-Anschl\u00e4ge, Pausen). Der Ton wird weder gespeichert noch verschickt. */
+  function vermiss(datei, von, bis) { return new Promise(function (ok, no) { var AC = window.AudioContext || window.webkitAudioContext, H = window.Hoeren;
+    if (!AC || !window.FileReader || !H) { no(new Error("Dieses Ger\u00e4t kann hier keine Aufnahme lesen.")); return; } if (datei.size > 200e6) { no(new Error("Die Datei ist zu gro\u00df (\u00fcber 200 MB). Nimm einen k\u00fcrzeren Ausschnitt.")); return; }
+    var fr = new FileReader(); fr.onerror = function () { no(new Error("Diese Datei kann ich nicht lesen.")); };
+    fr.onload = function () { var ctx, einmal = false, fehl = function () { if (!einmal) { einmal = true; no(new Error("Diese Datei kann ich nicht lesen. Versuch eine Bildschirmaufnahme (MP4), M4A, MP3 oder WAV.")); } }; try { ctx = new AC(); } catch (e) { fehl(); return; }
+      function fertig(buf) { if (einmal) { return; } einmal = true; var r = buf.sampleRate, a = Math.max(0, Math.min(buf.length, Math.round(von * r))), e = bis > von ? Math.min(buf.length, Math.round(bis * r)) : buf.length; e = Math.min(e, a + Math.round(r * 90)); var n = e - a, x = new Float32Array(Math.max(0, n)), c, d, i;
+        for (c = 0; c < buf.numberOfChannels; c++) { d = buf.getChannelData(c); for (i = 0; i < n; i++) { x[i] += d[a + i] / buf.numberOfChannels; } } try { ctx.close(); } catch (e2) {}
+        if (n < r) { no(new Error("Der Ausschnitt ist k\u00fcrzer als eine Sekunde.")); return; } var k = H.klein(x, r), h = H.analyse(k.x, k.rate); if (h.still) { no(new Error("In dem Ausschnitt ist kein Ton zu h\u00f6ren.")); return; } ok(h); }
+      try { var p = ctx.decodeAudioData(fr.result, fertig, fehl); if (p && p.then) { p.then(fertig, fehl); } } catch (e3) { fehl(); } };
+    fr.readAsArrayBuffer(datei); }); }
+  function tonSatz(t, ohr) { var m = /Silben je Zeile: ([\d \/]+)\./.exec(ohr || "") || /Einzeiler mit (\d+) Silben/.exec(ohr || ""), text = m ? m[1].split("/").reduce(function (s, x) { return s + (+x || 0); }, 0) : 0, k = function (x) { return String(Math.round(x * 10) / 10).replace(".", ","); };
+    return k(t.dauer) + " Sekunden" + (t.bpm ? ", Tempo etwa " + t.bpm : "") + ", " + t.silben + " Silben-Anschl\u00e4ge (" + k(t.proSek) + " je Sekunde), " + t.pausen + " % Pause." + (text ? " Mein Ohr z\u00e4hlt im Text " + text + " Silben." : "") + (t.beat ? " Mit Beat sind die Anschl\u00e4ge nur ungef\u00e4hr." : ""); }
   return { lies: lies, offen: offen, zaehl: zaehl, material: material, bekannt: ANALYSE.length };
 }());
 if (typeof window !== "undefined") { window.Gold = Gold; }
