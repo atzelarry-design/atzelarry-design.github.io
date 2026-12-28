@@ -54,11 +54,11 @@ var Gold = (function () {
   function kennt(S, i) { return S.zeilen.length === ANALYSE.length ? ANALYSE[i] : { id: "G" + (i + 1), act: "", track: S.zeilen[i].titel, ohr: "F\u00fcr diesen Bericht habe ich noch keine Messwerte." }; }
   function engl(z) { return typeof Englisch !== "undefined" ? Englisch.finde(z.zitat) : []; }
   function zaehl(S) { var n = { behalten: 0, raus: 0, geaendert: 0, offen: 0, englisch: 0 }; S.zeilen.forEach(function (z, i) { var s = (S.wahl[kennt(S, i).id] || {}).s || (engl(z).length ? "englisch" : "offen"); n[s]++; }); return n; }
-  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || (engl(z).length ? "raus_englisch" : "offen"), meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null, link: w.link || "", ton: w.ton || null }; }) }; }
+  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || (engl(z).length ? "raus_englisch" : "offen"), meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null, link: w.link || "", ton: w.ton || null, zeit: w.zeit || null }; }) }; }
   function offen(S, sichere, fertig) {
     var alt = document.getElementById("gold-blatt"); if (alt) { alt.parentNode.removeChild(alt); }
     if (!document.getElementById("gold-css")) { var st = el("style", { id: "gold-css" }); st.textContent = CSS; document.head.appendChild(st); }
-    S.wahl = S.wahl || {}; S.filter = S.filter || ""; var auf = "", ton = "", wurzel = el("div", { id: "gold-blatt", role: "dialog", "aria-label": "Gold sichten" }); document.body.appendChild(wurzel);
+    S.wahl = S.wahl || {}; S.filter = S.filter || ""; var auf = "", ton = "", los = "", losText = "", wurzel = el("div", { id: "gold-blatt", role: "dialog", "aria-label": "Gold sichten" }); document.body.appendChild(wurzel);
     function zeichne() {
       var inn = el("div", { "class": "g-in" }), n = zaehl(S), acts = [], oben = wurzel.scrollTop; wurzel.textContent = "";
       S.zeilen.forEach(function (z, i) { var a = kennt(S, i).act; if (a && acts.indexOf(a) < 0) { acts.push(a); } });
@@ -79,7 +79,10 @@ var Gold = (function () {
         if (en.length) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Englisch" }), el("span", { text: en.join(", ") + ". Solche Zeilen lernt das Kind nicht, au\u00dfer du beh\u00e4ltst sie." })])); }
         if (w.notiz) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Deine Notiz" }), el("span", { text: w.notiz })])); }
         k.appendChild(el("div", { "class": "g-reihe" }, [el("button", { type: "button", "data-id": a.id, "data-s": "behalten", "aria-pressed": String(s === "behalten"), text: "Behalten" }), el("button", { type: "button", "data-id": a.id, "data-auf": "1", "aria-pressed": String(s === "geaendert"), text: "\u00c4ndern" }), el("button", { type: "button", "data-id": a.id, "data-s": "raus", "aria-pressed": String(s === "raus"), text: "Raus" })]));
-        k.appendChild(el("a", { "class": "g-hoer", target: "_blank", rel: "noopener noreferrer", href: w.link || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(((a.act ? a.act + " " : "") + String(z.titel || a.track).replace(/\([^)]*\)/g, " ")).replace(/[\u2013\u2014-]/g, " ").replace(/\s+/g, " ").trim())), text: w.link ? "Stelle anh\u00f6ren (dein Link)" : "Lied anh\u00f6ren (YouTube-Suche)" }));
+        k.appendChild(el("a", { "class": "g-hoer", target: "_blank", rel: "noopener noreferrer", href: mitZeit(w.link, w.zeit) || ("https://www.youtube.com/results?search_query=" + encodeURIComponent(((a.act ? a.act + " " : "") + String(z.titel || a.track).replace(/\([^)]*\)/g, " ")).replace(/[\u2013\u2014-]/g, " ").replace(/\s+/g, " ").trim())), text: w.link ? "Stelle anh\u00f6ren (dein Link" + (w.zeit ? ", ab " + uhr(w.zeit.t) : "") + ")" : "Lied anh\u00f6ren (YouTube-Suche)" + (w.zeit ? ", Stelle bei " + uhr(w.zeit.t) : "") }));
+        if (w.zeit) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Stelle im Lied gefunden" }), el("span", { "class": "g-zeitsatz", text: zeitSatz(w.zeit, a.ohr) })])); }
+        k.appendChild(el("button", { type: "button", "class": "g-voll g-go", "data-id": a.id, "data-go": String(i), text: w.zeit ? "Go: noch mal suchen" : "Go: Stelle im Lied finden" }));
+        if (los === a.id) { k.appendChild(el("p", { "class": "g-leise", id: "g-gomeld", text: losText })); }
         if (w.ton) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "In deiner Aufnahme gemessen" }), el("span", { "class": "g-tonsatz", text: tonSatz(w.ton, a.ohr) })])); }
         k.appendChild(el("button", { type: "button", "class": "g-tonauf", "data-id": a.id, "data-ton": "1", "aria-expanded": String(ton === a.id), text: "Ton zur Stelle" }));
         if (ton === a.id) {
@@ -103,6 +106,8 @@ var Gold = (function () {
     wurzel.addEventListener("click", function (ev) {
       var wo = ev.target.closest ? ev.target.closest(".g-w") : null; if (wo) { tippWort(S, +wo.getAttribute("data-k"), +wo.getAttribute("data-l"), +wo.getAttribute("data-a"), +wo.getAttribute("data-b")); sichere(); zeichne(); return; }
       var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) { return; } var id = b.getAttribute("data-id"), w;
+      if (b.hasAttribute("data-go")) { var gi = +b.getAttribute("data-go"), ga = kennt(S, gi), gz = S.zeilen[gi]; los = id; losText = "Ich suche das Lied und die Stelle \u2026"; zeichne();
+        sucheZeit((ga.act ? ga.act + " " : "") + putzTitel(gz.titel || ga.track), gz.zitat).then(function (r) { var gw = S.wahl[ga.id] || {}; gw.zeit = r; S.wahl[ga.id] = gw; los = ""; sichere(); zeichne(); }, function (e) { losText = String((e && e.message) || "Das hat nicht geklappt."); zeichne(); }); return; }
       if (b.hasAttribute("data-ton")) { ton = ton === id ? "" : id; zeichne(); return; }
       if (b.hasAttribute("data-filter")) { S.filter = b.getAttribute("data-filter"); sichere(); zeichne(); return; }
       if (b.hasAttribute("data-s")) { w = S.wahl[id] || {}; w.s = w.s === b.getAttribute("data-s") ? "" : b.getAttribute("data-s"); if (w.s === "behalten") { w.neu = ""; } S.wahl[id] = w; auf = ""; sichere(); zeichne(); return; }
@@ -127,9 +132,27 @@ var Gold = (function () {
         if (n < r) { no(new Error("Der Ausschnitt ist k\u00fcrzer als eine Sekunde.")); return; } var k = H.klein(x, r), h = H.analyse(k.x, k.rate); if (h.still) { no(new Error("In dem Ausschnitt ist kein Ton zu h\u00f6ren.")); return; } ok(h); }
       try { var p = ctx.decodeAudioData(fr.result, fertig, fehl); if (p && p.then) { p.then(fertig, fehl); } } catch (e3) { fehl(); } };
     fr.readAsArrayBuffer(datei); }); }
+  /* Go: Wo steht die Zeile im Lied? Die freie Sammlung LRCLIB kennt zu vielen Liedern die Zeit jeder Zeile. Der Text von dort wird nur zum Vergleichen benutzt und nicht gespeichert: Es bleiben nur Zeiten. */
+  function putzTitel(t) { return String(t || "").replace(/\([^)]*\)/g, " ").replace(/[\u2013\u2014-]/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); }
+  function woerter(t) { return String(t || "").toLowerCase().replace(/[\u2019\u2018']/g, "").split(/[^a-z0-9\u00e4\u00f6\u00fc\u00df]+/).filter(function (x) { return x.length >= 2; }); }
+  function uhr(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function findeZeit(lrc, zitat) { var re = /^\s*\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/, R = [], aus = [], ab = 0;
+    String(lrc || "").split("\n").forEach(function (l) { var m = re.exec(l); if (m) { R.push({ t: +m[1] * 60 + +m[2], w: woerter(m[3]) }); } });
+    String(zitat).split("\n").forEach(function (l) { var q = woerter(l), best = -1, wert = 0, i; if (q.length < 2) { aus.push(null); return; }
+      for (i = ab; i < R.length; i++) { var n = q.filter(function (x) { return R[i].w.indexOf(x) >= 0; }).length / q.length; if (n > wert) { wert = n; best = i; } }
+      if (best < 0 || wert < 0.6) { aus.push(null); return; } var d = best + 1 < R.length ? R[best + 1].t - R[best].t : 0; aus.push({ t: Math.round(R[best].t * 10) / 10, d: d > 0.4 && d < 15 ? Math.round(d * 10) / 10 : 0 }); ab = best; });
+    var da = aus.filter(Boolean); return da.length ? { t: da[0].t, zeilen: aus, treffer: da.length, von: aus.length } : null; }
+  function holZeit(q) { if (typeof window !== "undefined" && window.RAPTEST && typeof window.RAPTEST.lieder === "function") { return Promise.resolve(window.RAPTEST.lieder(q)); }
+    return fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(q), { headers: { "Lrclib-Client": "Rap-Automat (Gold sichten)" } }).then(function (r) { if (r.status === 429) { throw new Error("Die Sammlung bittet um eine Pause. Versuch es in einer Minute noch mal."); } if (!r.ok) { throw new Error("Die Sammlung antwortet gerade nicht."); } return r.json(); }); }
+  function sucheZeit(q, zitat) { return holZeit(q).then(function (l) { var i, r, mit = 0; l = Array.isArray(l) ? l : [];
+    for (i = 0; i < l.length && i < 12; i++) { if (l[i] && typeof l[i].syncedLyrics === "string" && l[i].syncedLyrics) { mit++; r = findeZeit(l[i].syncedLyrics, zitat); if (r) { return r; } } }
+    throw new Error(!l.length ? "Die freie Sammlung kennt dieses Lied nicht. Nimm \u201eLied anh\u00f6ren\u201c und such die Stelle von Hand." : !mit ? "Die Sammlung kennt das Lied, aber ohne Zeiten. Such die Stelle von Hand." : "Das Lied ist da, aber diese Zeile finde ich darin nicht. Vielleicht steht sie im Bericht anders als im Lied."); }); }
+  function mitZeit(link, zeit) { if (!link) { return ""; } if (!zeit || /[?&#]t=/.test(link)) { return link; } return link + (link.indexOf("?") >= 0 ? "&" : "?") + "t=" + Math.max(0, Math.floor(zeit.t) - 2) + "s"; }
+  function zeitSatz(z, ohr) { var m = /Silben je Zeile: ([\d \/]+)\./.exec(ohr || "") || /Einzeiler mit (\d+) Silben/.exec(ohr || ""), sil = m ? m[1].split("/").map(function (x) { return +x || 0; }) : [], k = function (x) { return String(Math.round(x * 10) / 10).replace(".", ","); };
+    return "Bei " + uhr(z.t) + ". " + z.zeilen.map(function (x, i) { return "Zeile " + (i + 1) + ": " + (!x ? "nicht gefunden" : !x.d ? "ab " + uhr(x.t) : k(x.d) + " Sekunden" + (sil[i] ? ", " + k(sil[i] / x.d) + " Silben je Sekunde" : "")); }).join(". ") + ". Die Zeiten kommen aus der freien Sammlung LRCLIB und gelten je Textzeile dort, also ungef\u00e4hr."; }
   function tonSatz(t, ohr) { var m = /Silben je Zeile: ([\d \/]+)\./.exec(ohr || "") || /Einzeiler mit (\d+) Silben/.exec(ohr || ""), text = m ? m[1].split("/").reduce(function (s, x) { return s + (+x || 0); }, 0) : 0, k = function (x) { return String(Math.round(x * 10) / 10).replace(".", ","); };
     return k(t.dauer) + " Sekunden" + (t.bpm ? ", Tempo etwa " + t.bpm : "") + ", " + t.silben + " Silben-Anschl\u00e4ge (" + k(t.proSek) + " je Sekunde), " + t.pausen + " % Pause." + (text ? " Mein Ohr z\u00e4hlt im Text " + text + " Silben." : "") + (t.beat ? " Mit Beat sind die Anschl\u00e4ge nur ungef\u00e4hr." : ""); }
-  return { lies: lies, offen: offen, zaehl: zaehl, material: material, bekannt: ANALYSE.length };
+  return { findeZeit: findeZeit, lies: lies, offen: offen, zaehl: zaehl, material: material, bekannt: ANALYSE.length };
 }());
 if (typeof window !== "undefined") { window.Gold = Gold; }
 if (typeof module !== "undefined") { module.exports = Gold; }
