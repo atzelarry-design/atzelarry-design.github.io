@@ -50,8 +50,9 @@ var Gold = (function () {
     if (!drin.length) { g = 1; } else if (drin.length === 1 && drin[0][0] <= a && drin[0][1] >= b) { g = drin[0][2] >= 4 ? 0 : drin[0][2] + 1; } else { g = drin[0][2]; }
     z = z.filter(function (q) { return !(q[1] > a && q[0] < b); }); if (g) { z.push([a, b, g]); } z.sort(function (p, q) { return p[0] - q[0]; }); m[n] = z; w.marken = m; S.wahl[id] = w; }
   function kennt(S, i) { return S.zeilen.length === ANALYSE.length ? ANALYSE[i] : { id: "G" + (i + 1), act: "", track: S.zeilen[i].titel, ohr: "F\u00fcr diesen Bericht habe ich noch keine Messwerte." }; }
-  function zaehl(S) { var n = { behalten: 0, raus: 0, geaendert: 0, offen: 0 }; S.zeilen.forEach(function (z, i) { var s = (S.wahl[kennt(S, i).id] || {}).s || "offen"; n[s]++; }); return n; }
-  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || "offen", meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null }; }) }; }
+  function engl(z) { return typeof Englisch !== "undefined" ? Englisch.finde(z.zitat) : []; }
+  function zaehl(S) { var n = { behalten: 0, raus: 0, geaendert: 0, offen: 0, englisch: 0 }; S.zeilen.forEach(function (z, i) { var s = (S.wahl[kennt(S, i).id] || {}).s || (engl(z).length ? "englisch" : "offen"); n[s]++; }); return n; }
+  function material(S) { return { art: "gold_sichtung", version: 1, stand: new Date().toISOString(), zeilen: S.zeilen.map(function (z, i) { var a = kennt(S, i), w = S.wahl[a.id] || {}; return { id: a.id, act: a.act, track: a.track, entscheidung: w.s || (engl(z).length ? "raus_englisch" : "offen"), meine_fassung: w.neu || "", notiz: w.notiz || "", meine_marken: w.marken || null }; }) }; }
   function offen(S, sichere, fertig) {
     var alt = document.getElementById("gold-blatt"); if (alt) { alt.parentNode.removeChild(alt); }
     if (!document.getElementById("gold-css")) { var st = el("style", { id: "gold-css" }); st.textContent = CSS; document.head.appendChild(st); }
@@ -59,18 +60,21 @@ var Gold = (function () {
     function zeichne() {
       var inn = el("div", { "class": "g-in" }), n = zaehl(S), acts = [], oben = wurzel.scrollTop; wurzel.textContent = "";
       S.zeilen.forEach(function (z, i) { var a = kennt(S, i).act; if (a && acts.indexOf(a) < 0) { acts.push(a); } });
+      var nEn = S.zeilen.filter(function (z) { return engl(z).length; }).length;
       inn.appendChild(el("h2", { text: "Gold sichten" }));
-      inn.appendChild(el("p", { "class": "g-leise", text: S.zeilen.length + " Zeilen aus deinem Bericht. Oben die Zeile, darunter die Erkl\u00e4rung aus dem Bericht und was mein Ohr misst. Du entscheidest. Farbig ist, was f\u00fcr mein Ohr reimt. H\u00f6rst du es anders, tipp auf das Wort." }));
-      var f = el("div", { "class": "g-filter" }); [["", "Alle"]].concat(acts.map(function (a) { return [a, a]; })).concat([["offen", "Noch offen"]]).forEach(function (x) { f.appendChild(el("button", { type: "button", "data-filter": x[0], "aria-pressed": String(S.filter === x[0]), text: x[1] })); }); inn.appendChild(f);
+      inn.appendChild(el("p", { "class": "g-leise", text: S.zeilen.length + " Zeilen aus deinem Bericht. Oben die Zeile, darunter die Erkl\u00e4rung aus dem Bericht und was mein Ohr misst. Du entscheidest. Farbig ist, was f\u00fcr mein Ohr reimt. H\u00f6rst du es anders, tipp auf das Wort." + (nEn ? " " + nEn + " Karten mit englischen W\u00f6rtern sind ausgeblendet. Du findest sie unter \u201eMit Englisch\u201c." : "") }));
+      var f = el("div", { "class": "g-filter" }); [["", "Alle"]].concat(acts.map(function (a) { return [a, a]; })).concat([["offen", "Noch offen"]]).concat(nEn ? [["englisch", "Mit Englisch (" + nEn + ")"]] : []).forEach(function (x) { f.appendChild(el("button", { type: "button", "data-filter": x[0], "aria-pressed": String(S.filter === x[0]), text: x[1] })); }); inn.appendChild(f);
       S.zeilen.forEach(function (z, i) {
         var a = kennt(S, i), w = S.wahl[a.id] || {}, s = w.s || "";
-        if (S.filter === "offen" ? !!s : (S.filter && S.filter !== a.act)) { return; }
+        var en = engl(z);
+        if (S.filter === "englisch" ? !en.length : ((en.length && !s) || (S.filter === "offen" ? !!s : (S.filter && S.filter !== a.act)))) { return; }
         var k = el("div", { "class": "g-karte " + s, id: "g-" + a.id });
         k.appendChild(el("div", { "class": "g-kopf" }, [el("span", { text: a.id + (a.act ? " \u00b7 " + a.act : "") }), el("span", { text: a.track })]));
         k.appendChild(zitatBild(S, i));
         if (w.neu) { k.appendChild(el("div", { "class": "g-meins", text: w.neu })); }
         k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Aus dem Bericht" }), el("span", { text: z.technik + " Urteil: " + z.urteil })]));
         k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Mein Ohr" }), el("span", { text: a.ohr })]));
+        if (en.length) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Englisch" }), el("span", { text: en.join(", ") + ". Solche Zeilen lernt das Kind nicht, au\u00dfer du beh\u00e4ltst sie." })])); }
         if (w.notiz) { k.appendChild(el("div", { "class": "g-text" }, [el("b", { text: "Deine Notiz" }), el("span", { text: w.notiz })])); }
         k.appendChild(el("div", { "class": "g-reihe" }, [el("button", { type: "button", "data-id": a.id, "data-s": "behalten", "aria-pressed": String(s === "behalten"), text: "Behalten" }), el("button", { type: "button", "data-id": a.id, "data-auf": "1", "aria-pressed": String(s === "geaendert"), text: "\u00c4ndern" }), el("button", { type: "button", "data-id": a.id, "data-s": "raus", "aria-pressed": String(s === "raus"), text: "Raus" })]));
         if (auf === a.id) {
@@ -80,7 +84,7 @@ var Gold = (function () {
         inn.appendChild(k);
       });
       wurzel.appendChild(inn);
-      wurzel.appendChild(el("div", { "class": "g-leiste" }, [el("span", { id: "g-zaehler", text: n.behalten + " behalten \u00b7 " + n.geaendert + " ge\u00e4ndert \u00b7 " + n.raus + " raus \u00b7 " + n.offen + " offen" }), el("button", { type: "button", "class": "g-voll", id: "g-fertig", text: "Fertig" })]));
+      wurzel.appendChild(el("div", { "class": "g-leiste" }, [el("span", { id: "g-zaehler", text: n.behalten + " behalten \u00b7 " + n.geaendert + " ge\u00e4ndert \u00b7 " + n.raus + " raus \u00b7 " + n.offen + " offen" + (n.englisch ? " \u00b7 " + n.englisch + " Englisch" : "") }), el("button", { type: "button", "class": "g-voll", id: "g-fertig", text: "Fertig" })]));
       wurzel.scrollTop = oben;
     }
     wurzel.addEventListener("click", function (ev) {
