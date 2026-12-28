@@ -97,7 +97,7 @@ var Gold = (function () {
       inn.appendChild(kopf);
       S.zeilen.forEach(function (z, i) {
         var a = kennt(S, i), w = S.wahl[a.id] || {}, s = w.s || "";
-        var en = engl(z), ot = (typeof Ohr2 !== "undefined") ? live(z.zitat) : a.ohr;
+        var en = engl(z), ot = NACHBAR[a.id] ? "Mit der zweiten Zeile aus dem Lied gemessen, siehe oben." : (typeof Ohr2 !== "undefined") ? live(z.zitat) : a.ohr;
         if (!sichtbar(i)) { return; }
         var k = el("div", { "class": "g-karte " + s, id: "g-" + a.id });
         k.appendChild(el("div", { "class": "g-kopf" }, [el("span", { text: a.id + (a.act ? " \u00b7 " + a.act : "") }), el("span", { text: a.track })]));

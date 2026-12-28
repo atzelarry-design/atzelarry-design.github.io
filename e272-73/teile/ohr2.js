@@ -22,6 +22,7 @@ var Ohr2 = (function () {
   function wortSilben(roh, wi) { var a = wortSilben0(roh, wi), w = roh.toLowerCase(), n = a.length;
     if (n >= 2 && /^geh[^aeiou\u00e4\u00f6\u00fc]/.test(w) && a[0].k === "x") { a.forEach(function (x) { if (x.s === 2) { x.s = 1; } }); a[0].k = "E"; a[0].s = 2; }
     if (n >= 2 && /ig$/.test(w) && a[n - 1].k === "x") { a[n - 1].k = "I"; }
+    if (n >= 2 && !a.some(function (x) { return x.s >= 1; })) { var v = a.filter(function (x) { return x.k !== "x" && x.k !== "r"; })[0]; if (v) { v.s = 2; } }
     return a; }
   function wortSilben0(roh, wi) { var w = roh.toLowerCase().replace(/^'+|'+$/g, ""), c, i, a, b;
     if (!w) { return []; }
@@ -36,6 +37,7 @@ var Ohr2 = (function () {
       if (V) { v = V[Math.min((lesart && lesart[wi]) || 0, V.length - 1)]; s = v.map(function (k, n) { return { k: k, s: n === (WORTTON[w] || 0) ? 2 : 0, w: wi, o: n, fest: 1 }; }); }
       else { s = wortSilben(wo.t, wi);
         if (s.length === 1 && wi !== W.length - 1) { if (KLEINE["_" + w] === 1 && "IUEQY".indexOf(s[0].k) >= 0) { s[0].s = 0; s[0].k = "x"; } if (w === "ein" && s[0].k === "J") { s[0].s = 0; s[0].k = "x"; } } }
+      if (wi === W.length - 1 && s.length && !s.some(function (x) { return x.s >= 1; })) { s[s.length - 1].s = 1; }
       s.forEach(function (x) { x.n = s.length; out.push(x); }); });
     out.woerter = W; out.text = t; return out; }
   function gleich(a, b) { return a === b ? 1 : (NAH[a < b ? a + b : b + a] || 0); }
@@ -52,7 +54,16 @@ var Ohr2 = (function () {
       if (g.length === x.n && x.o < g.length) { x.von = wo.a + g[x.o][0]; x.bis = wo.a + (x.o + 1 === g.length ? wo.t.length : g[x.o + 1][0] - (g[x.o + 1][0] - g[x.o][1] >= 1 ? 1 : 0)); } else { x.von = wo.a; x.bis = wo.b; }
       while (x.bis > x.von && t.charAt(x.bis - 1) === "'") { x.bis--; } }); return S; }
   /* Für ein paar Zeilen: Wo reimt es? Ergebnis je Zeile Bereiche [von, bis, Farbe], dazu Silbenzahlen und die tiefste Reimtiefe am Ende. */
-  function marken(zeilen) { var L = zeilen.map(String), LES = L.map(function (l, i) { return i + 1 < L.length ? besteLesart(l, L[i + 1])[0] : (i ? besteLesart(L[i - 1], l)[1] : {}); }), S = L.map(function (l, i) { return /\d/.test(l) ? null : bereiche(silben(l, LES[i])); }), farbe = {}, naechste = 1, tiefste = 0, P = [], i;
+  /* Eine Reimkette beginnt erst dort, wo auf beiden Seiten ein voller Vokal steht und mindestens einer betont ist. Murmel-Silben davor zählen nicht mit. */
+  function voll(k) { return k !== "x" && k !== "r"; }
+  function vorn(x, a, y, b, n) { var c = 0; while (c < n && !(voll(x[a + c].k) && voll(y[b + c].k) && ((x[a + c].s >= 1 && y[b + c].s >= 1) || (x[a + c].o === 0 && y[b + c].o === 0) || (x[a + c].k === y[b + c].k && (x[a + c].s >= 1 || y[b + c].s >= 1))))) { c++; } return c; }
+  /* Steht in einer Zeile "…", sind das zwei Ausschnitte: Sie werden wie zwei Zeilen gemessen. */
+  function marken(zeilen) { var T2 = [], wo = [];
+    zeilen.map(String).forEach(function (l, i) { var re = /\s*(?:\u2026|\.\.\.)\s*/g, m, p0 = 0, n0 = T2.length; while ((m = re.exec(l))) { if (m.index > p0) { T2.push(l.slice(p0, m.index)); wo.push([i, p0]); } p0 = m.index + m[0].length; } if (p0 < l.length || T2.length === n0) { T2.push(l.slice(p0)); wo.push([i, p0]); } });
+    var r = marken0(T2), M = zeilen.map(function () { return []; }), SI = zeilen.map(function () { return 0; });
+    T2.forEach(function (t, k) { r.m[k].forEach(function (q) { M[wo[k][0]].push([q[0] + wo[k][1], q[1] + wo[k][1], q[2]]); }); SI[wo[k][0]] += r.silben[k]; });
+    r.m = M; r.silben = SI; return r; }
+  function marken0(zeilen) { var L = zeilen.map(String), LES = L.map(function (l, i) { return i + 1 < L.length ? besteLesart(l, L[i + 1])[0] : (i ? besteLesart(L[i - 1], l)[1] : {}); }), S = L.map(function (l, i) { return /\d/.test(l) ? null : bereiche(silben(l, LES[i])); }), farbe = {}, naechste = 1, tiefste = 0, P = [], i;
     function f(i, n) { return farbe[i + ":" + n]; }
     function setz(i, a, n, j, b) { var g = 0, t; for (t = 0; t < n; t++) { g = g || f(i, a + t) || f(j, b + t); } if (!g) { g = naechste; naechste = naechste % 4 + 1; } for (t = 0; t < n; t++) { if (!f(i, a + t)) { farbe[i + ":" + (a + t)] = g; } if (!f(j, b + t)) { farbe[j + ":" + (b + t)] = g; } } }
     for (i = 0; i + 1 < L.length; i++) { P.push([i, i + 1]); } for (i = 0; i + 2 < L.length; i++) { P.push([i, i + 2]); }
@@ -60,18 +71,33 @@ var Ohr2 = (function () {
     var binnen = 0;
     S.forEach(function (x, i) { if (!x || x.length < 6) { return; } var kand = [], c, best = null, t = x.text;
       for (c = 2; c <= x.length - 2; c++) { if (x[c].w === x[c - 1].w) { continue; } var zw = t.slice(x.woerter[x[c - 1].w].b, x.woerter[x[c].w].a), mitte = c >= x.length * 0.3 && c <= x.length * 0.7; if (/[,;:!?\u2013\u2014\u2026]|\.\.|\s-\s/.test(zw)) { kand.push([c, 1]); } else if (mitte) { kand.push([c, 0]); } }
-      kand.forEach(function (k) { var a = x.slice(0, k[0]), b = x.slice(k[0]), n = tief(a, b), bx = false, by = false, g = 0, tt; n = Math.min(n, a.length, b.length - 0); for (tt = 0; tt < n; tt++) { bx = bx || a[a.length - 1 - tt].s >= 1; by = by || b[b.length - 1 - tt].s >= 1; if (a[a.length - 1 - tt].k === b[b.length - 1 - tt].k) { g++; } }
-        if (n >= 2 && bx && by && g * 5 >= n * 3 && n <= b.length - 1) { var wert = n * 10 + g * 2 + k[1] * 5; if (!best || wert > best[0]) { best = [wert, k[0], n]; } } });
+      kand.forEach(function (k) { var a = x.slice(0, k[0]), b = x.slice(k[0]), n = tief(a, b), bx = false, by = false, g = 0, tt; n = Math.min(n, a.length, b.length - 0); if (!(n === 2 && a[a.length - 2].k === b[b.length - 2].k && a[a.length - 1].k === b[b.length - 1].k && voll(a[a.length - 2].k) && voll(a[a.length - 1].k) && a[a.length - 2].w === a[a.length - 1].w && b[b.length - 2].w === b[b.length - 1].w)) { n -= vorn(a, a.length - n, b, b.length - n, n); } for (tt = 0; tt < n; tt++) { bx = bx || a[a.length - 1 - tt].s >= 1 || a[a.length - 1 - tt].rat; by = by || b[b.length - 1 - tt].s >= 1 || b[b.length - 1 - tt].rat; if (a[a.length - 1 - tt].k === b[b.length - 1 - tt].k && voll(a[a.length - 1 - tt].k)) { g++; } }
+        if (n >= 2 && bx && by && g >= 2 && g * 5 >= n * 3 && n <= b.length - 1 && x.woerter[a[a.length - 1].w].t.toLowerCase() !== x.woerter[b[b.length - 1].w].t.toLowerCase()) { var wert = n * 10 + g * 2 + k[1] * 5; if (!best || wert > best[0]) { best = [wert, k[0], n]; } } });
       if (best) { var g = naechste, tt; naechste = naechste % 4 + 1; for (tt = 0; tt < best[2]; tt++) { farbe[i + ":" + (best[1] - best[2] + tt)] = g; farbe[i + ":" + (x.length - best[2] + tt)] = g; } binnen = Math.max(binnen, best[2]); } });
     P.forEach(function (p) { var x = S[p[0]], y = S[p[1]], n, t, bx = false, by = false, kand = [], a, b, m, tr, belX = {}, belY = {}; if (!x || !y || !x.length || !y.length) { return; }
-      n = tief(x, y); for (t = 0; t < n; t++) { bx = bx || x[x.length - 1 - t].s === 2; by = by || y[y.length - 1 - t].s === 2; }
-      if (n >= 2 || (n === 1 && bx && by)) { setz(p[0], x.length - n, n, p[1], y.length - n); tiefste = Math.max(tiefste, n); }
+      n = tief(x, y); n -= vorn(x, x.length - n, y, y.length - n, n); for (t = 0; t < n; t++) { bx = bx || x[x.length - 1 - t].s >= 1; by = by || y[y.length - 1 - t].s >= 1; }
+      if (n === 0 && voll(x[x.length - 1].k) && x[x.length - 1].k === y[y.length - 1].k) { n = 1; bx = by = true; }
+      if (n >= 2 || (n === 1 && bx && by)) { var xa = x.length - n, ya = y.length - n, st = 0, zahl = 0, SEG = [];
+        for (t = 0; t <= n; t++) { var luecke = t < n && !voll(x[xa + t].k) && !voll(y[ya + t].k) && x[xa + t].n === 1 && y[ya + t].n === 1 && t > 0 && t < n - 1;
+          if (t === n || luecke) { if (t > st) { SEG.push([st, t - st, t === n]); } st = t + 1; } }
+        SEG.forEach(function (sg) { var a0 = sg[0], m0 = sg[1], c0, vz = 0, u;
+          if (!sg[2]) { while (m0 > 0 && !(voll(x[xa + a0 + m0 - 1].k) && voll(y[ya + a0 + m0 - 1].k)) && x[xa + a0 + m0 - 1].n === 1 && y[ya + a0 + m0 - 1].n === 1) { m0--; } }
+          c0 = sg[0] > 0 ? vorn(x, xa + a0, y, ya + a0, m0) : 0; a0 += c0; m0 -= c0; for (u = 0; u < m0; u++) { if (voll(x[xa + a0 + u].k) && voll(y[ya + a0 + u].k)) { vz++; } }
+          if (m0 < 1 || (!sg[2] && !(vz >= 2 || (m0 >= 2 && (x[xa + a0].s >= 1 || y[ya + a0].s >= 1) && x[xa + a0].k === y[ya + a0].k && x[xa + a0].w === x[xa + a0 + m0 - 1].w && y[ya + a0].w === y[ya + a0 + m0 - 1].w)))) { return; } setz(p[0], xa + a0, m0, p[1], ya + a0); zahl += m0; });
+        for (t = 0; t < n; t++) { belX[xa + t] = 1; belY[ya + t] = 1; }
+        tiefste = Math.max(tiefste, zahl); }
+      else if (p[1] === p[0] + 1) { /* verschluckte Endung: verdien'n auf Kamin */
+        [[x, y, p[0], p[1]], [y, x, p[1], p[0]]].forEach(function (q) { var u = q[0], v = q[1], lu = u.length, lv = v.length; if (tiefste || lu < 2 || u[lu - 1].k !== "x" || u[lu - 1].n < 2 || !voll(u[lu - 2].k) || u[lu - 2].k !== v[lv - 1].k || u[lu - 2].s < 1 || f(q[2], lu - 2) || f(q[3], lv - 1)) { return; }
+          var g = naechste; naechste = naechste % 4 + 1; farbe[q[2] + ":" + (lu - 2)] = g; farbe[q[2] + ":" + (lu - 1)] = g; farbe[q[3] + ":" + (lv - 1)] = g; tiefste = Math.max(tiefste, 1); }); }
       if (p[1] !== p[0] + 1) { return; }
-      for (a = 0; a < x.length; a++) { for (b = 0; b < y.length; b++) { m = 0; while (a + m < x.length && b + m < y.length && gleich(x[a + m].k, y[b + m].k) >= 0.8) { m++; } tr = 0; for (t = 0; t < m; t++) { if (x[a + t].s && y[b + t].s && x[a + t].k === y[b + t].k) { tr++; } } if (m >= 2 && tr) { kand.push([m, a, b, tr, Math.abs((x.length - a) - (y.length - b))]); } } }
+      for (a = 0; a < x.length; a++) { for (b = 0; b < y.length; b++) { m = 0; while (a + m < x.length && b + m < y.length && gleich(x[a + m].k, y[b + m].k) >= 0.8) { m++; } if (m && vorn(x, a, y, b, m)) { continue; } tr = 0; for (t = 0; t < m; t++) { if (x[a + t].s && y[b + t].s && x[a + t].k === y[b + t].k && voll(x[a + t].k) && x.woerter[x[a + t].w].t.toLowerCase() !== y.woerter[y[b + t].w].t.toLowerCase()) { tr++; } } var selb = 0; for (t = 0; t < m; t++) { if (x.woerter[x[a + t].w].t.toLowerCase() === y.woerter[y[b + t].w].t.toLowerCase()) { selb++; } } if (m >= 2 && tr >= 2 && selb * 2 < m) { kand.push([m, a, b, tr, Math.abs((x.length - a) - (y.length - b))]); } } }
       kand.sort(function (u, v) { return v[3] - u[3] || v[0] - u[0] || u[4] - v[4]; });
       kand.forEach(function (c) { var frei = true, schon = false; for (t = 0; t < c[0]; t++) { if (belX[c[1] + t] || belY[c[2] + t]) { frei = false; } } if (!frei) { return; } for (t = 0; t < c[0]; t++) { belX[c[1] + t] = 1; belY[c[2] + t] = 1; if (f(p[0], c[1] + t) || f(p[1], c[2] + t)) { schon = true; } }
         if (schon && !(c[1] + c[0] === x.length && c[2] + c[0] === y.length)) { return; } setz(p[0], c[1], c[0], p[1], c[2]); }); });
-    return { binnen: binnen, m: L.map(function (l, i) { var sp = []; (S[i] || []).forEach(function (x, n) { var g = f(i, n), le = sp[sp.length - 1]; if (!g) { return; } if (le && le[2] === g && le[1] >= x.von) { le[1] = Math.max(le[1], x.bis); } else if (!(le && le[1] > x.von)) { sp.push([x.von, x.bis, g]); } }); return sp; }), silben: S.map(function (s) { return s ? s.length : 0; }), tiefe: tiefste, geraten: S.reduce(function (n, s) { return n + (s ? s.filter(function (x) { return x.rat && x.o === 0; }).length : 0); }, 0) }; }
+    return { binnen: binnen, m: L.map(function (l, i) { var sp = [], s = S[i] || [], W = s.woerter || [], ganz = {}, txt = s.text || "";
+      s.forEach(function (x, n) { var g = f(i, n); if (ganz[x.w] === undefined) { ganz[x.w] = g || 0; } else if (ganz[x.w] !== (g || 0)) { ganz[x.w] = 0; } });
+      s.forEach(function (x, n) { var g = f(i, n), le = sp[sp.length - 1], von = x.von, bis = x.bis; if (!g) { return; } if (ganz[x.w] === g && W[x.w]) { von = W[x.w].a; bis = W[x.w].b; }
+        if (le && le[2] === g && (le[1] >= von || /^\s*$/.test(txt.slice(le[1], von)) || (n > 0 && s[n - 1].w === x.w && f(i, n - 1) === g))) { le[1] = Math.max(le[1], bis); } else if (!(le && le[1] > von)) { sp.push([von, bis, g]); } }); return sp; }), silben: S.map(function (s) { return s ? s.length : 0; }), tiefe: tiefste, geraten: S.reduce(function (n, s) { return n + (s ? s.filter(function (x) { return x.rat && x.o === 0; }).length : 0); }, 0) }; }
   /* Entziffern: Aus den Stellen, die der Mensch selbst als Reim markiert hat, zählen, welche Klänge er als gleich hört. Ergebnis: Paare wie "Ex" mit Anzahl. */
   function paare(zeilen, m) { var L = zeilen.map(String), out = {}, G = {}, g, i, j, t;
     L.forEach(function (l, i) { var S = /\d/.test(l) ? [] : bereiche(silben(l)); (m[i] || []).forEach(function (q) { S.forEach(function (x) { if (x.von < q[1] && x.bis > q[0]) { (G[q[2]] = G[q[2]] || {}); (G[q[2]][i] = G[q[2]][i] || []); if (G[q[2]][i].indexOf(x) < 0) { G[q[2]][i].push(x); } } }); }); });
