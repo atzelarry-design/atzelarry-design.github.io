@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 30, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 31, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1031,6 +1031,7 @@
     else if (a.a === "trau") { if (CH.seele) { var hs = CH.seele; CH.seele = null; a.weg = true; sagIch(kindHochzeit(hs.se, hs.zeilen), [{ a: "sag", w: "brabbel", t: "Brabbel was" }, { a: "sag", w: "Wie bist du drauf?", t: "Wie bin ich drauf?" }]); } else { sagIch("Füg den Code noch einmal ein, dann feiern wir."); } }
     else if (a.a === "kopier") { kopiere(a.w); hinweis("Kopiert."); }
     else if (a.a === "gold") { if (!goldAuf()) { sagIch("Zum Sichten brauche ich erst den Bericht. Kopier ihn ganz und füg ihn hier unten ein."); } }
+    else if (a.a === "forscher") { try { location.href = "forschen/"; } catch (e) {} }
     else if (a.a === "goldkopie") { kopiere(JSON.stringify(window.Gold.material(kindD().gold), null, 1)); hinweis("Kopiert."); }
     else if (a.a === "hoch") { cloudHoch(); }
     else if (a.a === "patweg") { try { localStorage.removeItem(PAT_FACH); } catch (e) {} sagIch("Der Schlüssel ist von diesem Gerät gelöscht."); }
@@ -1397,6 +1398,13 @@
   /* Gold sichten: Die Zeilen liegen im Kind (nur auf dem Gerät). Was der Mensch behält oder umschreibt, wird sein Lernstoff. */
   function goldAuf() { var k = kindD(); if (!k.gold || !k.gold.zeilen || !k.gold.zeilen.length) { return false; }
     window.Gold.offen(k.gold, sichern, function (n) { sagIch("Gesichtet: " + n.behalten + " behalten, " + n.geaendert + " geändert, " + n.raus + " raus, " + n.offen + " offen." + (n.geaendert ? " Deine " + zahl(n.geaendert, "eigene Fassung zählt", "eigenen Fassungen zählen") + " ab jetzt zu deinen Zeilen." : "") + (n.offen ? " Sag „Gold“, dann geht es weiter." : ""), [{ a: "gold", t: "Weiter sichten" }, { a: "goldkopie", t: "Sichtung kopieren" }]); }); return true; }
+  /* Forscher: eine eigene Seite im selben Ordner, die stundenlang Aufträge abarbeitet. Hier wird nur abgeholt, was fertig ist. */
+  function forschHol() { return new Promise(function (ok) { var r; try { r = indexedDB.open("rapforscher", 1); } catch (e) { ok([]); return; } r.onupgradeneeded = function () { r.result.createObjectStore("s"); }; r.onerror = function () { ok([]); };
+    r.onsuccess = function () { try { var t = r.result.transaction("s", "readonly"), q = t.objectStore("s").get("fertig"); t.oncomplete = function () { ok(Array.isArray(q.result) ? q.result : []); r.result.close(); }; t.onerror = t.onabort = function () { ok([]); }; } catch (e) { ok([]); } }; }); }
+  function forschStand() { return forschHol().then(function (l) { var gut = l.filter(function (e) { return e && e.ok && e.kurz; }), k = kindD(), alt = (k.forschung || []).length;
+    k.forschung = gut.slice(-30).map(function (e) { return { t: String(e.titel).slice(0, 120), k: String(e.kurz).slice(0, 700), z: e.ende }; }); sichern();
+    if (!gut.length) { sagIch("Der Forscher hat noch keinen Bericht fertig. Er arbeitet auf einer eigenen Seite viele Aufträge nacheinander ab, auch über Stunden. Häng das Handy ans Ladekabel und tipp dort auf „Alles starten“.", [{ a: "forscher", t: "Forscher öffnen" }]); return; }
+    sagIch("Der Forscher hat " + zahl(gut.length, "Bericht", "Berichte") + " fertig" + (gut.length > alt ? ", " + (gut.length - alt) + " davon neu für mich" : "") + ":\n" + gut.slice(-8).map(function (e) { return "· " + e.titel; }).join("\n") + "\nDie Kurzfassungen habe ich mir gemerkt.", [{ a: "forscher", t: "Forscher öffnen" }]); }); }
   function goldEigene() { var k = kindD(), out = []; if (k.gold && k.gold.wahl) { Object.keys(k.gold.wahl).forEach(function (id) { var w = k.gold.wahl[id]; if (w && w.s === "geaendert" && w.neu) { w.neu.split("\n").map(trim).filter(Boolean).forEach(function (l) { out.push(l); }); } }); } return out; }
   function kindStand() { var k = kindD(), jetzt = Date.now(), eigen = []; (Z.texte || []).slice(0, 3).forEach(function (x) { M.saeubere(x.text || "").split("\n").filter(trim).slice(0, 4).forEach(function (l) { if (eigen.length < 8) { eigen.push(l); } }); }); eigen = goldEigene().slice(0, 40).concat(eigen);
     return { version: "5.0", quelle: "Rap-Automat " + FASSUNG, name: k.name || "Kind", gen: k.gen || 1, parents: (k.eltern || []).join(" x ") || "Ursprung", xp: k.n * 10, mood: k.n < 3 ? "neugeboren" : "neugierig", lastSeen: jetzt, exportiert: jetzt, minScore: 72, traits: kindZuegeVX(),
@@ -1487,6 +1495,7 @@
   function chat(text) {
     text = trim(text); if (!text) { return Promise.resolve(); } var erw = CH.erwarte, ab = M.absicht(text), b = ab.b; chatListe().push({ t: ab.a === "goldbericht" ? "Bericht mit Gold-Zeilen eingefügt (" + text.length + " Zeichen)" : text, z: Date.now() }); CH.erwarte = null; chatNeu();
     if (ab.a === "goldbericht") { var gz = window.Gold.lies(ab.text), gk = kindD(); if (!gz.length) { sagIch("In dem Bericht finde ich keine Zeilen-Karten. Füg ihn bitte ganz ein, vom Anfang bis zum Ende."); return Promise.resolve(); } gk.gold = { zeilen: gz, wahl: (gk.gold && gk.gold.zeilen && gk.gold.zeilen.length === gz.length ? gk.gold.wahl : {}), filter: "" }; sichern(); sagIch("Ich hab " + gz.length + " Zeilen aus dem Bericht gezogen." + (gz.length === window.Gold.bekannt ? " Zu jeder steht dabei, was mein Ohr misst." : " Messwerte habe ich für diesen Bericht noch nicht.") + " Die Zeilen bleiben auf deinem Gerät.", [{ a: "gold", t: "Gold sichten" }]); goldAuf(); return Promise.resolve(); }
+    if (ab.a === "forschen") { return forschStand(); }
     if (ab.a === "gold") { if (!goldAuf()) { sagIch("Zum Sichten brauche ich erst den Bericht. Kopier ihn ganz und füg ihn hier unten ein."); } return Promise.resolve(); }
     if (erw === "thema" && (ab.a === "reime" || ab.a === "reden" || ab.a === "unklar")) { return chatSchreib(/^(egal|denk dir|such dir|irgendwas|keine ahnung|mach einfach|überrasch)/i.test(text) ? "" : text); }
     if (erw === "reime" && (ab.a === "reime" || ab.a === "unklar" || ab.a === "zeilen" || ab.a === "reden")) { var st = text.split(/\s*\/\s*|\n+|\s*,\s*|\s+und\s+/).map(trim).filter(Boolean); if (st.length && st.every(function (x) { return x.split(/\s+/).length <= 7; })) { return chatEinfall(st, true); } }
