@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 38, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 40, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1398,7 +1398,7 @@
   /* Gold sichten: Die Zeilen liegen im Kind (nur auf dem Gerät). Was der Mensch behält oder umschreibt, wird sein Lernstoff. */
   function goldAuf() { var k = kindD(); if (!k.gold || !k.gold.zeilen || !k.gold.zeilen.length) { return false; }
     window.Gold.offen(k.gold, sichern, function (n) { var lern = ohrLern();
-      sagIch("Gesichtet: " + n.behalten + " behalten, " + n.geaendert + " geändert, " + n.raus + " raus, " + n.offen + " offen." + (n.englisch ? " " + zahl(n.englisch, "Karte", "Karten") + " mit englischen Wörtern habe ich weggelassen." : "") + (n.geaendert ? " Deine " + zahl(n.geaendert, "eigene Fassung zählt", "eigenen Fassungen zählen") + " ab jetzt zu deinen Zeilen." : "") + (n.offen ? " Sag „Gold“, dann geht es weiter." : "") + lern, [{ a: "gold", t: "Weiter sichten" }, { a: "goldkopie", t: "Sichtung kopieren" }]); }); return true; }
+      sagIch("Gesichtet: " + n.behalten + " behalten, " + n.geaendert + " geändert, " + n.raus + " raus, " + n.offen + " offen." + (n.englisch ? " " + zahl(n.englisch, "Karte", "Karten") + " mit englischen Wörtern habe ich weggelassen." : "") + (n.geaendert ? " Deine " + zahl(n.geaendert, "eigene Fassung zählt", "eigenen Fassungen zählen") + " ab jetzt zu deinen Zeilen." : "") + (n.offen ? " Sag „Gold“, dann geht es weiter." : "") + lern, [{ a: "gold", t: "Weiter sichten" }, { a: "goldkopie", t: "Sichtung kopieren" }]); }, ohrWorte); return true; }
   /* Forscher: eine eigene Seite im selben Ordner, die stundenlang Aufträge abarbeitet. Hier wird nur abgeholt, was fertig ist. */
   function forschHol() { return new Promise(function (ok) { var r; try { r = indexedDB.open("rapforscher", 1); } catch (e) { ok([]); return; } r.onupgradeneeded = function () { r.result.createObjectStore("s"); }; r.onerror = function () { ok([]); };
     r.onsuccess = function () { try { var t = r.result.transaction("s", "readonly"), q = t.objectStore("s").get("fertig"); t.oncomplete = function () { ok(Array.isArray(q.result) ? q.result : []); r.result.close(); }; t.onerror = t.onabort = function () { ok([]); }; } catch (e) { ok([]); } }; }); }
