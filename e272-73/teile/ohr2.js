@@ -102,8 +102,12 @@ var Ohr2 = (function () {
         if (schon && !(c[1] + c[0] === x.length && c[2] + c[0] === y.length)) { return; } setz(p[0], c[1], c[0], p[1], c[2]); }); });
     return { binnen: binnen, m: L.map(function (l, i) { var sp = [], s = S[i] || [], W = s.woerter || [], ganz = {}, txt = s.text || "";
       var zahlW = {}, farbW = {}; s.forEach(function (x, n) { var g = f(i, n); if (g) { if (farbW[x.w] === undefined) { farbW[x.w] = g; } if (farbW[x.w] === g) { zahlW[x.w] = (zahlW[x.w] || 0) + 1; } else { farbW[x.w] = -1; } } });
-      s.forEach(function (x) { ganz[x.w] = (farbW[x.w] > 0 && zahlW[x.w] * 2 >= x.n) ? farbW[x.w] : 0; });
+      s.forEach(function (x) { ganz[x.w] = (farbW[x.w] > 0 && zahlW[x.w] === x.n) ? farbW[x.w] : 0; });
       s.forEach(function (x, n) { var g = f(i, n), le = sp[sp.length - 1], von = x.von, bis = x.bis; if (!g) { return; } if (ganz[x.w] === g && W[x.w]) { von = W[x.w].a; bis = W[x.w].b; }
+        else if (!(n > 0 && s[n - 1].w === x.w && f(i, n - 1) === g)) { /* Teilmarke beginnt am Anlaut der Silbe: Sys[temkritik], nicht Syst[emkritik] */
+          var w0 = W[x.w] ? W[x.w].a : von, davor = txt.slice(w0, von), lauf = /[^aeiouy\u00e4\u00f6\u00fcAEIOUY\u00c4\u00d6\u00dc]*$/.exec(davor)[0], an;
+          if (lauf.length === davor.length) { an = lauf; } else { an = (/(sch[lmnrw]?|str|spr|[bdfgkpt][lr]|ch|ph|th|pf|qu|[^aeiouy\u00e4\u00f6\u00fc])$/i.exec(lauf) || [""])[0]; }
+          von -= an.length; }
         if (le && le[2] === g && (le[1] >= von || /^\s*$/.test(txt.slice(le[1], von)) || (n > 0 && s[n - 1].w === x.w && f(i, n - 1) === g))) { le[1] = Math.max(le[1], bis); } else if (!(le && le[1] > von)) { sp.push([von, bis, g]); } }); return sp; }), silben: S.map(function (s) { return s ? s.length : 0; }), tiefe: tiefste, geraten: S.reduce(function (n, s) { return n + (s ? s.filter(function (x) { return x.rat && x.o === 0; }).length : 0); }, 0) }; }
   /* Entziffern: Aus den Stellen, die der Mensch selbst als Reim markiert hat, zählen, welche Klänge er als gleich hört. Ergebnis: Paare wie "Ex" mit Anzahl. */
   function paare(zeilen, m) { var L = zeilen.map(String), out = {}, G = {}, g, i, j, t;
