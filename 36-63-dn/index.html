@@ -67,8 +67,8 @@ textarea{width:100%;min-height:130px;border:1px solid var(--linie);border-radius
 </style>
 <section id="seite-auftrag" hidden>
 <div class="karte">
-<h2>Schritt 1: Neuen Auftrag verschicken</h2>
-<p>Das ist der Auftrag für Runde 4 bis 6. Kopier ihn und schick ihn an ChatGPT.</p>
+<h2>Erbe-Runde: alles schon drin</h2>
+<p>Die Proben von ChatGPT, Gemini und Claude sind eingebaut. Du musst nichts einfügen. Tipp oben auf „2 Duelle“. Der Auftrag steht hier nur zum Nachlesen.</p>
 <pre id="auftrag-text"></pre>
 <button type="button" class="knopf" id="kopier-auftrag">Auftrag kopieren</button>
 <p class="meldung" id="m-kopie" role="status"></p>
@@ -204,24 +204,26 @@ var RUNDEN = [
   {id: "R1", thema: "Der Brandmeister steht nachts um drei am Pfandautomaten.", kann: "Straßenhumor mit Selbstironie"},
   {id: "R2", thema: "Nachtschicht an der Laderampe.", kann: "lange Reimkette und ein Wort mit zwei Bedeutungen"},
   {id: "R3", thema: "Eigentümerversammlung im Mietshaus.", kann: "Satire gegen die Mächtigen, dazu sauber gebauter Quatsch"},
-  {id: "R4", satz: 2, thema: "Ärger mit dem Türsteher vor dem Club.", kann: "Kettenreim über alle vier Zeilen, derber Humor gegen dich selbst"},
-  {id: "R5", satz: 2, thema: "Montagmorgen, der Chef will reden.", kann: "Kettenreim, Binnenreim und ein Wort mit zwei Bedeutungen"},
-  {id: "R6", satz: 2, thema: "Auf dem Amt: Nummer ziehen und warten.", kann: "eine Handlung, die Schritt für Schritt ins Absurde kippt"}
+  {id: "E1", satz: 3, thema: "Der Vermieter bei der Besichtigung.", kann: "Rolle: Der Erzähler ist im Unrecht und entlarvt sich selbst"},
+  {id: "E2", satz: 3, thema: "Sonntagmorgen nach der Kneipe.", kann: "Mitgröl-Zeilen, Angeben mit dem Absturz"},
+  {id: "E3", satz: 3, thema: "Ein Wort, das es nicht gibt, regelt den Tag.", kann: "Unsinn als Sprache mit eigener Logik"},
+  {id: "E4", satz: 3, thema: "Betriebsfeier, der Chef hält eine Rede.", kann: "alle drei Erbteile in einer Strophe"}
 ];
-var NEU = RUNDEN.filter(function (r) { return r.satz === 2; });
+var NEU = RUNDEN.filter(function (r) { return r.satz === 3; });
 var ELTERN = {CLAUDE: "Claude", GPT: "ChatGPT", GEMINI: "Gemini"};
 var CLAUDE_ZEILEN = {
   R1: ["Um drei am Pfandautomat, die Jacke noch voller Ruß", "er nimmt die Flasche, überlegt und spuckt sie mir vor den Fuß", "Acht Cent. Ich funk die Wache an und hol den Einsatzleiter", "der sagt: Die schaffst du nicht allein. Und danach kein Satz weiter"],
   R2: ["Zehn Jahre an der Rampe und das Rampenlicht verpasst", "den Lohn in einer Nacht mit meiner ganzen Schicht verprasst", "Der Chef sagt: Du musst aufsteigen. Ich hab ihn falsch verstanden", "jetzt steh ich auf dem Hallendach und kann nicht wieder landen"],
   R3: ["Beschluss im Haus: Ab sofort zahlt auch die Taube Miete", "ihr Nest hat Südbalkon, das bringt die beste Rendite", "Wer atmet, zahlt ab März im Treppenhaus die Atemsteuer", "der Vorstand nickt beim Hummer ernst: Auch wir, wir haben's teuer"],
-  R4: ["Der Typ ist breiter als die Tür, ein Kerl wie ein Garagentor", "ich sag: Ich kenn den DJ. Er holt die Hausverbote hervor", "Ich buchstabier's an seinem Ohr", "Er nickt und sagt: Der Nächste, vor"],
-  R5: ["Montag früh, der Chef will reden, ich hab Sonntag noch im Magen", "er fragt nach meinem Wochenplan. Ich sag: Nichts, was Sie vertragen", "Er will mir was von Leistung sagen", "Ich leist mir grad nur seinen Wagen"],
-  R6: ["Ich zieh die Vierhundertzwölf und setz mich hin mit meinem Kummer", "der Mann am Schalter macht die Scheibe zu und isst 'nen Hummer", "Ich bau mein Zelt auf. Erster Schlummer", "Mein Enkel erbt dann meine Nummer"]
+  E1: ["Ich bin dein Vermieter und ich komm rein ohne Klopfen,", "du stehst nackt im Bad, ich prüf nur, ob die Hähne tropfen.", "Schimmel an der Wand? Den kannst du dir ins Müsli stopfen.", "Zahl pünktlich. Sonst komm ich noch mal. Ohne Klopfen."],
+  E2: ["Ich hab Frühstück in der Dose", "und den Rest in meiner Hose.", "Arzt sagt: Schlechte Prognose.", "Ich sag: Prost auf die Narkose!"],
+  E3: ["Ich plömp am Morgen, plömp am Mittag, plömp sogar beim Kacken,", "mein Arzt sagt: Hör auf. Ich plömp ihm von hinten in den Nacken.", "Was plömpen heißt? Frag meine Backen.", "Geplömpt wird nackt. Mehr musst du nicht packen."],
+  E4: ["Ich bin der Chef auf meinem Thron. Bömm!", "Ihr wollt mehr Geld? Ich hör nur Hohn. Bömm!", "Mein Sohn kriegt euern Weihnachtslohn. Bömm!", "Und jetzt im Chor, im richtigen Ton: Bömm!"]
 };
-var VORAB = {GPT: {"R1": ["Brandmeister, nachts um drei, noch in der Einsatzjacke.", "Üb Mund-zu-Mund-Beatmung an der Weinbrandflasche.", "Pfandautomat. FLASCHE DREHEN blinkt in rotem Licht.", "Ich dreh mich um, bloß die Pulle in der Pfote nicht."], "R2": ["Nachtschicht an der Laderampe, Schnee im Lampenschein.", "Erst friert dem Anhänger, dann friert mir die Klappe ein.", "Mit zwei Fingern wink ich Laster in die Halle rein.", "Das mit Filter winkt mich raus. Ich steck die Schachtel ein."], "R3": ["Die Eigentümer tagen auf den Waschmaschinen.", "Uns Mieter überstimmt ganz knapp ein Schwarm Sardinen.", "Die Miete steigt, verkündet schnorchelnd der Kassenwart.", "Der Rohrbruch gilt rückwirkend ab Mai als Hallenbad."]}};   /* schon eingegangene Antworten, damit niemand sie noch einmal einfügen muss */
+var VORAB = {"GPT": {"R1": ["Brandmeister, nachts um drei, noch in der Einsatzjacke.", "Üb Mund-zu-Mund-Beatmung an der Weinbrandflasche.", "Pfandautomat. FLASCHE DREHEN blinkt in rotem Licht.", "Ich dreh mich um, bloß die Pulle in der Pfote nicht."], "R2": ["Nachtschicht an der Laderampe, Schnee im Lampenschein.", "Erst friert dem Anhänger, dann friert mir die Klappe ein.", "Mit zwei Fingern wink ich Laster in die Halle rein.", "Das mit Filter winkt mich raus. Ich steck die Schachtel ein."], "R3": ["Die Eigentümer tagen auf den Waschmaschinen.", "Uns Mieter überstimmt ganz knapp ein Schwarm Sardinen.", "Die Miete steigt, verkündet schnorchelnd der Kassenwart.", "Der Rohrbruch gilt rückwirkend ab Mai als Hallenbad."], "E1": ["»Wo is’n hier die Küche?« – »Na, da steh’n Se schon.«", "»Ich steh hier aufm Scheißhaus!« – »Wat is’n dit für’n Ton?«", "»Hier steht ›mit Blick ins Grüne‹. Ich seh bloß Beton.«", "Ich zieh den Schrank ’n Stück nach vorn."], "E2": ["»DIE ERSTE RUNDE?« – »GEHT AUF MICH!«", "»DIE LETZTE RUNDE?« – »GEHT AUF MICH!«", "Sonntag, sechs. Tür auf. Ich kotz. Der Wind dreht sich.", "»DIE RÜCKRUNDE?« – »GEHT AUCH AUF MICH!«"], "E3": ["ANDERSRUMMS! Mein Wecker haut mir morgens auf die Glocken,", "mein Kaffee säuft mich schwarz, die Schuhe zieh’n mich aus den Socken.", "Abends werd ich müde, meine Rechte wird erst munter.", "Die holt sich mit mir einen runter."], "E4": ["»WIRRIBIER!« Bei »wir« ’n Bier, dann sagste, wen’s betrifft!", "Ich greif zum Mikro. »Wir kriegen ’nen Pool!« – »WER?« – »ICH!«", "»Wir scheißen dafür aufs Weihnachtsgeld!« – »WER?« – »IHR!«", "»Und Montag früh um sechs buddeln wir.« – »WER?« – »AUCH IHR!«"]}, "GEMINI": {"E1": ["Acht Quadratmeter Keller, hier nervt kein Tageslicht,", "und wenn’s tropft aus der Decke, dann schadet’s der Lage nicht!", "Vierzehnhundert für Sie – und ich nenn’ es nur Kaltmiete,", "weil ich ab Oktober den Heizungsraum abschließe!", "Ich fördre die Jugend, doch dulde kein’ Kinderlärm,", "nur reiche Beamte, die seh’ ich hier immer gern!", "Auch nach ’ner Räumung halt’ ich mein Gewissen rein –", "glaub’n Sie mir, so’n Erbhaus kann echt beschissen sein!"], "E2": ["König in der Kneipe!", "Sonntagmorgen pleite!", "Schädel wie ’ne Keule!", "Keine Spur von Reue!", "Ich wach’ im Beet auf – trag’ mit Stolz die Sonnenbrille,", "und brüll’ den Kirchgang wach in dieser Morgenstille!", "Um drei der Boss am Tresen, noch ’ne Runde schmeißen,", "um zehn die Fliesen küssen und vier Stunden leiden!", "Mein Handy schrott, im Graben liegt mein linker Schuh,", "der Wirt gibt Hausverbot – ich feier’ immerzu!", "Ich schwör’ noch „Nie wieder!“ und greife voller Gier", "mit zitternder Hand nach dem kalten Konterbier!"], "E3": ["Morgens direkt zolken!", "Weg sind alle Wolken!", "Keiner kennt die Folgen –", "ZOLK! Bis alle folgen!", "Stehst du früh um sechs Uhr auf und bleibst noch ungezolkt,", "läuft die Uhr nach hinten, weil sonst keine Stunde rollt!", "Schaffner will mein Ticket seh’n, ich nick’ nur: Zolkbescheid!", "Er verbeugt sich tief und ruft: Der Mann ist voll befreit!", "Auf dem Amt löscht „ZOLK!“ sofort das ganze Steuerrecht,", "doch wer’s rückwärts spricht, den macht kein Mantel feuerfest!", "Noch ein letztes „ZOLK!“ ans Kissen punkt um Mitternacht –", "keiner kennt den Sinn, doch mein System läuft immer glatt!"], "E4": ["Kein Cent mehr Gehalt!", "Hauptsache gefralkt!", "Der Chef ist geknallt –", "FRALK! Bis alles lallt!", "Ich feier’ euren Fleiß und tausend Überstunden,", "drum gibt’s für euch hier Wasser – für mich kühle Runden!", "Wer dreimal rechtsrum fralkt, der lebt das Fralkgesetz,", "dann wirkt kein Mitarbeiter mehr so abgehetzt!", "Ich kipp’ den siebten Schnaps – krach’ voll ins Redepult,", "doch für die roten Zahlen tragt ihr jede Schuld!", "Ich würg’ mit Schlips und Sektglas in den Palmentopf,", "brüll’ „FRALK!“ vom Boden hoch – bei uns läuft alles top!"]}};   /* schon eingegangene Antworten, damit niemand sie noch einmal einfügen muss */
 var KRITERIEN = [["flow", "Flow"], ["reim", "Reimtechnik"], ["witz", "Wortwitz"], ["punch", "Punchlines"], ["eigen", "Originalität"]];
 var TABUS = [["Selbstlob", /\b(ich bin der beste|der beste|nummer eins|keiner kann|niemand kann|king|legende)\b/i], ["Durchhalte-Spruch", /\b(niemals aufgeben|immer weiter|mein weg|gib niemals auf|bleib stark)\b/i], ["Floskel", /\b(real talk|ihr wisst bescheid|kein plan|auf jeden fall|wie auch immer)\b/i], ["Füllwort am Zeilenende", /\b(yeah|ey|digga|halt|eben|und so)\W*$/i], ["abgegriffener Vergleich", /\bwie (ein|der) (löwe|tiger|könig|king|boss|feuer|blitz)\b/i]];
-var AUFTRAG = "RAP-AUFTRAG FÜR GENESIS (Elternduell, Runde 4 bis 6)\nAlle Eltern bekommen denselben Auftrag. Ein Mensch bewertet. In der ersten Runde hat er die Sieger-Strophen selbst umgeschrieben. Daraus stammen diese Regeln.\nSchreib für jede Runde genau 4 Zeilen Deutschrap.\n\nRegeln für alle Runden:\n- Kettenreim: Alle 4 Zeilen enden auf demselben Klang, mindestens 2 Silben gleich. Es zählen die gesprochenen Vokale.\n- In mindestens einer Zeile ein Binnenreim.\n- Zeile 1 und 2 haben 12 bis 16 Silben. Zeile 3 und 4 dürfen kurz sein, 7 bis 9 Silben.\n- Ich-Form. Einfache Alltagswörter. Direkt und derb statt verkopft. Eine Handlung, Schritt für Schritt.\n- Die letzte Zeile ist eine trockene Pointe.\n- Eigene Zeilen. Keine Zitate, keine Künstlernamen.\n\n" + NEU.map(function (r) { return r.id + ": Thema: " + r.thema + " Fähigkeit: " + r.kann + "."; }).join("\n") + "\n\nAntworte nur in diesem Format, ohne Erklärung und ohne Titel:\n" + NEU.map(function (r) { return "ELTERN|DEIN_NAME|" + r.id + "\n(4 Zeilen)"; }).join("\n") + "\n\nFür DEIN_NAME schreib GPT oder GEMINI.";
+var AUFTRAG = "RAP-AUFTRAG FÜR GENESIS (Erbe-Runde E1 bis E4)\nDas Kind wird eine Mischung aus drei Erbteilen: Rolle, Mitgrölen, Unsinn als Sprache. Beschrieben ist nur die Technik. Keine Künstlernamen, keine fremden Zeilen.\nSchreib zu jeder Runde eine Strophe mit 4 bis 12 Zeilen. Ich-Form, Alltagssprache, derb und direkt, die Handlung trägt den Witz, Schluss auf dem Treffer.\n\n" + NEU.map(function (r) { return r.id + ": Thema: " + r.thema + " Fähigkeit: " + r.kann + "."; }).join("\n") + "\n\nAntworte nur in diesem Format, ohne Erklärung und ohne Titel:\n" + NEU.map(function (r) { return "ELTERN|DEIN_NAME|" + r.id + "\n(4 bis 12 Zeilen)"; }).join("\n") + "\n\nFür DEIN_NAME schreib GPT oder GEMINI.";
 var FACH = "genesis.elternduell.v1";
 var S = leer(), db = null, dbBereit = false, dbLaeuft = false, dbOffen = false, dbText = "Gespeichert auf diesem Gerät.";
 var offen = null, wartet = null, aendert = null;
@@ -293,11 +295,11 @@ function norm(z) { return String(z).toLowerCase().replace(/[^a-zäöüß0-9]+/g,
 function lies(text) {
   var bloecke = [], akt = null, frei = [];
   String(text || "").replace(/\r/g, "").split("\n").forEach(function (roh) {
-    var z = roh.trim(), m = z.match(/^\W*ELTERN\s*[|:\/]\s*([A-Za-z_ ]+?)\s*[|:\/]\s*R(?:unde)?\s*(\d)\W*$/i);
-    if (m) { akt = {wer: werIst(m[1]), r: "R" + m[2], z: []}; bloecke.push(akt); return; }
-    if (!z || /^```/.test(z) || /^\(?4 zeilen\)?$/i.test(z)) return;
+    var z = roh.trim(), m = z.match(/^\W*ELTERN\s*[|:\/]\s*([A-Za-z_ ]+?)\s*[|:\/]\s*([RE])(?:unde)?\s*(\d)\W*$/i);
+    if (m) { akt = {wer: werIst(m[1]), r: m[2].toUpperCase() + m[3], z: []}; bloecke.push(akt); return; }
+    if (!z || /^```/.test(z) || /^\(?4( bis 12)? zeilen\)?$/i.test(z) || /^\[[^\]]*\]$/.test(z)) return;
     z = putz(z); if (!z) return;
-    if (akt) { if (akt.z.length < 4) akt.z.push(z); } else frei.push(z);
+    if (akt) { if (akt.z.length < (akt.r.charAt(0) === "E" ? 12 : 4)) akt.z.push(z); } else frei.push(z);
   });
   return {bloecke: bloecke, frei: frei};
 }
@@ -326,7 +328,7 @@ function nimm(bloecke) {
     var key = b.r + "|" + b.wer, alt = S.texte[key];
     if (alt && alt.z.map(norm).join("|") === b.z.map(norm).join("|")) { gleich++; return; }
     if (alt && Object.keys(S.stimmen).some(function (id) { return id.indexOf(b.r + "|") === 0 && id.indexOf(b.wer) > 0; })) { fest++; return; }
-    S.texte[key] = {r: b.r, e: b.wer, z: b.z.slice(0, 4), ts: jetzt()}; neu++;
+    S.texte[key] = {r: b.r, e: b.wer, z: b.z.slice(0, 12), ts: jetzt()}; neu++;
   });
   var d = legAn(); sichere();
   var t = [];
@@ -376,7 +378,7 @@ function zeigFassung(wurzel, buchstabe, r, e) {
 }
 function zeigDuell() {
   var off = offeneDuelle(), fertig = S.reihen.length - off.length, fehlt = [];
-  ["GPT", "GEMINI"].forEach(function (e) { var n = RUNDEN.filter(function (r) { return zeilenVon(r.id, e); }).length; if (n < RUNDEN.length && (n > 0 || e === "GPT")) fehlt.push(ELTERN[e]); });   /* wer noch gar nicht mitmacht, fehlt nicht */
+  ["GPT", "GEMINI"].forEach(function (e) { if (NEU.some(function (r) { return !zeilenVon(r.id, e); })) fehlt.push(ELTERN[e]); });   /* es zählt nur die neueste Runde */
   if (!off.length) {
     offen = null; $("duell").hidden = true; $("duell-leer").hidden = false;
     if (!S.reihen.length) { $("leer-titel").textContent = "Noch kein Duell"; $("leer-text").textContent = "Füg zuerst eine Antwort von ChatGPT oder Gemini ein."; $("leer-knopf").textContent = "Zum Auftrag"; $("leer-knopf").setAttribute("data-tab", "auftrag"); }
@@ -426,7 +428,8 @@ function miss(z) {
     wie += (l.match(/\bwie\b/gi) || []).length;
     TABUS.forEach(function (t) { if (t[1].test(l)) tabu++; });
   });
-  return {reim: (reimtiefe(z[0], z[1]) + reimtiefe(z[2], z[3])) / 2, gleichmass: -streu, laenge: mittel, dinge: haupt, rede: rede, wie: wie, tabu: tabu};
+  var rt = 0, rn = 0; for (var q = 0; q + 1 < z.length; q += 2) { rt += reimtiefe(z[q], z[q + 1]); rn++; }
+  return {reim: rn ? rt / rn : 0, gleichmass: -streu, laenge: mittel, dinge: haupt, rede: rede, wie: wie, tabu: tabu};
 }
 var MERKMALE = [["reim", "Reime über mehr Silben", "kürzere Reime"], ["gleichmass", "gleich lange Zeilen", "unruhige Zeilenlängen"], ["laenge", "längere Zeilen", "kürzere Zeilen"], ["dinge", "mehr Dinge, die man sehen kann", "weniger Hauptwörter"], ["rede", "wörtliche Rede", "keine wörtliche Rede"], ["wie", "Wie-Vergleiche", "keine Wie-Vergleiche"]];
 
@@ -552,6 +555,10 @@ window.addEventListener("hashchange", zeichne);
 function start(alt) {
   $("auftrag-text").textContent = AUFTRAG;
   ladeLokal();
+  var kennt = {}; RUNDEN.forEach(function (r) { kennt[r.id] = 1; });           /* Runden, die es nicht mehr gibt, fallen still weg */
+  S.reihen = S.reihen.filter(function (id) { return kennt[id.split("|")[0]]; });
+  Object.keys(S.stimmen).forEach(function (id) { if (!kennt[id.split("|")[0]]) delete S.stimmen[id]; });
+  Object.keys(S.texte).forEach(function (k) { if (!kennt[k.split("|")[0]]) delete S.texte[k]; });
   if (!window.OHNE_VORAB && !S.epoche) Object.keys(VORAB).forEach(function (e) { Object.keys(VORAB[e]).forEach(function (r) { if (!S.texte[r + "|" + e]) S.texte[r + "|" + e] = {r: r, e: e, z: VORAB[e][r], ts: 1}; }); });
   if (legAn()) sichere();
   if (alt && typeof alt.entwurf === "string" && !$("einfuegen").value) $("einfuegen").value = alt.entwurf;
