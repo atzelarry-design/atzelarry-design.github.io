@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 56, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 57, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -626,13 +626,22 @@
     var rg = WS.regeln(P.erg.zeilen); if (P.erg.zeilen.length >= 4) { out.push(el("div", { "class": "karte", id: "p-regeln" }, [el("strong", { text: rg.length ? "Das könntest du besser machen" : "Regel-Prüfung: nichts gefunden" })].concat(rg.slice(0, 6).map(function (r) { return el("p", { text: r.t }); }), [el("p", { "class": "leise klein-text", text: "Neun Regeln aus der Recherche, die ich am Text messen kann. Es sind Hinweise, keine Pflicht." })]))); }
     if (Z.werkzeuge.length) { out.push(el("div", { "class": "karte", id: "p-eigen" }, [el("strong", { text: "Deine eigenen Werkzeuge" })].concat(Z.werkzeuge.map(function (w) { return el("p", {}, [el("strong", { text: w.name + ": " }), WK.erg[w.id] || "rechnet …"]); })))); }
     var bl = el("div", { "class": "vers", id: "p-vers" });
+    /* Die Marken kommen vom zweiten Ohr, Strophe für Strophe: gleiche Farbe und gleicher Buchstabe = ein Reimklang, markiert sind genau die Silben, die reimen. */
+    var MK = {}; if (window.Ohr2) { try { var gr = {}; P.erg.zeilen.forEach(function (z, i) { var k = P.erg.zeilen.length <= 64 ? 0 : z.s; (gr[k] = gr[k] || []).push(i); });   /* kurze Texte am Stück: Eine Reimkette darf über die Leerzeile laufen */ Object.keys(gr).forEach(function (k) { var r = window.Ohr2.marken(gr[k].map(function (i) { return P.erg.zeilen[i].t; })); gr[k].forEach(function (i, n) { MK[i] = r.m[n] || []; }); }); } catch (e) { MK = null; } } else { MK = null; }
+    if (MK) { P.erg.zeilen.forEach(function (z, i) {
+      if (z.s !== st && st !== -1) { bl.appendChild(el("div", { "class": "vz", "aria-hidden": "true" }, [el("span", { "class": "bst", text: "" })])); } st = z.s;
+      var m = MK[i].slice().sort(function (x, y) { return x[0] - y[0]; }), txt = el("span", { "class": "txt" }), p = 0, le = m.length ? m[m.length - 1][2] : 0;
+      m.forEach(function (q) { if (q[0] > p) { txt.appendChild(document.createTextNode(z.t.slice(p, q[0]))); } txt.appendChild(el("mark", { "class": "g-m" + q[2], text: z.t.slice(q[0], q[1]) })); p = q[1]; }); if (p < z.t.length) { txt.appendChild(document.createTextNode(z.t.slice(p))); }
+      bl.appendChild(el("div", { "class": "vz" + (le ? "" : " allein") }, [el("span", { "class": "bst", text: le ? String.fromCharCode(64 + (le - 1) % 26 + 1) : "–" }), txt, el("span", { "class": "sz", text: String(z.silben) })]));
+    }); } else {
     P.erg.zeilen.forEach(function (z) {
       if (z.s !== st && st !== -1) { bl.appendChild(el("div", { "class": "vz", "aria-hidden": "true" }, [el("span", { "class": "bst", text: "" })])); } st = z.s;
       var tl = z.n ? M.teile(z.t, z.n) : null, nEnde = tl ? tl.ende.split(" ").length : 0, txt = el("span", { "class": "txt" });
       z.worte.forEach(function (w, i) { var imEnde = tl && (z.mit >= 0 || z.hat) && i >= z.worte.length - nEnde; var e = el(imEnde ? "mark" : "span", { "class": w.f ? "f" + (1 + (w.f - 1) % 5) : "f0", text: w.w }); txt.appendChild(e); if (i < z.worte.length - 1) { txt.appendChild(document.createTextNode(" ")); } });
       bl.appendChild(el("div", { "class": "vz" + (z.buchst === "–" ? " allein" : "") }, [el("span", { "class": "bst", text: z.buchst || "" }), txt, el("span", { "class": "sz", text: String(z.silben) })]));
     });
-    out.push(bl); out.push(el("p", { "class": "leise klein-text", text: "Links: gleicher Buchstabe = reimt sich. Markiert: das Reim-Ende. Bunt: Reime mitten in der Zeile. Rechts: Silben." }));
+    }
+    out.push(bl); out.push(el("p", { "class": "leise klein-text", text: "Links: gleicher Buchstabe = reimt sich. Markiert: die Silben, die reimen. Gleiche Farbe = gleicher Klang. Rechts: Silben." }));
     if (P.coach) { out.push(el("div", { "class": "karte frage" }, [el("strong", { text: "Der Coach sagt" })].concat(P.coach.split(/\n+/).filter(trim).map(function (t) { return el("p", { text: t.replace(/\*\*/g, "") }); })))); }
     out.push(el("div", { "class": "zeile" }, [bildKnopf("fragen", P.laeuft ? "Coach liest …" : "Coach fragen", function () { if (!kiAn()) { kiFrage(coach); return; } coach(); }, "", P.laeuft), bildKnopf("mitnehmen", "Speichern", function () { speichereText(P.erg.zeilen[0].t, trim(P.text)); })]));
     return out;

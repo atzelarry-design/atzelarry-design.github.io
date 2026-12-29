@@ -52,7 +52,9 @@
   function letztes(t) { return String(t).toLowerCase().replace(/[^a-z\u00e4\u00f6\u00fc\u00df ]+/g, "").trim().split(" ").pop() || ""; }
   function selbeForm(x, y) { var l = x.length > y.length ? x : y, k = x.length > y.length ? y : x; return k.length >= 3 && l !== k && l.slice(0, k.length) === k && FORM.test(l.slice(k.length)); }
   O.urteil = function (ziel, text, spanne) {
-    var u = URTEIL(ziel, text, spanne), T, C, a, b;
+    var u = URTEIL(ziel, text, spanne), T, C, a, b, e, n;
+    /* Das zweite Ohr hat das letzte Wort: Hört es einen betonten Reim über mindestens zwei Silben, den das erste ablehnt (Style / Gewalt, ai und a liegen für ihn nah), gilt er als lockerer Reim. */
+    if (u && !u.stufe && u.grund !== "endet auf dasselbe Wort" && N.endreim) { try { e = N.endreim(ziel, text); n = Math.min(spanne || 7, e.tiefe, 7); if (e.betont && e.tiefe >= 2 && n >= 2 && !O.gleichesEnde(ziel, text)) { u = { stufe: 3, note: 60, n: n, fremd: [] }; } } catch (f) {} }
     if (!u || !u.stufe) { return u; }
     if (selbeForm(letztes(ziel), letztes(text))) { return { stufe: 0, note: 0, n: u.n, grund: "endet auf dasselbe Wort in anderer Form" }; }
     T = O.silben(ziel); C = O.silben(text); a = T[T.length - 1]; b = C[C.length - 1];
