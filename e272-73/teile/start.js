@@ -3,7 +3,7 @@ window.STARTREIME = "Wackelkontakt / kacke zum Takt / Macke und nackt / macht si
 
 /* Startwissen für das Rap-Ich: aus seinen eigenen Texten, seinen Korrekturen und dem, was er in früheren Gesprächen über seinen Rap gesagt hat.
    Jeder Satz lässt sich in der App wieder vergessen. Antworten füllen nur Fragen, die noch offen sind. Fassung (v) hochzählen, wenn etwas dazukommt. */
-window.STARTICH = { v: 2,
+window.STARTICH = { v: 3,
   antworten: { name: "Atze Larry", vorbild: "Karate Andi und Mehnersmoos",
     witz: "Ekliges, Blödsinn ohne Sinn, Alltag, über mich selbst",
     ton: "asozial, frech, überdreht: erst höflich, dann beleidigend",
@@ -40,3 +40,4 @@ window.STARTICH = { v: 2,
   lex: { haam: "haben", nachbah: "Nachbar", kleener: "kleiner", huansohn: "Hurensohn", whack: "schwach, schlecht", ballert: "ist richtig gut" } };
 /* Zweiter Startvorrat: Reimketten, die er in früheren Gesprächen selbst genannt hat */
 window.STARTREIME2 = "Drogenheilkunst / Popel reinpumpst / Drogen reinpumpst / Hoden sein und / modisch sein und / komisch sein und / doofes Schwein und / Oberleitung / obergeil und / Oberteil und / todesgeil und\nWasser Marsch jetzt / fette Arsch fetzt\n";
+window.STARTREIME3 = "rede viel / Besenstiel / Mädel schielt / Rätselbild / eh zu wild / Penis chillt / Leben killt / Schädel schwillt\nNase spenden / Sparschwein schänden / Arschloch senden / weiterverwenden\nbei den Männern / wie ein Penner / diesen Banger\nRampenlicht / Krampfgesicht / angepisst\nschlau wie Brot / Hausverbot / Pausenbrot\nPimmel haben / Himmelfarben\nsah und siegte / haam, kriegste\nnie geraucht / liebt mein Schlauch\nlangen Schlauch / dicken Bauch\nfast keinen / nen kleinen / unterscheiden / nicht mal einen\nKoma / Oma\nzehn Gebote kann / auf ner Rodelbahn / er gibt Pfote dann / eh nicht jodeln kann / Penis ohne Mann\nviel haben / Weed habe / Glied Samen\n";

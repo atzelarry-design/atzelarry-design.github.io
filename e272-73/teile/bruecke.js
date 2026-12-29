@@ -57,7 +57,10 @@
     if (selbeForm(letztes(ziel), letztes(text))) { return { stufe: 0, note: 0, n: u.n, grund: "endet auf dasselbe Wort in anderer Form" }; }
     T = O.silben(ziel); C = O.silben(text); a = T[T.length - 1]; b = C[C.length - 1];
     if (kern(T) > u.n || kern(C) > u.n) { return { stufe: 0, note: 0, n: u.n, grund: "reimt nur auf unbetonten Silben: Die letzte betonte Silbe muss mitreimen" }; }
-    if ((ton(a) && !b.fw && (b.k === "U" || b.k === "S")) || (ton(b) && !a.fw && (a.k === "U" || a.k === "S"))) { return { stufe: 0, note: 0, n: u.n, grund: "die letzte Silbe ist auf einer Seite betont, auf der anderen nicht" }; }
+    /* Ausnahme, aus seinen eigenen Reimketten gelernt (ober geil / Bewusstlosigkeit): Am Ende eines Wortes mit drei oder mehr Silben trägt der Beat die letzte Silbe,
+       wenn sie voll klingt und auf einen Mitlaut endet oder ein Zwielaut ist. „Comedy“ und „Arbeit“ bleiben draußen. */
+    function traegt(S, x) { var n = 0, i; for (i = 0; i < S.length; i++) { if (S[i].w === x.w) { n++; } } return n >= 3 && x.k === "U" && ((x.nach && x.nach.length > 0) || x.q.length > 1); }
+    if ((ton(a) && !b.fw && (b.k === "U" || b.k === "S") && !traegt(C, b)) || (ton(b) && !a.fw && (a.k === "U" || a.k === "S") && !traegt(T, a))) { return { stufe: 0, note: 0, n: u.n, grund: "die letzte Silbe ist auf einer Seite betont, auf der anderen nicht" }; }
     return u;
   };
   /* Der Reimfinder des zweiten Ohrs, fertig beurteilt vom ersten: Wörter aus dem großen Wörterbuch, die auf das Ziel reimen. */
