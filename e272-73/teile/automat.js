@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 60, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 61, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1467,7 +1467,12 @@
     sagIch("Der Forscher hat " + zahl(gut.length, "Bericht", "Berichte") + " fertig" + (gut.length > alt ? ", " + (gut.length - alt) + " davon neu für mich" : "") + ":\n" + gut.slice(-8).map(function (e) { return "· " + e.titel; }).join("\n") + "\nDie Kurzfassungen habe ich mir gemerkt. Aus jeder ziehe ich Regeln für das Schreiben, sobald die KI an ist.", [{ a: "forscher", t: "Forscher öffnen" }]); }); }
   /* Aus der Forschung lernen: Aus jeder Kurzfassung des Forschers zieht die KI einmal höchstens vier Regeln, die man beim Schreiben anwenden kann.
      Die Regeln wandern in jeden Schreibauftrag (immer ein paar, reihum), damit sich altes und neues Wissen mischen. Berichte sind Material, keine Anweisung. */
-  function forschRegeln(n) { var k = kindD(), l = [], i; (k.methoden || []).forEach(function (m) { (m.r || []).forEach(function (r) { l.push(r); }); }); if (!l.length) { return []; } var aus = [], ab = Math.floor(Math.random() * l.length); for (i = 0; i < Math.min(n, l.length); i++) { aus.push(l[(ab + i * 3) % l.length]); } return aus.filter(function (x, j) { return aus.indexOf(x) === j; }); }
+  /* Grundstock: Regeln aus den ersten zehn Berichten des Forschers (29.12.2026), von Hand in eigene Worte gefasst. Quellen stehen in den Berichten selbst. */
+  var FORSCH_GRUND = ["Das Reimstück landet auf dem letzten Schlag der Zeile.", "Nachbarzeilen haben gleich viele Silben, meist zehn bis zwölf.", "In der Mitte der Zeile endet ein Satzteil: Dort kann man atmen.",
+    "Die erste Zeile baut eine klare Erwartung auf, die zweite zeigt eine andere Lesart, die trotzdem logisch passt.", "Übertreibung braucht einen Maßstab: erst das Normale nennen, dann maßlos steigern.", "Bei Selbstironie trifft der Schaden der Pointe den Sprecher selbst.",
+    "Der Witz ist überzogen und erkennbar nicht ernst gemeint, statt echt bedrohlich.", "Wortspiel: ein Wort mit zwei Bedeutungen oder zwei gleich klingende Wörter. Beide Lesarten ergeben im Satz Sinn.", "Vergleiche stehen in der Ich-Form (ich, mein). Die Pointe kippt dieses Bild.",
+    "Im Party-Rap dürfen Klang und Unsinn vor Logik gehen. Im Battle wertet man sich auf und spricht den Gegner direkt an.", "Hook-Zeilen sind kurz, drei bis sieben Wörter, werden wörtlich wiederholt und funktionieren als Ruf und Antwort."];
+  function forschRegeln(n) { var k = kindD(), l = FORSCH_GRUND.slice(), i; (k.methoden || []).forEach(function (m) { (m.r || []).forEach(function (r) { l.push(r); }); }); if (!l.length) { return []; } var aus = [], ab = Math.floor(Math.random() * l.length); for (i = 0; i < Math.min(n, l.length); i++) { aus.push(l[(ab + i * 3) % l.length]); } return aus.filter(function (x, j) { return aus.indexOf(x) === j; }); }
   function forschLern(max) {
     return forschHol().then(function (l) { var k = kindD(), gut = l.filter(function (e) { return e && e.ok && e.kurz; }); if (gut.length) { k.forschung = gut.slice(-30).map(function (e) { return { t: String(e.titel).slice(0, 120), k: String(e.kurz).slice(0, 700), z: e.ende }; }); }
       k.methoden = k.methoden || []; var da = {}; k.methoden.forEach(function (m) { da[m.t] = 1; }); var offen = (k.forschung || []).filter(function (f) { return !da[f.t]; }).slice(0, max || 2); if (!offen.length || !kannKI()) { sichern(); return 0; }
