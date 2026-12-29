@@ -15,7 +15,9 @@
     }); }); return n;
   };
   B.gelernt = function () { return !!WORT; };
-  B.kennt = function (w) { var k = klein(w); return !WORT || (WORT[k] >= 2 && !NAMEN.test(k)); };
+  /* Ein Wort gilt als bekannt, wenn es in den Beispielsätzen steht oder im großen Wörterbuch weit vorn (bekannt(f) hängt diese zweite Quelle ein). */
+  var AUCH = null; B.bekannt = function (f) { AUCH = f; };
+  B.kennt = function (w) { var k = klein(w); return !WORT || ((WORT[k] >= 2 || (AUCH && AUCH(k))) && !NAMEN.test(k)); };
   function silben(w) { var s = MERK[w]; if (s) { return s; } s = O.silben(w); if (MERKZAHL < 40000) { MERK[w] = s; MERKZAHL++; } return s; }
   function grob(w) { var m = w.match(/[aeiouäöüy]+/gi); return m ? m.length : 0; }
   /* In welchen Fächern des Wortschatzes kann ein Stück liegen? Ein schwaches „e“ am Ende zählt je nach Wort als eigener Vokal oder als Murmellaut. */
@@ -28,7 +30,7 @@
   B.stueck = function (Ts, hol, o) {
     o = o || {}; var n = Ts.length, aus = [], da = {}, tief = o.tief || 7000, max = o.max || 36, kitt = !!o.kitt;
     B.faecher(Ts).forEach(function (f) {
-      var liste = hol(f) || [], bis = Math.min(liste.length, tief), i, w, g, C, m, st;
+      var liste = hol(f, n) || [], bis = Math.min(liste.length, tief), i, w, g, C, m, st;
       for (i = 0; i < bis; i++) {
         w = liste[i]; if (w.length < 2 || w.indexOf(" ") >= 0 || w.indexOf("-") >= 0) { continue; } g = grob(w); if (g !== n) { continue; }
         C = silben(w); if (C.length !== n || !B.kennt(w)) { continue; }

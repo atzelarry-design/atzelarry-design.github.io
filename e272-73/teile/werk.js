@@ -1,5 +1,24 @@
-/* Hintergrund-Arbeiter des Rap-Automaten: lädt Lautschrift, Ohr, Wortschatz und Bausatz. Beantwortet Suchen und liefert die Baupläne (Kästen mit Wörtern, die schon richtig klingen). */
-self.window = self; importScripts("laut.js", "ohr.js", "suche.js", "bausatz.js", "kind.js");
+/* Hintergrund-Arbeiter des Rap-Automaten: lädt Lautschrift, beide Ohren mit ihrer Brücke, Wortschatz und Bausatz. Beantwortet Suchen und liefert die Baupläne (Kästen mit Wörtern, die schon richtig klingen). */
+self.window = self; importScripts("laut.js", "ohr.js", "ohr2.js", "bruecke.js", "suche.js", "bausatz.js", "kind.js");
+/* Das große Wörterbuch (rund 198.000 Wörter mit Klang) als zweite Quelle neben dem alten Wortschatz. */
+var GROSS = typeof Ohr2 !== "undefined" && typeof Ohr2.fach === "function" && typeof Ohr.finde === "function", FACHMERK = {};
+if (GROSS) { Bausatz.bekannt(function (k) { var r = Ohr2.rang(k); return r >= 0 && r < 45000; }); }
+/* Wörter eines Fachs für die Kästen: erst das große Wörterbuch (nur Wörter mit der gesuchten Silbenzahl, häufige zuerst), dann was nur der alte Wortschatz kennt. */
+function fachWoerter(f, n) {
+  if (!GROSS) { return Suche.woerter(f); } var k = f + "|" + (n || 0); if (FACHMERK[k]) { return FACHMERK[k]; }
+  return (FACHMERK[k] = Ohr2.fach(f, n).concat(Suche.woerter(f).filter(function (w) { return w.indexOf(" ") < 0 && Ohr2.rang(w) < 0; })));
+}
+function ende6(t) { var e = t.toLowerCase().replace(/[^a-zäöüß ]/g, "").trim().split(" ").pop(); return e.length > 6 ? e.slice(-6) : e; }
+/* Reime aus dem großen Wörterbuch zu den Wörtern der Suche legen. Reine Reime und häufige Wörter stehen vorn, je Wortende höchstens zwei. */
+function mitWoerterbuch(erg, d) {
+  if (!GROSS || !erg || !erg.woerter) { return erg; }
+  var weg = {}, da = {}, je = {}, neu, alle; (d.weg || []).forEach(function (w) { weg[w] = 1; }); erg.woerter.liste.forEach(function (x) { da[x.t.toLowerCase()] = 1; });
+  neu = Ohr.finde(d.ziel, d.spanne, 300).filter(function (x) { var k = x.t.toLowerCase(); if (weg[x.t] || da[k]) { return false; } da[k] = 1; return true; }).map(function (x) {
+    var z = Ohr.zahl(x.t) - x.n; return { t: x.t, art: "Wort", stufe: x.stufe, note: x.note, n: x.n, rang: x.note + (z === 0 ? 14 : z === 1 ? 3 : -4 * z) + (x.rein === 2 ? 6 : x.rein === 1 ? 3 : 0) + Math.max(-14, 9 - Math.log(x.rang / 40 + 2) * 2.1) }; });
+  alle = erg.woerter.liste.concat(neu); alle.sort(function (a, b) { return b.rang - a.rang; });
+  alle = alle.filter(function (x) { var k = ende6(x.t); je[k] = (je[k] || 0) + 1; return je[k] <= 2; });
+  erg.woerter = { zahl: erg.woerter.zahl + neu.length, liste: alle.slice(0, d.max || 60) }; return erg;
+}
 var bereit = Promise.all(["frech", "woerter", "saetze"].map(function (n) { return fetch("daten/" + n + ".json").then(function (r) { if (!r.ok) { throw new Error(n + " " + r.status); } return r.json(); }).then(function (j) { Suche.setzen(n, j); self.postMessage({ da: n }); }); }));
 bereit.then(function () { self.postMessage({ bereit: true }); }, function (e) { self.postMessage({ fehler: String(e.message || e) }); });
 function plaene(d) {
@@ -7,7 +26,7 @@ function plaene(d) {
   try {
     if (!Bausatz.gelernt()) { Bausatz.lerne(Suche.saetze()); }
     var T = Ohr.silben(d.ziel);
-    return Bausatz.plaene(T, d.spanne || T.length, Suche.woerter, { plaene: 5, max: 30 }).map(function (p) { return { teile: p.teile, kaesten: p.kaesten.map(function (k) { return k.map(function (x) { return x.t; }); }) }; });
+    return Bausatz.plaene(T, d.spanne || T.length, fachWoerter, { plaene: 5, max: 30 }).map(function (p) { return { teile: p.teile, kaesten: p.kaesten.map(function (k) { return k.map(function (x) { return x.t; }); }) }; });
   } catch (e) { return []; }
 }
 /* Tippfehler-Hilfe: Kennt der Wortschatz (160 000 Wortformen) das Wort? Welche bekannten Wörter sind fast gleich geschrieben?
@@ -33,4 +52,4 @@ function nahe(w, max) {
 function einfach(k) { var aus = [], L, l, i, d; if (k.length < 3) { return aus; } for (L = k.length - 1; L <= k.length + 1; L++) { l = NAH.lang[L] || []; for (i = 0; i < l.length; i++) { if (l[i] === k) { continue; } d = abstand(k, l[i], 1); if (d <= 1) { aus.push({ t: NAH.da[l[i]].t, d: d, r: NAH.da[l[i]].r }); } } } aus.sort(function (x, y) { return x.r - y.r; }); return aus.slice(0, 4); }
 self.onmessage = function (e) { var d = e.data; bereit.then(function () {
   if (d.nah) { var r = []; try { r = d.nah.woerter.map(function (w) { return nahe(w, d.nah.max || 1); }); } catch (f2) {} self.postMessage({ nr: d.nr, nah: r }); return; }
-  if (d.kind) { var z = []; try { Kind.basis(Suche.saetze()); Kind.eigene(d.kind.eigene || []); z = Kind.zeilen(d.kind); } catch (f) {} self.postMessage({ nr: d.nr, kind: { zeilen: z, folgen: Kind.folgen() } }); return; } self.postMessage({ nr: d.nr, erg: Suche.suche(d), bau: plaene(d) }); }, function () { self.postMessage({ nr: d.nr, erg: null, bau: [] }); }); };
+  if (d.kind) { var z = []; try { Kind.basis(Suche.saetze()); Kind.eigene(d.kind.eigene || []); z = Kind.zeilen(d.kind); } catch (f) {} self.postMessage({ nr: d.nr, kind: { zeilen: z, folgen: Kind.folgen() } }); return; } var erg = Suche.suche(d); try { erg = mitWoerterbuch(erg, d); } catch (f3) {} self.postMessage({ nr: d.nr, erg: erg, bau: plaene(d) }); }, function () { self.postMessage({ nr: d.nr, erg: null, bau: [] }); }); };

@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 53, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 54, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -957,7 +957,7 @@
   function schreibAuftrag() {
     var o = stilOpts(), th = trim(V.thema) || Z.thema, plan = V.song ? songPlan().plan : (V.festPlan || planEinfach(V.zahl)), teile = [], letzter = null;
     plan.forEach(function (p) { var n = p.name || "Part"; if (n !== letzter) { teile.push({ n: n, z: 0, fest: [] }); letzter = n; } var x = teile[teile.length - 1]; x.z += p.je; if (p.fest && p.fest.length) { x.fest.push(p.fest.join(" / ")); } });
-    return "Schreib einen deutschen Rap-Text.\n" + (th ? "THEMA: " + th : "THEMA: Such dir selbst ein komisches Thema aus dem Alltag.") + "\nAUFBAU:\n" + teile.map(function (x) { return "[" + x.n + "] " + x.z + " Zeilen" + (x.fest.length ? ". Diese Reime müssen als Zeilenenden vorkommen: " + x.fest.join(" ; ") : ""); }).join("\n") + "\nJede Zeile hat etwa " + V.silben + " Silben und endet auf einem Reim. Reime über mindestens zwei Silben." + (o.stil ? "\n\nSO KLINGT DER AUTOR:\n" + o.stil : "") + (o.regeln ? "\n" + o.regeln : "") + "\n\nGib nur den Text aus. Vor jedem Teil steht sein Name in eckigen Klammern. Keine Nummern, keine Erklärung.";
+    return "Schreib einen deutschen Rap-Text.\n" + (th ? "THEMA: " + th : "THEMA: Such dir selbst ein komisches Thema aus dem Alltag.") + "\nAUFBAU:\n" + teile.map(function (x) { return "[" + x.n + "] " + x.z + " Zeilen" + (x.fest.length ? ". Diese Reime müssen als Zeilenenden vorkommen: " + x.fest.join(" ; ") : ""); }).join("\n") + "\nJede Zeile hat etwa " + V.silben + " Silben und endet auf einem Reim. Immer zwei Zeilen hintereinander reimen sich (Zeile 1 auf 2, Zeile 3 auf 4 und so weiter). Reime über mindestens zwei Silben." + (o.stil ? "\n\nSO KLINGT DER AUTOR:\n" + o.stil : "") + (o.regeln ? "\n" + o.regeln : "") + "\n\nGib nur den Text aus. Vor jedem Teil steht sein Name in eckigen Klammern. Keine Nummern, keine Erklärung.";
   }
   function fremdZeilen(text) { var ab = "", aus = []; String(text || "").replace(/\r/g, "").split("\n").forEach(function (l) { l = trim(l.replace(/^\s*(?:\d+[.):]|[-*•])\s*/, "").replace(/\*+/g, "")); var m = /^\[(.{1,30})\]$/.exec(l); if (m) { ab = trim(m[1]); return; } if (l && !/:$/.test(l) && O.zahl(l) >= 3) { aus.push({ t: l, ab: ab }); } }); return aus.slice(0, 48); }
   function fremdText(text, von) {
@@ -1076,20 +1076,57 @@
       sagIch(tr.length ? "Auf „" + ziel + "“ hab ich " + zahl(S.treffer.length, "Reim", "Reime") + ". Hier die besten. Tipp an, was in die Favoriten soll." + (S.stopp ? " Die KI sucht noch weiter, die findest du unter „Alle ansehen“." : "") : "Auf „" + ziel + "“ finde ich gerade nichts, was das Ohr durchlässt." + (kiAn() ? " Die KI sucht noch." : " Mit KI finde ich mehr."), akt);
     });
   }
+  /* Flickwerk: Die KI schreibt den Entwurf, das Ohr richtet. Für jede Zeile ohne Reim sucht der Reimfinder im großen Wörterbuch Enden, die auf die Zeile davor reimen.
+     Die KI schreibt die Zeile neu, sie darf das Ende nur aus diesen aussuchen. Genommen wird nur, was das Ohr danach als Reim bestätigt. Sonst bleibt die Zeile, wie sie war, und wird gelb. */
+  function flickListe(Zl) { var aus = [], i; for (i = 0; i < Zl.length; i++) { if (Zl[i].genau !== false) { continue; } if (i + 1 < Zl.length && Zl[i + 1].genau === false && Zl[i + 1].ab === Zl[i].ab) { aus.push({ i: i + 1, p: i }); i++; } else if (i > 0 && Zl[i - 1].ab === Zl[i].ab) { aus.push({ i: i, p: i - 1 }); } else if (i + 1 < Zl.length) { aus.push({ i: i, p: i + 1 }); } } return aus.slice(0, 6); }
+  function flickEnde(t) { var w = trim(String(t).replace(/[.,;:!?…"„“»«]+/g, " ").replace(/\s+/g, " ")).split(" "), k = Math.min(Math.max(O.kern ? O.kern(t) : 2, 2), 4), n = 0, i = w.length; while (i > 0 && n < k) { i--; n += O.zahl(w[i]); } return M.ziel(w.slice(i).join(" "), Math.min(k, n)); }
+  function flickEnden(zeile, weg) {
+    var z = flickEnde(zeile), N = window.Ohr2;
+    return wortschatz(z).then(function (r) { if (!r || !r.erg) { return []; }
+      return M.sammle(z, [{ art: "Spruch", liste: r.erg.frech.liste.map(function (x) { return x.t; }) }, { art: "Satzstück", liste: M.stuecke(r.erg.saetze.liste.map(function (x) { return x.t; }), z) }, { art: "Wort", liste: r.erg.woerter.liste.map(function (x) { return x.t; }) }], { jeEnde: 1 })
+        .filter(function (t) { var l = M.norm(t.t).split(" "), e = l[l.length - 1]; if (t.stufe > 2 || weg[e]) { return false; } if (l.length === 1 && N && N.rang) { var rg = N.rang(e); return rg >= 0 && rg < 30000; } return true; }).slice(0, 8).map(function (t) { return t.t; }); });
+  }
+  function flickAuftrag(davor, enden, thema, hin) {
+    var o = stilOpts();
+    return "Ein deutscher Rap-Text. Eine Zeile fehlt noch.\n\n" + (thema ? "THEMA: " + thema + "\n" : "") + "DIE ZEILE DAVOR: " + davor + "\n\nSchreib die nächste Zeile. Sie führt den Gedanken weiter oder kippt ihn zur Pointe.\nSie hat etwa " + V.silben + " Silben.\nIhre letzten Wörter sind eines von diesen Enden, genau so geschrieben: " + enden.join(" · ") + "\nNach dem Ende kommt kein Wort mehr. Nimm das Ende, mit dem der Satz Sinn ergibt.\n\nSTIL: " + (o.stil || G.STIL) + "\n" + G.REGELN + (hin ? "\n\nSo nicht: „" + hin.t + "“ (" + hin.grund + ")" : "") + "\n\nAntworte nur mit der einen Zeile. Keine Erklärung.";
+  }
+  function flickLies(text) { var l = String(text || "").split("\n").map(function (x) { return trim(x.replace(/[*_`#]/g, "").replace(/^\s*(?:Zeile\s*)?\d+\s*[:.)]\s*/, "").replace(/^[\s„“"»«]+|[\s„“"»«]+$/g, "")); }).filter(function (x) { return x && !/:$/.test(x); }); return l[0] || ""; }
+  function flickPruef(partner, neu, mitte) { if (!neu) { return "leer"; } var n = O.zahl(neu), u; if (Math.abs(n - mitte) > 4) { return n + " Silben, die anderen Zeilen haben etwa " + mitte; } u = G.reimVoll(partner, neu); return u && u.stufe ? "" : "reimt nicht auf die Zeile davor"; }
+  function flicke(thema, nr, von) {
+    var neuZahl = 0, hin = {};
+    function runde(r) {
+      if (nr !== CH.nr || r >= 2) { return Promise.resolve(); }
+      var Zl = V.zeilen, F = flickListe(Zl), weg = {}, mitte = AN.mitte(Zl.map(function (x) { return x.silben; }));
+      if (!F.length || !kannKI()) { return Promise.resolve(); }
+      Zl.forEach(function (x) { weg[M.norm(x.t).split(" ").pop()] = 1; });
+      if (!r) { arbeite("Das Ohr hört den Entwurf ab. " + zahl(F.length, "Zeile reimt", "Zeilen reimen") + " noch nicht, die bessere ich nach."); }
+      return Promise.all(F.map(function (f) { return flickEnden(Zl[f.p].t, weg).then(function (e) { f.enden = e; }, function () { f.enden = []; }); })).then(function () {
+        var FF = F.filter(function (f) { return f.enden.length >= 3; }); if (!FF.length || nr !== CH.nr) { return; }
+        return Promise.all(FF.map(function (f) { return frag(flickAuftrag(Zl[f.p].t, f.enden, thema, hin[f.i]), null, 45000, false, 0.8).then(function (a) { return flickLies(a.text); }, function () { return ""; }); })).then(function (R) {
+          if (nr !== CH.nr) { return; } var da = false; hin = {};
+          FF.forEach(function (f, k) { var t = R[k], g = flickPruef(Zl[f.p].t, t, mitte); if (!g) { Zl[f.i].t = t; da = true; neuZahl++; } else if (t) { hin[f.i] = { t: t, grund: g }; } });
+          if (da) { V.laeuft = false; fremdText(versText(Zl), von); }
+          return runde(r + 1);
+        });
+      });
+    }
+    return runde(0).then(function () { return neuZahl; }, function () { return neuZahl; });
+  }
+
   function chatSchreib(thema, fest, ohneKI) {
     thema = trim(thema); var nr = ++CH.nr; VA[V.song ? "song" : "strophe"] = { zeilen: V.zeilen, thema: V.thema, fehler: V.fehler, plan: V.plan, von: V.von };
     V.song = false; V.thema = thema; V.zahl = 8; V.nachbau = false; V.bauplan = ""; V.plan = null; V.festPlan = fest && fest.length ? [{ name: "", je: 4, fest: fest.slice(0, 4) }, { name: "", je: 4, fest: null }] : null;
-    function fertig(von) {
+    function fertig(von, geflickt) {
       if (nr !== CH.nr) { return; } var z = V.zeilen.filter(function (x) { return !x.offen; }); if (z.length < 2) { sagIch("Das hat gerade nicht geklappt. " + (V.fehler || ""), [{ a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "stark", t: "Mit starker KI" }]); return; }
       var ohne = z.filter(function (x) { return x.genau === false; }).length, tx = versText(V.zeilen); CH.letzt = { art: "text", text: tx, thema: thema };
-      sagIch((thema ? "Hier, über „" + thema + "“:" : "Hier:") + "\n\n" + tx + "\n\n" + (von === "klein" ? "Das war ohne KI: Die Reime stimmen, der Sinn oft nicht." : ohne ? zahl(ohne, "Zeile reimt", "Zeilen reimen") + " für mein Ohr noch nicht. Bei „Bearbeiten“ sind sie gelb." : "Das Ohr hat alle Reime geprüft.") + " Was sagst du?", [{ a: "speicherText", w: thema, t: "Speichern" }, { a: "seite", z: "schreiben", t: "Bearbeiten" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "suno", t: "Suno" }, { a: "stark", t: "Mit starker KI" }]);
+      sagIch((thema ? "Hier, über „" + thema + "“:" : "Hier:") + "\n\n" + tx + "\n\n" + (von === "klein" ? "Das war ohne KI: Die Reime stimmen, der Sinn oft nicht." : ohne ? zahl(ohne, "Zeile reimt", "Zeilen reimen") + " für mein Ohr noch nicht. Bei „Bearbeiten“ sind sie gelb." : "Das Ohr hat alle Reime geprüft.") + (geflickt ? " " + zahl(geflickt, "Zeile habe", "Zeilen habe") + " ich nachgebessert." : "") + " Was sagst du?", [{ a: "speicherText", w: thema, t: "Speichern" }, { a: "seite", z: "schreiben", t: "Bearbeiten" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "suno", t: "Suno" }, { a: "stark", t: "Mit starker KI" }]);
     }
     if (ohneKI || !kannKI()) {
       if (!ohneKI && Z.ki === null && online()) { sagIch("Zum Schreiben nehme ich am liebsten die KI. Ohne sie stimmen die Reime, aber der Sinn oft nicht. Soll ich sie einschalten?", [{ a: "ki", t: "KI einschalten" }, { a: "schreib", w: thema, fest: fest, ohne: 1, t: "Ohne KI versuchen" }]); return Promise.resolve(); }
       arbeite("Ich schreibe ohne KI …"); V.plan = V.festPlan; return Promise.resolve(strophe()).then(function () { fertig("klein"); });
     }
     arbeite("Ich schreibe" + (thema ? " was über „" + kurz(thema, 30) + "“" : " dir was") + ". Das dauert etwa eine halbe Minute.");
-    return fragSchnell(schreibAuftrag(), null, 0.9).then(function (a) { if (nr !== CH.nr) { return; } fremdText(a.text, a.von || "der Gratis-KI"); fertig("ki"); }, function (e) { if (nr !== CH.nr) { return; } sagIch("Die Gratis-KI antwortet gerade nicht. Deine starken KI-Apps sind schneller.", [{ a: "stark", t: "Mit starker KI" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "schreib", w: thema, fest: fest, ohne: 1, t: "Ohne KI" }]); });
+    return fragSchnell(schreibAuftrag(), null, 0.9).then(function (a) { if (nr !== CH.nr) { return; } var von = a.von || "der Gratis-KI"; fremdText(a.text, von); return flicke(thema, nr, von).then(function (n) { fertig("ki", n); }); }, function (e) { if (nr !== CH.nr) { return; } sagIch("Die Gratis-KI antwortet gerade nicht. Deine starken KI-Apps sind schneller.", [{ a: "stark", t: "Mit starker KI" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "schreib", w: thema, fest: fest, ohne: 1, t: "Ohne KI" }]); });
   }
   /* „speicher das“, „mach was draus“, „mehr davon“: bezieht sich auf das Letzte im Gespräch */
   function chatDas(tun) {
