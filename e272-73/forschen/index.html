@@ -5,7 +5,7 @@ button{width:100%;border:0;border-radius:16px;padding:16px;font:600 18px -apple-
 .pz{font-size:56px;font-weight:700;margin-top:24px}.b{height:6px;background:#1d212b;border-radius:3px;overflow:hidden}.b i{display:block;height:100%;width:0;background:#6ea8ff;transition:width .5s}
 ul{list-style:none;margin:16px 0}li{padding:10px 0;border-bottom:1px solid #1d212b;font-size:15px}.li{padding-left:14px;border-left:2px solid #6ea8ff}.q{font-size:14px;overflow-wrap:anywhere}a{color:#6ea8ff}[hidden]{display:none!important}</style></head><body><h1>Rap-<span>Forscher</span></h1><p class="k">Lange Recherche für das Rap-Kind. Kostenlos, ohne Konto. Ein Knopf, dann arbeitet das Handy.</p>
 <div id="neu"><p id="anz"></p><ul id="auf"></ul><textarea id="frage" rows="4" placeholder="Eigener Auftrag. Kann leer bleiben."></textarea><select id="art" aria-label="Art des eigenen Auftrags"><option value="r">Eigener Auftrag ist: Recherche mit Quellen</option><option value="10">Eigener Auftrag ist: Arbeit in 10 Schritten</option><option value="30">Eigener Auftrag ist: Arbeit in 30 Schritten</option><option value="100">Eigener Auftrag ist: Arbeit in 100 Schritten</option></select><select id="g"><option value="gross">Gründlich (je Auftrag eine halbe Stunde oder länger)</option><option value="klein">Schnell (je Auftrag 10 bis 15 Minuten)</option></select><button id="los">Alles starten</button><p class="k" id="hin"></p><p class="k">Häng das Handy ans Ladekabel und lass es im WLAN. Die Aufträge laufen nacheinander. Jeder fertige Bericht wird sofort gespeichert. Wird die Seite unterbrochen, macht sie beim nächsten Öffnen von selbst weiter.</p><p class="k">Die Aufträge gehen an freie Such- und KI-Dienste. Schreib nichts Privates hinein.</p></div>
-<div id="lauf" hidden><p class="k" id="reihe"></p><div class="pz" id="pz">0 %</div><div class="b"><i id="bal"></i></div><p class="k" id="stand"></p><ul id="log"></ul><p class="k" id="warum"></p><p class="k" id="sperr"></p><button id="halt">Anhalten</button><button class="z" id="abbr">Diesen Auftrag überspringen</button><button class="z" id="stopp">Alles abbrechen</button></div>
+<div id="lauf" hidden><p class="k" id="reihe"></p><div class="pz" id="pz">0 %</div><div class="b"><i id="bal"></i></div><p class="k" id="stand"></p><p class="k" id="leben"></p><ul id="log"></ul><p class="k" id="warum"></p><p class="k" id="sperr"></p><button id="halt">Anhalten</button><button class="z" id="abbr">Diesen Auftrag überspringen</button><button class="z" id="stopp">Alles abbrechen</button></div>
 <div id="fertig" hidden></div><p class="k" style="margin-top:28px"><a href="../">Zurück zum Rap-Automaten</a></p><script>
 function lies(k,d){try{var v=localStorage.getItem("rf_"+k);return v?JSON.parse(v):d}catch(e){return d}}
 function schreib(k,v){try{localStorage.setItem("rf_"+k,JSON.stringify(v))}catch(e){}}
@@ -366,8 +366,9 @@ function frage(p,gut){var v=0,schlecht=0,nr=lauf_nr;
    function(e){if(!an||nr!==lauf_nr)throw e;S.fehler=m+": "+String(e&&e.message||e).slice(0,80);if(++v>=10)throw new Error("Die freie KI antwortet gerade nicht");korb.n=Math.min(korb.n,-0.5);return los()})}
  return los()}
 function reihe(l,fn){return l.reduce(function(p,x){return p.then(function(a){return fn(x).then(function(y){a.push(y);return a})})},Promise.resolve([]))}
-function log(t){if(!S)return;S.log.push({z:Date.now(),t:t});S.log=S.log.slice(-60);zeige()}
-function zeit(t){if(S){S.jetzt=t;var e=$("warum");if(e&&an)e.textContent=t}}
+var LEBEN=Date.now();
+function log(t){if(!S)return;LEBEN=Date.now();S.log.push({z:Date.now(),t:t});S.log=S.log.slice(-60);zeige()}
+function zeit(t){LEBEN=Date.now();if(S){S.jetzt=t;var e=$("warum");if(e&&an)e.textContent=t}}
 
 /* ---------- Quellen lesen ---------- */
 function volltext(q){var p=null;
@@ -415,12 +416,17 @@ function lauf(nr){if(!an||nr!==lauf_nr)return;if(S.stufe==="fertig"){lauf_nr++;a
  if(navigator.onLine===false){zeit("Kein Internet. Es geht von selbst weiter.");setTimeout(function(){lauf(nr)},8000);return}
  ab=new AbortController();Promise.resolve().then(TUN[S.stufe]).then(function(){pech=0;return 0},function(e){if(!an||nr!==lauf_nr)return 0;var m=(e&&e.message)||"Fehler";
    if(e&&e.ende){lauf_nr++;log(m+" Weiter mit dem nächsten Auftrag.");ablegen(false,m).then(naechster);return 0}
-   if(++pech>=6){pech=0;S.versuch=(S.versuch||0)+1;if(S.versuch>5){lauf_nr++;ablegen(false,m).then(naechster);return 0}log(m+". Pause von 10 Minuten, dann neuer Versuch.");zeit("Pause von 10 Minuten. Es geht von selbst weiter.");return PAUSE}
+   if(++pech>=6){pech=0;S.versuch=(S.versuch||0)+1;if(S.versuch>5){lauf_nr++;ablegen(false,m).then(naechster);return 0}log(m+". Pause von 10 Minuten, dann neuer Versuch.");zeit("Pause von 10 Minuten. Es geht von selbst weiter.");WACH_BIS=Date.now()+PAUSE+60000;return PAUSE}
    log(m+". Neuer Versuch.");return 8000*pech}).then(function(ms){if(nr!==lauf_nr)return;speicher(S);zeige();if(an)setTimeout(function(){lauf(nr)},ms||300)})}
 var PAUSE=600000;
 function wachAn(){if(an&&navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(function(l){wach=l},function(){})}
 document.addEventListener("visibilitychange",wachAn);
-function start(){an=true;pech=0;lauf_nr++;S.warum="";wachAn();tonAn();zeige();lauf(lauf_nr)}
+/* Wachhund: Rührt sich fünf Minuten lang nichts (keine Meldung, kein Schritt), wird der laufende Schritt abgebrochen und neu gestartet. Geplante Pausen zählen nicht.
+   Unter dem Stand steht, wann das letzte Lebenszeichen kam: So sieht man, ob gearbeitet wird oder ob es hängt. */
+var WACH_BIS=0;
+setInterval(function(){var e=$("leben");if(e){e.textContent=an&&S?"Letztes Lebenszeichen vor "+Math.max(0,Math.round((Date.now()-LEBEN)/1000))+" Sekunden. Nach 5 Minuten Stille starte ich den Schritt selbst neu.":""}
+ if(!an||!S||Date.now()<WACH_BIS||navigator.onLine===false)return;if(Date.now()-LEBEN>300000){LEBEN=Date.now();try{if(ab)ab.abort()}catch(x){}lauf_nr++;log("Hing fest. Ich habe den Schritt neu gestartet.");speicher(S);lauf(lauf_nr)}},5000);
+function start(){an=true;pech=0;LEBEN=Date.now();lauf_nr++;S.warum="";wachAn();tonAn();zeige();lauf(lauf_nr)}
 function ende(w){ruhe();if(S)S.warum=w;speicher(S);zeige()}
 
 /* ---------- Weiterlaufen bei gesperrtem Bildschirm: leiser Ton wie bei einer Musik-App ---------- */
