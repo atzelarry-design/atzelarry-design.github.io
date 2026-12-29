@@ -157,7 +157,26 @@ var Ohr2 = (function () {
     var SL = zeilen.map(function () { return []; });
     T2.forEach(function (t, k) { r.m[k].forEach(function (q) { M[wo[k][0]].push([q[0] + wo[k][1], q[1] + wo[k][1], q[2]]); }); SI[wo[k][0]] += r.silben[k];
       (r.sil[k] || []).forEach(function (x) { SL[wo[k][0]].push({ teil: k, von: x.von + wo[k][1], bis: x.bis + wo[k][1], g: x.g, genau: x.genau }); }); });
-    r.m = M; r.silben = SI; r.sil = SL; return r; }
+    r.m = M; r.silben = SI; r.sil = SL;
+    if (T2.length === zeilen.length && zeilen.length >= 4 && zeilen.length <= 64) { try { lange(zeilen.map(String), M, SL); } catch (e) {} }
+    return r; }
+  /* Lange Reimketten: derselbe Klang über drei bis fünf Silben, mindestens dreimal mit verschiedenen Wörtern, über mehrere Zeilen und auch mitten in der Zeile.
+     Der Zeilenvergleich oben sieht nur Nachbarn. Hier wird das häufigste Klangmuster des ganzen Blocks gesucht und in einer eigenen Farbe (5, 6) markiert. */
+  function lange(L, M, SL) { var S = L.map(function (l) { return /\d/.test(l) ? [] : bereiche(silben(l)); }), frei = S.map(function (x) { return x.map(function () { return true; }); }), runde, n, i, a, j, b, t;
+    function trifft(i, a, j, b, n) { var x, y; if (b + n > S[j].length) { return false; } for (t = 0; t < n; t++) { x = S[i][a + t]; y = S[j][b + t]; if (!frei[j][b + t] || !y.genau || !passt(x, y)) { return false; } if ((x.s >= 1 || t === 0) && !eq(x.k, y.k)) { return false; } if (t === 0 && (y.s < 1 || !voll(y.k))) { return false; } } y = S[j][b + n - 1]; return y.o === y.n - 1; }      /* eine Kette endet am Wortende */
+    function wort(j, b, n) { return L[j].slice(S[j][b].von, S[j][b + n - 1].bis).toLowerCase(); }
+    for (runde = 0; runde < 1; runde++) { var best = null;
+      for (n = 5; n >= 3; n--) { for (i = 0; i < S.length; i++) { for (a = 0; a + n <= S[i].length; a++) {
+        if (S[i][a].s < 1 || !voll(S[i][a].k) || !S[i][a].genau || S[i][a + n - 1].o !== S[i][a + n - 1].n - 1) { continue; } var ok = true; for (t = 0; t < n; t++) { if (!frei[i][a + t] || !S[i][a + t].genau) { ok = false; } } if (!ok) { continue; }
+        var tr = [], texte = {}, zl = {}, zahl = 0; for (j = 0; j < S.length; j++) { for (b = 0; b + n <= S[j].length; b++) { if (trifft(i, a, j, b, n)) { tr.push([j, b]); var w = wort(j, b, n); if (!texte[w]) { texte[w] = 1; zahl++; } zl[j] = 1; b += n - 1; } } }
+        if (zahl >= 4 && Object.keys(zl).length >= 3 && (!best || zahl * n > best.wert)) { best = { wert: zahl * n, n: n, tr: tr }; } } } if (best && best.n === n && best.wert >= n * 4) { break; } }
+      if (!best) { break; }
+      var alt = {}, c0 = 0, orte = best.tr.map(function (q) { var j = q[0], von = S[j][q[1]].von, bis = S[j][q[1] + best.n - 1].bis; while (von > 0 && /[a-z\u00e4\u00f6\u00fc\u00df]/i.test(L[j].charAt(von - 1)) && !/[aeiouy\u00e4\u00f6\u00fc]/i.test(L[j].charAt(von - 1))) { von--; } for (t = 0; t < best.n; t++) { frei[j][q[1] + t] = false; }
+        M[j].forEach(function (m) { if (m[1] > von && m[0] < bis) { alt[m[2]] = (alt[m[2]] || 0) + 1; } }); return [j, von, bis]; });
+      Object.keys(alt).forEach(function (c) { if (!c0 || alt[c] > alt[c0]) { c0 = +c; } });                /* die alte Farbe, die am meisten zur Kette gehört, geht in ihr auf */
+      orte.forEach(function (o) { M[o[0]] = M[o[0]].filter(function (m) { return m[1] <= o[1] || m[0] >= o[2]; }).concat([[o[1], o[2], 5]]); (SL[o[0]] || []).forEach(function (x) { if (x.von < o[2] && x.bis > o[1]) { x.g = 5; } }); });
+      if (c0) { M.forEach(function (m) { m.forEach(function (q) { if (q[2] === c0) { q[2] = 5; } }); }); SL.forEach(function (l) { l.forEach(function (x) { if (x.g === c0) { x.g = 5; } }); }); } }
+    M.forEach(function (m) { m.sort(function (x, y) { return x[0] - y[0]; }); }); }
   function nachlaut(x, n) { return x.text.slice(x[n].von, x[n].bis).toLowerCase().replace(/^[aeiouy\u00e4\u00f6\u00fc]+/, "").charAt(0); }
   function marken0(zeilen) { var L = zeilen.map(String), LES = L.map(function (l, i) { return i + 1 < L.length ? besteLesart(l, L[i + 1])[0] : (i ? besteLesart(L[i - 1], l)[1] : {}); }), S = L.map(function (l, i) { return /\d/.test(l) ? null : bereiche(silben(l, LES[i])); }), farbe = {}, naechste = 1, tiefste = 0, P = [], i;
     function f(i, n) { return farbe[i + ":" + n]; }

@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 58, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 59, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -628,11 +628,12 @@
     var bl = el("div", { "class": "vers", id: "p-vers" });
     /* Die Marken kommen vom zweiten Ohr, Strophe für Strophe: gleiche Farbe und gleicher Buchstabe = ein Reimklang, markiert sind genau die Silben, die reimen. */
     var MK = {}; if (window.Ohr2) { try { var gr = {}; P.erg.zeilen.forEach(function (z, i) { var k = P.erg.zeilen.length <= 64 ? 0 : z.s; (gr[k] = gr[k] || []).push(i); });   /* kurze Texte am Stück: Eine Reimkette darf über die Leerzeile laufen */ Object.keys(gr).forEach(function (k) { var r = window.Ohr2.marken(gr[k].map(function (i) { return P.erg.zeilen[i].t; })); gr[k].forEach(function (i, n) { MK[i] = r.m[n] || []; }); }); } catch (e) { MK = null; } } else { MK = null; }
+    var BU = {}, BUN = 0;   /* Buchstaben in der Reihenfolge, in der die Klänge im Text auftauchen */
     if (MK) { P.erg.zeilen.forEach(function (z, i) {
       if (z.s !== st && st !== -1) { bl.appendChild(el("div", { "class": "vz", "aria-hidden": "true" }, [el("span", { "class": "bst", text: "" })])); } st = z.s;
       var m = MK[i].slice().sort(function (x, y) { return x[0] - y[0]; }), txt = el("span", { "class": "txt" }), p = 0, le = m.length ? m[m.length - 1][2] : 0;
       m.forEach(function (q) { if (q[0] > p) { txt.appendChild(document.createTextNode(z.t.slice(p, q[0]))); } txt.appendChild(el("mark", { "class": "g-m" + q[2], text: z.t.slice(q[0], q[1]) })); p = q[1]; }); if (p < z.t.length) { txt.appendChild(document.createTextNode(z.t.slice(p))); }
-      bl.appendChild(el("div", { "class": "vz" + (le ? "" : " allein") }, [el("span", { "class": "bst", text: le ? String.fromCharCode(64 + (le - 1) % 26 + 1) : "–" }), txt, el("span", { "class": "sz", text: String(z.silben) })]));
+      bl.appendChild(el("div", { "class": "vz" + (le ? "" : " allein") }, [el("span", { "class": "bst", text: le ? (BU[le] || (BU[le] = String.fromCharCode(65 + (BUN++) % 26))) : "–" }), txt, el("span", { "class": "sz", text: String(z.silben) })]));
     }); } else {
     P.erg.zeilen.forEach(function (z) {
       if (z.s !== st && st !== -1) { bl.appendChild(el("div", { "class": "vz", "aria-hidden": "true" }, [el("span", { "class": "bst", text: "" })])); } st = z.s;
