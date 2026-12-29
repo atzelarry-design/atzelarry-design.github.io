@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 57, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 58, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1136,14 +1136,18 @@
     function fertig(von, geflickt) {
       if (nr !== CH.nr) { return; } var z = V.zeilen.filter(function (x) { return !x.offen; }); if (z.length < 2) { sagIch("Das hat gerade nicht geklappt. " + (V.fehler || ""), [{ a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "stark", t: "Mit starker KI" }]); return; }
       var ohne = z.filter(function (x) { return x.genau === false; }).length, tx = versText(V.zeilen); CH.letzt = { art: "text", text: tx, thema: thema };
-      sagIch((thema ? "Hier, über „" + thema + "“:" : "Hier:") + "\n\n" + tx + "\n\n" + (von === "klein" ? "Das war ohne KI: Die Reime stimmen, der Sinn oft nicht." : ohne ? zahl(ohne, "Zeile reimt", "Zeilen reimen") + " für mein Ohr noch nicht. Bei „Bearbeiten“ sind sie gelb." : "Das Ohr hat alle Reime geprüft.") + (geflickt ? " " + zahl(geflickt, "Zeile habe", "Zeilen habe") + " ich nachgebessert." : "") + " Was sagst du?", [{ a: "speicherText", w: thema, t: "Speichern" }, { a: "seite", z: "schreiben", t: "Bearbeiten" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "suno", t: "Suno" }, { a: "stark", t: "Mit starker KI" }]);
+      sagIch((thema ? "Hier, über „" + thema + "“:" : "Hier:") + "\n\n" + tx + "\n\n" + (von === "klein" ? "Das war ohne KI: Die Reime stimmen, der Sinn oft nicht." : ohne ? zahl(ohne, "Zeile reimt", "Zeilen reimen") + " für mein Ohr noch nicht. Bei „Bearbeiten“ sind sie gelb." : von === "kette" ? "Erst die Reimkette, dann die Sätze dahin. Das Ohr hat alle Reime geprüft." : "Das Ohr hat alle Reime geprüft.") + (geflickt ? " " + zahl(geflickt, "Zeile habe", "Zeilen habe") + " ich nachgebessert." : "") + " Was sagst du?", [{ a: "speicherText", w: thema, t: "Speichern" }, { a: "seite", z: "schreiben", t: "Bearbeiten" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "suno", t: "Suno" }, { a: "stark", t: "Mit starker KI" }]);
     }
     if (ohneKI || !kannKI()) {
       if (!ohneKI && Z.ki === null && online()) { sagIch("Zum Schreiben nehme ich am liebsten die KI. Ohne sie stimmen die Reime, aber der Sinn oft nicht. Soll ich sie einschalten?", [{ a: "ki", t: "KI einschalten" }, { a: "schreib", w: thema, fest: fest, ohne: 1, t: "Ohne KI versuchen" }]); return Promise.resolve(); }
       arbeite("Ich schreibe ohne KI …"); V.plan = V.festPlan; return Promise.resolve(strophe()).then(function () { fertig("klein"); });
     }
-    arbeite("Ich schreibe" + (thema ? " was über „" + kurz(thema, 30) + "“" : " dir was") + ". Das dauert etwa eine halbe Minute.");
-    return fragSchnell(schreibAuftrag(), null, 0.9).then(function (a) { if (nr !== CH.nr) { return; } var von = a.von || "der Gratis-KI"; fremdText(a.text, von); return flicke(thema, nr, von).then(function (n) { fertig("ki", n); }); }, function (e) { if (nr !== CH.nr) { return; } sagIch("Die Gratis-KI antwortet gerade nicht. Deine starken KI-Apps sind schneller.", [{ a: "stark", t: "Mit starker KI" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "schreib", w: thema, fest: fest, ohne: 1, t: "Ohne KI" }]); });
+    /* Sein Weg, wie er ihn am 29.12. erklärt hat: erst der Klang (ein Anker, darauf Bausteine sammeln, Wortgrenzen egal), dann zu jedem Baustein der Satz davor, gleiche Silbenzahl, die zweite Zeile erklärt die erste.
+       Das macht das Schreibwerk strophe(). Klappt das nicht, schreibt die KI wie bisher einen Entwurf, und das Ohr bessert nach. */
+    function entwurf() { arbeite("Die Reimkette hat nicht geklappt. Ich lasse die KI einen Entwurf schreiben und bessere nach."); return fragSchnell(schreibAuftrag(), null, 0.9).then(function (a) { if (nr !== CH.nr) { return; } var von = a.von || "der Gratis-KI"; fremdText(a.text, von); return flicke(thema, nr, von).then(function (n) { fertig("ki", n); }); }, function (e) { if (nr !== CH.nr) { return; } sagIch("Die Gratis-KI antwortet gerade nicht. Deine starken KI-Apps sind schneller.", [{ a: "stark", t: "Mit starker KI" }, { a: "schreib", w: thema, fest: fest, t: "Noch mal" }, { a: "schreib", w: thema, fest: fest, ohne: 1, t: "Ohne KI" }]); }); }
+    arbeite("Ich baue erst die Reimkette" + (thema ? " zu „" + kurz(thema, 30) + "“" : "") + ", dann die Sätze dahin. Das dauert ein bis zwei Minuten.");
+    V.plan = V.festPlan;
+    return Promise.resolve(strophe()).then(function () { if (nr !== CH.nr) { return; } var z = V.zeilen.filter(function (x) { return !x.offen; }); if (z.length >= 4 && !V.fehler && !V.ohneKI) { fertig("kette"); return; } V.laeuft = false; return entwurf(); }, function () { if (nr !== CH.nr) { return; } V.laeuft = false; return entwurf(); });
   }
   /* „speicher das“, „mach was draus“, „mehr davon“: bezieht sich auf das Letzte im Gespräch */
   function chatDas(tun) {
