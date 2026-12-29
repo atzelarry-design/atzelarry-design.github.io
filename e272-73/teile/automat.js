@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 54, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 55, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -957,7 +957,7 @@
   function schreibAuftrag() {
     var o = stilOpts(), th = trim(V.thema) || Z.thema, plan = V.song ? songPlan().plan : (V.festPlan || planEinfach(V.zahl)), teile = [], letzter = null;
     plan.forEach(function (p) { var n = p.name || "Part"; if (n !== letzter) { teile.push({ n: n, z: 0, fest: [] }); letzter = n; } var x = teile[teile.length - 1]; x.z += p.je; if (p.fest && p.fest.length) { x.fest.push(p.fest.join(" / ")); } });
-    return "Schreib einen deutschen Rap-Text.\n" + (th ? "THEMA: " + th : "THEMA: Such dir selbst ein komisches Thema aus dem Alltag.") + "\nAUFBAU:\n" + teile.map(function (x) { return "[" + x.n + "] " + x.z + " Zeilen" + (x.fest.length ? ". Diese Reime müssen als Zeilenenden vorkommen: " + x.fest.join(" ; ") : ""); }).join("\n") + "\nJede Zeile hat etwa " + V.silben + " Silben und endet auf einem Reim. Immer zwei Zeilen hintereinander reimen sich (Zeile 1 auf 2, Zeile 3 auf 4 und so weiter). Reime über mindestens zwei Silben." + (o.stil ? "\n\nSO KLINGT DER AUTOR:\n" + o.stil : "") + (o.regeln ? "\n" + o.regeln : "") + "\n\nGib nur den Text aus. Vor jedem Teil steht sein Name in eckigen Klammern. Keine Nummern, keine Erklärung.";
+    return "Schreib einen deutschen Rap-Text.\n" + (th ? "THEMA: " + th : "THEMA: Such dir selbst ein komisches Thema aus dem Alltag.") + "\nAUFBAU:\n" + teile.map(function (x) { return "[" + x.n + "] " + x.z + " Zeilen" + (x.fest.length ? ". Diese Reime müssen als Zeilenenden vorkommen: " + x.fest.join(" ; ") : ""); }).join("\n") + "\nJede Zeile hat etwa " + V.silben + " Silben und endet auf einem Reim. Immer zwei Zeilen hintereinander reimen sich (Zeile 1 auf 2, Zeile 3 auf 4 und so weiter). Reime über mindestens zwei Silben, besser drei oder mehr.\n\n" + technikSatz() + (o.stil ? "\n\nSO KLINGT DER AUTOR:\n" + o.stil : "") + (o.regeln ? "\n" + o.regeln : "") + "\n\nGib nur den Text aus. Vor jedem Teil steht sein Name in eckigen Klammern. Keine Nummern, keine Erklärung.";
   }
   function fremdZeilen(text) { var ab = "", aus = []; String(text || "").replace(/\r/g, "").split("\n").forEach(function (l) { l = trim(l.replace(/^\s*(?:\d+[.):]|[-*•])\s*/, "").replace(/\*+/g, "")); var m = /^\[(.{1,30})\]$/.exec(l); if (m) { ab = trim(m[1]); return; } if (l && !/:$/.test(l) && O.zahl(l) >= 3) { aus.push({ t: l, ab: ab }); } }); return aus.slice(0, 48); }
   function fremdText(text, von) {
@@ -1078,6 +1078,14 @@
   }
   /* Flickwerk: Die KI schreibt den Entwurf, das Ohr richtet. Für jede Zeile ohne Reim sucht der Reimfinder im großen Wörterbuch Enden, die auf die Zeile davor reimen.
      Die KI schreibt die Zeile neu, sie darf das Ende nur aus diesen aussuchen. Genommen wird nur, was das Ohr danach als Reim bestätigt. Sonst bleibt die Zeile, wie sie war, und wird gelb. */
+  /* Technik, die den Witz trägt. Abgeschaut an Vorbildern, in eigenen Worten und mit eigenen Beispielen: Aus fremden Liedern steht hier keine Zeile.
+     Gleichklang-Paare stammen aus dem Aussprache-Wörterbuch: gleiche Aussprache, andere Bedeutung. */
+  var GLEICHKLANG = "leerer=Lehrer|Leere=Lehre|sechs=Sex|tot=Tod|mehr=Meer|fällt=Feld|rein=Rhein|bot=Boot|Rat=Rad|wahre=Ware|isst=ist|hält=Held|hasst=Hast|fasst=fast|bunt=Bund|Seen=sehen|reist=reißt|trennt=Trend|Bäcker=Becker|merkte=Märkte|Geste=Gäste|Konten=konnten|misst=Mist|Wirt=wird|frisst=Frist|Biss=bis|Mehl=Mail|Fähre=faire|Wehr=wer|Kante=kannte|Waage=wage|leihen=Laien|Volt=wollt|verbannt=Verband|Bote=Boote|jagt=Jagd|Pakt=packt|Hai=high|Leader=Lieder|statt=Stadt|fiel=viel|wahr=war|seid=seit|Wal=Wahl|küsste=Küste|Lid=Lied|mahlen=malen|Stiel=Stil|Laib=Leib|Felle=Fälle".split("|");
+  function technikSatz() {
+    var l = GLEICHKLANG.slice(), aus = [], i; for (i = 0; i < 6 && l.length; i++) { aus.push(l.splice(Math.floor(Math.random() * l.length), 1)[0].replace("=", " / ")); }
+    return "TECHNIK, so entsteht der Witz:\n- Vergleich mit Doppelsinn: Ein Wort hat zwei Bedeutungen, der Vergleich mit „wie“ kippt in die zweite. Zum Beispiel mit Wörtern wie dicht, voll, blau, breit, auslaufen, abhängen, einen sitzen haben. Erfinde eigene Vergleiche.\n- Gleichklang: Zwei Wörter klingen gleich und heißen etwas anderes. Man hört das eine und meint das andere. Paare zum Spielen: " + aus.join(", ") + ".\n- Reimkette: Ein Reimklang über drei bis fünf Silben, zwei bis vier Zeilen lang gehalten. Dazu gern ein Reim mitten in der Zeile.\n- Sich selbst klein machen, überzogen und mit Dingen aus dem echten Leben (Pfand, Dosenbier, Jogginghose).";
+  }
+
   function flickListe(Zl) { var aus = [], i; for (i = 0; i < Zl.length; i++) { if (Zl[i].genau !== false) { continue; } if (i + 1 < Zl.length && Zl[i + 1].genau === false && Zl[i + 1].ab === Zl[i].ab) { aus.push({ i: i + 1, p: i }); i++; } else if (i > 0 && Zl[i - 1].ab === Zl[i].ab) { aus.push({ i: i, p: i - 1 }); } else if (i + 1 < Zl.length) { aus.push({ i: i, p: i + 1 }); } } return aus.slice(0, 6); }
   function flickEnde(t) { var w = trim(String(t).replace(/[.,;:!?…"„“»«]+/g, " ").replace(/\s+/g, " ")).split(" "), k = Math.min(Math.max(O.kern ? O.kern(t) : 2, 2), 4), n = 0, i = w.length; while (i > 0 && n < k) { i--; n += O.zahl(w[i]); } return M.ziel(w.slice(i).join(" "), Math.min(k, n)); }
   function flickEnden(zeile, weg) {
@@ -1088,7 +1096,7 @@
   }
   function flickAuftrag(davor, enden, thema, hin) {
     var o = stilOpts();
-    return "Ein deutscher Rap-Text. Eine Zeile fehlt noch.\n\n" + (thema ? "THEMA: " + thema + "\n" : "") + "DIE ZEILE DAVOR: " + davor + "\n\nSchreib die nächste Zeile. Sie führt den Gedanken weiter oder kippt ihn zur Pointe.\nSie hat etwa " + V.silben + " Silben.\nIhre letzten Wörter sind eines von diesen Enden, genau so geschrieben: " + enden.join(" · ") + "\nNach dem Ende kommt kein Wort mehr. Nimm das Ende, mit dem der Satz Sinn ergibt.\n\nSTIL: " + (o.stil || G.STIL) + "\n" + G.REGELN + (hin ? "\n\nSo nicht: „" + hin.t + "“ (" + hin.grund + ")" : "") + "\n\nAntworte nur mit der einen Zeile. Keine Erklärung.";
+    return "Ein deutscher Rap-Text. Eine Zeile fehlt noch.\n\n" + (thema ? "THEMA: " + thema + "\n" : "") + "DIE ZEILE DAVOR: " + davor + "\n\nSchreib die nächste Zeile. Sie führt den Gedanken weiter oder kippt ihn zur Pointe.\nSie hat etwa " + V.silben + " Silben.\nIhre letzten Wörter sind eines von diesen Enden, genau so geschrieben: " + enden.join(" · ") + "\nNach dem Ende kommt kein Wort mehr. Nimm das Ende, mit dem der Satz Sinn ergibt. Am besten ist ein Vergleich mit „wie“, bei dem ein Wort zwei Bedeutungen hat.\n\nSTIL: " + (o.stil || G.STIL) + "\n" + G.REGELN + (hin ? "\n\nSo nicht: „" + hin.t + "“ (" + hin.grund + ")" : "") + "\n\nAntworte nur mit der einen Zeile. Keine Erklärung.";
   }
   function flickLies(text) { var l = String(text || "").split("\n").map(function (x) { return trim(x.replace(/[*_`#]/g, "").replace(/^\s*(?:Zeile\s*)?\d+\s*[:.)]\s*/, "").replace(/^[\s„“"»«]+|[\s„“"»«]+$/g, "")); }).filter(function (x) { return x && !/:$/.test(x); }); return l[0] || ""; }
   function flickPruef(partner, neu, mitte) { if (!neu) { return "leer"; } var n = O.zahl(neu), u; if (Math.abs(n - mitte) > 4) { return n + " Silben, die anderen Zeilen haben etwa " + mitte; } u = G.reimVoll(partner, neu); return u && u.stufe ? "" : "reimt nicht auf die Zeile davor"; }
