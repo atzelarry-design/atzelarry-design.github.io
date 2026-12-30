@@ -105,6 +105,8 @@ var HWG = (function () {
   function grund(k, q, j) { var best = "", bw = 0.4; String(q.titel || "").split(/[^A-Za-zÄÖÜäöüß]+/).forEach(function (w) { var x = G.woerter(w)[0], v = x ? wert(k.woerter[x], j) : 0; if (v > bw) { bw = v; best = w; } }); return best ? "Weil dich „" + best + "“ interessiert" : "Passt zu deinem Thema"; }
   G.tag = function (j) { var d = new Date(j); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
   /* Womit heute gesucht wird: eigene Suchworte und Unterfragen reihum, damit nicht jeden Tag dasselbe kommt */
+  /* arbeit.suche ist bei „Komplett schreiben“ ein Protokoll { begriffe, gefunden, … }, in der Werkstatt eine einfache Liste (30.12.: daran ist „Auf dein Studium einstellen“ abgestürzt). Hier kommt immer eine Liste heraus. */
+  G.suchliste = function (x) { return (Array.isArray(x) ? x : x && Array.isArray(x.begriffe) ? x.begriffe : typeof x === "string" ? [x] : []).filter(function (y) { return typeof y === "string" && y; }); };
   G.suchworte = function (k, jetzt) { var l = (k.suche || []).filter(Boolean), o = Math.floor(jetzt / TAG), top = Object.keys(k.woerter).filter(function (w) { return wert(k.woerter[w], jetzt) > 1.5; }).sort(function (a, b) { return wert(k.woerter[b], jetzt) - wert(k.woerter[a], jetzt); }).slice(0, 3); if (top.length === 3) { l = l.concat([top.join(" ")]); } if (!l.length) { return []; } return [l[o % l.length]].concat(l.length > 1 ? [l[(o + (l.length > 3 ? 2 : 1)) % l.length]] : []); };
 
   /* ---------- Auftrag an die KI: Thema verstehen, nichts behaupten ---------- */

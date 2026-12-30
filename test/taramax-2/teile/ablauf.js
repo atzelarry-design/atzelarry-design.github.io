@@ -72,7 +72,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
     function halt(e) { if (a.stopp && a.stopp.signal.aborted) { throw e || new Error("angehalten"); } }
     if (!p.studiengang && fach && c.uniSetzen) { c.uniSetzen(hs, fach, p.fakultaet || ""); }          // das Fach stand noch nicht im Profil: jetzt gilt es überall
     a.sag(0);
-    return (hs ? HWB.studiengang(hs, fach, p.abschluss).then(null, function (e) { halt(e); return []; }) : Promise.resolve([])).then(function (l) {
+    return (hs ? HWB.domain(hs).then(function () { return HWB.studiengang(hs, fach, p.abschluss); }).then(null, function (e) { halt(e); return []; }) : Promise.resolve([])).then(function (l) {
       if (l.length) { var alt = p.studienseite; p.studienseite = { titel: l[0].titel, url: l[0].url, host: l[0].host, auszug: l[0].auszug, am: Date.now(), ja: alt && alt.url === l[0].url ? alt.ja : null }; E.seite = true; a.sag(0, "Gefunden: " + kurz(l[0].titel, 70)); c.sichern(); }
       else { a.sag(0, hs ? "Keine Seite zu deinem Studiengang gefunden" : "Ohne Hochschule übersprungen"); }
       a.sag(1);
@@ -257,7 +257,7 @@ function HWO_UI(c, LR, UR, SR, PK) {
     function suche(w, n) { return HWQ.recherche([w], 10).then(function (l) { x.suche.gefunden += l.length; if (x.suche.begriffe.indexOf(w) < 0) { x.suche.begriffe.push(w); } return dazu(HWDR.fusion([l], x.frage || x.idee, [w], n)); }, function () { return 0; }); }
     if (!x) { x = HWA.neu({ idee: th, typ: a.typ || HWBAU.typAus(th) || "hausarbeit" }, Date.now()); if (/\?\s*$/.test(th)) { x.frage = th; } D.arbeiten.unshift(x); }
     else if (a.typ && !x.kapitel.length) { x.typ = a.typ; }
-    a.arbeitId = x.id; x.suche = x.suche || { begriffe: [], gefunden: 0, genommen: 0, gelesen: 0, datum: new Date().toLocaleDateString("de-DE") }; x.lauf = { tiefe: stufe, offen: true }; LR.sichern();
+    a.arbeitId = x.id; x.suche = x.suche && !Array.isArray(x.suche) && Array.isArray(x.suche.begriffe) ? x.suche : { begriffe: HWG.suchliste(x.suche), gefunden: 0, genommen: 0, gelesen: 0, datum: new Date().toLocaleDateString("de-DE") }; x.lauf = { tiefe: stufe, offen: true }; LR.sichern();
     a.oeffnen = function () { UR.oeffne(x.id); }; a.sag(0);
     var gross = seitenFuer(x.typ) * 330 > 9000, je = G.je || (gross ? 3 : 0);
     /* 0: Frage schärfen, dann Quellen aus mehreren Blickwinkeln */

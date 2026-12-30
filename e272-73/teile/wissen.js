@@ -83,7 +83,7 @@
   W.satz = function (x) { return x.name + (x.auch.length ? " (auch: " + x.auch.join(", ") + ")" : "") + ": " + x.kurz + (x.bsp ? " Beispiel: " + x.bsp + "." : "") + (x.fehler ? " Typischer Fehler: " + x.fehler : ""); };
   /* Für das Gespräch: Sie ist die Expertin. Alle Namen als Liste, dazu die Einträge, um die es gerade geht, und passende eigene Notizen. */
   W.auftrag = function (D, text) {
-    var hit = W.finde(D, text).slice(0, 5), not = W.passend(D, text, 3), reg = W.passend({ wissen: W.EXTRA.wissen }, text, 2).map(function (x) { return x.slice(0, 320); });
+    var hit = W.finde(D, text).slice(0, 5), not = W.passend(D, text, 3), reg = W.passend({ wissen: W.EXTRA.wissen }, text, 2).map(function (x) { x = x.replace(/\s*\[[^\]]*\]?$/, ""); if (x.length <= 420) { return x; } var k = x.slice(0, 420), e = Math.max(k.lastIndexOf(". "), k.lastIndexOf("; "), k.lastIndexOf(", ")); return (e > 150 ? k.slice(0, e) : k.replace(/\s+\S*$/, "")) + " …"; });
     return "DEIN FACHWISSEN (du bist auch die Expertin für Rap-Technik):\nDu kennst diese Fachwörter: " + W.alle(D).filter(function (x) { return !x.recherche; }).map(function (x) { return x.name; }).join(", ") + ".\nEr kennt sie nicht. Benutzt du eins, erklär es beim ersten Mal in einem einfachen Satz. Erfinde keine Fachwörter und keine Regeln." +
       (hit.length ? "\n\nDARUM GEHT ES GERADE (so stimmt es):\n" + hit.map(W.satz).join("\n") : "") + (not.length ? "\n\nAUS SEINEN EINGEFÜGTEN NOTIZEN:\n" + not.join("\n") : "") + (reg.length ? "\n\nREGELN AUS DER RECHERCHE (nicht nachgeprüft, als Hinweis):\n" + reg.join("\n") : "");
   };

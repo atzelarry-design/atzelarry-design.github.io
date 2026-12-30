@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 51, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 52, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -371,6 +371,16 @@
   /* Hochschule steht fest: Zitierweise, wie sie im Fach verbreitet ist. Der echte Leitfaden ueberschreibt das. */
   function uniStart() { var P = HW.PROFILE[Z.profil.profil_id]; if (!P.offiziell) { Z.profil.profil_id = HWU.fachStart(Z.profil.studiengang).id; Z.profil.profil_status = "im Fach verbreitet, noch nicht mit deiner Hochschule abgeglichen"; } }
   function uniSetzen(hs, fach, inst) { var p = Z.profil, f = HW.profilFinden(hs, fach, inst); p.hochschule = hs; p.studiengang = fach; p.fakultaet = inst; p.profil_id = f[0]; p.profil_status = f[1]; p.regeln = []; p.leitfaden = null; p.kriterien = null; p.studienseite = null; p.blick = null; uniStart(); HWBL.neuAuf(p); Q.profil = null; sichern(); }
+  /* Hochschulen weltweit: Beim Tippen kommen Vorschläge aus OpenAlex dazu (kostenlos, ohne Konto). Ohne Internet bleibt die eingebaute Liste. */
+  var HS_UHR = 0, HS_DA = {};
+  function hsVorschlag(t) {
+    t = trim(t); if (t.length < 3 || HS_DA[t.toLowerCase()] || navigator.onLine === false) { return Promise.resolve(0); } HS_DA[t.toLowerCase()] = 1;
+    return fetch("https://api.openalex.org/autocomplete/institutions?q=" + encodeURIComponent(t.slice(0, 80))).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
+      var dl = document.getElementById("liste-hs"), da = {}, n = 0; if (!dl) { return 0; } [].forEach.call(dl.children, function (o) { da[o.value.toLowerCase()] = 1; });
+      (j.results || []).filter(function (x) { return x.display_name && !/hospital|klinik|clinic|company|\bgmbh\b|\binc\b/i.test(x.display_name); }).slice(0, 8).forEach(function (x) { if (da[x.display_name.toLowerCase()]) { return; } dl.appendChild(el("option", { value: x.display_name, label: x.hint || "" })); n++; }); return n;
+    }).then(null, function () { delete HS_DA[t.toLowerCase()]; return 0; });
+  }
+  document.addEventListener("input", function (e) { var f = e.target; if (!f || !f.getAttribute || f.getAttribute("list") !== "liste-hs") { return; } clearTimeout(HS_UHR); HS_UHR = setTimeout(function () { hsVorschlag(f.value); }, 350); });
   function listen() { return el("div", {}, [["liste-hs", HWU.LISTE], ["liste-fach", HWU.FAECHER]].map(function (x) { return el("datalist", { id: x[0] }, x[1].map(function (n) { return el("option", { value: n }); })); })); }
   /* Eigene Farbe */
   var FARBEN = [["#ffd92e", "Gelb"], ["#ff9d85", "Koralle"], ["#7fe0b5", "Mint"], ["#8cc8ff", "Himmel"], ["#c9b1ff", "Flieder"], ["#ffb3d1", "Rosé"]];
@@ -546,7 +556,7 @@
     } else if (name === "hochschule") {
       kopfzeile("Wo studierst du?");
       innen.push(el("p", { "class": "leise", text: "Jede Hochschule hat eigene Regeln für Arbeiten. Ich suche sie dir heraus. Weißt du es noch nicht? Dann lass das Feld leer." }));
-      innen.push(feld("a-hochschule", "Hochschule", "(Universität, Fachhochschule, Akademie …)", { wert: d.hochschule, enterkeyhint: "next", list: "liste-hs", autocomplete: "off", placeholder: "z. B. Universität Hildesheim" }));
+      innen.push(feld("a-hochschule", "Hochschule", "(Universität, Fachhochschule, Akademie …)", { wert: d.hochschule, enterkeyhint: "next", list: "liste-hs", autocomplete: "off", placeholder: "weltweit, z. B. Hildesheim oder Oxford" }));
       innen.push(el("details", { "class": "karte" }, [el("summary", {}, [el("strong", { text: "Kennst du dein Institut?" })]), el("p", { "class": "klein-text", text: "Ein Institut ist die Abteilung für dein Fach, zum Beispiel „Institut für Biologie“. Ein Lehrstuhl ist das Team rund um eine Professorin oder einen Professor. Beides steht auf der Webseite deiner Hochschule. Du brauchst es nicht, meine Suche wird damit nur genauer." }),
         feld("a-institut", "Institut oder Lehrstuhl", "(freiwillig)", { wert: d.institut, enterkeyhint: "next", autocomplete: "off" })])); innen.push(listen());
       innen.push(knopf("Keine Uni. Ich will einfach so forschen", function () { anfangMerken(); d.hochschule = d.fach = d.genau = d.institut = ""; d.wofuer = "forschung"; A.schritt = anfangSchritte().indexOf("frage"); anfangHalten(); zeichne(); fokus("a-h"); }, "nur-text"));
@@ -1204,6 +1214,9 @@
     return [{ role: "system", content: sys }].concat(paare).concat([{ role: "user", content: text }]);
   }
   function fehlerText(e) {
+    /* Ein Fehler im Programm selbst: nie Programmtext zeigen (30.12.), sondern ehrlich sagen, dass es an mir liegt. Die Einzelheiten stehen in den Meldungen. */
+    if (e && /^(TypeError|ReferenceError|RangeError|SyntaxError)$/.test(e.name || "") && !/fetch|load failed|network|abort/i.test(e.message || "")) { try { panneMerken("ablauf", e); } catch (x) {} return "Da ist mir ein Fehler im Programm passiert, das liegt nicht an dir. Deine Sachen sind gespeichert. Ist es nach „Noch einmal“ wieder so, melde es unter „Update“."; }
+
     if (e && e.code === "keine") { return "Es ist keine KI verbunden. Im Bereich „KI“ siehst du, welche Möglichkeiten es gibt."; }
     if (e && e.code === "alle") { return "Die Internet-KI antwortet gerade nicht."; }
     if (e && e.code === "abbruch") { return "Abgebrochen."; }

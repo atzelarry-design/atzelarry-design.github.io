@@ -127,7 +127,7 @@
       var k = pos + "-" + len + (i === p.teile.length - 1 ? "!" : ""); if (!da[k]) { da[k] = 1; aus.push({ pos: pos, len: len, t: (len === 1 ? "Silbe " + (pos + 1) : "Silben " + (pos + 1) + " bis " + (pos + len)) + ": " + p.kaesten[i].slice(0, je || 22).map(function (x) { return x.t || x; }).join(", ") }); } pos += len; }); });
     return aus.sort(function (a, b) { return a.pos - b.pos || b.len - a.len; }).map(function (x) { return x.t; }).join("\n");
   };
-  function rahmen(o) { return (o.thema ? "THEMA (soll durchscheinen, wo es passt): " + o.thema + "\n" : "") + "STIL: " + (o.stil || G.STIL) + "\n" + G.REGELN + (root.Witz ? "\n" + (o.witzLang ? root.Witz.WISSEN : root.Witz.KURZ) : "") + (o.regeln && o.regeln.length ? "\nSEINE EIGENEN WÜNSCHE:\n" + liste(o.regeln.slice(-8)) : ""); }
+  function rahmen(o) { return (o.thema ? "THEMA (soll durchscheinen, wo es passt): " + o.thema + "\n" : "") + "STIL: " + (o.stil || G.STIL) + "\n" + G.REGELN + (root.Witz ? "\n" + (o.witzLang ? root.Witz.WISSEN : root.Witz.KURZ) : "") + (o.regeln && o.regeln.length ? "\nREGELN UND SEINE WÜNSCHE (weiter unten steht, was ihm wichtiger ist; „FEST“ gilt immer):\n" + liste(o.regeln.slice(-24)) : ""); }
   M.endenAuftrag = function (z, o) {
     o = o || {}; var mit = !!(o.plaene && o.plaene.length), zahl = o.zahl || (mit ? 20 : 30);
     return "Du bist der Reim-Partner eines deutschen Rappers. Finde Reime auf: „" + z.text + "“\n\n" +
