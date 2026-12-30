@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 72, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 73, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   /* Rückkehr von der Anmeldung: gleich beim Laden lesen, bevor irgendetwas die Adresse ändern kann. */
@@ -1240,7 +1240,7 @@
     fetch("https://openrouter.ai/api/v1/auth/keys", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: decodeURIComponent(m[1]), code_verifier: ver, code_challenge_method: "S256" }) })
       .then(function (r) { if (!r.ok) { throw new Error("HTTP " + r.status); } return r.json(); })
       .then(function (j) { if (!j || !j.key) { throw new Error("leer"); } return orAnlegen(j.key); })
-      .then(function (ms) { kiEin(true); sagIch("Verbunden: dein OpenRouter-Konto (KI: " + ms.map(function (x) { return x.replace(/^[^\/]*\//, "").replace(/:free$/, ""); }).join(", ") + "). Die nehme ich ab jetzt zum Schreiben. Das Ohr prüft weiter jeden Reim selbst.\n\nDer Zugang bleibt nur auf diesem Gerät. Zum Löschen schreib „Konto trennen“."); },
+      .then(function (ms) { kiEin(true); sagIch("Verbunden: dein OpenRouter-Konto (KI: " + ms.map(function (x) { return x.replace(/^[^\/]*\//, "").replace(/:free$/, ""); }).join(", ") + "). Die sind ab jetzt mit im Team: Ich frage die KI, die gerade am schnellsten antwortet. Das Ohr prüft weiter jeden Reim selbst.\n\nDer Zugang bleibt nur auf diesem Gerät. Zum Löschen schreib „Konto trennen“."); },
         function (e) { sagIch(/leer/.test(e && e.message || "") ? "Die Anmeldung hat geklappt, aber der Dienst hat mir gerade keine kostenlose KI genannt." : "Die Anmeldung hat nicht geklappt. Versuch es bitte noch einmal.", [{ a: "orlogin", t: "Noch einmal" }]); });
   }
   function orFrage() { var da = (K.einstellungen().eigene || []).filter(function (v) { return v.id.indexOf("konto-openrouter") === 0; }); sagIch((da.length ? "Du bist schon verbunden (" + da.map(function (v) { return v.modell.replace(/^[^\/]*\//, "").replace(/:free$/, ""); }).join(", ") + "). Du kannst die Verbindung erneuern.\n\n" : "") + "Tipp auf „Mit Google anmelden“. Du meldest dich mit deinem Google-Konto bei OpenRouter an. Das ist ein Dienst, über den viele KIs laufen, einige kostenlos. Danach kommst du von selbst hierher zurück, und ich suche die passenden KIs aus.\n\nKostenlos sind dort etwa 50 Fragen am Tag. Bei kostenlosen KIs können Anbieter deine Fragen auswerten. Was ich der KI schicke, sind Schreibaufträge mit deinem Stil und deinen Wörtern.", [{ a: "orlogin", t: "Mit Google anmelden" }]); }
