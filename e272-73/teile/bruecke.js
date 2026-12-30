@@ -63,6 +63,18 @@
        wenn sie voll klingt und auf einen Mitlaut endet oder ein Zwielaut ist. „Comedy“ und „Arbeit“ bleiben draußen. */
     function traegt(S, x) { var n = 0, i; for (i = 0; i < S.length; i++) { if (S[i].w === x.w) { n++; } } return n >= 3 && x.k === "U" && ((x.nach && x.nach.length > 0) || x.q.length > 1); }
     if ((ton(a) && !b.fw && (b.k === "U" || b.k === "S") && !traegt(C, b)) || (ton(b) && !a.fw && (a.k === "U" || a.k === "S") && !traegt(T, a))) { return { stufe: 0, note: 0, n: u.n, grund: "die letzte Silbe ist auf einer Seite betont, auf der anderen nicht" }; }
+    /* Der Hauptton muss an derselben Stelle liegen (30.12., sein Fall: „ein Problem hast / du Volleyball“ reimt kaum): Trifft die betonte Silbe der einen Seite
+       mitten im Wort auf eine unbetonte kurze Silbe der anderen, ist es kein Reim, wenn es die letzte betonte Silbe trifft, sonst nur ein lockerer. Kleine Wörter zählen nicht. */
+    try {
+      var A = N.silben(ziel), B = N.silben(text), mm = Math.min(u.n, A.length, B.length), ii, xa, xb, fehl = 0, kernFehl = false, la = -1, lb = -1;
+      /* Einsilbige Wörter haben im Rap keinen festen Ton: Den setzt der Beat (blutig / hupt nicht). Fest ist der Ton nur in Wörtern mit zwei oder mehr Silben. */
+      function ton2(y) { return y.s === 2 && y.n >= 2; }
+      function schwach(y) { return y.s === 0 && y.k !== "x" && y.k === y.k.toLowerCase(); }
+      for (ii = 1; ii <= mm; ii++) { if (la < 0 && ton2(A[A.length - ii])) { la = ii; } if (lb < 0 && ton2(B[B.length - ii])) { lb = ii; } }
+      for (ii = 1; ii <= mm; ii++) { xa = A[A.length - ii]; xb = B[B.length - ii]; if ((ton2(xa) && schwach(xb)) || (ton2(xb) && schwach(xa))) { fehl++; if ((ton2(xa) && ii === la) || (ton2(xb) && ii === lb)) { kernFehl = true; } } }
+      if (kernFehl) { return { stufe: 0, note: 0, n: u.n, grund: "der Hauptton liegt nicht an derselben Stelle" }; }
+      if (fehl) { u = { stufe: 3, note: Math.max(20, (u.note || 60) - 30), n: u.n, fremd: u.fremd || [] }; }
+    } catch (g) {}
     return u;
   };
   /* Der Reimfinder des zweiten Ohrs, fertig beurteilt vom ersten: Wörter aus dem großen Wörterbuch, die auf das Ziel reimen. */
