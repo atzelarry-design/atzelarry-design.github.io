@@ -21,6 +21,13 @@ function mitWoerterbuch(erg, d) {
 }
 var bereit = Promise.all(["frech", "woerter", "saetze"].map(function (n) { return fetch("daten/" + n + ".json").then(function (r) { if (!r.ok) { throw new Error(n + " " + r.status); } return r.json(); }).then(function (j) { Suche.setzen(n, j); self.postMessage({ da: n }); }); }));
 bereit.then(function () { self.postMessage({ bereit: true }); }, function (e) { self.postMessage({ fehler: String(e.message || e) }); });
+/* Wortpaare aus festen Mustern („warten drauf“) zu den Sprüchen legen */
+function mitPaaren(erg, d) {
+  if (!GROSS || !erg || !erg.frech || !d.bau) { return erg; } if (!Bausatz.gelernt()) { Bausatz.lerne(Suche.saetze()); }
+  var T = Ohr.silben(d.ziel), da = {}, weg = {}; (d.weg || []).forEach(function (w) { weg[w] = 1; }); erg.frech.liste.forEach(function (x) { da[x.t.toLowerCase()] = 1; });
+  var l = Bausatz.paare(T, d.spanne || T.length, fachWoerter, Ohr.urteil, d.ziel).filter(function (x) { return !da[x.t.toLowerCase()] && !weg[x.t]; }).map(function (x) { x.art = "Spruch"; return x; });
+  erg.frech = { zahl: (erg.frech.zahl || 0) + l.length, liste: erg.frech.liste.concat(l) }; return erg;
+}
 function plaene(d) {
   if (!d.bau) { return []; }
   try {
@@ -52,4 +59,4 @@ function nahe(w, max) {
 function einfach(k) { var aus = [], L, l, i, d; if (k.length < 3) { return aus; } for (L = k.length - 1; L <= k.length + 1; L++) { l = NAH.lang[L] || []; for (i = 0; i < l.length; i++) { if (l[i] === k) { continue; } d = abstand(k, l[i], 1); if (d <= 1) { aus.push({ t: NAH.da[l[i]].t, d: d, r: NAH.da[l[i]].r }); } } } aus.sort(function (x, y) { return x.r - y.r; }); return aus.slice(0, 4); }
 self.onmessage = function (e) { var d = e.data; bereit.then(function () {
   if (d.nah) { var r = []; try { r = d.nah.woerter.map(function (w) { return nahe(w, d.nah.max || 1); }); } catch (f2) {} self.postMessage({ nr: d.nr, nah: r }); return; }
-  if (d.kind) { var z = []; try { Kind.basis(Suche.saetze()); Kind.eigene(d.kind.eigene || []); z = Kind.zeilen(d.kind); } catch (f) {} self.postMessage({ nr: d.nr, kind: { zeilen: z, folgen: Kind.folgen() } }); return; } var erg = Suche.suche(d); try { erg = mitWoerterbuch(erg, d); } catch (f3) {} self.postMessage({ nr: d.nr, erg: erg, bau: plaene(d) }); }, function () { self.postMessage({ nr: d.nr, erg: null, bau: [] }); }); };
+  if (d.kind) { var z = []; try { Kind.basis(Suche.saetze()); Kind.eigene(d.kind.eigene || []); z = Kind.zeilen(d.kind); } catch (f) {} self.postMessage({ nr: d.nr, kind: { zeilen: z, folgen: Kind.folgen() } }); return; } var erg = Suche.suche(d); try { erg = mitWoerterbuch(erg, d); } catch (f3) {} try { erg = mitPaaren(erg, d); } catch (f4) {} self.postMessage({ nr: d.nr, erg: erg, bau: plaene(d) }); }, function () { self.postMessage({ nr: d.nr, erg: null, bau: [] }); }); };

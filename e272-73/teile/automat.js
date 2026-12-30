@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 76, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 77, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   /* Rückkehr von der Anmeldung: gleich beim Laden lesen, bevor irgendetwas die Adresse ändern kann. */
@@ -1259,6 +1259,7 @@
       var g = "", j;
       if (FUELL[E[i]]) { g = "endet auf ein Füllwort („" + E[i] + "“)"; }
       else if (N[i] > 17) { g = "ist mit " + N[i] + " Silben zu voll"; }
+      else if (/(^| )(?:(?:keiner|niemand) (?:kann|hält) mich|ihr wisst bescheid|ich geh meinen weg|immer weiter nach vorn|aus dem nichts nach oben|meine (?:reime|zeilen) sind (?:so )?(?:krass|feuer)|von ganz unten nach (?:ganz )?oben)( |$)/.test(W[i].join(" "))) { g = "ist ein Spruch von der Stange"; }
       else if (/(^| )ich bin (der|die) (beste|größte|krasseste|king|boss)( |$)|(^| )das ist (doch )?klar$|(^| )keine frage$/.test(W[i].join(" "))) { g = "behauptet nur, statt etwas zu zeigen"; }
       else if (i > 0) {
         if (E[i] && E[i] === E[i - 1] && !(i > 1 && E[i - 2] === E[i]) && !(i + 1 < E.length && E[i + 1] === E[i])) { g = "reimt „" + E[i] + "“ auf dasselbe Wort"; }
@@ -1706,7 +1707,8 @@
     "Erst einen Schauplatz wählen, in dem die Reimwörter vorkommen können. Dann ergeben auch zufällige Reimwörter zusammen Sinn.", "Eine sichtbare Szene zeigen statt etwas zu behaupten.", "Das lustigste Wort steht auf dem Reim.", "Eine Pointe ist kurz. Zu viele Wörter machen sie stumpf.",
     "Hook nach der Bauart A A B: einen kurzen Ruf zweimal sagen, dann eine längere Antwortzeile. Sie reimt am Ende auf den Ruf und greift vorn sein erstes Wort auf.", "In einer Hook zum Mitrufen: kurze, harte Wörter mit k, t und p und nur zwei oder drei verschiedene Vokale.",
     "Dreier mit Bruch: Drei Zeilen enden auf dieselben zwei Wörter, davor steht je ein Reimwort. Die vierte Zeile bricht das Muster: Das Reimwort kommt mit einer Vorsilbe davor (ver-, be-, zer-), und am Ende steht ein neues kurzes Wort mit demselben Schlussvokal.", "Vor dem Bruch harmlose Alltagsbilder zeigen. Dann wirkt die Übertreibung in der letzten Zeile am stärksten.",
-    "Zwillingsformel: zwei zweisilbige Wörter mit „und“ dazwischen, die Zeile darauf baut dasselbe Muster mit Reim auf beide Wörter.", "Aus einem Hauptwort ein Tunwort machen, wenn es Silben spart und lustig klingt.", "Nicht jede Zeile so dicht wie möglich reimen. Etwas Luft lässt den Text locker klingen."];
+    "Zwillingsformel: zwei zweisilbige Wörter mit „und“ dazwischen, die Zeile darauf baut dasselbe Muster mit Reim auf beide Wörter.", "Aus einem Hauptwort ein Tunwort machen, wenn es Silben spart und lustig klingt.", "Nicht jede Zeile so dicht wie möglich reimen. Etwas Luft lässt den Text locker klingen.",
+    "Erst ein ganz normaler deutscher Satz, dann der Reim. Kein verdrehter Satzbau, nur damit es sich reimt.", "Genaue Einzelheiten nennen: Ort, Uhrzeit, Gegenstand."];
   /* Wissens-Prüfer (30.12.): Alles Neue wird vor dem Lernen gegen das Bekannte gehalten. Doppeltes fällt weg, ein Widerspruch wird geklärt statt still mitgelernt.
      Rangfolge: Was er selbst sagt, schlägt Regeln aus der Forschung. Sein neuerer Satz schlägt seinen älteren. Forschung gegen Forschung entscheidet die KI oder er. */
   var W_KLEIN = " eine einen einer einem oder aber dann wenn weil dass auch noch sehr mehr wird sind soll kann muss nicht kein keine keinen nie niemals ohne immer statt jede jeder zeile zeilen wort wörter reim reime text ",
