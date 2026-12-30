@@ -82,6 +82,8 @@ var HWK = (function () {
     var n = String(name || "").toLowerCase(), m, max = 0;
     if (/claude|fable|mythos|opus/.test(n)) { return /haiku/.test(n) ? 4 : 5; }
     if (/gpt-[5-9]|gpt-4|\bo[3-9]\b|gemini.*(pro|ultra)/.test(n)) { return /mini|nano/.test(n) ? 3.8 : 4.6; }
+    if (/nemotron.*ultra|glm-[5-9]/.test(n)) { return 4.2; }          // 30.12.2026 in der Liste nachgesehen: große Modelle, deren Größe nicht (richtig) im Namen steht
+    if (/intellect-[4-9]/.test(n)) { return 3.9; }
     if (/gemini|deepseek|grok|command-r/.test(n)) { return 3.8; }
     var re = /(\d+(?:[.,]\d+)?)\s*b\b/g;
     while ((m = re.exec(n))) { var w = parseFloat(m[1].replace(",", ".")); if (w > max && w < 2000) { max = w; } }
@@ -251,6 +253,7 @@ var HWK = (function () {
       if (!d || d === "[DONE]") { return; }
       var j; try { j = JSON.parse(d); } catch (e) { return; }
       if (j.error) { throw kiFehler("dienst", String(j.error.message || j.error).slice(0, 160)); }
+      endeMerken(o, j);
       var stueck = extrahiere(j);
       if (stueck) { text += stueck; if (o.onText) { o.onText(ohneDenken(text)); } }
     }
@@ -272,7 +275,7 @@ var HWK = (function () {
       if (/^\s*data:/.test(t)) { var teile = t.split("\n"); for (var i = 0; i < teile.length; i++) { zeile(teile[i]); } return fertig(); }
       var j; try { j = JSON.parse(t); } catch (e) { throw kiFehler("dienst", "Der Dienst hat etwas Unlesbares geantwortet."); }
       if (j.error) { throw kiFehler("dienst", String(j.error.message || j.error).slice(0, 160)); }
-      text = ganz(j) || "";
+      endeMerken(o, j); text = ganz(j) || "";
       if (o.onText && text) { o.onText(ohneDenken(text)); }
       return fertig();
     });
@@ -289,6 +292,35 @@ var HWK = (function () {
     var h = { "Content-Type": schlicht[v.basis] ? "text/plain;charset=UTF-8" : "application/json" };
     if (v.schluessel) { h.Authorization = "Bearer " + v.schluessel; }
     return h;
+  }
+  /* Sagt der Dienst selbst, dass er an seiner Längen-Grenze aufgehört hat? (OpenAI-Form: finish_reason "length", Anthropic: stop_reason "max_tokens") */
+  function endeMerken(o, j) {
+    var c = j && j.choices && j.choices[0], g = (c && c.finish_reason) || (j && j.delta && j.delta.stop_reason) || (j && j.stop_reason) || "";
+    if (g) { o.ende = g === "max_tokens" || g === "length" ? "length" : String(g); }
+  }
+  /* Antworten, die mitten im Satz aufhören (26.12.2026, aus der Prüfung mit zwölf Testpersonen: „or do you want to keep“).
+     abgerissen: "sicher", wenn der Dienst es selbst sagt; "wohl", wenn die letzte Zeile wie ein angefangener Satz aussieht; sonst "".
+     Listenpunkte, Überschriften, Tabellen, Links und Zeilen mit Satzzeichen am Ende gelten als fertig. */
+  var HALBWORT = /^(und|oder|aber|denn|weil|dass|wenn|ob|als|wie|der|die|das|den|dem|des|ein|eine|einen|einem|einer|mit|für|von|vom|zu|zum|zur|im|in|an|am|auf|aus|bei|bzw|sowie|the|a|an|and|or|but|to|of|for|with|that|keep|is|are)$/i;
+  function abgerissen(text, ende) {
+    if (ende === "length") { return "sicher"; }
+    var t = String(text || "").replace(/\s+$/, ""); if (t.length < 40) { return ""; }
+    var z = t.split("\n"), l = z[z.length - 1].replace(/^\s+/, ""), stueck = l.split(/[.!?…:]["“”»)\]]*\s+/).pop(), w = stueck.split(/\s+/), letztes = w[w.length - 1] || "";          // stueck: der letzte angefangene Satz der letzten Zeile
+    if (/^(AKTION:|[-*•–]\s|\d+[.)]\s|#|\||>)/.test(l) || (t.match(/```/g) || []).length % 2 === 1) { return ""; }
+    if (/^(https?:\/\/|www\.)/i.test(letztes) || letztes.indexOf("@") > 0) { return ""; }
+    if (/[,;(\-–]$/.test(l)) { return "wohl"; }
+    if (!/[A-Za-zÄÖÜäöüß0-9]$/.test(l)) { return ""; }
+    if (HALBWORT.test(letztes)) { return "wohl"; }
+    return w.length >= 6 ? "wohl" : "";
+  }
+  /* Schneidet auf den letzten ganzen Satz zurück. Bleibt dabei zu wenig übrig, bleibt der Text, wie er ist. */
+  function bisSatz(text) {
+    var t = String(text || "").replace(/\s+$/, ""), re = /[.!?…]["“”»)\]]*(?=\s|$)|\n/g, m, bis = -1;
+    while ((m = re.exec(t))) { if (m.index + m[0].length < t.length) { bis = m.index + (m[0] === "\n" ? 0 : m[0].length); } }
+    if (bis < 20 || bis < t.length * 0.4) { return t; }
+    var k = t.slice(0, bis).replace(/\s+$/, ""), zl = k.split("\n"), le = zl[zl.length - 1];
+    if (zl.length > 1 && /:$/.test(le) && le.length < 60) { zl.pop(); k = zl.join("\n").replace(/\s+$/, ""); }       // eine Ankündigung ohne das Angekündigte („Kleine Rückfrage:“) fällt mit weg
+    return k || t;
   }
   function openaiChat(v, nachrichten, o) {
     return modellSichern(v).then(function (modell) {
@@ -560,8 +592,9 @@ var HWK = (function () {
       var n = mitRahmen(typeof bauer === "function" ? bauer(v) : bauer, v, opts);
       // Haengt ein Dienst, nicht 90 s warten, solange noch ein anderer bereitsteht (gemessen bis zur ersten Antwort, Streams laufen danach weiter).
       var frist = opts.timeout || (i < liste.length ? 25000 : 0);
-      return rufe(v, n, { onText: opts.onText, onStatus: opts.onStatus, signal: opts.signal, timeout: frist, temperatur: opts.temperatur }).then(function (t) {
-        return { text: t, verbindung: v, versuche: versuche };
+      var ro = { onText: opts.onText, onStatus: opts.onStatus, signal: opts.signal, timeout: frist, temperatur: opts.temperatur };
+      return rufe(v, n, ro).then(function (t) {
+        return { text: t, verbindung: v, versuche: versuche, ende: ro.ende || "" };
       }, function (e) {
         versuche.push({ id: v.id, name: v.name, fehler: e.message });
         if (v.dienst) { jeDienst[v.dienst] = (jeDienst[v.dienst] || 0) + 1; if (e.code !== "modell" && e.code !== "dienst") { jeDienst[v.dienst] = 2; } }      // leer, Limit, Zeit, Schluessel, Unsinn: der ganze Dienst ist gerade nichts – gleich zum naechsten
@@ -905,7 +938,7 @@ var HWK = (function () {
   }
 
   return { U: U, laden: laden, einstellungen: function () { return E; }, setze: setze, schalte: schalte, bevorzuge: bevorzuge, eigeneSpeichern: eigeneSpeichern, eigeneLoeschen: eigeneLoeschen,
-    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, frageEine: frageEine, RAHMEN: RAHMEN, mitRahmen: mitRahmen, nachTempo: nachTempo, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
+    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, abgerissen: abgerissen, bisSatz: bisSatz, staerkeVon: staerke, frageEine: frageEine, RAHMEN: RAHMEN, mitRahmen: mitRahmen, nachTempo: nachTempo, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
     erkenneLokal: erkenneLokal, pruefeGeraet: pruefeGeraet, lokalHinweis: function () { return hinweisLokal; }, setzeClaude: function (s) { claudeSample = s; },
     webModelle: webModelle, webStarten: webStarten, webEntfernen: webEntfernen, webAuswahl: webAuswahl, webZustand: function () { return web; },
     staerke: staerke, ohneDenken: ohneDenken, VORLAGEN: VORLAGEN, PRIVAT: PRIVAT,

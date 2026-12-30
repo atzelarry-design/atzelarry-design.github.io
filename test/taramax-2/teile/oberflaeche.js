@@ -13,7 +13,7 @@
   var Q = { typ: "buch", profil: null, seite: "", para: true, f: {}, geprueft: null, hinweise: [] };
   var KI = { prueft: false, neu: null, modelle: null, modellFehler: "", web: null, webWahl: "", webStatus: "", webFehler: "", webLaeuft: false };
   var W = { suche: "" };
-  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 50, ST = null;
+  var PJ = { reiter: "laufend" }, SPEICHER = "Gespeichert auf diesem Gerät", APP_VERSION = "9.0", FASSUNG = 51, ST = null;
   function neuerAnfang() { return { schritt: -1, laden: false, fehler: "", ausgepackt: false, d: { name: "", wofuer: "", bedarf: "", farbe: "", hochschule: "", fach: "", semester: "", vertraut: "", typ: "", titel: "", thema: "", frist: "", institut: "", abschluss: "", vorhaben: "", frage: "", meinung: "", regeln: "", karten: "" } }; }
   function neueKarten() { return { anders: false, text: "", fehler: "", pause: false, neu: null, aus: [], frage: "" }; }
   var A = neuerAnfang();            // Einstieg: die ersten Fragen, bevor es eine Oberflaeche gibt
@@ -1788,11 +1788,12 @@
   }
   /* Ein eingefuegter Schluessel (Google oder OpenRouter): nie im Verlauf zeigen, Modell selbst waehlen, verbinden. */
   /* Legt aus einem Schluessel die Verbindungen an und meldet die gewaehlten KIs. Der Schluessel bleibt im Geraet. */
-  function kontoAnlegen(key) {
+  function kontoAnlegen(key, nurWennDa) {
     var g = /^AIza/.test(key), basis = g ? "https://generativelanguage.googleapis.com/v1beta/openai" : "https://openrouter.ai/api/v1";
     return HWK.modelle({ basis: basis, schluessel: key }).then(function (l) {
       var ms = g ? [waehleModell(l, true)] : waehleModelle(l);
       if (!ms[0]) { throw new Error("leer"); }
+      if (nurWennDa && !HWK.einstellungen().eigene.some(function (v) { return v.id.indexOf("konto-openrouter") === 0; })) { return ""; }          // inzwischen getrennt: nicht wieder anlegen
       HWK.einstellungen().eigene.filter(function (v) { return v.id.indexOf(g ? "konto-google" : "konto-openrouter") === 0; }).forEach(function (v) { HWK.eigeneLoeschen(v.id); });
       ms.forEach(function (mm, i) { if (mm) { HWK.eigeneSpeichern({ id: (g ? "konto-google" : "konto-openrouter") + (i ? "-" + i : ""), name: (g ? "Google Gemini" : "OpenRouter") + " · " + mm, art: "openai", basis: basis, modell: mm, schluessel: key }); } });
       return ms.filter(function (x) { return x; }).join(", ");
@@ -1825,13 +1826,18 @@
     }
     return erstes(/deepseek.*:free$/) || erstes(/llama-3\.3-70b.*:free$/) || erstes(/(qwen|gemma|mistral|llama).*:free$/) || erstes(/:free$/) || erstes(/openrouter\/auto/) || kand[0] || "";
   }
-  /* OpenRouter: bis zu drei kostenlose KIs aus verschiedenen Familien, damit die Steuerzentrale vergleichen und gegenlesen lassen kann. */
+  /* OpenRouter: bis zu drei kostenlose KIs von verschiedenen Herstellern, die größten zuerst (30.12.2026: Namen wechseln oft, darum nach Größe statt nach fester Liste).
+     Reine Programmier-, Werkzeug-, Bild- und Kleinst-Modelle bleiben draußen. */
   function waehleModelle(l) {
-    var frei = l.filter(function (m) { return /:free$/.test(m); }), out = [], fam = {};
-    [/deepseek/, /llama-3\.3-70b|llama-4/, /qwen/, /gemma/, /mistral/, /./].forEach(function (re) {
-      for (var i = 0; i < frei.length && out.length < 3; i++) { var f = frei[i].split("/")[0]; if (re.test(frei[i]) && !fam[f]) { fam[f] = true; out.push(frei[i]); break; } }
-    });
+    var frei = l.filter(function (m) { return /:free$/.test(m) && m.charAt(0) !== "~" && !/image|audio|tts|embedding|toolcall|guard|safety|coder|omni|-vl\b|particle|flint|mini|small|nano|tiny|lite|[-_ \/:](?:[1-9]|1[0-9])(?:\.\d+)?b\b/i.test(m); }), out = [], fam = {};
+    frei.map(function (m, i) { return { m: m, s: HWK.staerkeVon(m) + (+(/(\d+)b\b/i.exec(m) || [0, 0])[1]) / 10000, i: i }; }).sort(function (a, b) { return b.s - a.s || a.i - b.i; }).forEach(function (x) { var f = x.m.split("/")[0]; if (out.length < 3 && !fam[f]) { fam[f] = true; out.push(x.m); } });
     return out.length ? out : [waehleModell(l, false)];
+  }
+  /* Wer schon verbunden ist, bekommt die besseren KIs von selbst: einmal am Tag nachsehen, ohne neue Anmeldung. */
+  function kontoFrisch() {
+    if (ARTEFAKT || navigator.onLine === false) { return Promise.resolve(0); } var FK = OR_PKCE + ".frisch", w = 0, e = HWK.einstellungen().eigene.filter(function (v) { return v.id.indexOf("konto-openrouter") === 0 && v.schluessel; })[0]; if (!e) { return Promise.resolve(0); }
+    try { w = +localStorage.getItem(FK) || 0; } catch (x) {} if (Date.now() - w < 86400000) { return Promise.resolve(0); }
+    return kontoAnlegen(e.schluessel, true).then(function () { try { localStorage.setItem(FK, String(Date.now())); } catch (x) {} return 1; }, function () { return 0; });
   }
   function beschreibe(bf) {
     if (bf.tun === "oeffne") { return "„" + bausteinName(bf.id) + "“ öffnen"; }
@@ -3425,6 +3431,7 @@
   /* Lief beim Schliessen noch eine Aufgabe? Dann hier weitermachen. Gelesen wird sofort, damit ein neuer Auftrag nie doppelt erscheint. */
   (function () { var o = Z ? AB.offen() : null; if (!o) { return; } setTimeout(function () { if (!Z || AB.laeuft()) { return; } var a = zeigeAblauf(o.art, o.thema, "Ich mache hier weiter:"); if (o.frist) { a.frist = o.frist; a.offen = false; } if (!a.offen) { AB.starte(a); } }, 500); })();
   try { anmeldungZurueck(); } catch (e) {}
+  setTimeout(function () { try { kontoFrisch(); } catch (e) {} }, 3000);
   // Auf einer eigenen Webadresse: als App installierbar und offline nutzbar (nicht als Datei, nicht im Artefakt).
   if (!ARTEFAKT && (location.protocol === "https:" || location.hostname === "localhost")) {
     try {

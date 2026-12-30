@@ -82,6 +82,8 @@ var HWK = (function () {
     var n = String(name || "").toLowerCase(), m, max = 0;
     if (/claude|fable|mythos|opus/.test(n)) { return /haiku/.test(n) ? 4 : 5; }
     if (/gpt-[5-9]|gpt-4|\bo[3-9]\b|gemini.*(pro|ultra)/.test(n)) { return /mini|nano/.test(n) ? 3.8 : 4.6; }
+    if (/nemotron.*ultra|glm-[5-9]/.test(n)) { return 4.2; }          // 30.12.2026 in der Liste nachgesehen: große Modelle, deren Größe nicht (richtig) im Namen steht
+    if (/intellect-[4-9]/.test(n)) { return 3.9; }
     if (/gemini|deepseek|grok|command-r/.test(n)) { return 3.8; }
     var re = /(\d+(?:[.,]\d+)?)\s*b\b/g;
     while ((m = re.exec(n))) { var w = parseFloat(m[1].replace(",", ".")); if (w > max && w < 2000) { max = w; } }
@@ -946,7 +948,7 @@ var HWK = (function () {
   }
 
   return { U: U, laden: laden, einstellungen: function () { return E; }, setze: setze, schalte: schalte, bevorzuge: bevorzuge, eigeneSpeichern: eigeneSpeichern, eigeneLoeschen: eigeneLoeschen,
-    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, abgerissen: abgerissen, bisSatz: bisSatz, fuege: fuege, WEITER: WEITER, frageEine: frageEine, RAHMEN: RAHMEN, mitRahmen: mitRahmen, nachTempo: nachTempo, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
+    alle: alle, finde: finde, kandidaten: kandidaten, beste: beste, frage: frage, staerkeVon: staerke, abgerissen: abgerissen, bisSatz: bisSatz, fuege: fuege, WEITER: WEITER, frageEine: frageEine, RAHMEN: RAHMEN, mitRahmen: mitRahmen, nachTempo: nachTempo, voll: voll, stand: stand, gesehen: gesehen, STAND: STAND, rat: rat, team: team, schmiede: schmiede, schmiedeText: schmiedeText, SCHMIEDE_ROLLEN: SCHMIEDE_ROLLEN, ROLLEN: ROLLEN, ratAuftrag: ratAuftrag, handAuftrag: handAuftrag, handGut: handGut, handZusammen: handZusammen, rufe: rufe, modelle: modelle, pruefeEine: pruefeEine, pruefeAlle: pruefeAlle, auffrischen: auffrischen, DIENSTE: DIENSTE,
     erkenneLokal: erkenneLokal, pruefeGeraet: pruefeGeraet, lokalHinweis: function () { return hinweisLokal; }, setzeClaude: function (s) { claudeSample = s; },
     webModelle: webModelle, webStarten: webStarten, webEntfernen: webEntfernen, webAuswahl: webAuswahl, webZustand: function () { return web; },
     staerke: staerke, ohneDenken: ohneDenken, VORLAGEN: VORLAGEN, PRIVAT: PRIVAT,
