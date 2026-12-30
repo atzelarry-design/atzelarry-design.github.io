@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 77, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 78, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   /* Rückkehr von der Anmeldung: gleich beim Laden lesen, bevor irgendetwas die Adresse ändern kann. */
@@ -1351,6 +1351,8 @@
   }
   /* Umdichten (Parodie-Weg, 30.12.): Von der eingefügten Vorlage bleibt nur das Gerüst, also Silbenzahl und Reimplatz je Zeile. Kein Wort der Vorlage geht an die KI. */
   function parBu(b) { return String.fromCharCode(65 + b % 26); }
+  /* Ein kurzer Reim gilt nie als ganzer: „Hände“ trifft nur zwei von vier Silben von „Wochenende“. */
+  function reimTeil(a, v) { var n = O.zahl(a); return v && v.n && v.n < n && n <= 6 ? " Das ist aber nur das Ende: " + v.n + " von " + n + " Silben von „" + a + "“." : ""; }
   function parReimt(a, b) { var u = null; try { u = G.reimVoll(a, b); } catch (e) {} return !!(u && u.stufe); }
   function parGeruest(text) { var l = fremdZeilen(text).slice(0, 16), bu = 0, aus = []; l.forEach(function (x, i) { var b = -1, j; for (j = i - 1; j >= 0 && j >= i - 4 && b < 0; j--) { if (parReimt(l[j].t, x.t)) { b = aus[j].b; } } aus.push({ n: O.zahl(x.t), b: b < 0 ? bu++ : b }); }); return aus; }
   function parAuftrag(ger, thema) {
@@ -1387,7 +1389,7 @@
       else if (tun === "weg") { x.stuecke.forEach(function (w) { FV.weg(Z, w); M.vergiss(Z, a, w, "gut"); }); sichern(); sagIch("Ist wieder raus."); }
       else if (tun === "song") { chatSchreib(Z.thema || "", x.stuecke.slice(0, 4)); }
       else if (tun === "mehr") { chatReime(a, false, true); }
-      else { var v = x.stuecke[1] ? M.vergleich(a, x.stuecke[1]) : null; sagIch(v ? (v.stufe >= 1 ? "„" + a + "“ auf „" + x.stuecke[1] + "“ reimt über " + zahl(Math.max(1, v.n), "Silbe", "Silben") + (v.stufe === 1 ? ", ganz genau." : ", fast genau.") : "Das reimt für mein Ohr nicht: " + v.grund + ".") : "Dazu brauche ich zwei Stücke zum Vergleichen."); }
+      else { var v = x.stuecke[1] ? M.vergleich(a, x.stuecke[1]) : null; sagIch(v ? (v.stufe >= 1 ? "„" + a + "“ auf „" + x.stuecke[1] + "“ reimt über " + zahl(Math.max(1, v.n), "Silbe", "Silben") + (v.stufe === 1 ? ", ganz genau." : ", fast genau.") + reimTeil(a, v) : "Das reimt für mein Ohr nicht: " + v.grund + ".") : "Dazu brauche ich zwei Stücke zum Vergleichen."); }
       return;
     }
     var text = x.text;
