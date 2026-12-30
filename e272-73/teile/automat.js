@@ -5,7 +5,7 @@
    Arbeitsteilung: Die KI erfindet, das Ohr entscheidet. Was das Ohr nicht bestätigt, wird nicht gezeigt. */
 (function () {
   "use strict";
-  var FASSUNG = 62, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
+  var FASSUNG = 63, KEY = "rapautomat.v1", O = window.Ohr, G = window.Gehirn, M = window.Methode, AN = window.Analyse, FV = window.Favoriten, ICH = window.RapIch, WZ = window.Witz, LB = window.Leben, WS = window.Wissen, ST = window.Stil, HO = window.Hoeren, K = window.HWK, zeichen = window.RAZ.zeichen;
   window.RAZ.ZEICHEN.sprech = ["M4 5h16v11.5h-8.5L7 20.5v-4H4z", "M8 9.3h8", "M8 12.6h5"];
   window.RAZ.ZEICHEN.stern = ["m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"];
   var main = document.getElementById("main"), PANNEN = [];
@@ -1505,7 +1505,8 @@
     "Im Party-Rap dürfen Klang und Unsinn vor Logik gehen. Im Battle wertet man sich auf und spricht den Gegner direkt an.", "Hook-Zeilen sind kurz, drei bis sieben Wörter, werden wörtlich wiederholt und funktionieren als Ruf und Antwort.",
     "Erst die Pointe finden, dann die Zeile davor als Vorbereitung bauen. Ohne klare Vorbereitung zündet keine Pointe.", "Die Pointe steht ganz am Ende der Zeile, auf dem Reim.", "Der Reim fängt beim letzten betonten Vokal an. Die Vokale müssen gleich sein, die Mitlaute dürfen wechseln.",
     "Eine lange Reimkette wird nicht stur durchgezogen: Nach zwei bis vier Zeilen den Klang leicht abwandeln.", "Vorreim: Auch die unbetonte Silbe vor dem Reimstück darf gleich klingen. Das macht den Reim länger.", "Langweilige Wörter gegen ein Wort tauschen, das besser klingt und dasselbe meint.",
-    "Reime auch mitten in der Zeile setzen, nicht nur am Ende.", "Text laut sprechen, Silben zählen, kürzen, bis er ohne Stolpern läuft."];
+    "Reime auch mitten in der Zeile setzen, nicht nur am Ende.", "Text laut sprechen, Silben zählen, kürzen, bis er ohne Stolpern läuft.",
+    "Erst einen Schauplatz wählen, in dem die Reimwörter vorkommen können. Dann ergeben auch zufällige Reimwörter zusammen Sinn.", "Eine sichtbare Szene zeigen statt etwas zu behaupten.", "Das lustigste Wort steht auf dem Reim.", "Eine Pointe ist kurz. Zu viele Wörter machen sie stumpf."];
   function forschRegeln(n) { var k = kindD(), l = FORSCH_GRUND.slice(), i; (k.methoden || []).forEach(function (m) { (m.r || []).forEach(function (r) { l.push(r); }); }); if (!l.length) { return []; } var aus = [], ab = Math.floor(Math.random() * l.length); for (i = 0; i < Math.min(n, l.length); i++) { aus.push(l[(ab + i * 3) % l.length]); } return aus.filter(function (x, j) { return aus.indexOf(x) === j; }); }
   function forschLern(max) {
     return forschHol().then(function (l) { var k = kindD(), gut = l.filter(function (e) { return e && e.ok && e.kurz; }); if (gut.length) { k.forschung = gut.slice(-30).map(function (e) { return { t: String(e.titel).slice(0, 120), k: String(e.kurz).slice(0, 700), z: e.ende }; }); }

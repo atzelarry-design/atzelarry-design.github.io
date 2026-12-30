@@ -3,6 +3,34 @@
 "g": "gross",
 "liste": [
 {
+"k": "Sinn in feste Reimwörter bringen",
+"t": "Gegeben sind fertige Reimwörter am Zeilenende. Wie schreibt man dazu Sätze, die Sinn ergeben und witzig sind? Untersuche: das alte Spiel Bouts-rimés (vorgegebene Endreime), Schreiben von hinten nach vorn zum Reimwort hin, den Trick, erst einen Schauplatz (Setting) zu wählen, in dem alle Reimwörter vorkommen können, und Schreibratgeber für Rap und Lied dazu. Untersuche außerdem Forschung, wie Sprachmodelle Text mit Reimzwang erzeugen: rückwärts erzeugen, Reimwort zuerst planen, Auswahl unter vielen Entwürfen, Silbenzahl einhalten (rhyme-constrained generation, backward generation, lyrics generation with constraints, DeepRapper, poetry generation). Welche Vorgehensweise gibt die sinnvollsten Zeilen, welche Zahlen gibt es dazu? Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Reime zurechtbiegen",
+"t": "Wie biegen Rapper und Spaß-Musiker die Aussprache, damit Wörter sich reimen, die es auf dem Papier nicht tun? Untersuche: Vokale verschieben oder dehnen, Endungen verschlucken, Dialekt und Umgangssprache, Betonung verlagern, Wörter über die Wortgrenze neu zusammensetzen, englische Aussprache deutscher Wörter und umgekehrt (forced rhyme, bending words, slant rhyme, Eminem über das Reimen auf schwierige Wörter, deutsche Kurse zu dreckigen Reimen und Schlucklauten). Welche Verbiegungen nimmt der Hörer noch als Reim an, welche klingen falsch? Gibt es Hörversuche oder Regeln dazu? Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Baupläne für Punchlines",
+"t": "Welche festen Baupläne für Punchlines lehren Battle-Rapper und Comedy-Autoren? Suche geschriebene Anleitungen auf Deutsch und Englisch (Battle-Rap-Ratgeber, Rap am Mittwoch, DLTLLY, Don't Flop, King of the Dot, Comedy-Schreibbücher). Untersuche einzeln: Vergleich mit „wie“ und doppelter Bedeutung, Namens-Verdrehung, Wort mit zwei Bedeutungen als Scharnier, Steigerung über drei Schritte, Übertreibung mit Maßstab, Selbstironie, Konter auf eine Zeile des Gegners. Gib zu jedem Bauplan eine Schablone mit Lücken (was steht in Zeile 1, was in Zeile 2, wo steht das Scharnier-Wort) und die Schritte, wie man die Lücken füllt: erst Pointe oder erst Vorbereitung? Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Text-Analysen von 257ers, K.I.Z, Mehnersmoos, Kollegah, Alligatoah",
+"t": "Nicht was die Künstler über sich sagen, sondern was andere an ihren Texten gemessen und beschrieben haben. Suche geschriebene Analysen zu 257ers, K.I.Z, Mehnersmoos, Kollegah, Alligatoah und Jindo109: Abschlussarbeiten und Aufsätze aus Sprach- und Literaturwissenschaft, das Buch „Die Poetik des deutschsprachigen Rap“, ausführliche Rezensionen, Erklärungen auf Genius, Blogs zur Reimanalyse. Untersuche je Künstler: Länge der Reime in Silben, Reimketten und wie sie abgewandelt werden, Reime in der Zeilenmitte, Art des Witzes (Unsinn, Tabubruch, Rolle, Selbstironie), typische Satzmuster, Themen. Gib keine Liedzeilen wieder, nur Merkmale und Zahlen. Stelle am Ende je Künstler fünf bis zehn Merkmale zusammen, an denen ein Programm den Stil erkennen und nachbauen kann. Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Was in den Videos gesagt wird",
+"t": "Zu diesen Gesprächen wurden bisher nur Titel gefunden, nicht der Inhalt: Kollegahs Texting-Session (er baut aus zufälligen mehrsilbigen Wörtern einen Text), Kollegah im Interview über Reimketten (Nerd-Talk), ALL GOOD Podcast Folge 112 mit Kolja Goldstein (Thema Reimpattern, April 2023), Interviews mit Jindo109 und mit Herr Kuchen über das Texten, Interviews mit K.I.Z, Mehnersmoos und Shneezin über das Schreiben. Suche geschriebene Nacherzählungen dieser Gespräche: Artikel von hiphop.de, rap.de, Backspin, 16bars, laut.de, Mitschriften, Untertitel-Texte, Forenbeiträge und Kommentare, die Aussagen wiedergeben. Was genau sagen die Künstler über ihre Arbeitsschritte: womit fangen sie an, wie sammeln und sortieren sie Reime, wie kommt der Sinn dazu, wie lange dauert es? Nenne zu jeder Aussage die Quelle. Wenn zu einem Gespräch nichts Geschriebenes zu finden ist, schreibe das klar hin. Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Messwerte deutscher Rap-Texte",
+"t": "Welche Zahlen sind für deutsche Rap-Texte gemessen? Untersuche Studien und Auswertungen großer Textsammlungen: Silben pro Zeile und pro Takt, Reime pro Zeile, Länge der Reime in Silben, Anteil der Reime in der Zeilenmitte, Länge von Reimketten, Wortschatz, Unterschiede nach Jahrzehnt und nach Stil (Battle, Party, Straße). Suche auch Ranglisten zur Reimdichte einzelner deutscher Rapper und wie dort gemessen wurde. Welche Werte gelten als Durchschnitt, welche als Spitze? Stelle die Zahlen als Tabelle zusammen: Merkmal, Durchschnitt, Spitzenwert, Quelle. Ein Programm soll daran prüfen können, ob ein neuer Text technisch gut ist."
+},
+{
+"k": "Unsinn mit Methode",
+"t": "Wie schreibt man absichtlichen Unsinn so, dass er lustig ist und nicht nur wirr? Untersuche Nonsens-Dichtung (Morgenstern, Ringelnatz, Gernhardt, Lear), Dada, absurde Komik (Helge Schneider, Monty Python), Anti-Witz und Non sequitur, und Schreibratgeber dazu. Welche Regeln werden genannt: strenge Form mit sinnlosem Inhalt, falsche Logik, die streng durchgezogen wird, banales Ding wird ernst behandelt, Wort wird wörtlich genommen, überraschend genaue Einzelheit? Was sagt die Humorforschung, wann Unsinn als lustig gilt? Übertrage die Regeln auf zwei gereimte Rap-Zeilen im Party-Rap. Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
 "k": "Wie Rapper Mehrsilbenreime bauen",
 "t": "Wie gehen deutsche Rapper vor, wenn sie lange Mehrsilbenreime und Reimketten schreiben? Suche Interviews, Podcasts, Workshops und Erklär-Videos, in denen Künstler ihren Schreibprozess Schritt für Schritt beschreiben: erst Reimwörter sammeln oder erst den Satz, Vokalfolgen, Silben zählen, von hinten nach vorn schreiben. Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann."
 },
