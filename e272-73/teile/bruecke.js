@@ -75,14 +75,36 @@
       if (kernFehl) { return { stufe: 0, note: 0, n: u.n, grund: "der Hauptton liegt nicht an derselben Stelle" }; }
       if (fehl) { u = { stufe: 3, note: Math.max(20, (u.note || 60) - 30), n: u.n, fremd: u.fremd || [] }; }
     } catch (g) {}
+    try { u = feiner(ziel, text, u, T, C); } catch (h) {}
     return u;
   };
+  /* Feinere Noten (30.12., Anstoß aus Geminis „Klang-Schleuse“). Es wird nur herabgestuft, nie verworfen: Sein Ohr lässt lockere Reime gelten.
+     1. Lang gegen kurz (Staat / Stadt, Lehrer / Bäcker) ist bei kurzen Reimen kein reiner Reim.
+     2. Zweimal dasselbe Grundwort (Krankenhaus / Waisenhaus) reimt nur auf sich selbst. Reimt auch das Wort davor (Garten- / Kartenhaus), ist es noch gut. */
+  function bekannt(w) { var r = N.rang ? N.rang(w) : -1; return r >= 0 && r < 25000; }
+  O.endglied = function (wort) {
+    var w = String(wort || "").toLowerCase(), i, v; if (w.length < 7) { return ""; }
+    for (i = 3; i <= w.length - 3; i++) { v = w.slice(0, w.length - i); if (bekannt(w.slice(-i)) && (bekannt(v) || (/(?:n|s)$/.test(v) && v.length > 4 && bekannt(v.slice(0, -1))) || (/(?:en|es)$/.test(v) && v.length > 5 && bekannt(v.slice(0, -2))))) { return w.slice(-i); } }
+    return "";
+  };
+  /* Vor r verschwimmt die Länge: „fahr'n / Arm / Darm“ ist für ihn rein. */
+  function vorR(x) { return /^[rRɐʁ]/.test(String(x.nach || "")); }
+  function feiner(ziel, text, u, T, C) {
+    var wa = letztes(ziel), wb = letztes(text), g = O.endglied(wa), va, vb, uv, i, x, y;
+    if (g && wa !== wb && g === O.endglied(wb)) {
+      va = wa.slice(0, -g.length); vb = wb.slice(0, -g.length); uv = URTEIL(va, vb, 2);
+      return uv && uv.stufe && uv.stufe < 3 ? { stufe: Math.max(u.stufe, 2), note: Math.min(u.note, 80), n: u.n, fremd: u.fremd || [] } : { stufe: 3, note: Math.min(u.note, 40), n: u.n, fremd: u.fremd || [], grund: "dasselbe Grundwort „" + g + "“" };
+    }
+    if (u.n <= 2) { for (i = 1; i <= u.n; i++) { x = T[T.length - i]; y = C[C.length - i]; if (x && y && (ton(x) || ton(y))) { if (typeof x.lang === "boolean" && typeof y.lang === "boolean" && x.q.length === 1 && y.q.length === 1 && x.lang !== y.lang && !vorR(x) && !vorR(y)) { return { stufe: Math.max(u.stufe, u.n === 1 ? 3 : 2), note: Math.max(20, u.note - 25), n: u.n, fremd: u.fremd || [] }; } break; } } }
+    return u;
+  }
   /* Der Reimfinder des zweiten Ohrs, fertig beurteilt vom ersten: Wörter aus dem großen Wörterbuch, die auf das Ziel reimen. */
   O.finde = function (ziel, spanne, zahl) {
-    var T = O.silben(ziel), n = Math.min(spanne || T.length, T.length, 7), aus = [], da = {};
+    var T = O.silben(ziel), n = Math.min(spanne || T.length, T.length, 7), aus = [], da = {}, glied = {}, g;
     if (!n || typeof N.reime !== "function") { return aus; }
     N.reime(ziel, { spanne: n, zahl: zahl || 300 }).forEach(function (r) {
       var k = r.t.toLowerCase(), u; if (da[k]) { return; } da[k] = 1; u = O.urteil(ziel, r.t, n); if (!u.stufe) { return; }
+      g = O.endglied(k); if (g) { glied[g] = (glied[g] || 0) + 1; if (glied[g] > 3) { return; } }          // höchstens drei Wörter auf dasselbe Grundwort
       aus.push({ t: r.t, stufe: u.stufe, note: u.note, n: n, rein: r.rein, rang: r.rang });
     });
     return aus;
