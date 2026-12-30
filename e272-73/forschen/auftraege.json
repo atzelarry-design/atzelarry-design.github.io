@@ -3,6 +3,26 @@
 "g": "gross",
 "liste": [
 {
+"k": "Reimtechnik international: der ganze Katalog",
+"t": "Welche Reimtechniken kennt der Rap weltweit, vor allem dort, wo er entstanden ist (USA)? Erstelle einen vollständigen Katalog mit Namen, genauer Erklärung und Bauanleitung: multisyllabic rhyme, compound rhyme, mosaic rhyme (Reim über mehrere Wörter), internal rhyme, chain rhyme, bridge rhyme, link rhyme, cross rhyme, stacked rhymes, holorime, pararhyme, consonance, assonance runs, rhyme weaving, wrenched rhyme, transformative rhyme, Reim am Zeilenanfang, Reim auf dem Offbeat. Quellen: die Bücher „How to Rap“ und „How to Rap 2“ (Paul Edwards), „Book of Rhymes“ (Adam Bradley), Rap Analysis (Martin Connor), „Flow“ (Mitchell Ohriner), Rap-Kurse, Wikipedia-Seiten zu Reimarten. Sage zu jeder Technik: Geht sie auf Deutsch genauso, anders oder gar nicht, und warum (Betonung, Endungen, zusammengesetzte Wörter)? Fasse jede Technik als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Reim-Silben-Schemata der besten Texter",
+"t": "Wie ordnen die technisch besten Rapper Reime und Silben über 4, 8 und 16 Takte an? Untersuche Analysen zu Rakim, Kool G Rap, Big Daddy Kane, Nas, Big Pun, Eminem, MF DOOM, Black Thought, Kendrick Lamar, Tech N9ne: wie viele Reimgruppen laufen gleichzeitig, wie lang sind die Ketten, wann wechselt der Klang, wo im Takt sitzen die Reime (Schlag 2 und 4, vor dem Schlag, Zeilenmitte), wie viele Silben pro Takt, wie werden Schemata aufgeschrieben (Flow-Diagramm, Farb-Markierung, Buchstaben). Welche Schemata gelten als besonders anspruchsvoll und wie baut man sie Schritt für Schritt? Gib keine Liedzeilen wieder, nur Muster und Zahlen. Fasse jede Technik als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Ruf, Ruf, Antwort: Hooks aus Wiederholung",
+"t": "Eine Hook-Bauart: Ein kurzer Satz wird zweimal gesagt, dann folgt eine längere Zeile, die am Ende darauf reimt und vorn den Anfang aufgreift. Wie heißt diese Bauart und woher kommt sie? Untersuche: Blues-Strophe AAB, Call and Response, Chants in Crunk, Miami Bass, New Orleans Bounce, Twerk- und Club-Rap, Fangesänge, Kinderreime. Wie bauen Songwriter solche Hooks: Länge des Rufs in Silben, Länge der Antwort, wo liegt der Reim, was wird wiederholt, wie oft? Untersuche auch den Klang: Warum wirken harte Laute (k, t, p) und wenige verschiedene Vokale beim Mitrufen so stark (Lautsymbolik, perkussive Konsonanten, Forschung zu Chants und Ohrwürmern)? Welche Abwandlungen gibt es (Ruf dreimal, Antwort zuerst, Ruf am Ende noch einmal)? Fasse jede Technik als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
+"k": "Was der US-Rap dem deutschen voraus hat",
+"t": "Rap ist in den USA etwa 15 Jahre älter als in Deutschland. Welche Entwicklungen bei Reim, Flow und Textbau gab es dort Schritt für Schritt (von 1979 bis heute), und welche davon sind im deutschen Rap angekommen, welche noch kaum oder gar nicht? Untersuche Aufsätze, Bücher und Fachartikel zur Geschichte der Reimtechnik im US-Rap und zur Geschichte im Deutschrap und vergleiche. Nenne zu jeder Technik, die im Deutschen noch selten ist: Was genau ist sie, wer nutzt sie, und was müsste man beim Übertragen ins Deutsche beachten? Stelle am Ende eine Liste auf: zehn Techniken, die ein deutscher Texter übernehmen kann, mit Bauanleitung."
+},
+{
+"k": "Reimtechnik in anderen Sprachen",
+"t": "Welche Reim- und Flow-Techniken sind in anderen Rap-Sprachen weiter entwickelt als im Deutschen? Untersuche: französischer Rap (lange Assonanz-Ketten, rimes multisyllabiques, Wortspiel mit Verlan), spanische Freestyle-Ligen (Bewertungsregeln, Metriken und Strukturen, Reim-Muster wie 4x4 und dobles), UK Grime, niederländischer Rap, japanischer und koreanischer Rap (Reimen in Sprachen mit festen Endungen). Wie lösen diese Sprachen das Problem, dass viele Wörter gleich enden? Welche Tricks lassen sich ins Deutsche übertragen? Fasse jede Technik als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
+},
+{
 "k": "Sinn in feste Reimwörter bringen",
 "t": "Gegeben sind fertige Reimwörter am Zeilenende. Wie schreibt man dazu Sätze, die Sinn ergeben und witzig sind? Untersuche: das alte Spiel Bouts-rimés (vorgegebene Endreime), Schreiben von hinten nach vorn zum Reimwort hin, den Trick, erst einen Schauplatz (Setting) zu wählen, in dem alle Reimwörter vorkommen können, und Schreibratgeber für Rap und Lied dazu. Untersuche außerdem Forschung, wie Sprachmodelle Text mit Reimzwang erzeugen: rückwärts erzeugen, Reimwort zuerst planen, Auswahl unter vielen Entwürfen, Silbenzahl einhalten (rhyme-constrained generation, backward generation, lyrics generation with constraints, DeepRapper, poetry generation). Welche Vorgehensweise gibt die sinnvollsten Zeilen, welche Zahlen gibt es dazu? Fasse jede Methode als nummerierte Anleitung zusammen, die ein Programm nachmachen kann. Trenne klar: belegt mit Quelle, nur behauptet, nichts gefunden. Erfinde nichts dazu."
 },
